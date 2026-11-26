@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact us · Inshallah Invites</title>
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
+<script src="site.js"></script>
+<style>
+:root{--gold:#e2c27c;--ink:#ece6da;--muted:#a59d8f;--line:rgba(226,194,124,.28)}
+*{box-sizing:border-box}body{margin:0;background:#070605;color:var(--ink);font:17px/1.65 Georgia,'Times New Roman',serif}
+a{color:var(--gold)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.hdr a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 14px/1 'Courier New',monospace;letter-spacing:.22em;text-transform:uppercase}
+.hdr .mk{display:inline-block;width:27px;height:35px;background:linear-gradient(160deg,#8e6a2a,#e2c47c 35%,#a67c34 60%,#d9b66a);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+main{max-width:760px;margin:0 auto;padding:48px 24px 64px}
+h1{font-weight:400;font-size:42px;line-height:1.15;margin:0 0 8px}h2{font-weight:400;font-size:24px;margin:34px 0 8px;color:var(--gold)}
+.upd{font:13px/1.4 'Courier New',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
+ul{padding-left:22px}li{margin:6px 0}
+.price{border:1px solid var(--line);padding:26px;margin:24px 0}.price b{font-size:44px;font-weight:400;color:var(--gold)}
+.foot{max-width:760px;margin:0 auto;padding:22px 24px 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;font:13px/1.4 'Courier New',monospace;color:var(--muted)}
+.foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="hdr"><a href="/"><i class="mk" role="img" aria-label="إن شاء الله"></i>Inshallah Invites</a></header>
+<main>
+<h1>Contact us</h1>
+<p class="upd">Last updated 27 November 2026</p>
+<p>We are happy to help with orders, changes to your invitation, payments and custom designs.</p>
+<h2>WhatsApp</h2><p><a data-s="wa" href="#" target="_blank" rel="noopener"></a></p><h2>Email</h2><p><a data-s="email" href="#"></a></p>
+<h2>When we reply</h2><p>We usually reply within a few hours, between 9 AM and 9 PM IST, every day.</p>
+</main>
+<nav class="foot" aria-label="Policies"><a href="about.html">About us</a><a href="contact.html">Contact us</a><a href="pricing.html">Pricing</a><a href="terms.html">Terms and conditions</a><a href="privacy.html">Privacy policy</a><a href="refunds.html">Cancellation and refunds</a><a href="shipping.html">Delivery policy</a></nav>
+<script>
+{const S=window.SITE||{},p=(S.currency||'₹')+(S.price||249),d=S.days||30,wa=S.whatsapp||'',em=S.email||'';
+document.querySelectorAll('[data-s="price"]').forEach(e=>e.textContent=p);document.querySelectorAll('[data-s="days"]').forEach(e=>e.textContent=d);
+document.querySelectorAll('[data-s="email"]').forEach(e=>{e.textContent=em;if(e.tagName==='A')e.href='mailto:'+em});
+document.querySelectorAll('[data-s="wa"]').forEach(e=>{e.textContent='+'+wa.replace(/^(\d{2})(\d{5})(\d+)$/,'$1 $2 $3');if(e.tagName==='A')e.href='https://wa.me/'+wa})}
+</script>
+</body>
+</html>

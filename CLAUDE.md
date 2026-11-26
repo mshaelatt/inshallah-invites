@@ -24,6 +24,8 @@ Plain static site: HTML, CSS and vanilla JavaScript. No framework, no build step
 | `t/index.html` | Typewriter invitation engine (typing on paper, wall calendar, clock, venue frame, calligraphy ending). |
 | `b/index.html` | Boarding Pass invitation engine (lounge window, overlapped passes on marble, split-flap departures board in 12-hour time, Arabic cards, pull-out to the calligraphy ending). Options in `cfg.bp`. |
 | `invites/<slug>.json` | One file per paid couple. A visitor to `<slug>.inshallahinvites.com` gets that couple's invitation. See `invites/README.txt`. |
+| `api/` | Automatic Razorpay payments (Vercel functions): `order.js` keeps the design in Blob and creates the order, `confirm.js` (browser) and `webhook.js` (Razorpay `order.paid`) publish `invites/<slug>.json` through the GitHub API, `song.js` uploads songs. Off until `autoPay` and `razorpayKey` are set in `site.js` and the env vars in the README are in Vercel. |
+| `about.html`, `contact.html`, `pricing.html`, `terms.html`, `privacy.html`, `refunds.html`, `shipping.html` | Policy pages Razorpay asks for, linked in the homepage footer. Price and days come from `site.js`. |
 | `admin.html`, `studio.html` | Owner tools for reading orders and replying to customers. |
 | `templates.js`, `fonts.js`, `ui.js`, `ui.css` | Shared template list, font list and helpers. |
 | `film.css` | The site-wide theme. Loaded after each page's own styles. |
@@ -45,5 +47,6 @@ Serve the folder locally (`python3 -m http.server`) and open `index.html`, `lett
 
 ## Still open
 
-- UPI ID not set yet in `site.js` (`upiId`), so in-site payment is not live. Orders arrive on WhatsApp.
+- Automatic Razorpay is built but off: waiting for Razorpay KYC and keys, the GitHub token, the Blob store and the env vars (README "Automatic"). Then set `autoPay: true` and `razorpayKey` in `site.js`.
+- UPI ID not set yet in `site.js` (`upiId`). Until one of the two is on, orders arrive on WhatsApp.
 - Vercel is on the free Hobby plan. Upgrade to Pro before taking paid orders, since Hobby doesn't allow commercial use.

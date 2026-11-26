@@ -1,0 +1,9 @@
+{
+  "name": "inshaallah-invites",
+  "private": true,
+  "type": "module",
+  "description": "Static invitation site. The api/ folder adds optional automatic payments on Vercel.",
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}

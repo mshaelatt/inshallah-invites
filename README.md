@@ -146,11 +146,15 @@ publishes the invitation and emails the link by itself, with no work from you. S
 5. Vercel → Settings → Environment Variables: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GITHUB_TOKEN`,
    `GITHUB_REPO` (e.g. yourname/inshaallah-invites), `GITHUB_BRANCH` (main), `SITE_DOMAIN` (yourdomain.com),
    `PRICE` (249), `DAYS` (30), and for email `RESEND_API_KEY`, `MAIL_FROM` ("Inshallah Invites <hello@yourdomain.com>"),
-   `OWNER_EMAIL` (where you get a copy of each order). Redeploy.
+   `OWNER_EMAIL` (where you get a copy of each order), and `RAZORPAY_WEBHOOK_SECRET` (step 7). Redeploy.
 6. In `site.js` set `autoPay: true` and `razorpayKey: "rzp_live_..."` (the Key ID, never the secret).
+7. Razorpay → Webhooks → add `https://inshallahinvites.com/api/webhook`, event `order.paid`, with a secret of your
+   choice; put the same secret in `RAZORPAY_WEBHOOK_SECRET`. This publishes the invitation even if the customer closes
+   the page right after paying. Keep payment capture on Automatic in Razorpay settings.
 
 Each paid order adds `invites/<address>.json` to GitHub, and Vercel redeploys (about a minute). Vercel's free plan allows
-100 deploys a day. The code is in `api/` (order.js, confirm.js, song.js). Test with Razorpay Test keys first.
+100 deploys a day. The code is in `api/` (order.js, confirm.js, webhook.js, song.js). The design is kept in Blob under `pending/` until
+payment, and each published file records its Razorpay order ID so the same order is never published twice. Test with Razorpay Test keys first.
 
 ## Look
 `film.css` is the house style for every page (black screening room, gold hairlines, square corners, typewriter labels). It loads after each page's own styles; change colours and fonts there.

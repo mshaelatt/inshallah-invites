@@ -148,6 +148,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <p class="hint" style="margin-top:-6px">We send your link to this number<span id="andEmail"> and email, if you add one</span>.</p>
    <div class="total"><span class="muted">Total</span><b data-site="price">₹249</b></div>
    <button class="btn primary" type="button" id="payBtn" style="width:100%">Pay <span data-site="price">₹249</span></button>
+   <p class="hint" style="text-align:center">By paying you agree to our <a href="terms.html" target="_blank">terms</a> and <a href="refunds.html" target="_blank">refund policy</a>.</p>
    <p class="status bad" id="payErr" role="alert"></p>
    <div class="paybox" id="upiBox" hidden>
     <h3>Pay <span data-site="price">₹249</span> by UPI</h3><p class="muted" style="font-size:15px">To <b id="upiTo"></b>. Any UPI app works: GPay, PhonePe, Paytm or your bank's.</p>
@@ -313,10 +314,10 @@ async function autoPay(o){const btn=$('#payBtn'),err=$('#payErr'),label=btn.inne
  try{let songUrl='';
   if(song){btn.textContent='Uploading your song…';const {upload}=await import('https://esm.sh/@vercel/blob@2.9.0/client');const r=await upload(`songs/${o.s}.${/\.m4a$/i.test(song.name)?'m4a':'mp3'}`,song,{access:'public',handleUploadUrl:'/api/song',contentType:song.type||'audio/mpeg'});songUrl=r.url}
   btn.textContent='Starting payment…';
-  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');
+  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');
   await loadScript('https://checkout.razorpay.com/v1/checkout.js');const c=cfg();
   await new Promise((res,rej)=>{const rz=new Razorpay({key:j.key,order_id:j.orderId,amount:j.amount,currency:j.currency,name:SITE.brand,description:`Invitation · ${o.s}.${SITE.domain}`,prefill:{contact:'+'+o.wa,email:o.em||undefined},theme:{color:'#1d1d1f'},
-   handler:async resp=>{try{btn.textContent='Publishing your invitation…';const v=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...resp,cfg:c,songUrl})}),k=await v.json();
+   handler:async resp=>{try{btn.textContent='Publishing your invitation…';const v=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)}),k=await v.json();
      if(!v.ok)throw new Error((k.error||'Publishing failed.')+(k.paymentId?` Payment ID: ${k.paymentId}`:''));liveLink=k.link;
      showDone(`Paid. Your invitation goes live in about two minutes${k.mailed?' and the link is in your email':''}. It stays live until ${k.until}.`,k.link);res()}catch(e){rej(e)}},
    modal:{ondismiss:()=>rej(new Error('Payment cancelled. You can try again.'))}});rz.on('payment.failed',x=>rej(new Error((x.error&&x.error.description)||'Payment failed. You can try again.')));rz.open()});
