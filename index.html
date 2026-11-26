@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inshallah Invites · Animated wedding invitations</title>
+<meta name="description" content="Inshallah Invites: design an animated wedding invitation in minutes. Two templates, your names, your song, your own link. ₹99 for 30 days.">
+<script src="site.js"></script>
+<script>/* couple subdomains (name.yourdomain.com) open their invitation */
+(function(){var d=String((window.SITE||{}).domain||'').toLowerCase(),h=location.hostname.toLowerCase();if(d&&h.slice(-(d.length+1))==='.'+d){var s=h.slice(0,-(d.length+1));if(s&&s!=='www'&&s.indexOf('.')<0)location.replace('/i/'+location.search)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<script src="fonts.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#070605}
+/* front screen: a fixed 760x480 stage scaled to the window (u = one stage pixel) */
+.front{position:relative;height:100svh;min-height:420px;background:#070605;overflow:hidden;color:#efe6d2;font:14px/1.5 Georgia,serif;--u:min(calc(100svh/480),calc(100vw/760))}
+.front .film{position:absolute;inset:calc(34*var(--u)) 0;overflow:hidden;background:radial-gradient(55% 80% at 64% 45%,#1e1813,#060504 80%)}
+.front .bar{position:absolute;left:0;right:0;height:calc(34*var(--u));background:#000;z-index:5}.front .bar.t{top:0}.front .bar.bt{bottom:0}
+.front .vig{position:absolute;inset:0;z-index:3;background:radial-gradient(70% 70% at 55% 50%,transparent 55%,rgba(0,0,0,.75));pointer-events:none}
+.front .paper{position:absolute;left:58%;top:0;width:calc(300*var(--u));margin-left:calc(-150*var(--u));min-height:calc(1500*var(--u));padding:calc(240*var(--u)) calc(26*var(--u)) calc(600*var(--u));background:#e9d9b2;background-image:radial-gradient(calc(110*var(--u)) calc(80*var(--u)) at 18% 12%,rgba(150,105,40,.16),transparent 70%),radial-gradient(calc(140*var(--u)) calc(110*var(--u)) at 82% 38%,rgba(150,105,40,.12),transparent 70%),radial-gradient(calc(90*var(--u)) calc(70*var(--u)) at 30% 70%,rgba(120,80,30,.10),transparent 70%),radial-gradient(rgba(90,60,20,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(110,75,25,.22),transparent 9%,transparent 91%,rgba(110,75,25,.22));background-size:100% calc(800*var(--u)),100% calc(800*var(--u)),100% calc(800*var(--u)),4px 4px,100% 100%;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);transition:transform .26s cubic-bezier(.3,1.6,.5,1);text-align:center;z-index:1}
+.front .paper.out{transition:transform .9s cubic-bezier(.6,0,.4,1)}
+.front .ln{min-height:calc(20*var(--u));white-space:pre;font:calc(13*var(--u))/calc(20*var(--u)) 'Courier New',Courier,monospace;letter-spacing:.02em;color:#2b2118;text-shadow:0 0 .6px rgba(43,33,24,.6)}
+.front .ln span{display:inline-block;white-space:pre}
+.front .ar{font:calc(23*var(--u))/calc(38*var(--u)) 'Times New Roman',serif;direction:rtl;letter-spacing:0}.front .ar span{display:inline}
+.front .sm{font-size:calc(11*var(--u));letter-spacing:.06em;color:#5a4a36;font-style:italic}
+.front .nm{font:bold calc(28*var(--u))/calc(38*var(--u)) 'Courier New',monospace;letter-spacing:.14em;color:#2b2118}
+.front .it{font:italic calc(14*var(--u))/calc(22*var(--u)) Georgia,serif;color:#6a5640}
+.front .cr{text-align:left;display:block;width:max-content;margin:0 auto;font-size:calc(12*var(--u))}
+.front .end{min-height:calc(110*var(--u));padding-top:calc(8*var(--u))}
+.front .end .mk{display:inline-block;width:calc(72*var(--u));height:calc(92*var(--u));background:linear-gradient(160deg,#6e4e1c,#b8903f 35%,#7a5418 60%,#a67c34);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%);animation:ink 1.8s ease-out forwards}
+.front.letter .end .mk{background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f)}
+@keyframes ink{to{clip-path:inset(0 0 0 0)}}
+.front .car{display:inline-block;width:.55em;height:1em;background:#2b2118;vertical-align:-.12em;margin-left:1px;animation:bk .8s steps(1) infinite}
+.front .ar .car,.front .end .car{margin:0 2px}
+@keyframes bk{50%{opacity:0}}
+.front .bail{position:absolute;left:58%;width:calc(350*var(--u));margin-left:calc(-175*var(--u));top:calc(50% + 10*var(--u));height:calc(12*var(--u));background:linear-gradient(#5a5d61,#34373b 60%,#1f2124);border-radius:calc(6*var(--u));box-shadow:0 3px 8px rgba(0,0,0,.6);z-index:2}
+.front .bail::before,.front .bail::after{content:"";position:absolute;top:calc(-3*var(--u));width:calc(22*var(--u));height:calc(18*var(--u));border-radius:calc(5*var(--u));background:#0c0b0a;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.front .bail::before{left:calc(70*var(--u))}.front .bail::after{right:calc(70*var(--u))}
+.front .hdr{position:absolute;left:calc(18*var(--u));right:calc(18*var(--u));top:calc(44*var(--u));z-index:6;display:flex;justify-content:space-between;align-items:center;font:calc(11*var(--u))/1 'Courier New',monospace;letter-spacing:.2em;color:#cdb48a;text-transform:uppercase}
+.front .hdr .brand{display:flex;align-items:center;gap:calc(9*var(--u))}
+.front .hdr .mk{display:inline-block;flex:none;width:calc(24*var(--u));height:calc(31*var(--u));background:linear-gradient(160deg,#8e6a2a,#e2c47c 35%,#a67c34 60%,#d9b66a);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(226,194,124,.25))}
+.front .tabs{display:flex;gap:calc(6*var(--u))}
+.front .tabs button{background:rgba(0,0,0,.5);color:#e8d6b0;border:1px solid rgba(232,214,176,.3);font:calc(11*var(--u)) 'Courier New',monospace;letter-spacing:.12em;padding:calc(7*var(--u)) calc(10*var(--u));cursor:pointer;text-transform:uppercase;border-radius:0}
+.front .tabs button[aria-pressed=true]{background:#e2c27c;color:#1c120a;border-color:#e2c27c}
+.front .cap{position:absolute;left:calc(24*var(--u));bottom:calc(100*var(--u));z-index:6;max-width:calc(220*var(--u))}
+.front .cap h1{font:400 calc(29*var(--u))/1.04 Georgia,serif;letter-spacing:-.01em;margin:0;color:#efe6d2}
+.front .cap h1 i{color:#e2c27c}
+.front .cap p{color:#a89a82;font-size:calc(13*var(--u));margin-top:calc(8*var(--u))}
+.front .sticky{position:absolute;left:calc(16*var(--u));right:calc(16*var(--u));bottom:calc(44*var(--u));z-index:6;display:flex;align-items:center;gap:calc(12*var(--u));background:rgba(11,9,8,.86);border:1px solid rgba(226,194,124,.3);padding:calc(8*var(--u)) calc(8*var(--u)) calc(8*var(--u)) calc(14*var(--u));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.front .sticky .p{flex:1;height:calc(3*var(--u));background:rgba(255,255,255,.12);position:relative}
+.front .sticky .p i{position:absolute;left:0;top:0;bottom:0;background:#e2c27c;width:0;transition:width .3s}
+.front .sticky span{font:calc(11*var(--u)) 'Courier New',monospace;color:#cdb48a;letter-spacing:.08em;white-space:nowrap}
+.front .go{background:linear-gradient(#e8ca86,#b88a3e);color:#1c120a;border:0;font:calc(14*var(--u)) 'Courier New',monospace;letter-spacing:.04em;padding:calc(10*var(--u)) calc(16*var(--u));cursor:pointer;white-space:nowrap;text-decoration:none}
+.front .go:hover{text-decoration:none;filter:brightness(1.06)}
+.front .replay{position:absolute;right:calc(24*var(--u));bottom:calc(100*var(--u));z-index:6;background:rgba(0,0,0,.4);border:1px solid rgba(226,194,124,.5);color:#e2c27c;border-radius:50%;width:calc(38*var(--u));height:calc(38*var(--u));cursor:pointer;font-size:calc(15*var(--u))}
+.front.letter .paper{background:#f7f0e1;background-image:radial-gradient(rgba(120,95,60,.05) 1px,transparent 1px);background-size:5px 5px}
+.front.letter .ln{color:#2a241e;text-shadow:none;font-family:Georgia,serif}.front.letter .nm{color:#8a6a2a;font-family:Georgia,serif;font-weight:400}
+.front.letter .sm{color:#6a5a46}.front.letter .end{color:#8a6a2a}.front.letter .car{background:#2a241e}
+/* phones held upright: the same pieces on a 390x780 stage, paper on top, words below */
+@media (orientation:portrait){
+ .front{--u:min(calc(100vw/390),calc(100svh/780))}
+ .front .paper,.front .bail{left:50%}
+ .front .film{top:calc(84*var(--u));bottom:calc(34*var(--u))}
+ .front .bail{top:calc(40% + 10*var(--u))}
+ .front .cap{left:calc(22*var(--u));right:calc(22*var(--u));bottom:calc(120*var(--u));max-width:none;background:linear-gradient(transparent,rgba(7,6,5,.92) 22%);padding-top:calc(30*var(--u))}
+ .front .cap h1{font-size:calc(34*var(--u))}.front .cap p{font-size:calc(14*var(--u))}
+ .front .replay{bottom:calc(196*var(--u))}
+ .front .sticky{bottom:calc(52*var(--u))}
+ .front .sticky span:nth-of-type(2){display:none}
+ .front .go{font-size:calc(15*var(--u))}
+ .front .hdr{font-size:calc(10*var(--u));letter-spacing:.14em}.front .tabs button{font-size:calc(10*var(--u));letter-spacing:.06em;padding:calc(7*var(--u)) calc(8*var(--u))}}
+@media(prefers-reduced-motion:reduce){.front .paper{transition:none}.front .car{animation:none}}
+/* templates */
+.tsec{max-width:1240px;margin:0 auto;padding:clamp(56px,8vw,96px) max(18px,4vw) 64px}
+.tsec .sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 22px;flex-wrap:wrap}
+.tsec h2{font:400 clamp(30px,3.4vw,44px)/1.05 Georgia,serif;margin:0}
+.tsec .sh span{color:var(--muted);font-size:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:20px}
+.tcard{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;padding:18px;align-items:center}
+.tcard .ph{position:relative;aspect-ratio:9/17;overflow:hidden;background:#1a0f08;box-shadow:0 0 0 6px #2a2622,0 18px 36px rgba(0,0,0,.45);margin:6px}
+.tcard .ph img,.tcard .ph iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.tcard .ph .play{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2}
+.tcard h3{font-size:26px;margin:0 0 6px}.tcard p{color:var(--muted);font-size:15px;line-height:1.45}
+.tcard ul{list-style:none;padding:0;margin:14px 0 18px;display:grid;gap:7px;font-size:14px}
+.tcard li{display:flex;gap:9px;align-items:flex-start}.tcard li::before{content:"";flex:none;width:6px;height:6px;margin-top:8px;background:var(--gold)}
+.tcard .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tcard .meta{color:var(--soft);font-size:13px;margin-top:10px}
+.soon{display:grid;place-items:center;text-align:center;border:1px dashed rgba(226,194,124,.25);padding:30px;color:var(--muted);min-height:220px}
+.soon b{display:block;color:var(--ink);font:400 20px Georgia,serif;margin-bottom:6px}
+.foot{max-width:1240px;margin:0 auto;padding:22px max(18px,4vw) 40px;border-top:1px solid var(--line);color:var(--soft);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:640px){.tcard{grid-template-columns:1fr}.tcard .ph{width:min(240px,70%);margin:6px auto 8px}}
+</style>
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<section class="front" id="front" aria-labelledby="hH">
+ <div class="film"><div class="paper" id="pp" aria-hidden="true"></div><div class="bail"></div></div>
+ <div class="vig"></div><div class="bar t"></div><div class="bar bt"></div>
+ <div class="hdr"><span class="brand"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></span><div class="tabs" role="group" aria-label="Template"><button type="button" aria-pressed="true" data-t="typewriter">Typewriter</button><button type="button" aria-pressed="false" data-t="letter">The Letter</button></div></div>
+ <div class="cap"><h1 id="hH">Watch it first.<br><i>Then make it yours.</i></h1><p>Typed live on every guest's phone, in about 45 seconds.</p></div>
+ <button class="replay" type="button" id="rp" aria-label="Replay">↺</button>
+ <div class="sticky"><span id="tm">0:00</span><div class="p"><i id="pg"></i></div><span>4 min · <span data-site="price">₹99</span></span><a class="go" id="go" href="typewriter.html">Make yours</a></div>
+</section>
+
+<main class="tsec" id="templates">
+ <div class="sh"><h2>Templates</h2><span id="tcount"></span></div>
+ <div class="tgrid" id="tgrid"></div>
+</main>
+<div class="foot"><span>© <span id="yr"></span> <span data-site="brand">Inshallah Invites</span></span><span><a data-email href="#">Email us</a></span></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),SITE=window.SITE||{},esc=uiEsc;
+document.querySelectorAll('[data-site="brand"]').forEach(e=>e.textContent=SITE.brand||'Inshallah Invites');
+document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=(SITE.currency||'₹')+(SITE.price||99));
+$('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href='mailto:'+(SITE.email||'');em.hidden=!SITE.email;
+
+/* front screen: the sample invitation is typed line by line and the paper feeds up */
+(()=>{const pp=$('#pp'),box=$('#front');let run=0,T=[],seen=true,paused=false,resume=null,tpl='typewriter';
+ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const dots=(a,b)=>{const n=Math.max(2,28-a.length-b.length);return a+' '+'.'.repeat(n-2)+' '+b};
+ const L=[{t:'بسم الله الرحمن الرحيم',c:'ar',s:65,p:700},{t:''},
+  {t:'We welcome you to the',p:80},{t:'wedding of',p:300},{t:''},
+  {t:'ZAYD',c:'nm',s:120,p:200},{t:'son of Yusuf & Khadija',c:'sm',p:250},{t:'and',c:'it',p:250},
+  {t:'AMIRA',c:'nm',s:120,p:200},{t:'daughter of Ibrahim & Safiya',c:'sm',p:900},{t:''},{t:''},
+  {t:dots('Date','Fri, 15 Jan 2027'),c:'cr'},{t:dots('Reception','4 – 9 PM'),c:'cr'},{t:dots('Venue','Al Noor, Calicut'),c:'cr'},{t:dots('Music','Your own song'),c:'cr',p:700},{t:''},
+  {mark:1,c:'end',p:3600}];
+ const later=(f,ms,r)=>T.push(setTimeout(()=>{if(r!==run)return;if(paused){resume=f;return}f()},ms));
+ const feed=el=>{const h=pp.parentNode.offsetHeight,line=matchMedia('(orientation:portrait)').matches?.4:.5;pp.style.transform='translateY('+Math.round(h*line-(el.offsetTop+el.offsetHeight))+'px)'};
+ const prog=i=>{const e=i/L.length,s=Math.round(e*45);$('#pg').style.width=(e*100)+'%';$('#tm').textContent='0:'+String(s).padStart(2,'0')};
+ function start(){run++;T.forEach(clearTimeout);T=[];resume=null;const r=run;let i=0;pp.className='paper';pp.innerHTML='';pp.style.transform='translateY(0)';prog(0);
+  if(RM){L.forEach(d=>{const el=document.createElement('div');el.className='ln '+(d.c||'');if(d.mark)el.innerHTML='<i class="mk" role="img" aria-label="إن شاء الله" style="animation:none;clip-path:none"></i>';else el.textContent=d.t;pp.appendChild(el)});feed(pp.children[9]);prog(L.length);return}
+  const next=()=>{prog(i);if(i>=L.length){later(()=>{pp.className='paper out';pp.style.transform='translateY(-200%)';later(start,1100,r)},400,r);return}
+   const d=L[i++],el=document.createElement('div');el.className='ln '+(d.c||'');pp.appendChild(el);
+   if(d.mark){el.innerHTML='<i class="mk" role="img" aria-label="إن شاء الله"></i>';feed(el);later(next,d.p,r);return}
+   const car=document.createElement('i');car.className='car';el.appendChild(car);feed(el);
+   if(!d.t){later(()=>{car.remove();next()},d.p||150,r);return}
+   const rtl=d.c==='ar'||d.c==='end',sp=d.s||40;let k=0,tx;if(rtl){tx=document.createElement('span');el.insertBefore(tx,car)}
+   const type=()=>{if(k>=d.t.length){later(()=>{car.remove();next()},d.p||120,r);return}const ch=d.t[k++];
+    if(rtl){tx.textContent=d.t.slice(0,k)}else{const s=document.createElement('span');s.textContent=ch;if(ch!==' '){s.style.opacity=(.72+Math.random()*.28).toFixed(2);s.style.transform=`translateY(${(Math.random()*1.2-.6).toFixed(1)}px) rotate(${(Math.random()*2-1).toFixed(1)}deg)`}el.insertBefore(s,car)}
+    later(type,ch===' '?sp*.6:sp*(.6+Math.random()*.9),r)};type()};
+  later(next,600,r)}
+ const setP=v=>{paused=v;if(!v&&resume){const f=resume;resume=null;f()}};
+ new IntersectionObserver(es=>{seen=es[0].isIntersecting;setP(!seen||document.hidden)}).observe(box);
+ document.addEventListener('visibilitychange',()=>setP(!seen||document.hidden));
+ $('#rp').addEventListener('click',start);
+ box.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tpl=b.dataset.t;box.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.classList.toggle('letter',tpl==='letter');$('#go').href=tpl+'.html';start()}));
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const l=pp.lastElementChild;if(l)feed(l)},150)});
+ start()})();
+
+/* templates */
+const TP=(window.INVITE_TEMPLATES||[]).filter(t=>t.enabled!==false),POSTER={letter:'assets/hero.webp',typewriter:'assets/poster-typewriter.webp'};
+const INFO={letter:['A kraft envelope with a wax seal opens to printed cards, then the date, the time and your venue.',['10 card styles and 3 desk moods','Envelope, wax seal and Bismillah','Calendar, clock and venue','Golden Inshallah ending']],
+ typewriter:['Your invitation is typed live on a retro typewriter, then the camera turns to the wall for the date, time and venue.',['Typed letter by letter','Wall calendar, clock and venue frame','Vintage parchment or classic desk','Golden Inshallah ending']]};
+$('#tcount').textContent=`${TP.length} to choose from · more coming`;
+$('#tgrid').innerHTML=TP.map(t=>{const [d,f]=INFO[t.id]||[t.sub,[]];return `<article class="tcard"><div class="ph" data-eng="${esc(t.engine)}"><img src="${esc(POSTER[t.id]||t.thumb)}" alt="${esc(t.name)} template" loading="lazy"><button class="btn light small play" type="button">▶ Play</button></div>
+ <div><h3>${esc(t.name)}</h3><p>${esc(d)}</p><ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="acts"><a class="btn primary" href="${encodeURIComponent(t.id)}.html">Customize</a><a class="btn light" href="${esc(t.engine)}">Watch full screen</a></div><div class="meta">About 4 minutes · ${(SITE.currency||'₹')+(SITE.price||99)} to publish</div></div></article>`}).join('')+`<div class="soon"><div><b>More templates soon</b>New designs are on the way, in sha Allah.</div></div>`;
+$('#tgrid').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;const ph=b.closest('.ph');ph.innerHTML=`<iframe src="${esc(ph.dataset.eng)}?embed=1#embed" title="Template film" allow="autoplay"></iframe>`});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+/* Site theme. Loaded after each page's own styles. */
+:root{color-scheme:dark;--bg:#0b0908;--bg2:#1a1613;--card:#110e0c;--ink:#efe6d2;--muted:#a89a82;--soft:#7d705e;
+ --line:rgba(226,194,124,.16);--link:#e2c27c;--gold:#e2c27c;--gold2:#b88a3e;
+ --r:6px;--r2:6px;--r3:4px;--shadow:0 0 0 1px rgba(226,194,124,.14),0 24px 48px -24px rgba(0,0,0,.9);
+ --type:'Courier Prime','Courier New',Courier,monospace;--serif:Georgia,'Times New Roman',serif}
+body{background:var(--bg);color:var(--ink)}
+body::before{opacity:.16;mix-blend-mode:screen}
+::selection{background:rgba(226,194,124,.35)}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+h1 i,h2 i,h1 em,h2 em{color:var(--gold)}
+h3{font-family:var(--serif);font-weight:400;letter-spacing:0}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:2px}
+
+/* buttons: square, typed */
+.btn{border-radius:4px;font-family:var(--type);font-weight:400;letter-spacing:.04em}
+.btn.primary{background:linear-gradient(#e8ca86,#b88a3e);color:#1c120a;box-shadow:0 8px 20px -8px rgba(226,194,124,.35)}
+.btn.primary:hover{background:linear-gradient(#f0d696,#c49446)}
+.btn.light{background:rgba(0,0,0,.35);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(226,194,124,.35)}
+.btn.light:hover{background:rgba(226,194,124,.08)}
+.btn.wa{background:#1f6f43;color:#fff}
+
+/* top bars become black letterbox bars */
+.top,.nav{background:rgba(0,0,0,.88)!important;border-bottom:1px solid rgba(226,194,124,.14)}
+.top .brand,.nav .brand{font-family:var(--type);font-weight:400;letter-spacing:.18em;text-transform:uppercase;font-size:14px;color:var(--ink)}
+.top .pr,.nav .links a{font-family:var(--type);letter-spacing:.06em;font-size:13px}
+
+/* panels and cards: hairline frames */
+.card,.tile,.panel,.tile2,.faqcard,.tcard,.cont,.side .help,.fp-pop{background:var(--card)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
+.panel h2,.tile2 h3,.tcard h3{font-family:var(--serif);font-weight:400}
+.eyebrow,.sh span,.panel .sub,.meta{font-family:var(--type);letter-spacing:.04em}
+
+/* forms */
+label{font-family:var(--type);font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+input,select,textarea{border-radius:4px;background:#17130f;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(226,194,124,.14)}
+input:focus,select:focus,textarea:focus{background:#1d1814;box-shadow:inset 0 0 0 1.5px var(--gold)}
+input::placeholder,textarea::placeholder{color:#6d604f}
+input[type=range],input[type=checkbox]{accent-color:var(--gold)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e2c27c' stroke-width='1.6'/%3E%3C/svg%3E")}
+.slug{background:#17130f;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(226,194,124,.14)}
+.slug:focus-within{background:#1d1814;box-shadow:inset 0 0 0 1.5px var(--gold)}
+
+/* every pill becomes a square typed tab: off = hairline, on = gold */
+.seg,.fp-btn,.fp-tg{border-radius:4px}
+.seg{background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(226,194,124,.2)}
+.seg button,.chips button,.scenes button,.stepsbar button,.fp-cats button,.side a,.facts>span,.opt,.arrows button{border-radius:4px!important;font-family:var(--type)!important;letter-spacing:.06em}
+.chips button,.scenes button,.fp-cats button,.stepsbar button,.facts>span{background:rgba(0,0,0,.35)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px rgba(226,194,124,.22)!important}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true],.fp-cats button[aria-pressed=true],.fp-tg[aria-pressed=true],.stepsbar button[aria-current=step],.scenes button.play{background:var(--gold)!important;color:#1c120a!important;box-shadow:none!important}
+.stepsbar button b{background:#000;color:var(--gold);border-radius:2px;font-weight:400}
+.stepsbar button[aria-current=step] b{background:#1c120a;color:var(--gold)}
+.stepsbar button.done b{background:#1f6f43;color:#fff}
+.side a[aria-current=true]{background:var(--card)!important;box-shadow:inset 2px 0 0 var(--gold),0 0 0 1px rgba(226,194,124,.14)!important}
+.facts i{border-radius:50%}
+.opt{background:rgba(226,194,124,.12)!important;color:var(--gold)!important}
+.fp-btn,.fp-tg,.fp-list button:hover,.fp-list button[aria-selected=true]{background:#17130f}
+.fp-list button{border-radius:2px}
+
+/* choices with pictures: gold frame when picked */
+.tpl{background:#17130f!important;border-radius:var(--r)!important;color:var(--ink)}
+.tpl img,.tcard .ph,.moods button,.mini{border-radius:4px!important}
+.tpl[aria-pressed=true]{outline-color:var(--gold)!important;background:#1d1814!important}
+.sty[aria-pressed=true] .mini,.moods button[aria-pressed=true]{outline-color:var(--gold)!important}
+.sty{color:var(--ink);font-family:var(--type)}
+
+/* phones and previews sit in the dark */
+.phone{background:linear-gradient(150deg,#2a2622,#0a0908);box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 1px rgba(226,194,124,.18)}
+.after{background:rgba(31,111,67,.18)!important;box-shadow:inset 0 0 0 1px rgba(31,111,67,.5)}
+.ok{color:#7fd3a0}.bad{color:#ff8a80}
+details{border-color:rgba(226,194,124,.12)}
+summary{font-family:var(--serif);font-weight:400}
+summary::after{color:var(--gold)}
+footer,.foot{font-family:var(--type);letter-spacing:.04em}
+.soon{border-radius:var(--r)!important;border-color:rgba(226,194,124,.2)!important}
+.box,.col{background:var(--card)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
+.box h2,.box h3,.col h2,.col h3{font-family:var(--serif);font-weight:400}
+code{background:#000!important;color:var(--gold)!important;border-radius:2px}
+/* small phones: the brand shrinks so it never runs into the button */
+@media(max-width:520px){.top .brand,.nav .brand{font-size:11px;letter-spacing:.1em;gap:8px}.top .brand>span:not(.ar),.nav .brand .en{max-width:46vw;overflow:hidden;text-overflow:ellipsis}.top .btn.small{padding:8px 12px;font-size:13px}}
+@media(max-width:360px){.top .brand>span:not(.ar),.nav .brand .en{display:none}}

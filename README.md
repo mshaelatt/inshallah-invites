@@ -1,0 +1,156 @@
+# Inshallah Invites: setup & running guide
+
+**What's here**
+
+| Path | What it is |
+|---|---|
+| `index.html` | Your shop homepage (styles, demo, ₹99 price, FAQ) |
+| `create.html` | The designer: customers pick a style and lighting, type details, see a live preview, choose their address and order on WhatsApp |
+| `admin.html` | Your back-office page: paste an order, get the couple's file (not linked anywhere; keep the address to yourself) |
+| `studio.html` | **Design Studio (owners only)**: create new card styles, edit the existing ones, hide/show and reorder them, then publish |
+| `ui.css`, `ui.js`, `fonts.js` | The site's look, the font picker and the 145-font open-source library |
+| `site.js` | **Your settings**: brand, domain, WhatsApp number, price, payment link |
+| `i/` | **Template 1, The Letter**: envelope engine; styles in `i/themes-data.js` (edited by the Studio), ornaments in `i/ornaments.js`, lighting in `i/themes.js` |
+| `t/` | **Template 2, Typewriter**: retro typewriter engine |
+| `templates.js` | The list of templates customers can choose (add new ones here) |
+| `invites/` | One `<address>.json` per paying couple (plus an optional song folder) |
+
+Everything is static files; there's no server or database to run.
+
+---
+
+## 1. Settings (5 minutes)
+
+Open `site.js` and fill in:
+
+* `brand`: your platform name ("Zaffa Invites" is a placeholder; check your chosen name is free to use).
+* `domain`: the domain you buy, e.g. `nikahcards.in`.
+* `whatsapp`: your number, digits only with country code (`919876543210`). Orders arrive here.
+* `brand` / `brandAr`: "Inshallah Invites" and the Arabic logo text "إن شاء الله" (shown in Aref Ruqaa calligraphy).
+* `price`: 99, and `days`: 30 (how long each paid invitation stays live).
+* `paymentLink`: a fixed-amount Razorpay Payment Page / Payment Link for ₹99 (recommended), and/or `upiId`.
+
+## 2. Put it online with your domain (one time)
+
+Wildcard subdomains (`anything.yourdomain`) need a host that supports them. Vercel does, free, when your
+domain uses Vercel's nameservers.
+
+1. Create a free GitHub account and a new repository; upload **all files in this folder** (keep the folders).
+2. Create a free Vercel account → *Add New → Project* → import the repository → *Deploy* (no build settings needed).
+3. In the project → *Settings → Domains* add **both** `yourdomain.com` and `*.yourdomain.com`.
+4. Vercel will show two nameservers (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). At the shop where you
+   bought the domain (GoDaddy, Hostinger, Namecheap…), replace the domain's nameservers with these. Wildcards
+   only work with this nameserver method.
+5. Wait for DNS (minutes to a few hours). Then `yourdomain.com` shows your shop and
+   `demo-couple.yourdomain.com` shows the sample invitation.
+
+## 3. Daily routine: turning an order into a live link
+
+1. A customer designs their invitation on `create.html` and taps **Order on WhatsApp**. You receive a message
+   with their address, style, details, a preview link and a line starting `ORDER:`.
+2. Check the payment arrived (Razorpay dashboard or UPI app).
+3. Open `yourdomain.com/admin.html`, paste the whole WhatsApp message, tap **Read order**. Live from/until fill in
+   automatically (today + 30 days). If they sent a song, the name `song.mp3` is suggested; their chosen start time is already
+   in the order. Tap **Download file**.
+4. In GitHub, open the `invites` folder → *Add file → Upload files* → drop in `<address>.json`.
+   For a song: rename the file they sent on WhatsApp to `song.mp3` and upload it to `invites/<address>/song.mp3`
+   (type `invites/<address>/` before the file name, or create the folder first). *Commit changes.*
+5. Vercel redeploys in about a minute. Send the couple `https://<address>.yourdomain.com`.
+
+**Changes later:** edit the couple's `.json` in GitHub (pencil icon) and commit. The link stays the same.
+
+**30 days & renewals:** each file has `activeUntil`. After that date the invitation shows "This invitation has ended".
+To renew, paste the couple's current `.json` into admin.html, tap Read order (the end date moves 30 days later),
+download and replace the file. You can also delete expired files from `invites/` to keep things tidy. The check runs in
+the browser, so it is a polite stop, not a lock.
+
+## 4. Templates
+
+* **The Letter** (`i/`): envelope, wax seal and printed cards; ten styles (Studio), three moods, 145 fonts.
+* **Typewriter** (`t/`): the camera pans to a typewriter desk and types "We are welcoming you to the wedding of"
+  and the couple's details. The camera then tilts up to the
+  wall: a calendar with the date circled in red, a clock whose hands turn to the reception time (with a pinned note of
+  the timings), and a gilt frame with the venue. Back at the desk, the finished card is pulled from the machine and flies
+  to the camera, and the invitation ends on the golden Inshallah calligraphy with a countdown.
+  Looks: **Vintage parchment** (default) or **Classic desk**. Card options: paper, edges, ink, names, desk and machine
+  colour, plus the opening line. Fonts are typewriter faces plus Times New Roman (Tinos on phones without it).
+* **Adding a template later:** build a new engine folder (copy `t/` as a starting point; it reads the same couple file),
+  add an entry to `templates.js` with a thumbnail in `assets/`, and set `"template": "<id>"` in couples' files.
+  The Letter engine forwards any couple whose file says `typewriter` to `t/`; add the same one-line forward for new ids.
+
+## 5. Design Studio: adding and editing styles
+
+1. Open `yourdomain.com/studio.html` and enter the passcode from `site.js` (`studioPass`). Change it from `change-me`.
+   The passcode only keeps casual visitors out; the page itself is a public file, so keep its address private.
+2. Pick a style to edit, or tap **New** / **Duplicate**. Change paper and ink colours, foil, fonts (145, with bold/italic),
+   capitals, letter spacing, weight, ornament design and its colours, the space above the text, envelope and wax-seal colour.
+   The phone shows every change live, in Dark, Warm or Light.
+3. New styles start **hidden** from customers; tick **Show to customers** when ready. Use ▲▼ to reorder.
+4. Your work is kept as a draft on that device. Tap **Publish…** → **Download themes-data.js**, then replace
+   `i/themes-data.js` in GitHub and commit. Customers see the new styles about a minute later.
+5. Don't change the **ID** of a style that couples already use. Their invitations look it up by ID. If a style is
+   deleted, those invitations fall back to the first style.
+
+New styles show a live mini card on the homepage. For a photo-style thumbnail, add an image to `assets/` and type its path in
+the style's **Shop thumbnail** field.
+
+## 6. Good to know
+
+* **Fonts:** the site uses Aptos when the visitor already has it (Windows/Office) and the open font Figtree otherwise, with
+  Apple's system font on Apple devices. Aptos itself is licensed by Microsoft and can't be bundled.
+* **Customer fonts:** customers can override the names font and the text font (145 open-source Google Fonts, bold/italic).
+  Their choice is saved inside their invitation file, and fonts download only when used.
+
+* **Address check:** the designer marks an address "taken" if `invites/<address>.json` already exists.
+  Two people could still pick the same free address before either is published; confirm when you publish.
+* **Previews are free and unlimited:** they run in the customer's browser. Only published couples use
+  space in your repository (about 1 KB each, plus any song).
+* **Cost to you:** the domain (yearly) + optional Vercel/GitHub paid plans if you grow very large. The free
+  tiers comfortably handle many invitations; check Vercel's current fair-use limits as you grow.
+* **Music:** customers choose their MP3 and start point in the designer; it can't upload by itself (a static site has
+  nowhere to store files), so they send the same file on WhatsApp. Only publish songs the couple has the right to share.
+* **3D venue walkthrough:** still supported by the engine (`venue.shots` in a couple's file, depth maps from
+  `make-depth.py` in the earlier seller kit). Not offered in the ₹99 designer by default.
+* **Automating later:** payment-then-publish can be fully automated (Razorpay webhook → a small serverless
+  function that writes the file through the GitHub API). That needs a backend and API keys; ask when ready.
+
+## The Inshallah calligraphy
+
+The logo and the ending of both templates use the calligraphy in `assets/inshaallah.svg` (copies in `i/` and `t/img/`),
+traced from the artwork you supplied. Make sure you hold a licence that allows it in a product you sell. To swap it,
+replace those three SVG files. The ending uses the calligraphy only when the final words are إن شاء الله; any other
+ending is typed in Arabic text as before.
+
+## How customers order (about four minutes)
+
+The homepage shows the two templates. "Use The Letter" opens `letter.html`, "Use Typewriter" opens `typewriter.html`.
+Each designer has four steps: **Names → Date & venue → Look & music → Pay & share**. The phone preview updates live.
+`letter.html` and `typewriter.html` are made from `create.html`: if you edit `create.html`, run
+`python3 tools/build-pages.py` to update both.
+
+## Payments
+
+**Simple (works today): UPI.** Put your UPI ID in `site.js` (`upiId`, `upiName`) and your WhatsApp number.
+The customer taps "Pay ₹99": on a phone it opens their UPI app with the amount filled in; on a computer it shows a QR.
+They type the 12-digit UPI reference and press "I've paid". Their order, the reference and their WhatsApp number and
+email reach your WhatsApp. In `admin.html`, paste the message: check the reference in your UPI app, publish the file as
+usual, then press "Send on WhatsApp" (or "Send by email") to send them their link.
+
+**Automatic (optional): Razorpay.** The customer pays by card, UPI or netbanking in Razorpay's window, and the site
+publishes the invitation and emails the link by itself, with no work from you. Setup, once:
+
+1. Razorpay account (KYC done). Dashboard → Account & Settings → API Keys → generate Live keys.
+2. GitHub: create a fine-grained token with "Contents: Read and write" on this repository only.
+3. Vercel → your project → Storage → create a **Blob** store and connect it (for customers' songs).
+4. Optional email: a free Resend account (resend.com), verify your domain, create an API key.
+5. Vercel → Settings → Environment Variables: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GITHUB_TOKEN`,
+   `GITHUB_REPO` (e.g. yourname/inshaallah-invites), `GITHUB_BRANCH` (main), `SITE_DOMAIN` (yourdomain.com),
+   `PRICE` (99), `DAYS` (30), and for email `RESEND_API_KEY`, `MAIL_FROM` ("Inshallah Invites <hello@yourdomain.com>"),
+   `OWNER_EMAIL` (where you get a copy of each order). Redeploy.
+6. In `site.js` set `autoPay: true` and `razorpayKey: "rzp_live_..."` (the Key ID, never the secret).
+
+Each paid order adds `invites/<address>.json` to GitHub, and Vercel redeploys (about a minute). Vercel's free plan allows
+100 deploys a day. The code is in `api/` (order.js, confirm.js, song.js). Test with Razorpay Test keys first.
+
+## Look
+`film.css` is the house style for every page (black screening room, gold hairlines, square corners, typewriter labels). It loads after each page's own styles; change colours and fonts there.

@@ -1,0 +1,14 @@
+/* TEMPLATES. Each template is its own engine folder. To add one later: build its engine (like t/index.html),
+   add an entry here, and give it a thumbnail in assets/. Couples' files say which template they use ("template"). */
+window.INVITE_TEMPLATES = [
+ {id:"letter", name:"The Letter", sub:"Envelope, wax seal and printed cards on a desk", engine:"i/index.html", thumb:"assets/tpl-letter.webp", enabled:true},
+ {id:"typewriter", name:"Typewriter", sub:"Typed live on a retro typewriter, with a calendar, clock and venue on the wall", engine:"t/index.html", thumb:"assets/tpl-typewriter.webp", enabled:true,
+  options:{
+   look:[["vintage","Vintage parchment","#d8bf8e"],["classic","Classic desk","#7a5230"]],
+   body:[["mint","Mint","#86ae9e"],["black","Black","#2b2a29"],["cream","Cream","#e6dcc6"],["red","Red","#a8342c"],["navy","Navy","#2f4566"]],
+   paper:[["cream","Cream","#f4ecd8"],["white","White","#fbf9f4"],["aged","Aged","#e9d9b4"],["parchment","Parchment","#dcc08c"],["kraft","Kraft","#c9a67a"],["blush","Blush","#f3dcd6"]],
+   edge:[["straight","Straight","#ffffff"],["torn","Torn & burnt","#8a5a2a"]],
+   ink:[["black","Black","#1f1b17"],["charcoal","Charcoal","#3b3936"],["blue","Blue","#1f3a6b"],["sepia","Sepia","#5a3a1f"]],
+   names:[["red","Red ribbon","#b3261e"],["same","Same as ink","#1f1b17"]],
+   bg:[["warm","Honey oak","#b07a42"],["dark","Walnut","#4a2c1a"],["light","Whitewash","#e3dacb"],["linen","Grey linen","#c4bcb0"],["stone","Stone","#cec5b7"]]}}
+];

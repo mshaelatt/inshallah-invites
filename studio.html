@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<script src="site.js"></script><script src="fonts.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="ui.js"></script>
+<style>
+main{max-width:1440px;margin:0 auto;padding:24px max(18px,3vw) 90px;display:grid;grid-template-columns:240px minmax(0,1fr) 360px;gap:26px;align-items:start}
+.col{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.list{display:grid;gap:8px;max-height:calc(100vh - 230px);overflow:auto;margin:12px -6px 12px;padding:2px 6px}
+.it{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:8px;border-radius:16px;cursor:pointer;color:var(--ink);font:500 14px/1.25 var(--ui)}
+.it .mini{width:44px;border-radius:7px}.it .mini .mn{font-size:6px}
+.it[aria-current=true]{background:var(--bg2)}
+.it small{display:block;color:var(--soft);font-size:12px;font-weight:400}
+.off{opacity:.45}
+.mv{display:flex;flex-direction:column;gap:2px}.mv button{border:0;background:none;cursor:pointer;color:var(--soft);font-size:12px;line-height:1;padding:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+h2{font-size:22px;letter-spacing:-.02em}
+fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:600;font-size:16px;margin-bottom:12px}
+.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rng{display:flex;gap:10px;align-items:center}.rng output{font-size:13px;color:var(--muted);min-width:44px;text-align:right}
+.pv{position:sticky;top:76px}
+.scenes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.scenes button{border:0;background:#e8e5de;border-radius:999px;padding:7px 12px;min-height:34px;font:500 12px/1 var(--ui);cursor:pointer}
+.phone{width:min(300px,76vw)}
+textarea{min-height:120px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+#gate{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:20px}
+#gate[hidden]{display:none}
+@media(max-width:1180px){main{grid-template-columns:220px minmax(0,1fr)}.pv{grid-column:1/-1;position:static}}
+@media(max-width:760px){main{grid-template-columns:1fr}.list{max-height:none}.cols4{grid-template-columns:repeat(2,1fr)}}
+</style>
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<div id="gate" hidden><form class="card" id="gateForm" style="max-width:380px;width:100%"><h2 style="margin-bottom:6px">Design Studio</h2><p class="muted" style="margin-bottom:16px;font-size:15px">For the owners only.</p><label for="pass">Passcode</label><input id="pass" type="password" autocomplete="current-password"><p class="note" id="gateMsg" role="status"></p><button class="btn primary" style="width:100%;margin-top:12px">Open</button></form></div>
+
+<nav class="nav"><div class="wrap" style="max-width:1440px"><a class="brand" href="index.html"><span class="ar" lang="ar">إن شاء الله</span><span class="en">Design Studio</span></a><span class="muted" style="margin-left:auto;font-size:14px" id="saved"></span><a class="btn light small" href="admin.html">Orders</a></div></nav>
+
+<main>
+ <aside class="col" aria-label="Styles">
+  <h2>Styles</h2>
+  <div class="list" id="list"></div>
+  <div class="row"><button class="btn primary small" type="button" id="new">New</button><button class="btn light small" type="button" id="dup">Duplicate</button><button class="btn light small" type="button" id="del">Delete</button></div>
+ </aside>
+
+ <section class="col" aria-label="Edit style" id="ed">
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:18px"><h2 id="edTitle">Style</h2><div class="row"><button class="btn primary small" type="button" id="export">Publish…</button><button class="btn light small" type="button" id="reset">Discard changes</button></div></div>
+  <fieldset><legend>Basics</legend>
+   <div class="g3"><div class="f"><label for="x-name">Name</label><input id="x-name" data-p="name"></div><div class="f"><label for="x-sub">Short description</label><input id="x-sub" data-p="sub"></div><div class="f"><label for="x-id">ID (letters, numbers, -)</label><input id="x-id" data-p="id"></div></div>
+   <div class="row" style="gap:22px"><label class="check"><input type="checkbox" data-p="enabled"> Show to customers</label><label class="check"><input type="checkbox" data-p="dark"> Dark card</label><label class="check"><input type="checkbox" data-p="flowers"> Watercolour flowers</label></div>
+  </fieldset>
+  <fieldset><legend>Paper & ink</legend>
+   <div class="cols4"><div class="f"><label>Paper top</label><input type="color" data-p="paper.0"></div><div class="f"><label>Paper bottom</label><input type="color" data-p="paper.1"></div><div class="f"><label>Names colour</label><input type="color" data-p="accent"></div><div class="f"><label>Text colour</label><input type="color" data-p="ink"></div>
+    <div class="f"><label>Soft text</label><input type="color" data-p="muted"></div><div class="f"><label>Lines colour</label><input type="color" id="ruleC"></div><div class="f"><label for="ruleA">Lines strength</label><input type="range" id="ruleA" min="0.1" max="1" step="0.05"></div><div class="f"><label for="x-foil">Foil</label><select id="x-foil" data-p="foil"></select></div></div>
+   <div class="f"><label for="x-pcss">Advanced paper (CSS gradient, optional; overrides the two colours)</label><input id="x-pcss" data-p="paperCss" placeholder="radial-gradient(...)"></div>
+  </fieldset>
+  <fieldset><legend>Type</legend>
+   <div class="f"><label>Names font</label><div id="fpN"></div></div>
+   <div class="g3"><label class="check"><input type="checkbox" data-p="namesUpper"> Capitals</label>
+    <div class="f"><label for="x-ls">Letter spacing</label><div class="rng"><input type="range" id="x-ls" data-p="namesSpacing" min="0" max="0.35" step="0.01"><output></output></div></div>
+    <div class="f"><label for="x-w">Weight</label><select id="x-w" data-p="namesWeight"><option>300</option><option>400</option><option>500</option><option>600</option><option>700</option><option>800</option></select></div></div>
+   <div class="f"><label>Text font</label><div id="fpT"></div></div>
+  </fieldset>
+  <fieldset><legend>Ornament</legend>
+   <div class="g2"><div class="f"><label for="x-orn">Design</label><select id="x-orn" data-p="orn.type"></select></div><div class="f"><label for="x-pad">Space above text</label><div class="rng"><input type="range" id="x-pad" data-p="topPad" min="0" max="60" step="2"><output></output></div></div></div>
+   <div class="cols4" id="ornCols"></div>
+  </fieldset>
+  <fieldset><legend>Envelope & seal</legend>
+   <div class="g3"><div class="f"><label for="x-env">Envelope colour</label><select id="x-env" data-p="env"></select></div><div class="f"><label for="x-seal">Wax seal colour</label><select id="x-seal" data-p="seal"></select></div><div class="f"><label for="x-thumb">Shop thumbnail image (optional)</label><input id="x-thumb" data-p="thumb" placeholder="assets/style-….webp"></div></div>
+  </fieldset>
+
+  <div class="card" id="pub" hidden style="background:var(--bg);box-shadow:none;margin-top:6px">
+   <h2 style="margin-bottom:8px">Publish your styles</h2>
+   <ol style="padding-left:20px;color:var(--muted);margin:0 0 14px;font-size:15px"><li>Download <b>themes-data.js</b> (or copy it).</li><li>In GitHub, open <b>i/themes-data.js</b> → pencil icon → replace everything → Commit. Or upload the downloaded file into the <b>i</b> folder.</li><li>Vercel redeploys in about a minute. Customers see your styles; published invitations keep working.</li></ol>
+   <div class="row"><button class="btn primary small" type="button" id="dl">Download themes-data.js</button><button class="btn light small" type="button" id="cp">Copy</button></div>
+   <p class="note" id="pubMsg" role="status"></p>
+   <details style="margin-top:10px;padding:10px 0"><summary style="font-size:15px">Load styles from a file</summary><textarea id="imp" placeholder="Paste the contents of a themes-data.js file"></textarea><button class="btn light small" type="button" id="impBtn" style="margin-top:8px">Load</button></details>
+  </div>
+ </section>
+
+ <aside class="pv" aria-label="Preview">
+  <div class="phone"><div class="screen"><iframe id="frame" src="i/index.html?builder=1#builder" title="Style preview"></iframe></div></div>
+  <div style="display:flex;justify-content:center;margin-top:14px"><div class="seg" id="mood"><button type="button" data-l="dark" aria-pressed="true">Dark</button><button type="button" data-l="warm">Warm</button><button type="button" data-l="light">Light</button></div></div>
+  <div class="scenes" id="scenes"></div>
+ </aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),SITE=window.SITE||{},P=window.INVITE_STYLE_PRESETS,ORN=window.INVITE_ORNAMENTS,esc=uiEsc;
+/* gate: keeps casual visitors out. It is not real security (the page is a public file); keep the address private. */
+const PASS=String(SITE.studioPass||'');let unlocked=!PASS;try{unlocked=unlocked||sessionStorage.getItem('studio-ok')==='1'}catch(_){}
+if(!unlocked){$('#gate').hidden=false;$('#pass').focus()}
+$('#gateForm').addEventListener('submit',e=>{e.preventDefault();if($('#pass').value===PASS){$('#gate').hidden=true;try{sessionStorage.setItem('studio-ok','1')}catch(_){}}else $('#gateMsg').textContent='Wrong passcode.'});
+
+const PUBLISHED=JSON.parse(JSON.stringify(window.INVITE_THEMES_DATA||[]));const KEY='studio-styles-draft';
+let data=PUBLISHED;try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(d)&&d.length)data=d}catch(_){}
+let cur=0,lighting='dark';
+const saveDraft=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$('#saved').textContent='Draft saved on this device'}catch(_){}};
+const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const set=(o,p,v)=>{const ks=p.split('.');let t=o;ks.slice(0,-1).forEach(k=>t=t[k]=t[k]??(/^\d+$/.test(k)?[]:{}));t[ks.at(-1)]=v};
+const hexA=c=>{const m=String(c||'').match(/rgba?\(([^)]+)\)/);if(!m)return[c&&c[0]==='#'?c:'#000000',1];const [r,g,b,a=1]=m[1].split(',').map(x=>parseFloat(x));return['#'+[r,g,b].map(x=>Math.round(x).toString(16).padStart(2,'0')).join(''),a]};
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+
+$('#x-foil').innerHTML=Object.keys(P.FOILS).map(k=>`<option>${k}</option>`).join('');
+$('#x-env').innerHTML=Object.keys(P.ENV).map(k=>`<option>${k}</option>`).join('');
+$('#x-seal').innerHTML=Object.keys(P.SEAL).map(k=>`<option>${k}</option>`).join('');
+$('#x-orn').innerHTML=Object.entries(ORN).map(([k,o])=>`<option value="${k}">${esc(o.name)}</option>`).join('');
+
+function list(){$('#list').innerHTML=data.map((d,i)=>`<div class="it ${d.enabled===false?'off':''}" role="button" tabindex="0" data-i="${i}" aria-current="${i===cur}">${miniCard(buildInviteTheme(d),'A & M')}<span>${esc(d.name)}<small>${esc(d.id)}${d.enabled===false?' · hidden':''}</small></span><span class="mv"><button type="button" data-up="${i}" aria-label="Move up">▲</button><button type="button" data-dn="${i}" aria-label="Move down">▼</button></span></div>`).join('')}
+$('#list').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),d=e.target.closest('[data-dn]');
+ if(u||d){const i=+(u||d).dataset[u?'up':'dn'],j=i+(u?-1:1);if(j<0||j>=data.length)return;[data[i],data[j]]=[data[j],data[i]];cur=j;changed(false);return}
+ const it=e.target.closest('[data-i]');if(it){cur=+it.dataset.i;load()}});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'){const it=e.target.closest('[data-i]');if(it){cur=+it.dataset.i;load()}}});
+
+let fpN,fpT;
+function load(){const d=data[cur];if(!d)return;$('#edTitle').textContent=d.name||'Style';
+ document.querySelectorAll('[data-p]').forEach(el=>{const v=get(d,el.dataset.p);if(el.type==='checkbox')el.checked=!!v;else el.value=v??'';const o=el.parentElement.querySelector('output');if(o)o.textContent=el.value});
+ const [h,a]=hexA(d.rule);$('#ruleC').value=h;$('#ruleA').value=a;
+ fpN=makeFontPicker($('#fpN'),{value:{family:d.namesFont,bold:+d.namesWeight>=700,italic:!!d.namesItalic},defaultLabel:'Cormorant Garamond',onChange:v=>{d.namesFont=v.family||'Cormorant Garamond';d.namesItalic=v.italic;if(v.bold&&+d.namesWeight<700)d.namesWeight=700;if(!v.bold&&+d.namesWeight>=700)d.namesWeight=500;$('#x-w').value=d.namesWeight;changed()}});
+ fpT=makeFontPicker($('#fpT'),{value:{family:d.textFont},defaultLabel:'Cormorant Garamond',onChange:v=>{d.textFont=v.family||'Cormorant Garamond';changed()}});
+ ornCols();list();preview()}
+function ornCols(){const d=data[cur],o=ORN[(d.orn||{}).type]||ORN.none;d.orn=d.orn||{type:'none',colors:[]};d.orn.colors=d.orn.colors||[];
+ $('#ornCols').innerHTML=Array.from({length:o.n},(_,i)=>`<div class="f"><label>Ornament colour ${i+1}</label><input type="color" data-oc="${i}" value="${esc(d.orn.colors[i]||'#b48e47')}"></div>`).join('')}
+$('#ornCols').addEventListener('input',e=>{const c=e.target.closest('[data-oc]');if(!c)return;data[cur].orn.colors[+c.dataset.oc]=c.value;changed()});
+document.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()=>{const d=data[cur];let v=el.type==='checkbox'?el.checked:el.value;
+ if(el.type==='range'||el.dataset.p==='namesWeight')v=+v;if(el.dataset.p==='id')v=String(v).toLowerCase().replace(/[^a-z0-9-]/g,'');
+ if(el.dataset.p==='paper.0'||el.dataset.p==='paper.1'){d.paper=d.paper||['#ffffff','#f5f0e6']}
+ set(d,el.dataset.p,v);const o=el.parentElement.querySelector('output');if(o)o.textContent=el.value;if(el.dataset.p==='orn.type')ornCols();if(el.dataset.p==='name')$('#edTitle').textContent=v;changed()}));
+['#ruleC','#ruleA'].forEach(s=>$(s).addEventListener('input',()=>{data[cur].rule=rgba($('#ruleC').value,$('#ruleA').value);changed()}));
+
+let lt=0;function changed(prev=true){saveDraft();clearTimeout(lt);lt=setTimeout(list,250);if(prev)preview();else list()}
+
+/* preview */
+const frame=$('#frame');let ready=false;const post=m=>{try{frame.contentWindow.postMessage(m,(location.origin==='null'?'*':location.origin))}catch(_){}};
+const DEMO={groom:{name:'Ayaan Rahman',short:'Ayaan',parents:'son of Rafeeq Rahman & Sabeena',home:'Rose Villa, Kozhikode'},bride:{name:'Mehreen Aziz',short:'Mehreen',parents:'daughter of Abdul Aziz & Shahana',home:'Noor Manzil, Malappuram'},monogram:'A&M',event:{label:'Reception',date:'2027-01-17',start:'16:00',end:'21:00',tz:'+05:30'},venue:{name:'Pearl Garden Convention Centre',place:'Calicut',landmark:'Near the Beach Road'}};
+function preview(){if(!ready||!data[cur])return;const d=data[cur];post({type:'theme',theme:d});post({type:'cfg',cfg:Object.assign(JSON.parse(JSON.stringify(DEMO)),{style:d.id,lighting})})}
+addEventListener('message',e=>{if((e.origin===location.origin||e.source===frame.contentWindow)&&e.data&&e.data.type==='ready'){ready=true;preview();post({type:'goto',i:1})}});
+$('#mood').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lighting=b.dataset.l;document.querySelectorAll('#mood button').forEach(x=>x.setAttribute('aria-pressed',x===b));preview()});
+const SC=['Envelope','Groom','Bride','Date','Time','Venue','Blessing','Closing','Ending'];
+$('#scenes').innerHTML=SC.map((n,i)=>`<button type="button" data-i="${i}">${n}</button>`).join('');
+$('#scenes').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)post({type:'goto',i:+b.dataset.i})});
+
+/* list actions */
+const uid=b=>{let i=2,id=b;while(data.some(d=>d.id===id))id=`${b}-${i++}`;return id};
+$('#new').onclick=()=>{data.push({id:uid('new-style'),name:'New style',sub:'',enabled:false,flowers:false,dark:false,paper:['#fffdf8','#f5efe3'],ink:'#2f2925',muted:'#5d524a',accent:'#8a5f2a',rule:'rgba(60,50,40,.35)',foil:'gold',namesFont:'Cormorant Garamond',namesUpper:true,namesSpacing:.1,namesWeight:600,textFont:'Cormorant Garamond',orn:{type:'double',colors:['#b48e47','#b48e47','#b48e47','#b48e47']},env:'kraft',seal:'ivory',topPad:0});cur=data.length-1;changed(false);load()};
+$('#dup').onclick=()=>{const c=JSON.parse(JSON.stringify(data[cur]));c.id=uid(c.id+'-copy');c.name+=' copy';c.enabled=false;delete c.thumb;data.splice(cur+1,0,c);cur++;changed(false);load()};
+$('#del').onclick=()=>{if(data.length<2)return;const d=data[cur];
+ if(!$('#del').dataset.armed){$('#del').dataset.armed='1';$('#del').textContent='Tap again to delete';setTimeout(()=>{delete $('#del').dataset.armed;$('#del').textContent='Delete'},2500);return}
+ delete $('#del').dataset.armed;$('#del').textContent='Delete';data.splice(cur,1);cur=Math.max(0,cur-1);changed(false);load();$('#saved').textContent=`Deleted "${d.name}" (invitations already using it fall back to the first style)`};
+$('#reset').onclick=()=>{if(!$('#reset').dataset.armed){$('#reset').dataset.armed='1';$('#reset').textContent='Tap again to discard';setTimeout(()=>{delete $('#reset').dataset.armed;$('#reset').textContent='Discard changes'},2500);return}
+ data=JSON.parse(JSON.stringify(PUBLISHED));try{localStorage.removeItem(KEY)}catch(_){}cur=0;load();$('#saved').textContent='Back to the published styles';delete $('#reset').dataset.armed;$('#reset').textContent='Discard changes'};
+
+/* publish */
+const fileText=()=>{const ids=new Set();for(const d of data){if(!d.id||ids.has(d.id))throw new Error(`Each style needs a unique ID ("${d.id||'empty'}")`);ids.add(d.id)}
+ return '/* CARD STYLES DATA. Made and edited in studio.html; export from there and replace this file. */\nwindow.INVITE_THEMES_DATA = '+JSON.stringify(data,null,1)+';\n'};
+$('#export').onclick=()=>{$('#pub').hidden=false;$('#pub').scrollIntoView({behavior:'smooth',block:'center'})};
+$('#dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fileText()],{type:'text/javascript'}));a.download='themes-data.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#pubMsg').textContent='Downloaded themes-data.js.'}catch(err){$('#pubMsg').textContent=err.message}};
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(fileText());$('#pubMsg').textContent='Copied.'}catch(err){$('#pubMsg').textContent=err.message||'Copy blocked.'}};
+$('#impBtn').onclick=()=>{try{const t=$('#imp').value,j=t.slice(t.indexOf('['),t.lastIndexOf(']')+1);const arr=JSON.parse(j);if(!Array.isArray(arr)||!arr.length)throw 0;data=arr;cur=0;saveDraft();load();$('#pubMsg').textContent=`Loaded ${arr.length} styles.`}catch(_){$('#pubMsg').textContent='That doesn\'t look like a themes-data.js file.'}};
+
+load();
+}
+</script>
+</body>
+</html>

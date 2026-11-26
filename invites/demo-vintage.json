@@ -1,0 +1,49 @@
+{
+  "style": "malabar",
+  "lighting": "warm",
+  "monogram": "A&M",
+  "groom": {
+    "name": "Ayaan Rahman",
+    "short": "Ayaan",
+    "parents": "son of Rafeeq Rahman\n& Sabeena",
+    "home": "Rose Villa, Kozhikode"
+  },
+  "bride": {
+    "name": "Mehreen Aziz",
+    "short": "Mehreen",
+    "parents": "daughter of Abdul Aziz & Shahana",
+    "home": "Noor Manzil, Malappuram"
+  },
+  "event": {
+    "label": "Reception",
+    "date": "2027-01-17",
+    "start": "16:00",
+    "end": "21:00",
+    "tz": "+05:30"
+  },
+  "venue": {
+    "name": "Pearl Garden Convention Centre",
+    "place": "Calicut",
+    "landmark": "Near the Beach Road",
+    "mapLink": ""
+  },
+  "intro": {
+    "line1": "With the blessings of Almighty Allah",
+    "line2": "We invite you to the wedding reception of"
+  },
+  "closing": {
+    "english": "Your presence honours us, and with you our joy is complete."
+  },
+  "ending": "إن شاء الله",
+  "music": {},
+  "template": "typewriter",
+  "tw": {
+    "look": "vintage",
+    "body": "mint",
+    "paper": "parchment",
+    "edge": "torn",
+    "ink": "charcoal",
+    "names": "same",
+    "bg": "linen"
+  }
+}

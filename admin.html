@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Publish an order</title>
+<script src="site.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<style>
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:clamp(32px,4vw,44px);margin:0 0 8px}
+p.sub{color:var(--muted);margin:0 0 24px}
+.box{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:24px;margin-bottom:18px}
+textarea{min-height:140px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{width:34%;color:var(--muted)}
+.err{color:#b3261e;margin-top:10px;min-height:1.4em;font-size:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg2);border-radius:14px;padding:14px;font-size:13px;max-height:300px;overflow:auto}
+ol{padding-left:20px;color:var(--muted)}ol li{margin-bottom:6px}
+code{background:var(--bg2);padding:2px 7px;border-radius:7px;overflow-wrap:anywhere;color:var(--ink)}
+</style>
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap"><a class="brand" href="index.html"><span class="ar" lang="ar">إن شاء الله</span><span class="en">Orders</span></a><a class="btn light small" style="margin-left:auto" href="studio.html">Design Studio</a></div></nav>
+<main>
+ <h1>Publish an order</h1>
+ <p class="sub">Paste the customer's WhatsApp order (or just its preview link). This page makes the file that switches on their address.</p>
+
+ <div class="box">
+  <label for="src">WhatsApp order message, or an existing invitation file to renew</label>
+  <textarea id="src" placeholder="Paste the whole message here"></textarea>
+  <div class="row"><button class="btn primary" type="button" id="read">Read order</button></div>
+  <div class="err" id="err" role="status"></div>
+ </div>
+
+ <div class="box" id="out" hidden>
+  <table id="sum"></table>
+  <div style="margin-top:14px"><label for="slug">Address (file name)</label><input id="slug"></div>
+  <div style="margin-top:12px"><label for="song">Song file name, if they sent one (e.g. song.mp3)</label><input id="song" placeholder="leave empty for no music"></div>
+  <div class="g2" style="margin-top:12px"><div><label for="from">Live from</label><input id="from" type="date"></div><div><label for="until">Live until (30 days)</label><input id="until" type="date"></div></div>
+  <div class="row">
+   <button class="btn primary" type="button" id="dl">Download file</button>
+   <button class="btn light" type="button" id="copy">Copy file contents</button>
+   <a class="btn light" id="pv" target="_blank" rel="noopener" href="#">Open preview</a>
+  </div>
+  <p class="err" id="note" role="status"></p>
+  <div id="tell" hidden style="margin-top:14px"><label>When it is live, send the link to the customer</label><div class="row"><a class="btn primary" id="tellWa" target="_blank" rel="noopener" href="#">Send on WhatsApp</a><a class="btn light" id="tellMail" href="#" hidden>Send by email</a></div><p id="paidLine" style="margin-top:8px"></p></div>
+  <details style="margin-top:10px"><summary>Show file contents</summary><pre id="json"></pre></details>
+ </div>
+
+ <div class="box">
+  <strong>After payment is confirmed</strong>
+  <ol>
+   <li>Download the file. It's named <code id="fname">address.json</code>.</li>
+   <li>Put it in the <code>invites</code> folder of your site (in GitHub: open the <code>invites</code> folder → Add file → Upload files).</li>
+   <li>If they sent a song: rename the file to the name above (e.g. <code>song.mp3</code>) and upload it into <code>invites/<span class="sl">address</span>/</code>. The start time they chose is already in the file.</li>
+   <li>Commit. Vercel redeploys in about a minute, and <code><span class="sl">address</span>.<span id="dom"></span></code> is live.</li>
+   <li>Send the couple their link. It stays live until the end date; to renew, paste their current file here, download, and replace it.</li>
+  </ol>
+ </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),SITE=window.SITE||{};
+$('#dom').textContent=SITE.domain||'example.com';
+const unb64=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data=null;
+function build(){if(!data)return'';const o=JSON.parse(JSON.stringify(data)),slug=$('#slug').value.trim(),song=$('#song').value.trim();
+ o.music=o.music||{};if(song){o.music.file=`/invites/${slug}/${song}`}else if(!String(o.music.file||'').startsWith('/invites/'))delete o.music.file;delete o.music.fileName;o.activeFrom=$('#from').value;o.activeUntil=$('#until').value;return JSON.stringify(o,null,2)}
+function refresh(){const slug=$('#slug').value.trim();tell();$('#fname').textContent=`${slug||'address'}.json`;document.querySelectorAll('.sl').forEach(e=>e.textContent=slug||'address');$('#json').textContent=build()}
+$('#read').addEventListener('click',()=>{const t=$('#src').value,err=$('#err');err.textContent='';
+ let slug='',code='',renew=false;const tt=t.trim();
+ if(tt.startsWith('{')){try{data=JSON.parse(tt);renew=true}catch(_){err.textContent='That file is not valid JSON.';return}}
+ else{const m=t.match(/ORDER:([a-z0-9-]+):([A-Za-z0-9_-]+)/);if(m){slug=m[1];code=m[2]}else{const p=t.match(/[?&]p=([A-Za-z0-9_-]+)/);if(p)code=p[1]}
+  if(!code){err.textContent='No order code or preview link found in that text.';return}
+  try{data=unb64(code)}catch(_){err.textContent='The order code looks damaged. Ask the customer to send it again.';return}}
+ const DAYS=(window.SITE||{}).days||30,today=new Date(),base=renew&&data.activeUntil&&new Date(data.activeUntil)>today?new Date(data.activeUntil):today,iso=d=>d.toISOString().slice(0,10);
+ $('#from').value=renew&&data.activeFrom?data.activeFrom:iso(today);$('#until').value=iso(new Date(base.getTime()+DAYS*864e5));if(renew)err.textContent='Renewal: the end date moves 30 days later. Keep the same file name.';
+ const g=data.groom||{},b=data.bride||{},e=data.event||{},v=data.venue||{},TH=window.INVITE_THEMES||{};
+ $('#sum').innerHTML=[['Couple',`${g.name||''} & ${b.name||''}`],['Template',data.template==='typewriter'?`Typewriter · ${(data.tw||{}).look==='vintage'?'Vintage parchment':'Classic desk'} (${['body','paper','edge','ink','bg'].map(k=>(data.tw||{})[k]).filter(Boolean).join(', ')||'mint'})`:'The Letter'],['Style / lighting',`${data.template==='typewriter'?'—':(data.style||'normal')} / ${data.lighting||'dark'}`],['Song',data.music&&data.music.fileName?`${data.music.fileName} from ${Math.floor((data.music.startAt||0)/60)}:${String(Math.floor((data.music.startAt||0)%60)).padStart(2,'0')}`:(data.music&&data.music.file?data.music.file:'—')],['Event',`${e.label||''} · ${e.date||''} · ${e.start||''}${e.end?'–'+e.end:''}`],['Venue',[v.name,v.place,v.landmark].filter(Boolean).join(', ')],['Map link',v.mapLink||'—']].map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+ $('#slug').value=slug||$('#slug').value;$('#pv').href=(data.template==='typewriter'?'t/':'i/')+'index.html?p='+(code||btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));if(data.music&&data.music.fileName&&!$('#song').value)$('#song').value='song'+(String(data.music.fileName).match(/\.[a-z0-9]+$/i)||['.mp3'])[0].toLowerCase();$('#out').hidden=false;refresh()});
+/* customer contact from the order message, and a ready-made "your link is live" message */
+let CONTACT={wa:'',em:'',paid:''};
+function tell(){const slug=$('#slug').value.trim(),S=window.SITE||{},link=`https://${slug}.${S.domain||'example.com'}`;$('#tell').hidden=!CONTACT.wa&&!CONTACT.em;
+ const msg=`Assalamu alaikum! Your invitation is live: ${link}\nIt stays live until ${$('#until').value}. Share it with everyone you love.`;
+ $('#tellWa').hidden=!CONTACT.wa;$('#tellWa').href=`https://wa.me/${CONTACT.wa}?text=${encodeURIComponent(msg)}`;$('#tellMail').hidden=!CONTACT.em;$('#tellMail').href=`mailto:${CONTACT.em}?subject=${encodeURIComponent('Your invitation is live')}&body=${encodeURIComponent(msg)}`;
+ $('#paidLine').textContent=CONTACT.paid?`Customer says: ${CONTACT.paid}. Check this reference in your UPI app before publishing.`:''}
+$('#read').addEventListener('click',()=>{const t=$('#src').value,m=t.match(/Contact: WhatsApp \+?(\d{10,15})(?: · email (\S+))?/),p=t.match(/PAID [^\n]*/);CONTACT={wa:m?m[1]:'',em:m&&m[2]?m[2]:'',paid:p?p[0]:''};tell()});
+['input','change'].forEach(ev=>['#slug','#song','#from','#until'].forEach(q=>$(q).addEventListener(ev,refresh)));
+$('#dl').addEventListener('click',()=>{const slug=$('#slug').value.trim();if(!/^[a-z0-9-]{3,40}$/.test(slug)){$('#note').textContent='Address must be 3-40 lowercase letters, numbers or hyphens.';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build()],{type:'application/json'}));a.download=`${slug}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#note').textContent='Downloaded. If nothing happened, use Copy file contents instead.'});
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(build());$('#note').textContent='Copied. Paste it into a new file named '+$('#fname').textContent}catch(_){$('#note').textContent='Copy was blocked; open "Show file contents" and copy by hand.'}});
+}
+</script>
+</body>
+</html>
