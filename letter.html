@@ -75,7 +75,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 <link rel="stylesheet" href="film.css">
 </head>
 <body>
-<nav class="nav"><div class="wrap"><a class="brand" href="index.html" aria-label="Home"><span class="ar" lang="ar" data-site="brandAr">إن شاء الله</span><span class="en" data-site="brand">Inshallah Invites</span></a><span class="muted" style="margin-left:auto;font-size:14px"><b style="color:var(--ink)" data-site="price">₹99</b> · <span data-site="days">30</span> days</span></div></nav>
+<nav class="nav"><div class="wrap"><a class="brand" href="index.html" aria-label="Home"><span class="ar" lang="ar" data-site="brandAr">إن شاء الله</span><span class="en" data-site="brand">Inshallah Invites</span></a><span class="muted" style="margin-left:auto;font-size:14px"><b style="color:var(--ink)" data-site="price">₹249</b> · <span data-site="days">30</span> days</span></div></nav>
 
 <main>
  <div>
@@ -142,11 +142,11 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <div class="two"><div class="f"><label for="phone">Your WhatsApp number</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210"></div>
     <div class="f"><label for="email">Email<span class="opt">Optional</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div></div>
    <p class="hint" style="margin-top:-6px">We send your link to this number<span id="andEmail"> and email, if you add one</span>.</p>
-   <div class="total"><span class="muted">Total</span><b data-site="price">₹99</b></div>
-   <button class="btn primary" type="button" id="payBtn" style="width:100%">Pay <span data-site="price">₹99</span></button>
+   <div class="total"><span class="muted">Total</span><b data-site="price">₹249</b></div>
+   <button class="btn primary" type="button" id="payBtn" style="width:100%">Pay <span data-site="price">₹249</span></button>
    <p class="status bad" id="payErr" role="alert"></p>
    <div class="paybox" id="upiBox" hidden>
-    <h3>Pay <span data-site="price">₹99</span> by UPI</h3><p class="muted" style="font-size:15px">To <b id="upiTo"></b>. Any UPI app works: GPay, PhonePe, Paytm or your bank's.</p>
+    <h3>Pay <span data-site="price">₹249</span> by UPI</h3><p class="muted" style="font-size:15px">To <b id="upiTo"></b>. Any UPI app works: GPay, PhonePe, Paytm or your bank's.</p>
     <a class="btn primary" id="upiOpen" href="#" style="width:100%;margin-top:12px">Open my UPI app</a>
     <div class="qr" id="upiQr" aria-label="UPI QR code"></div><p class="hint" style="text-align:center;margin-top:-4px" id="qrHint">On a computer, scan this with your phone.</p>
     <div class="f" style="margin-top:14px"><label for="upiRef">UPI reference number (12 digits, from your payment receipt)</label><input id="upiRef" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="e.g. 431234567890"></div>
@@ -176,7 +176,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 const $=s=>document.querySelector(s),SITE=window.SITE||{},TH=window.INVITE_THEMES||{},LI=window.INVITE_LIGHTS||{},esc=uiEsc;
 const money=n=>(SITE.currency||'₹')+n;
 document.querySelectorAll('[data-site="brand"]').forEach(e=>e.textContent=SITE.brand||'Inshallah Invites');document.querySelectorAll('[data-site="brandAr"]').forEach(e=>e.textContent=SITE.brandAr||'إن شاء الله');
-document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=money(SITE.price||99));
+document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=money(SITE.price||249));
 document.querySelectorAll('[data-site="domain"]').forEach(e=>e.textContent=SITE.domain||'example.com');
 $('#fcount').textContent=(window.FONT_LIBRARY||[]).length;
 $('#eDate').value=new Date(Date.now()+45*864e5).toISOString().slice(0,10);
@@ -257,7 +257,7 @@ const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g
 /* ---------- the order message (used for UPI orders) ---------- */
 function orderText(o,extra){const s=o.s,c=cfg(),code=b64(c),eng=(TPL.find(x=>x.id===template)||TPL[0]).engine,link=new URL(eng+'?p='+code,location.href).href,t=template==='letter'?TH[style]:{name:`Typewriter · ${tw.look==='vintage'?'Vintage parchment':'Classic desk'} (${tw.body} machine, ${tw.paper} paper, ${tw.edge} edges, ${tw.ink} ink, ${tw.bg} desk)`},l=template==='letter'?LI[lighting]:{name:'—'};
  const fn=c.fonts.names.family?`${c.fonts.names.family}${c.fonts.names.bold?' bold':''}${c.fonts.names.italic?' italic':''}`:'style default',ft=c.fonts.text.family||'style default';
- return [`Assalamu alaikum! New invitation order · ${money(SITE.price||99)} for ${SITE.days||30} days`,'',...extra,`Address: ${s}.${SITE.domain}`,`Contact: WhatsApp +${o.wa}${o.em?' · email '+o.em:''}`,`Template: ${(TPL.find(x=>x.id===template)||{}).name}`,template==='letter'?`Style: ${t.name} · Mood: ${l.name}`:`Style: ${t.name}`,`Fonts: names ${fn}, text ${ft}`,
+ return [`Assalamu alaikum! New invitation order · ${money(SITE.price||249)} for ${SITE.days||30} days`,'',...extra,`Address: ${s}.${SITE.domain}`,`Contact: WhatsApp +${o.wa}${o.em?' · email '+o.em:''}`,`Template: ${(TPL.find(x=>x.id===template)||{}).name}`,template==='letter'?`Style: ${t.name} · Mood: ${l.name}`:`Style: ${t.name}`,`Fonts: names ${fn}, text ${ft}`,
   `Couple: ${c.groom.name} & ${c.bride.name}`,`${c.event.label}: ${c.event.date}, ${c.event.start}${c.event.end?' to '+c.event.end:''}`,`Venue: ${[c.venue.name,c.venue.place].filter(Boolean).join(', ')}`,
   song?`Song: ${song.name}, starting at ${fmt(+$('#mStart').value)} (sending the file here)`:'','',`Preview: ${link}`,'',`ORDER:${s}:${code}`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
 
@@ -289,7 +289,7 @@ $('#copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.
 $('#payBtn').addEventListener('click',()=>{const o=contact();if(!o)return;AUTO?autoPay(o):upiPay(o)});
 /* UPI: works with no setup beyond your UPI ID; you check the payment and publish from admin.html */
 async function upiPay(o){const box=$('#upiBox');box.hidden=false;
- if(SITE.upiId){const u=`upi://pay?pa=${encodeURIComponent(SITE.upiId)}&pn=${encodeURIComponent(SITE.upiName||SITE.brand||'Invitations')}&am=${(+SITE.price||99).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Invitation '+o.s)}`;
+ if(SITE.upiId){const u=`upi://pay?pa=${encodeURIComponent(SITE.upiId)}&pn=${encodeURIComponent(SITE.upiName||SITE.brand||'Invitations')}&am=${(+SITE.price||249).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Invitation '+o.s)}`;
   $('#upiTo').textContent=`${SITE.upiName||SITE.brand} · ${SITE.upiId}`;$('#upiOpen').href=u;$('#upiOpen').hidden=!/Android|iPhone|iPad/i.test(navigator.userAgent);
   const q=$('#upiQr');q.innerHTML='';try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');new QRCode(q,{text:u,width:200,height:200,correctLevel:QRCode.CorrectLevel.M})}catch(_){q.textContent=SITE.upiId}}
  else if(SITE.paymentLink){$('#upiTo').textContent=SITE.brand;$('#upiOpen').hidden=false;$('#upiOpen').href=SITE.paymentLink;$('#upiOpen').textContent='Open the payment page';$('#upiOpen').target='_blank';$('#upiQr').hidden=true;$('#qrHint').hidden=true}
@@ -297,7 +297,7 @@ async function upiPay(o){const box=$('#upiBox');box.hidden=false;
  box.scrollIntoView({behavior:'smooth',block:'center'})}
 $('#paidBtn').addEventListener('click',()=>{const o=contact();if(!o)return;const ref=digits($('#upiRef').value);
  if(ref.length!==12){$('#payErr').textContent='Please enter the 12-digit UPI reference number from your payment receipt.';$('#upiRef').focus();return}
- const text=orderText(o,[`PAID ${money(SITE.price||99)} by UPI · ref ${ref}`]);
+ const text=orderText(o,[`PAID ${money(SITE.price||249)} by UPI · ref ${ref}`]);
  if(SITE.whatsapp)window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`,'_blank','noopener');
  else if(SITE.email)location.href=`mailto:${SITE.email}?subject=${encodeURIComponent('Invitation order '+o.s)}&body=${encodeURIComponent(text)}`;
  $('#songNote').hidden=!song;showDone(`We'll check your payment and send your link to +${o.wa}${o.em?' and '+o.em:''}, usually within a few hours.`,'')});
