@@ -1,0 +1,48 @@
+# Inshallah Invites
+
+Animated Muslim wedding invitations sold at https://inshallahinvites.com. A couple picks a template, adds names, date, venue and song, pays ₹249, and gets their own link for 30 days at `<name>.inshallahinvites.com`.
+
+Plain static site: HTML, CSS and vanilla JavaScript. No framework, no build step, no npm.
+
+## Hosting and deploys
+
+- GitHub `mshaelatt/inshallah-invites`, branch `main`. Vercel project `inshallah-invites` (team `invites3`) deploys every push to `main` to production automatically. To ship a change: commit and push to `main`.
+- Domains on the Vercel project: `inshallahinvites.com`, `www` (redirects to the apex) and `*.inshallahinvites.com` (one subdomain per couple).
+- The domain is registered at Hostinger; its nameservers point to Vercel (`ns1/ns2.vercel-dns.com`), so all DNS lives in Vercel.
+- Do not touch the Zoho Mail DNS records in Vercel (the 3 MX records `mx/mx2/mx3.zoho.in`, the SPF TXT, the DKIM TXT at `zmail._domainkey` and the `zoho-verification` TXT). They run hello@inshallahinvites.com.
+- `.vercelignore` keeps `CLAUDE.md`, `README.md` and `tools/` off the live site.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `site.js` | All business settings: brand, domain, price (249), days (30), WhatsApp (917012182827), email (hello@inshallahinvites.com), UPI ID (empty for now), payment link. Change settings here, not in pages. |
+| `index.html` | Homepage. A full-screen "front" stage (sample invitation typed line by line on retro paper, caption "Watch it first. Then make it yours." and one **Make yours** button), then the Templates grid (The Letter, Typewriter, and a "Your own design" card that leads to WhatsApp/email), then a "Questions? Talk to us." contact section and the footer. |
+| `create.html` | Designer source (4 steps: customise, names, date and venue, pay and share). |
+| `letter.html`, `typewriter.html` | **Generated** from `create.html`. Never edit them by hand: edit `create.html`, then run `python3 tools/build-pages.py`. |
+| `i/index.html` | The Letter invitation engine (envelope, wax seal, cards, calendar, clock, venue, calligraphy ending). |
+| `t/index.html` | Typewriter invitation engine (typing on paper, wall calendar, clock, venue frame, calligraphy ending). |
+| `invites/<slug>.json` | One file per paid couple. A visitor to `<slug>.inshallahinvites.com` gets that couple's invitation. See `invites/README.txt`. |
+| `admin.html`, `studio.html` | Owner tools for reading orders and replying to customers. |
+| `templates.js`, `fonts.js`, `ui.js`, `ui.css` | Shared template list, font list and helpers. |
+| `film.css` | The site-wide theme. Loaded after each page's own styles. |
+| `assets/` | Images. `assets/inshaallah.svg` is the owner's own إن شاء الله calligraphy: always use this file for the word, never type it in a font. `assets/share.jpg` is the WhatsApp/social link-preview image (1200x630). |
+
+The engines read flags from the URL hash: `#embed` (silent preview inside a homepage card), `#builder` (inside the designer), `#capture`.
+
+## Look and voice
+
+- Dark "screening room" theme: near-black backgrounds, gold `#e2c27c` accents, hairline gold borders, square buttons, Georgia headings, Courier/typewriter labels. The paper in the front stage is aged retro paper, not black.
+- Sample couple in demos: Zayd & Amira (son of Yusuf & Khadija, daughter of Ibrahim & Safiya), Friday 15 January 2027, 4–9 PM, Al Noor Convention Centre, Calicut. Use other random Arabic names if you need more; never use real customers' names in demos.
+- No video/MP4 download anywhere. Invitations are shared as links on WhatsApp or email.
+- Nothing on the site may mention Claude, Anthropic or AI, and leave no AI notes in comments. Keep commit messages plain and leave AI co-author/attribution lines out of them, as the owner asked.
+- The owner prefers small, exact changes to what they point at. Keep all other content as it is.
+
+## Check before pushing
+
+Serve the folder locally (`python3 -m http.server`) and open `index.html`, `letter.html`, `typewriter.html`, `i/index.html` and `t/index.html` on a desktop width and a 390px phone width. Make sure there are no console errors, then push.
+
+## Still open
+
+- UPI ID not set yet in `site.js` (`upiId`), so in-site payment is not live. Orders arrive on WhatsApp.
+- Vercel is on the free Hobby plan. Upgrade to Pro before taking paid orders, since Hobby doesn't allow commercial use.
