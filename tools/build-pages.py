@@ -4,7 +4,7 @@ Run this after you edit create.html:   python3 tools/build-pages.py"""
 import os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'create.html'), encoding='utf-8').read()
-PAGES = {'letter': ('The Letter', 'i/index.html'), 'typewriter': ('Typewriter', 't/index.html')}
+PAGES = {'letter': ('The Letter', 'i/index.html'), 'typewriter': ('Typewriter', 't/index.html'), 'boarding': ('Boarding Pass', 'b/index.html')}
 for tid, (name, engine) in PAGES.items():
     s = src.replace('<script src="site.js">', f"<script>window.LOCK_TEMPLATE='{tid}'</script><script src=\"site.js\">", 1)
     s = re.sub(r'<title>[^<]*</title>', f'<title>{name} · design your invitation</title>', s, count=1)

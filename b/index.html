@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wedding invitation</title>
+<link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#16120e">
+<meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue.">
+<script src="../site.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Great+Vibes&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sans:'Inter',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--fn:'Great Vibes',cursive;
+ --paper:#f7f2e8;--ink:#1d2433;--soft:#6b7385;--gold:#b8924c;--gA:#1f2d4a;--gB:#c48b86;--hdInk:#f7f2e8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#16120e;color:#f3ead9;overflow-x:clip}
+body{font:16px/1.5 var(--sans)}
+#track{position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#1a140f;perspective:2000px;perspective-origin:50% 40%}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.a{position:absolute}
+
+/* lounge wall and window */
+#wall{position:absolute;left:-1400px;top:-1200px;width:6000px;background:url(img/wall.jpg) 0 0/520px 520px;box-shadow:inset 0 -40px 60px rgba(0,0,0,.45)}
+#win{overflow:hidden;border:16px solid #2a2119;box-shadow:inset 0 0 0 2px #5a4a38,0 30px 60px rgba(0,0,0,.4)}
+#sky{position:absolute;inset:0;background:linear-gradient(180deg,#f6c27e 0%,#f8d9a6 38%,#f3e2c4 55%,#c7b49a 56%,#8d8274 70%,#6e665c 100%)}
+#sunG{position:absolute;left:62%;top:30%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(255,244,214,.95),rgba(255,214,150,.45) 30%,rgba(255,200,130,0) 65%)}
+#runway{position:absolute;left:-10%;right:-10%;top:66%;height:10%;background:linear-gradient(#77706a,#5e5852);transform:perspective(400px) rotateX(55deg);opacity:.8}
+#runway:after{content:"";position:absolute;left:0;right:0;top:46%;height:4px;background:repeating-linear-gradient(90deg,#f1ead9 0 60px,transparent 60px 120px);opacity:.7}
+#term{position:absolute;left:0;right:0;top:46%;height:12%;background:linear-gradient(#a99a86,#8c7f70);clip-path:polygon(0 60%,8% 60%,8% 20%,22% 20%,22% 55%,40% 55%,40% 35%,58% 35%,58% 60%,76% 60%,76% 10%,79% 10%,79% 60%,100% 60%,100% 100%,0 100%);filter:blur(2px);opacity:.75}
+#mull{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.3% - 7px),#2a2119 calc(33.3% - 7px) calc(33.3% + 7px),transparent calc(33.3% + 7px) calc(66.6% - 7px),#2a2119 calc(66.6% - 7px) calc(66.6% + 7px),transparent calc(66.6% + 7px))}
+#glass{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.18) 0 18%,transparent 18% 30%,rgba(255,255,255,.08) 30% 34%,transparent 34%)}
+#onGlass{position:absolute;left:0;right:0;top:10%;padding:14px 0 18px;text-align:center;background:linear-gradient(90deg,transparent,rgba(255,246,226,.42) 20%,rgba(255,246,226,.42) 80%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#3a2a16;text-shadow:0 1px 18px rgba(255,240,210,.8)}
+#onGlass .ar{font:700 72px/1.5 Amiri,serif;direction:rtl}
+#onGlass .l1{font:600 22px var(--sans);letter-spacing:.32em;text-transform:uppercase;opacity:.85}
+.night #sky{background:linear-gradient(180deg,#0c1424 0%,#18243a 45%,#25304a 55%,#1b1f28 56%,#121418 100%)}
+.night #sunG{background:radial-gradient(circle,rgba(255,236,200,.35),rgba(255,236,200,0) 55%);width:200px;height:200px;margin:-100px 0 0 -100px;left:78%;top:18%}
+.night #runway{background:linear-gradient(#2b2d33,#1c1d21)}.night #runway:after{background:repeating-linear-gradient(90deg,#ffd27a 0 10px,transparent 10px 80px);opacity:1}
+.night #term{background:linear-gradient(#2c2f38,#1f2128)}.night #onGlass{color:#f6e8cc;text-shadow:0 0 20px rgba(0,0,0,.6)}
+
+/* table */
+#table{position:absolute;left:-1400px;width:6000px;height:4000px;background:url(img/marble.jpg) 0 0/1500px 1000px}
+#table:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,25,10,.35),transparent 12%)}
+#beam{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:repeating-linear-gradient(118deg,transparent 0 220px,rgba(255,220,160,.55) 260px 420px,transparent 460px 640px)}
+.night #table{filter:brightness(.62) saturate(.9)}.night #beam{opacity:.15}
+
+/* wallet */
+#wallet{width:520px;height:340px;border-radius:18px;background:radial-gradient(120% 90% at 30% 20%,#7a4a2a,#4b2a17 70%);box-shadow:0 30px 40px -16px rgba(30,15,5,.55),inset 0 0 0 3px rgba(0,0,0,.15)}
+#wallet:before{content:"";position:absolute;inset:14px;border:2px dashed rgba(232,200,150,.45);border-radius:12px}
+#wallet b{position:absolute;left:0;right:0;bottom:44px;text-align:center;font:600 18px var(--sans);letter-spacing:.4em;color:#e7c98e;opacity:.85}
+#wallet i{position:absolute;left:50%;top:84px;width:70px;height:70px;margin-left:-35px;border-radius:50%;border:2px solid #e7c98e;opacity:.8}
+
+/* boarding passes */
+.pass{width:900px;height:400px;display:grid;grid-template-columns:1fr 2px 240px;background:var(--paper);border-radius:16px;color:var(--ink);overflow:hidden;
+ box-shadow:0 1px 2px rgba(0,0,0,.2),0 26px 40px -18px rgba(40,25,10,.55),inset 0 0 0 1.5px rgba(184,146,76,.55);transform-style:preserve-3d}
+.pass .main{display:flex;flex-direction:column}
+.pass .hd{display:flex;align-items:center;gap:14px;height:66px;padding:0 26px;background:var(--hd);color:var(--hdInk);border-bottom:1.5px solid rgba(184,146,76,.7)}
+.pass .hd svg{width:30px;height:30px;fill:currentColor}
+.pass .hd b{font:700 17px var(--sans);letter-spacing:.22em}
+.pass .hd span{margin-left:auto;font:500 13px var(--sans);letter-spacing:.3em;opacity:.85}
+.pass .body{flex:1;display:flex;flex-direction:column;gap:16px;padding:16px 26px 18px}
+.pass .top{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;align-items:end}
+.lab{display:block;font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.pass .who .nm{font:46px/1.05 var(--fn);color:var(--ink)}
+.pass .who small{display:block;font:500 13px var(--sans);color:var(--soft);margin-top:2px}
+.route{display:flex;align-items:center;gap:14px}
+.route .c b{display:block;font:700 34px/1 var(--sans);letter-spacing:.04em}
+.route .c small{display:block;font:500 12px var(--sans);color:var(--soft);max-width:180px;line-height:1.3;margin-top:3px}
+.route svg{flex:1;height:20px;stroke:var(--gold);fill:none}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 18px;padding-top:14px;border-top:1px dashed rgba(29,36,51,.25)}
+.grid .v{font:500 18px/1.25 var(--mono);color:var(--ink);white-space:nowrap}
+.grid .v.big{font-size:21px;color:var(--hd)}
+.perf{background:repeating-linear-gradient(180deg,rgba(29,36,51,.35) 0 6px,transparent 6px 12px);position:relative}
+.perf:before,.perf:after{content:"";position:absolute;left:-13px;width:28px;height:28px;border-radius:50%;background:#e9e4da;box-shadow:inset 0 0 6px rgba(0,0,0,.25)}.perf:before{top:-14px}.perf:after{bottom:-14px}
+.stub{display:flex;flex-direction:column;background:var(--paper)}
+.stub .hd{padding:0 18px}.stub .hd span{margin:0}
+.stub .sb{flex:1;padding:14px 18px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-content:start}
+.stub .sb .nm2{grid-column:1/-1;font:600 16px var(--sans);letter-spacing:.04em}
+.stub .v{font:500 15px var(--mono)}
+.bar{grid-column:1/-1;height:46px;margin-top:6px;display:flex;align-items:stretch;gap:0}
+.bar i{display:block;background:var(--ink)}
+.foil{position:absolute;inset:0;pointer-events:none;border-radius:16px;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.5) 48%,rgba(255,255,255,.75) 50%,rgba(255,240,200,.5) 52%,transparent 60%) no-repeat;background-size:300% 100%;mix-blend-mode:soft-light}
+/* tall passes on upright phones */
+.v .pass{width:430px;height:960px;grid-template-columns:1fr;grid-template-rows:1fr 2px 230px}
+.v .pass .body{gap:20px;padding:22px 24px}.v .pass .top{grid-template-columns:1fr;gap:18px}
+.v .pass .grid{grid-template-columns:repeat(2,1fr);gap:14px 18px}.v .grid .v{font-size:20px}.v .grid .v.big{font-size:24px}
+.v .pass .perf{background:repeating-linear-gradient(90deg,rgba(29,36,51,.35) 0 6px,transparent 6px 12px)}
+.v .pass .perf:before,.v .pass .perf:after{top:-13px;left:auto}.v .pass .perf:before{left:-14px}.v .pass .perf:after{right:-14px;bottom:auto}
+.v .pass .who .nm{font-size:52px}.v .route .c b{font-size:38px}
+
+/* stamp, closing card */
+#stamp{z-index:20;width:250px;height:250px;border-radius:50%;border:6px double #a8823f;display:grid;place-items:center;text-align:center;color:#a8823f;font:700 26px/1.1 var(--sans);letter-spacing:.18em;
+ background:radial-gradient(circle,rgba(255,246,222,.35),transparent 70%);opacity:0;mix-blend-mode:multiply;transform-style:flat}
+#stamp small{display:block;font:500 13px var(--mono);letter-spacing:.1em;margin-top:6px}
+#cls{width:620px;height:380px;padding:30px 30px;border-radius:12px;background:#fbf7ef;color:#3a2a16;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.18),0 26px 40px -18px rgba(40,25,10,.5),inset 0 0 0 1.5px rgba(184,146,76,.5)}
+#cls .msg{font:40px/1.2 var(--fn)}
+.arc{display:grid;place-items:center;text-align:center;border-radius:10px;background:#fbf6ea;background-image:radial-gradient(rgba(150,110,50,.06) 1px,transparent 1px);background-size:5px 5px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 22px 34px -16px rgba(40,25,10,.5),inset 0 0 0 1.5px rgba(184,146,76,.55),inset 0 0 0 9px #fbf6ea,inset 0 0 0 10px rgba(184,146,76,.4)}
+.arc span{display:block;font:700 40px/1.55 Amiri,serif;color:#6b4a1c;direction:rtl}#ar0 span{font-size:34px}#ar1 span{font-size:52px}#ar2 span{font-size:46px}
+#cls .mk{display:block;width:170px;height:214px;margin:6px auto 0;background:linear-gradient(160deg,#8e6a2a,#d9b66a 38%,#a67c34 62%,#c9a24f);-webkit-mask:url(../assets/inshaallah.svg) center/contain no-repeat;mask:url(../assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%)}
+
+/* split-flap board */
+#board{width:max-content;padding:26px 28px 30px;border-radius:10px;background:linear-gradient(180deg,#5d6c78,#4c5965);box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15)}
+#board .bh{display:flex;align-items:center;gap:16px;color:#f4c430;font:700 44px/1 var(--sans);letter-spacing:.04em;margin-bottom:16px}
+#board .bh svg{width:56px;height:56px;padding:8px;border:4px solid #f4c430;border-radius:12px;fill:#f4c430}
+#board .cols{display:grid;grid-template-columns:var(--gc);gap:0 18px;color:#f6f1e4;font:600 16px var(--sans);letter-spacing:.1em;margin-bottom:8px;padding:0 10px}
+#board .rows{background:#3e4852;border-radius:6px;padding:10px;display:grid;gap:8px}
+#board .r{display:grid;grid-template-columns:var(--gc);gap:0 18px}
+.cells{display:flex;gap:3px}
+.cl{position:relative;width:22px;height:38px;perspective:200px;font:500 23px/38px var(--mono);color:#f3eee2;text-align:center}
+.cl>span{position:absolute;inset:0;background:linear-gradient(180deg,#2b3138,#22272d);border-radius:3px;overflow:hidden;backface-visibility:hidden}
+.cl>span.t{clip-path:inset(0 0 50% 0)}.cl>span.b{clip-path:inset(50% 0 0 0)}
+.cl>span.f{clip-path:inset(0 0 50% 0);transform-origin:50% 50%;z-index:2}
+.cl:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55);z-index:3}
+#boardLight{position:absolute;inset:-60px;border-radius:30px;background:radial-gradient(60% 60% at 40% 0%,rgba(255,214,150,.25),transparent 70%);pointer-events:none}
+
+/* camera feel */
+#fx{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(110% 95% at 50% 45%,transparent 55%,rgba(10,6,2,.55))}
+#grain{position:absolute;inset:-50%;pointer-events:none;z-index:6;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr .6s steps(3) infinite}
+@keyframes gr{33%{transform:translate(2%,-1%)}66%{transform:translate(-1%,2%)}}
+#bloom{position:absolute;inset:0;pointer-events:none;z-index:4;mix-blend-mode:screen;background:radial-gradient(60% 50% at 62% 20%,rgba(255,214,160,.35),transparent 70%)}
+.night #bloom{background:radial-gradient(50% 40% at 70% 15%,rgba(160,190,255,.15),transparent 70%)}
+
+/* ui */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:40px;border:1px solid rgba(240,220,180,.35);background:rgba(28,22,16,.78);color:#f6ead6;font:500 15px/1 var(--sans);text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.btn.solid{background:#f3e3c3;color:#2a1f12;border-color:#f3e3c3}
+#hint{position:fixed;left:50%;bottom:max(76px,calc(env(safe-area-inset-bottom) + 64px));transform:translateX(-50%);z-index:42;font-size:16px;padding:12px 22px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#play{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:41}
+#top{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:41;display:flex;gap:8px}
+#top [hidden]{display:none}
+#ui{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 64px;transition:opacity .5s}
+#ui .made{flex-basis:100%;order:-1;text-align:center;font:13px/1.3 var(--sans);color:#f3e6cc;text-decoration:none;text-shadow:0 1px 4px rgba(0,0,0,.8);margin-bottom:2px}#ui .made b{color:#ecd08f;font-weight:600}
+#ui.off{opacity:0;pointer-events:none}
+.embed #top,.embed #play,.embed #ui,.embed #hint{display:none!important}
+html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
+@media(max-width:600px){#ui{padding:0 12px 0 112px;justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){#grain{animation:none}}
+</style>
+</head>
+<body>
+<div id="track"><div id="stage">
+ <div id="world"></div>
+ <div id="bloom"></div><div id="fx"></div><div id="grain"></div>
+</div></div>
+
+<button id="hint" class="btn solid" type="button">▶ Open the invitation</button>
+<div id="top"><button class="btn" id="music" type="button" aria-pressed="false" hidden><span id="mlab">Music off</span></button></div>
+<button class="btn" id="play" type="button" aria-pressed="false"><span>Play</span></button>
+<div id="ui" class="off"><a class="btn solid" id="aMap" target="_blank" rel="noopener" href="#">Get directions</a><a class="btn" id="aCal" target="_blank" rel="noopener" href="#">Add to calendar</a><button class="btn" id="aShare" type="button">Share</button><a class="made" id="aMake" href="#" target="_blank" rel="noopener"></a></div>
+
+<script>
+(async()=>{
+const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=x=>(x=Math.min(1,Math.max(0,x)),x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2),lerp=(a,b,t)=>a+(b-a)*t;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,QS=new URLSearchParams(location.search),SITE=window.SITE||{};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- settings: same loader as the other templates ---------- */
+const slugFromHost=()=>{const d=String(SITE.domain||'').toLowerCase(),h=location.hostname.toLowerCase();if(!d||!h.endsWith('.'+d))return '';const s=h.slice(0,-(d.length+1));return s&&s!=='www'&&!s.includes('.')?s:''};
+const SLUG=(QS.get('i')||slugFromHost()).replace(/[^a-z0-9-]/gi,'').toLowerCase();
+const DEMO={template:'boarding',groom:{name:'Zayd Yusuf',short:'Zayd',parents:'son of Yusuf & Khadija',home:''},bride:{name:'Amira Ibrahim',short:'Amira',parents:'daughter of Ibrahim & Safiya',home:''},
+ event:{label:'Reception',date:'2027-01-15',start:'16:00',end:'21:00',tz:'+05:30'},venue:{name:'Al Noor Convention Centre',place:'Calicut',landmark:''},
+ intro:{line1:'With the blessings of Almighty Allah'},closing:{english:'Join us as we begin our forever.'},bp:{colours:'navy',lounge:'golden',cards:'on',flight:'',seat:'Forever',gate:'Nikah',cls:'First'}};
+const page=(t,m)=>{document.body.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;background:#16120e;color:#f5ead8;font:20px/1.5 Georgia,serif;text-align:center;padding:24px"><div><p style="font-size:30px;margin:0 0 8px">${t}</p><p style="opacity:.8;margin:0">${m}</p></div></div>`};
+let LOADED=DEMO;
+if(SLUG){try{const r=await fetch(`/invites/${SLUG}.json`,{cache:'no-cache'});if(!r.ok)throw 0;LOADED=await r.json();
+ if(LOADED.template!=='boarding'){location.replace((({typewriter:'/t/'})[LOADED.template]||'/i/')+location.search);return}if(slugFromHost()&&location.pathname!=='/')history.replaceState(null,'','/')}catch(_){page('Invitation not found','Please check the link you were sent.');return}}
+const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v))a[k]=merge(a[k]&&typeof a[k]==='object'?a[k]:{},v);else if(v!==''&&v!=null)a[k]=v}return a};
+let CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(JSON.stringify(LOADED)));
+try{const q=QS.get('p');if(q)CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(_){}
+const G=(p,d='')=>{let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''?d:o};
+if(G('activeUntil')){const end=new Date(G('activeUntil')+'T23:59:59');if(Date.now()>end){page('This invitation has ended','Thank you for celebrating with us.');return}}
+
+const EV=()=>{const d=G('event.date','2027-01-15'),st=G('event.start','16:00'),en=G('event.end','21:00'),tz=G('event.tz','+05:30'),[Y,M,D]=d.split('-').map(Number),mn=x=>{const [h,m]=x.split(':').map(Number);return h*60+(m||0)};
+ const S=mn(st),E=Math.max(mn(en),S+30),dt=new Date(Y,M-1,D),hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,ap=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+ const start=new Date(`${d}T${st.padStart(5,'0')}:00${tz}`);
+ return{S,E,hm,ap,start,end:new Date(start.getTime()+(E-S)*6e4),D,M,Y,
+  weekday:dt.toLocaleDateString('en-GB',{weekday:'long'}),long:dt.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
+  short:dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase(),dm:`${String(D).padStart(2,'0')}/${String(M).padStart(2,'0')}`}};
+
+/* ---------- layout: wide screens lay the passes side by side; upright phones get tall passes ---------- */
+const PORT=()=>innerHeight>innerWidth*1.05;
+const LAY={w:{wallH:760,win:[120,80,1380,620],board:[1600,130],wallet:[700,1180],pg:[260,1090],pb:[920,1170],cls:[930,1600],stamp:[1560,1390],
+  ar:[[1900,900,6,440,270,'dua'],[90,1560,-6,340,210,'mub'],[1980,1600,4,320,190,'ahl']],
+  cam:{open:[810,420,1460,860],dolly:[1060,1330,1760,940],g0:[540,1300,820,560],g1:[720,1300,820,560],b0:[1180,1380,860,580],b1:[1500,1380,860,580],board:[2200,300,1320,640],
+   mid:[1150,1400,1500,820],close:[1240,1400,2420,1260]}},
+ p:{wallH:1380,win:[90,60,1080,620],board:[150,760],wallet:[300,1480],pg:[170,1720],pb:[330,2420],cls:[330,3460],stamp:[470,3080],
+  ar:[[800,1760,6,400,250,'dua'],[820,2330,-5,330,210,'mub'],[840,2950,4,320,190,'ahl']],
+  cam:{open:[630,370,760,1300],dolly:[620,1800,760,1300],g0:[400,2010,560,1020],g1:[400,2230,560,1020],b0:[560,2760,560,1040],b1:[560,3020,560,1040],board:[580,915,920,1300],
+   mid:[640,2700,1050,1800],close:[650,2700,1300,2620]}}};
+const ARW={dua:['بارك الله لكما وبارك عليكما','وجمع بينكما في خير'],mub:['زواج مبارك'],ahl:['أهلاً وسهلاً']};
+let L=LAY.w;
+const THEME={navy:['#1f2d4a','#c48b86','#f7f2e8','#f7f2e8'],ivory:['#b8924c','#b8924c','#fbf8f1','#fffaf0'],midnight:['#141a2b','#141a2b','#f3ecdd','#e7c98e'],sage:['#6f8a6c','#a8b89a','#f6f2e6','#fbf7ee']};
+let sd=9;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+const plane='<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5Z"/></svg>';
+const code=s=>{const w=String(s||'').replace(/[^a-z]/gi,'').toUpperCase();return (w.slice(0,3)||'HOM').padEnd(3,'X')};
+function barcode(seed){sd=seed;let h='';for(let i=0;i<48;i++){const w=1+Math.floor(rnd()*4),g=1+Math.floor(rnd()*3);h+=`<i style="width:${w}px;margin-right:${g}px"></i>`}return h}
+
+function passHTML(who,ev,fl){const P=G(who+'.name',who==='groom'?'Groom':'Bride'),par=G(who+'.parents',''),home=G(who+'.home',''),[hA,hB,paper,hdInk]=THEME[G('bp.colours','navy')]||THEME.navy;
+ const hd=who==='groom'?hA:hB,place=G('venue.place',''),vn=G('venue.name','The venue'),board=ev.ap(ev.S-30);
+ return `<div class="pass" style="--hd:${hd};--paper:${paper};--hdInk:${hdInk}">
+ <div class="main"><div class="hd">${plane}<b>WEDDING FLIGHT</b><span>BOARDING PASS</span></div>
+  <div class="body">
+   <div class="top"><div class="who"><span class="lab">Passenger</span><div class="nm">${esc(P)}</div><small>${esc(par)}</small></div>
+    <div class="route"><div class="c"><span class="lab">From</span><b>${home?code(home):'FAM'}</b><small>${esc(home||'Two families')}</small></div>
+     <svg viewBox="0 0 120 20"><path d="M2 10h116" stroke-dasharray="4 5"/><path d="M60 3l7 7-7 7" stroke-width="2"/></svg>
+     <div class="c"><span class="lab">To</span><b>${code(place||vn)}</b><small>${esc([vn,place].filter(Boolean).join(', '))}</small></div></div></div>
+   <div class="grid">
+    <div><span class="lab">Flight</span><div class="v">${esc(fl)}</div></div><div><span class="lab">Date</span><div class="v">${esc(ev.short)}</div></div>
+    <div><span class="lab">Gate</span><div class="v">${esc(G('bp.gate','Nikah'))}</div></div><div><span class="lab">Seat</span><div class="v">${esc(G('bp.seat','Forever'))}</div></div>
+    <div><span class="lab">Boarding</span><div class="v">${esc(board)}</div></div><div><span class="lab">Departure</span><div class="v big">${esc(ev.ap(ev.S))}</div></div>
+    <div><span class="lab">Arrival</span><div class="v big">${esc(ev.ap(ev.E))}</div></div><div><span class="lab">Class</span><div class="v">${esc(G('bp.cls','First'))}</div></div>
+   </div></div></div>
+ <div class="perf"></div>
+ <div class="stub"><div class="hd"><span>BOARDING PASS</span></div><div class="sb"><div class="nm2">${esc(P.toUpperCase())}</div>
+  <div><span class="lab">Flight</span><div class="v">${esc(fl)}</div></div><div><span class="lab">Seat</span><div class="v">${esc(G('bp.seat','Forever'))}</div></div>
+  <div><span class="lab">Date</span><div class="v">${esc(ev.dm)}</div></div><div><span class="lab">Dep</span><div class="v">${esc(ev.ap(ev.S))}</div></div>
+  <div class="bar">${barcode(who==='groom'?11:23)}</div></div></div>
+ <div class="foil"></div></div>`}
+
+/* ---------- split-flap board ---------- */
+const FLAP=' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·:/&-.,';let WID=[8,20,7,9];
+let ROWS=[],CELLS=[];
+function boardHTML(ev,fl){const up=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9·:/&\-., ]/g,'');const port=PORT();WID=port?[8,13,0,9]:[8,20,7,9];const t12=m=>ev.ap(m).padStart(8,'0');
+ const fit=(x,n)=>{x=up(x);if(x.length>n){const cut=x.slice(0,n+1).lastIndexOf(' ');x=x.slice(0,cut>n*.5?cut:n).replace(/[ ·,]+$/,'')}return x.padEnd(n,' ')};
+ const wd=ev.weekday.slice(0,3),dd=`${wd}, ${String(ev.D).padStart(2,'0')} ${ev.long.split(' ')[1]||''} ${ev.Y}`;
+ const raw=port?[[t12(ev.S),G('event.label','Reception'),'','BOARDING'],[ev.dm,`${wd} ${ev.short}`,'','ON TIME'],[t12(ev.E),G('venue.place','')||G('venue.name',''),'','CONFIRMED']]
+  :[[t12(ev.S),`${G('event.label','Reception')} · ${G('venue.name','Venue')}`,fl,'BOARDING'],[ev.dm,dd,fl,'ON TIME'],[t12(ev.E),`ARRIVAL · ${G('venue.place','')||G('venue.name','')}`,fl,'CONFIRMED']];
+ ROWS=raw.map(r=>r.map((x,i)=>WID[i]?fit(x,WID[i]):''));
+ const cols=['TIME','DESTINATION','FLIGHT','STATUS'].map((t,i)=>WID[i]?`<span>${t}</span>`:'').join(''),gc=WID.filter(Boolean).map(n=>`${n*25-3}px`).join(' ');
+ return `<div id="boardLight"></div><div class="bh">${plane}DEPARTURES</div><div class="cols" style="--gc:${gc}">${cols}</div>
+ <div class="rows">${ROWS.map((r,ri)=>`<div class="r" style="--gc:${gc}">${r.map((x,ci)=>WID[ci]?`<div class="cells">${[...x].map((c,k)=>`<div class="cl" data-r="${ri}" data-c="${ci}" data-k="${k}"><span class="t"></span><span class="b"></span><span class="f"></span></div>`).join('')}</div>`:'').join('')}</div>`).join('')}</div>`}
+function boardSetup(){CELLS=[...document.querySelectorAll('#board .cl')].map(el=>{const r=+el.dataset.r,c=+el.dataset.c,k=+el.dataset.k,target=ROWS[r][c][k];
+ const tgtI=Math.max(0,FLAP.indexOf(target)),flips=target===' '?0:4+((r*7+c*3+k*5)%5);
+ const delay=r*1.1+(c===0?0:c===1?.25:c===2?.9:1.3)+k*.045;
+ return{el,t:el.children[0],b:el.children[1],f:el.children[2],target,tgtI,flips,delay,last:''}})}
+const ch=i=>FLAP[(i+FLAP.length*10)%FLAP.length];
+function boardRender(sec){/* sec: seconds since the board started */
+ for(const c of CELLS){let cur,nxt,fr=0;
+  if(c.flips===0||sec<c.delay){cur=nxt=c.flips===0?c.target:' '}
+  else{const p=(sec-c.delay)/.09,step=Math.floor(p);fr=p-step;
+   if(step>=c.flips){cur=nxt=c.target;fr=0}else{cur=step===0?' ':ch(c.tgtI-c.flips+step);nxt=step+1>=c.flips?c.target:ch(c.tgtI-c.flips+step+1)}}
+  const key=cur+nxt+(fr>0?Math.round(fr*8):0);if(key===c.last)continue;c.last=key;
+  if(fr<=0){c.t.textContent=c.b.textContent=cur;c.f.style.visibility='hidden';continue}
+  c.t.textContent=nxt;c.f.style.visibility='visible';
+  if(fr<.5){c.f.textContent=cur;c.b.textContent=cur;c.f.style.transform=`rotateX(${-fr*180}deg)`;c.f.style.clipPath='inset(0 0 50% 0)'}
+  else{c.f.textContent=nxt;c.b.textContent=cur;c.f.style.transform=`rotateX(${(1-fr)*180}deg)`;c.f.style.clipPath='inset(50% 0 0 0)';c.b.textContent=fr>.9?nxt:cur}}}
+
+/* ---------- build the scene ---------- */
+const FOC=[];
+function build(){const ev=EV(),port=PORT();L=port?LAY.p:LAY.w;
+ const gi=(G('groom.short','')||G('groom.name','G'))[0].toUpperCase(),bi=(G('bride.short','')||G('bride.name','B'))[0].toUpperCase(),fl=String(G('bp.flight','')||'').trim().toUpperCase().slice(0,8)||`${gi}${bi} ${String(ev.D).padStart(2,'0')}${String(ev.M).padStart(2,'0')}`;
+ const W=$('#world');W.className=port?'v':'';$('#stage').classList.toggle('night',G('bp.lounge','golden')==='night');
+ const [wx,wy,ww,wh]=L.win;
+ W.innerHTML=`<div id="wall" style="height:${L.wallH+1200}px"></div>
+ <div class="a" id="win" style="left:${wx}px;top:${wy}px;width:${ww}px;height:${wh}px"><div id="sky"></div><div id="sunG"></div><div id="term"></div><div id="runway"></div>
+  <div id="mull"></div><div id="glass"></div>
+  <div id="onGlass"><div class="ar" lang="ar">بسم الله الرحمن الرحيم</div><div class="l1">${esc(G('intro.line1','With the blessings of Almighty Allah'))}</div></div></div>
+ <div class="a" id="board" style="left:${L.board[0]}px;top:${L.board[1]}px">${boardHTML(ev,fl)}</div>
+ <div id="table" style="top:${L.wallH}px;left:-1400px"><div id="beam"></div></div>
+ <div class="a" id="wallet" style="left:${L.wallet[0]}px;top:${L.wallet[1]}px"><i></i><b>PASSPORT</b></div>
+ <div class="a" id="cls" style="left:${L.cls[0]}px;top:${L.cls[1]}px;opacity:0"><div class="msg">${esc(G('closing.english','Join us as we begin our forever.'))}</div><i class="mk" role="img" aria-label="إن شاء الله"></i></div>
+ ${G('bp.cards','on')==='off'?'':L.ar.map(([x,y,r,w,h,k],i)=>`<div class="a arc" id="ar${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg)"><div>${ARW[k].map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('')}
+ <div class="a" id="pg">${passHTML('groom',ev,fl)}</div>
+ <div class="a" id="pb">${passHTML('bride',ev,fl)}</div>
+ <div class="a" id="stamp" style="left:${L.stamp[0]}px;top:${L.stamp[1]}px"><div>CONFIRMED<small>${esc(fl)} · ${esc(ev.dm)}</small></div></div>`;
+ boardSetup();links(ev);
+ FOC.length=0;const rect=(id,w,h)=>{const el=document.getElementById(id);return [id,parseFloat(el.style.left||0)+w/2,parseFloat(el.style.top||0)+h/2]};
+ const pw=port?430:900,ph=port?960:400;
+ if(G('bp.cards','on')!=='off')L.ar.forEach(([x,y,r,w,h],i)=>FOC.push(['ar'+i,x+w/2,y+h/2]));
+ FOC.push(['win',wx+ww/2,wy+wh/2],['board',L.board[0]+(port?400:620),L.board[1]+190],['wallet',L.wallet[0]+260,L.wallet[1]+170],['cls',L.cls[0]+310,L.cls[1]+165]);
+ FOC.PW=pw;FOC.PH=ph;
+ /* fonts chosen in the designer */
+ const FN=G('fonts.names',{}),add=f=>{if(!f||document.querySelector(`link[data-f="${f}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.dataset.f=f;l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g,'+')}&display=swap`;document.head.appendChild(l)};
+ if(FN.family){add(FN.family);document.documentElement.style.setProperty('--fn',`'${FN.family}',cursive`)}
+ last=-1}
+
+/* ---------- timeline (seconds; auto-play = 1 per second) ---------- */
+let SEGS=[],TOTAL=0;
+function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('open',5);add('dolly',5);add('groom',8.5);add('bride',8.5);add('board',8);add('close',10);add('end',2.5);TOTAL=c}
+timeline();
+const SEG=k=>SEGS.find(s=>s.k===k),segAt=u=>{for(const s of SEGS)if(u<s.a+s.n)return s;return SEGS[SEGS.length-1]};
+let U=Math.max(120,innerHeight*.3);const track=$('#track');const size=()=>{U=Math.max(120,innerHeight*.3);track.style.height=(TOTAL*U+innerHeight)+'px'};size();
+
+/* camera: a box in scene units that must fit on screen, plus a gentle tilt (wall = upright, table = leaning back) */
+const mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
+function camera(box,tilt){const [cx,cy,w,h]=box,s=Math.min(innerWidth/w,innerHeight/h);
+ $('#world').style.transform=`translate(${innerWidth/2}px,${innerHeight/2}px) rotateX(${tilt.toFixed(2)}deg) scale(${s}) translate(${-cx}px,${-cy}px)`;
+ /* depth of field: things far from the centre of the shot go soft */
+ const zoom=clamp((1900-w)/1100),blur=(id,x,y)=>{const el=document.getElementById(id);if(!el)return;const d=Math.hypot(x-cx,(y-cy)*1.25),b=zoom*clamp((d-w*.38)/(w*.55))*6;el.style.filter=b>.25?`blur(${b.toFixed(1)}px)`:''};
+ FOC.forEach(([id,x,y])=>blur(id,x,y));const P=passPos();blur('pg',P.g[0]+FOC.PW/2,P.g[1]+FOC.PH/2);blur('pb',P.b[0]+FOC.PW/2,P.b[1]+FOC.PH/2)}
+let PP={g:[0,0,0,1],b:[0,0,0,1]};const passPos=()=>PP;
+
+let last=-1;
+function render(u){const s=segAt(u),k=s.k,f=clamp((u-s.a)/s.n),e=ease(f),C=L.cam;
+ const TT=PORT()?7:12;let box,tilt;
+ if(k==='open'){box=mix(C.open,mix(C.open,C.dolly,.12),e);tilt=0}
+ else if(k==='dolly'){box=mix(mix(C.open,C.dolly,.12),C.dolly,e);tilt=lerp(0,TT,e)}
+ else if(k==='groom'){box=f<.16?mix(C.dolly,C.g0,ease(clamp(f/.16))):mix(C.g0,C.g1,ease(clamp((f-.16)/.84)));tilt=TT}
+ else if(k==='bride'){box=f<.18?mix(C.g1,C.b0,ease(clamp(f/.18))):mix(C.b0,C.b1,ease(clamp((f-.18)/.82)));tilt=TT}
+ else if(k==='board'){box=f<.3?mix(C.b1,C.board,ease(f/.3)):C.board;tilt=f<.3?lerp(TT,0,ease(f/.3)):0}
+ else{const cf=k==='close'?f:1;box=cf<.28?mix(C.board,C.mid,ease(cf/.28)):mix(C.mid,C.close,ease((cf-.34)/.56));tilt=cf<.28?lerp(0,TT*.7,ease(cf/.28)):lerp(TT*.7,TT*.35,ease((cf-.34)/.56))}
+ /* passes slide out of the wallet one after the other */
+ const dA=SEG('dolly').a,sl=(t0)=>ease(clamp((u-dA-t0)/2.2)),wl=L.wallet;
+ const from=[wl[0]+20,wl[1]+10,-8,.5];
+ const g=mix(from,[L.pg[0],L.pg[1],-2.5,1],sl(1.2)),b=mix(from,[L.pb[0],L.pb[1],3,1],sl(2.4));
+ PP={g,b};
+ const pl=(id,p,lift)=>{const el=document.getElementById(id);el.style.left=p[0]+'px';el.style.top=p[1]+'px';el.style.transform=`rotate(${p[2]}deg) scale(${p[3]}) translateZ(${lift}px)`;el.style.opacity=p[3]<.55?0:1};
+ pl('pg',g,0);pl('pb',b,0);
+ camera(box,tilt);
+ /* foil glint sweeps across each pass while it is in shot */
+ const gl=(id,seg)=>{const st=SEG(seg),x=clamp((u-st.a-.6)/2.6);const fo=document.querySelector(`#${id} .foil`);if(fo)fo.style.backgroundPosition=`${lerp(120,-20,x)}% 0`};gl('pg','groom');gl('pb','bride');
+ /* words on the glass */
+ const og=$('#onGlass');if(og)og.style.opacity=clamp(u/1.6)*(1-clamp((u-SEG('dolly').a-1)/2));
+ /* departures board flips in */
+ boardRender(Math.max(0,u-SEG('board').a-1.4));
+ /* stamp, closing card, calligraphy */
+ const cA=SEG('close').a,st=clamp((u-cA-2.2)/.7),stp=$('#stamp');
+ stp.style.opacity=st;stp.style.transform=`scale(${lerp(1.5,1,ease(st)).toFixed(3)}) rotate(-12deg)`;
+ const cl=$('#cls');cl.style.opacity=clamp((u-cA-3.6)/1.4);cl.style.transform=`rotate(-1.5deg) translateY(${(1-ease(clamp((u-cA-3.6)/1.4)))*24}px)`;
+ const mk=$('#cls .mk');if(mk)mk.style.clipPath=`inset(0 0 0 ${(100-ease(clamp((u-cA-6)/3))*100).toFixed(1)}%)`;
+ $('#ui').classList.toggle('off',!(k==='close'&&f>.82||k==='end'));$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none'}
+
+/* ---------- links ---------- */
+function links(ev){const v=[G('venue.name',''),G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', ');
+ $('#aMap').href=G('venue.map','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}`;
+ const z=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,''),gs=G('groom.short','Groom'),bs=G('bride.short','Bride');
+ $('#aCal').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${gs} & ${bs} · ${G('event.label','Reception')}`)}&dates=${z(ev.start)}/${z(ev.end)}&location=${encodeURIComponent(v)}`}
+
+/* ---------- music ---------- */
+const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
+const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?'Music off':'Music on'};
+bgm.addEventListener('play',mShow);bgm.addEventListener('pause',mShow);
+bgm.addEventListener('loadedmetadata',()=>{mReady=true;$('#music').hidden=false;const s=+mcfg.startAt||0;if(s<bgm.duration)bgm.currentTime=s;mPlay()},{once:true});
+bgm.addEventListener('ended',()=>{if(mcfg.loop!==false){bgm.currentTime=+mcfg.startAt||0;mPlay()}});
+if(mcfg.file){bgm.volume=clamp(+mcfg.volume||.55);bgm.src=/^(\/|https?:|blob:)/.test(mcfg.file)?mcfg.file:'music/'+encodeURI(mcfg.file)}
+$('#music').addEventListener('click',e=>{e.stopPropagation();if(bgm.paused){mMuted=false;mPlay()}else{mMuted=true;bgm.pause()}});
+['pointerup','touchend','keydown'].forEach(t=>addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#top'))mPlay()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else mPlay()});
+
+/* ---------- auto-play & scroll ---------- */
+build();
+const playBtn=$('#play');let auto=false,au=0,lt=0,sync=0,cur=0,tgt=0,touched=false;
+function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?'Pause':'Play';playBtn.setAttribute('aria-pressed',v)}
+playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
+const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
+$('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay();setAuto(true)});
+const EMBED=QS.get('embed')==='1'||/(^#|[#&,])embed\b/.test(location.hash),BUILDER=QS.get('builder')==='1'||/(^#|[#&,])builder\b/.test(location.hash),CAPTURE=/(^#|[#&,])capture\b/.test(location.hash),PLAYNOW=/(^#|[#&,])play\b/.test(location.hash);
+if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
+if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
+function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;
+ if(window.__capOn){requestAnimationFrame(loop);return}
+ if(auto){au=Math.min(TOTAL,au+dt/1000);cur=tgt=au;if(ts-sync>400||au>=TOTAL){sync=ts;scrollTo(0,au*U)}
+  if(au>=TOTAL){if(BUILDER){try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){au=0;scrollTo(0,0)}else setAuto(false)}}
+ else{tgt=scrollY/U;cur=reduce?tgt:cur+(tgt-cur)*.12;if(Math.abs(tgt-cur)<.0005)cur=tgt}
+ if(cur!==last){render(cur);last=cur}requestAnimationFrame(loop)}
+let wasP=PORT();addEventListener('resize',()=>{const r=scrollY/U;size();scrollTo(0,r*U);if(PORT()!==wasP){wasP=PORT();build()}last=-1});
+cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
+if(CAPTURE){window.__capOn=true;window.__cap={dur:TOTAL,frame:t=>{const u=Math.min(TOTAL,t);auto=false;cur=tgt=u;CELLS.forEach(c=>c.last='');render(u);last=u;document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=t*1000}catch(_){}})}}}
+
+/* ---------- designer preview messages ---------- */
+const sceneU=i=>[0,SEG('dolly').a+4.6,SEG('groom').a+5,SEG('bride').a+5,SEG('board').a+7.5,SEG('close').a+9.8][i]||0;
+if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
+  if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);build();render(cur)}
+  if(m.type==='goto'){setAuto(false);scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}
+  if(m.type==='play'){au=0;scrollTo(0,0);cur=tgt=0;setAuto(true)}});
+ try{parent.postMessage({type:'ready',template:'boarding'},(location.origin==='null'?'*':location.origin))}catch(_){}}
+})();
+
+/* ---------- end of the invitation: share it, or make your own ---------- */
+{const S=window.SITE||{},d=String(S.domain||'').toLowerCase(),h=location.hostname.toLowerCase(),onSub=d&&d!=='example.com'&&h.endsWith('.'+d);
+ const link=()=>onSub?location.origin+'/':location.href.split('#')[0],sh=document.getElementById('aShare'),mk=document.getElementById('aMake');
+ if(mk){mk.href=d&&d!=='example.com'?`https://${d}/?from=invite`:'../index.html';mk.innerHTML=`Made with ${(S.brand||'Inshallah Invites').replace(/[<>&"]/g,'')} · <b>Create yours</b>`}
+ if(sh)sh.addEventListener('click',async()=>{const u=link(),text=`Assalamu alaikum! You are warmly invited. Please open: ${u}`;
+  if(navigator.share){try{await navigator.share({title:document.title,text:'Assalamu alaikum! You are warmly invited.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(u)}catch(_){}
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent='Link copied';setTimeout(()=>{sh.textContent='Share'},2500)})}
+</script>
+</body>
+</html>

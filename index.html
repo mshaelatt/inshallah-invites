@@ -184,7 +184,8 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
 /* templates */
 const TP=(window.INVITE_TEMPLATES||[]).filter(t=>t.enabled!==false),POSTER={letter:'assets/hero.webp',typewriter:'assets/poster-typewriter.webp'};
 const INFO={letter:['A kraft envelope with a wax seal opens to printed cards, then the date, the time and your venue.',['10 card styles and 3 desk moods','Envelope, wax seal and Bismillah','Calendar, clock and venue','Golden Inshallah ending']],
- typewriter:['Your invitation is typed live on a retro typewriter, then the camera turns to the wall for the date, time and venue.',['Typed letter by letter','Wall calendar, clock and venue frame','Vintage parchment or classic desk','Golden Inshallah ending']]};
+ typewriter:['Your invitation is typed live on a retro typewriter, then the camera turns to the wall for the date, time and venue.',['Typed letter by letter','Wall calendar, clock and venue frame','Vintage parchment or classic desk','Golden Inshallah ending']],
+ boarding:['Two boarding passes for the bride and groom on marble, then the departures board with your times, and a slow pull-out to the ending.',['4 pass colours, golden hour or night lounge','Flight, gate, seat and class wording','Departures board in 12-hour time','Arabic cards and a golden Inshallah ending']]};
 $('#tcount').textContent=`${TP.length} to choose from, or ask for your own`;
 const waLink=SITE.whatsapp?`https://wa.me/${String(SITE.whatsapp).replace(/\D/g,'')}?text=${encodeURIComponent('Assalamu alaikum! I would like a custom wedding invitation design.')}`:'';
 $('#tgrid').innerHTML=TP.map(t=>{const [d,f]=INFO[t.id]||[t.sub,[]];return `<article class="tcard"><div class="ph" data-eng="${esc(t.engine)}"><img src="${esc(POSTER[t.id]||t.thumb)}" alt="${esc(t.name)} template" loading="lazy"><button class="btn light small play" type="button">▶ Play</button></div>

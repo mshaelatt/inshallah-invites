@@ -2,6 +2,11 @@
    add an entry here, and give it a thumbnail in assets/. Couples' files say which template they use ("template"). */
 window.INVITE_TEMPLATES = [
  {id:"letter", name:"The Letter", sub:"Envelope, wax seal and printed cards on a desk", engine:"i/index.html", thumb:"assets/tpl-letter.webp", enabled:true},
+ {id:"boarding", name:"Boarding Pass", sub:"Two boarding passes on marble, a departures board and the lounge at golden hour", engine:"b/index.html", thumb:"assets/tpl-boarding.webp", enabled:true,
+  options:{
+   colours:[["navy","Navy & rose","#1f2d4a"],["ivory","Ivory & gold","#b8924c"],["midnight","Midnight","#141a2b"],["sage","Sage","#6f8a6c"]],
+   lounge:[["golden","Golden hour","#e9b872"],["night","Night","#18243a"]],
+   cards:[["on","Show Arabic cards","#fbf6ea"],["off","Hide them","#d9d4ca"]]}},
  {id:"typewriter", name:"Typewriter", sub:"Typed live on a retro typewriter, with a calendar, clock and venue on the wall", engine:"t/index.html", thumb:"assets/tpl-typewriter.webp", enabled:true,
   options:{
    look:[["vintage","Vintage parchment","#d8bf8e"],["classic","Classic desk","#7a5230"]],
