@@ -59,6 +59,7 @@ body{margin:0;background:#070605}
 .front .sticky .p i{position:absolute;left:0;top:0;bottom:0;background:#e2c27c;width:0;transition:width .3s}
 .front .sticky span{font:calc(11*var(--u)) 'Courier New',monospace;color:#cdb48a;letter-spacing:.08em;white-space:nowrap}
 .front .go{background:linear-gradient(#e8ca86,#b88a3e);color:#1c120a;border:0;font:calc(14*var(--u)) 'Courier New',monospace;letter-spacing:.04em;padding:calc(10*var(--u)) calc(16*var(--u));cursor:pointer;white-space:nowrap;text-decoration:none}
+.front .cap .go{display:inline-block;margin-top:calc(18*var(--u));font-size:calc(15*var(--u));padding:calc(11*var(--u)) calc(22*var(--u))}
 .front .go:hover{text-decoration:none;filter:brightness(1.06)}
 .front .replay{position:absolute;right:calc(24*var(--u));bottom:calc(100*var(--u));z-index:6;background:rgba(0,0,0,.4);border:1px solid rgba(226,194,124,.5);color:#e2c27c;border-radius:50%;width:calc(38*var(--u));height:calc(38*var(--u));cursor:pointer;font-size:calc(15*var(--u))}
 .front.letter .paper{background:#f7f0e1;background-image:radial-gradient(rgba(120,95,60,.05) 1px,transparent 1px);background-size:5px 5px}
@@ -70,9 +71,9 @@ body{margin:0;background:#070605}
  .front .paper,.front .bail{left:50%}
  .front .film{top:calc(84*var(--u));bottom:calc(34*var(--u))}
  .front .bail{top:calc(40% + 10*var(--u))}
- .front .cap{left:calc(22*var(--u));right:calc(22*var(--u));bottom:calc(120*var(--u));max-width:none;background:linear-gradient(transparent,rgba(7,6,5,.92) 22%);padding-top:calc(30*var(--u))}
+ .front .cap{left:calc(22*var(--u));right:calc(22*var(--u));bottom:calc(60*var(--u));max-width:none;background:linear-gradient(transparent,rgba(7,6,5,.92) 22%);padding-top:calc(30*var(--u))}
  .front .cap h1{font-size:calc(34*var(--u))}.front .cap p{font-size:calc(14*var(--u))}
- .front .replay{bottom:calc(196*var(--u))}
+ .front .replay{bottom:calc(230*var(--u))}
  .front .sticky{bottom:calc(52*var(--u))}
  .front .sticky span:nth-of-type(2){display:none}
  .front .go{font-size:calc(15*var(--u))}
@@ -103,10 +104,9 @@ body{margin:0;background:#070605}
 <section class="front" id="front" aria-labelledby="hH">
  <div class="film"><div class="paper" id="pp" aria-hidden="true"></div><div class="bail"></div></div>
  <div class="vig"></div><div class="bar t"></div><div class="bar bt"></div>
- <div class="hdr"><span class="brand"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></span><div class="tabs" role="group" aria-label="Template"><button type="button" aria-pressed="true" data-t="typewriter">Typewriter</button><button type="button" aria-pressed="false" data-t="letter">The Letter</button></div></div>
- <div class="cap"><h1 id="hH">Watch it first.<br><i>Then make it yours.</i></h1><p>Typed live on every guest's phone, in about 45 seconds.</p></div>
+ <div class="hdr"><span class="brand"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></span></div>
+ <div class="cap"><h1 id="hH">Watch it first.<br><i>Then make it yours.</i></h1><p>Typed live on every guest's phone, in about 45 seconds.</p><a class="go" id="go" href="#templates">Make yours</a></div>
  <button class="replay" type="button" id="rp" aria-label="Replay">↺</button>
- <div class="sticky"><span id="tm">0:00</span><div class="p"><i id="pg"></i></div><span>4 min · <span data-site="price">₹249</span></span><a class="go" id="go" href="typewriter.html">Make yours</a></div>
 </section>
 
 <main class="tsec" id="templates">
@@ -134,7 +134,7 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
   {mark:1,c:'end',p:3600}];
  const later=(f,ms,r)=>T.push(setTimeout(()=>{if(r!==run)return;if(paused){resume=f;return}f()},ms));
  const feed=el=>{const h=pp.parentNode.offsetHeight,line=matchMedia('(orientation:portrait)').matches?.4:.5;pp.style.transform='translateY('+Math.round(h*line-(el.offsetTop+el.offsetHeight))+'px)'};
- const prog=i=>{const e=i/L.length,s=Math.round(e*45);$('#pg').style.width=(e*100)+'%';$('#tm').textContent='0:'+String(s).padStart(2,'0')};
+ const prog=()=>{};
  function start(){run++;T.forEach(clearTimeout);T=[];resume=null;const r=run;let i=0;pp.className='paper';pp.innerHTML='';pp.style.transform='translateY(0)';prog(0);
   if(RM){L.forEach(d=>{const el=document.createElement('div');el.className='ln '+(d.c||'');if(d.mark)el.innerHTML='<i class="mk" role="img" aria-label="إن شاء الله" style="animation:none;clip-path:none"></i>';else el.textContent=d.t;pp.appendChild(el)});feed(pp.children[9]);prog(L.length);return}
   const next=()=>{prog(i);if(i>=L.length){later(()=>{pp.className='paper out';pp.style.transform='translateY(-200%)';later(start,1100,r)},400,r);return}
@@ -151,7 +151,6 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
  new IntersectionObserver(es=>{seen=es[0].isIntersecting;setP(!seen||document.hidden)}).observe(box);
  document.addEventListener('visibilitychange',()=>setP(!seen||document.hidden));
  $('#rp').addEventListener('click',start);
- box.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tpl=b.dataset.t;box.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));box.classList.toggle('letter',tpl==='letter');$('#go').href=tpl+'.html';start()}));
  let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const l=pp.lastElementChild;if(l)feed(l)},150)});
  start()})();
 
