@@ -16,6 +16,6 @@ window.SITE = {
   /* AUTOMATIC (optional): Razorpay checkout; the link goes live and is emailed by itself. Needs the setup in the
      README ("Automatic payments"). Then set autoPay: true and your Razorpay Key ID (starts with rzp_live_). */
   autoPay: true,
-  razorpayKey: "rzp_test_U571HD65d1P0W4",
+  razorpayKey: "rzp_live_U5GnDMnI8MZ5Mo",
   studioPass: "change-me"          // passcode for studio.html (keeps casual visitors out; not real security)
 };
