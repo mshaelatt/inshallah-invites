@@ -12,7 +12,7 @@ export const ENV = {
   mailFrom: process.env.MAIL_FROM || '',            // e.g. "Inshallah Invites <hello@yourdomain.com>"
   ownerEmail: process.env.OWNER_EMAIL || '',
   domain: process.env.SITE_DOMAIN || '',            // e.g. inshallahinvites.com
-  price: +(process.env.PRICE || 249),                // rupees
+  price: +(process.env.PRICE || 49),                // rupees
   days: +(process.env.DAYS || 30),
 };
 
