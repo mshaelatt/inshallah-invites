@@ -1,0 +1,66 @@
+{
+  "template": "boarding",
+  "style": "normal",
+  "lighting": "dark",
+  "tw": {
+    "look": "vintage",
+    "body": "mint",
+    "paper": "parchment",
+    "edge": "torn",
+    "ink": "charcoal",
+    "names": "same",
+    "bg": "linen",
+    "welcome": "We are welcoming you to the wedding of"
+  },
+  "bp": {
+    "colours": "navy",
+    "lounge": "golden",
+    "cards": "on",
+    "flight": "SR",
+    "gate": "Nikah",
+    "seat": "Forever",
+    "cls": "First"
+  },
+  "music": {},
+  "fonts": {
+    "names": {},
+    "text": {}
+  },
+  "groom": {
+    "name": "Zayd Test",
+    "short": "Zayd",
+    "parents": "S/O Test Parents",
+    "home": "Test House"
+  },
+  "bride": {
+    "name": "Amira Test",
+    "short": "Amira",
+    "parents": "D/O Test Parents",
+    "home": "Test Villa"
+  },
+  "monogram": "Z&A",
+  "event": {
+    "label": "Wedding",
+    "date": "2027-08-08",
+    "start": "16:00",
+    "end": "21:00",
+    "tz": "+05:30"
+  },
+  "venue": {
+    "name": "SHAS Auditorium, Kunnappally",
+    "place": "Perinthalmanna",
+    "landmark": "Near SNDP College",
+    "mapLink": "https://maps.app.goo.gl/WMa5T2wJGkxBKWma8"
+  },
+  "intro": {
+    "line1": "With the blessings of Almighty Allah",
+    "line2": "We invite you to the wedding reception of"
+  },
+  "closing": {
+    "english": "Your presence honours us, and with you our joy is complete."
+  },
+  "ending": "إن شاء الله",
+  "activeFrom": "2026-11-27",
+  "activeUntil": "2026-12-27",
+  "orderId": "order_U59C0N1jQld1Oq"
+}
