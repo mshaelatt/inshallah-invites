@@ -77,12 +77,13 @@ export function cleanConfig(c) {
 }
 
 export async function mail(to, subject, html) {
-  if (!ENV.resend || !ENV.mailFrom || !to) return false;
+  if (!ENV.resend || !ENV.mailFrom || !to) { console.error('mail skipped', { resend: !!ENV.resend, from: !!ENV.mailFrom, to: !!to }); return false; }
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${ENV.resend}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: ENV.mailFrom, to: [to], subject, html }),
   });
+  if (!r.ok) console.error('mail failed', r.status, (await r.text().catch(() => '')).slice(0, 300));
   return r.ok;
 }
 
