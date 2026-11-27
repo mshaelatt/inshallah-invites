@@ -18,9 +18,10 @@ export default async function handler(req, res) {
       body: JSON.stringify({ amount: Math.round(ENV.price * 100), currency: 'INR', receipt: `inv-${slug}`.slice(0, 40), notes: { slug, phone: String(phone).slice(0, 20), email: String(email || '').slice(0, 120), pending: kept.url } }),
     });
     const o = await r.json();
-    if (!r.ok) return send(res, 502, { error: 'Payment could not start. Please try again.', detail: o.error && o.error.description });
+    if (!r.ok) { console.error('razorpay order failed', r.status, JSON.stringify(o.error || o).slice(0, 300)); return send(res, 502, { error: 'Payment could not start. Please try again.', detail: o.error && o.error.description }); }
     send(res, 200, { orderId: o.id, amount: o.amount, currency: o.currency, key: ENV.rzpId });
   } catch (e) {
+    console.error('order failed', String(e.message || e).slice(0, 300));
     send(res, 500, { error: 'Something went wrong. Please try again.', detail: String(e.message || e) });
   }
 }

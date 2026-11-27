@@ -30,7 +30,7 @@ export function send(res, code, obj) {
 
 export function needs(res, keys) {
   const missing = keys.filter(k => !ENV[k]);
-  if (missing.length) { send(res, 503, { error: 'Automatic payments are not set up yet. Please use UPI or contact us.', missing }); return false; }
+  if (missing.length) { console.error('missing settings', missing.join(',')); send(res, 503, { error: 'Automatic payments are not set up yet. Please use UPI or contact us.', missing }); return false; }
   return true;
 }
 
