@@ -4,7 +4,7 @@
 
 | Path | What it is |
 |---|---|
-| `index.html` | Your shop homepage (styles, demo, ₹49 price, FAQ) |
+| `index.html` | Your shop homepage (styles, demo, ₹199 price, FAQ) |
 | `create.html` | The designer: customers pick a style and lighting, type details, see a live preview, choose their address and order on WhatsApp |
 | `admin.html` | Your back-office page: paste an order, get the couple's file (not linked anywhere; keep the address to yourself) |
 | `studio.html` | **Design Studio (owners only)**: create new card styles, edit the existing ones, hide/show and reorder them, then publish |
@@ -27,8 +27,8 @@ Open `site.js` and fill in:
 * `domain`: the domain you buy, e.g. `nikahcards.in`.
 * `whatsapp`: your number, digits only with country code (`919876543210`). Orders arrive here.
 * `brand` / `brandAr`: "Inshallah Invites" and the Arabic logo text "إن شاء الله" (shown in Aref Ruqaa calligraphy).
-* `price`: 49, and `days`: 30 (how long each paid invitation stays live).
-* `paymentLink`: a fixed-amount Razorpay Payment Page / Payment Link for ₹49 (recommended), and/or `upiId`.
+* `price`: 199, and `days`: 30 (how long each paid invitation stays live).
+* `paymentLink`: a fixed-amount Razorpay Payment Page / Payment Link for ₹199 (recommended), and/or `upiId`.
 
 ## 2. Put it online with your domain (one time)
 
@@ -110,7 +110,7 @@ the style's **Shop thumbnail** field.
 * **Music:** customers choose their MP3 and start point in the designer; it can't upload by itself (a static site has
   nowhere to store files), so they send the same file on WhatsApp. Only publish songs the couple has the right to share.
 * **3D venue walkthrough:** still supported by the engine (`venue.shots` in a couple's file, depth maps from
-  `make-depth.py` in the earlier seller kit). Not offered in the ₹49 designer by default.
+  `make-depth.py` in the earlier seller kit). Not offered in the ₹199 designer by default.
 * **Automating later:** payment-then-publish can be fully automated (Razorpay webhook → a small serverless
   function that writes the file through the GitHub API). That needs a backend and API keys; ask when ready.
 
@@ -131,7 +131,7 @@ Each designer has four steps: **Names → Date & venue → Look & music → Pay 
 ## Payments
 
 **Simple (works today): UPI.** Put your UPI ID in `site.js` (`upiId`, `upiName`) and your WhatsApp number.
-The customer taps "Pay ₹49": on a phone it opens their UPI app with the amount filled in; on a computer it shows a QR.
+The customer taps "Pay ₹199": on a phone it opens their UPI app with the amount filled in; on a computer it shows a QR.
 They type the 12-digit UPI reference and press "I've paid". Their order, the reference and their WhatsApp number and
 email reach your WhatsApp. In `admin.html`, paste the message: check the reference in your UPI app, publish the file as
 usual, then press "Send on WhatsApp" (or "Send by email") to send them their link.
@@ -145,7 +145,7 @@ publishes the invitation and emails the link by itself, with no work from you. S
 4. Optional email: a free Resend account (resend.com), verify your domain, create an API key.
 5. Vercel → Settings → Environment Variables: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GITHUB_TOKEN`,
    `GITHUB_REPO` (e.g. yourname/inshaallah-invites), `GITHUB_BRANCH` (main), `SITE_DOMAIN` (yourdomain.com),
-   `PRICE` (49), `DAYS` (30), and for email `RESEND_API_KEY`, `MAIL_FROM` ("Inshallah Invites <hello@yourdomain.com>"),
+   `PRICE` (199), `DAYS` (30), and for email `RESEND_API_KEY`, `MAIL_FROM` ("Inshallah Invites <hello@yourdomain.com>"),
    `OWNER_EMAIL` (where you get a copy of each order), and `RAZORPAY_WEBHOOK_SECRET` (step 7). Redeploy.
 6. In `site.js` set `autoPay: true` and `razorpayKey: "rzp_live_..."` (the Key ID, never the secret).
 7. Razorpay → Webhooks → add `https://inshallahinvites.com/api/webhook`, event `order.paid`, with a secret of your

@@ -6,9 +6,9 @@
 <title>Inshallah Invites · Animated wedding invitations</title>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Inshallah Invites"><meta property="og:url" content="https://inshallahinvites.com/">
-<meta property="og:title" content="Inshallah Invites · Animated wedding invitations"><meta property="og:description" content="Design an animated wedding invitation in minutes. Your names, your song, your own link. ₹49 for 30 days.">
+<meta property="og:title" content="Inshallah Invites · Animated wedding invitations"><meta property="og:description" content="Design an animated wedding invitation in minutes. Your names, your song, your own link. ₹199 for 30 days.">
 <meta property="og:image" content="https://inshallahinvites.com/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Inshallah Invites: design an animated wedding invitation in minutes. Two templates, your names, your song, your own link. ₹49 for 30 days.">
+<meta name="description" content="Inshallah Invites: design an animated wedding invitation in minutes. Two templates, your names, your song, your own link. ₹199 for 30 days.">
 <script src="site.js"></script>
 <script>/* couple subdomains (name.yourdomain.com) open their invitation */
 (function(){var d=String((window.SITE||{}).domain||'').toLowerCase(),h=location.hostname.toLowerCase();if(d&&h.slice(-(d.length+1))==='.'+d){var s=h.slice(0,-(d.length+1));if(s&&s!=='www'&&s.indexOf('.')<0)location.replace('/i/'+location.search)}})();</script>
@@ -140,7 +140,7 @@ body{margin:0;background:#070605}
 {
 const $=s=>document.querySelector(s),SITE=window.SITE||{},esc=uiEsc;
 document.querySelectorAll('[data-site="brand"]').forEach(e=>e.textContent=SITE.brand||'Inshallah Invites');
-document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=(SITE.currency||'₹')+(SITE.price||49));
+document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=(SITE.currency||'₹')+(SITE.price||199));
 $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href='mailto:'+(SITE.email||'');em.hidden=!SITE.email;
 /* contact: WhatsApp and email from site.js */
 {const wa=String(SITE.whatsapp||'').replace(/\D/g,''),waHref=wa?`https://wa.me/${wa}?text=${encodeURIComponent('Assalamu alaikum! I have a question about Inshallah Invites.')}`:'';
@@ -189,7 +189,7 @@ const INFO={letter:['A kraft envelope with a wax seal opens to printed cards, th
 $('#tcount').textContent=`${TP.length} to choose from, or ask for your own`;
 const waLink=SITE.whatsapp?`https://wa.me/${String(SITE.whatsapp).replace(/\D/g,'')}?text=${encodeURIComponent('Assalamu alaikum! I would like a custom wedding invitation design.')}`:'';
 $('#tgrid').innerHTML=TP.map(t=>{const [d,f]=INFO[t.id]||[t.sub,[]];return `<article class="tcard"><div class="ph" data-eng="${esc(t.engine)}"><img src="${esc(POSTER[t.id]||t.thumb)}" alt="${esc(t.name)} template" loading="lazy"><button class="btn light small play" type="button">▶ Play</button></div>
- <div><h3>${esc(t.name)}</h3><p>${esc(d)}</p><ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="acts"><a class="btn primary" href="${encodeURIComponent(t.id)}.html">Customize</a><a class="btn light" href="${esc(t.engine)}">Watch full screen</a></div><div class="meta">About 4 minutes · ${(SITE.currency||'₹')+(SITE.price||49)} to publish</div></div></article>`}).join('')+`<article class="tcard custom"><div class="cph" aria-hidden="true"><i class="mk"></i><span>Your design</span></div>
+ <div><h3>${esc(t.name)}</h3><p>${esc(d)}</p><ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="acts"><a class="btn primary" href="${encodeURIComponent(t.id)}.html">Customize</a><a class="btn light" href="${esc(t.engine)}">Watch full screen</a></div><div class="meta">About 4 minutes · ${(SITE.currency||'₹')+(SITE.price||199)} to publish</div></div></article>`}).join('')+`<article class="tcard custom"><div class="cph" aria-hidden="true"><i class="mk"></i><span>Your design</span></div>
  <div><h3>Your own design</h3><p>Want something different from these? Tell us your idea, colours, photos or a card you already have, and we will design a template just for your wedding.</p><ul><li>Made to match your theme or printed card</li><li>Your story, your family's words, your song</li><li>We talk it through with you on WhatsApp</li></ul><div class="acts">${waLink?`<a class="btn primary" href="${esc(waLink)}" target="_blank" rel="noopener">Talk to us on WhatsApp</a>`:''}${SITE.email?`<a class="btn light" href="mailto:${esc(SITE.email)}?subject=${encodeURIComponent('Custom invitation design')}">Email us</a>`:''}</div><div class="meta">Price depends on the design</div></div></article>`;
 $('#tgrid').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;const ph=b.closest('.ph');ph.innerHTML=`<iframe src="${esc(ph.dataset.eng)}?embed=1#embed" title="Template film" allow="autoplay"></iframe>`});
 }

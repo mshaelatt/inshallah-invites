@@ -1,6 +1,6 @@
 # Inshallah Invites
 
-Animated Muslim wedding invitations sold at https://inshallahinvites.com. A couple picks a template, adds names, date, venue and song, pays ₹49, and gets their own link for 30 days at `<name>.inshallahinvites.com`.
+Animated Muslim wedding invitations sold at https://inshallahinvites.com. A couple picks a template, adds names, date, venue and song, pays ₹199, and gets their own link for 30 days at `<name>.inshallahinvites.com`.
 
 Plain static site: HTML, CSS and vanilla JavaScript. No framework, no build step, no npm.
 
@@ -16,7 +16,7 @@ Plain static site: HTML, CSS and vanilla JavaScript. No framework, no build step
 
 | Path | What it is |
 |---|---|
-| `site.js` | All business settings: brand, domain, price (49), days (30), WhatsApp (917012182827), email (hello@inshallahinvites.com), UPI ID (empty for now), payment link. Change settings here, not in pages. |
+| `site.js` | All business settings: brand, domain, price (199), days (30), WhatsApp (917012182827), email (hello@inshallahinvites.com), UPI ID (empty for now), payment link. Change settings here, not in pages. |
 | `index.html` | Homepage. A full-screen "front" stage (sample invitation typed line by line on retro paper, caption "Watch it first. Then make it yours." and one **Make yours** button), then the Templates grid (The Letter, Typewriter, and a "Your own design" card that leads to WhatsApp/email), then a "Questions? Talk to us." contact section and the footer. |
 | `create.html` | Designer source (4 steps: customise, names, date and venue, pay and share). |
 | `letter.html`, `typewriter.html`, `boarding.html` | **Generated** from `create.html`. Never edit them by hand: edit `create.html`, then run `python3 tools/build-pages.py`. |

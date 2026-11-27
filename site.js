@@ -5,7 +5,7 @@ window.SITE = {
   domain: "inshallahinvites.com",  // your domain: invitations live at <name>.inshallahinvites.com
   whatsapp: "917012182827",                 // your WhatsApp number, digits only with country code, e.g. "919876543210"
   email: "hello@inshallahinvites.com",
-  price: 49,                        // one price for everything
+  price: 199,                       // one price for everything
   days: 30,                        // how long a published invitation stays live
   currency: "₹",
   /* PAYMENT. Simple: put your UPI ID below. Customers pay in their UPI app (or scan a QR on a computer), type the
