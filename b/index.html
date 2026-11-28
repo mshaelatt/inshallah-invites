@@ -21,23 +21,20 @@ body{font:16px/1.5 var(--sans)}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .a{position:absolute}
 
-/* lounge wall and window */
+/* terminal wall */
 #wall{position:absolute;left:-1400px;top:-1200px;width:6000px;background:url(img/wall.jpg) 0 0/520px 520px;box-shadow:inset 0 -40px 60px rgba(0,0,0,.45)}
-#win{overflow:hidden;border:16px solid #2a2119;box-shadow:inset 0 0 0 2px #5a4a38,0 30px 60px rgba(0,0,0,.4)}
-#sky{position:absolute;inset:0;background:linear-gradient(180deg,#f6c27e 0%,#f8d9a6 38%,#f3e2c4 55%,#c7b49a 56%,#8d8274 70%,#6e665c 100%)}
-#sunG{position:absolute;left:62%;top:30%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgba(255,244,214,.95),rgba(255,214,150,.45) 30%,rgba(255,200,130,0) 65%)}
-#runway{position:absolute;left:-10%;right:-10%;top:66%;height:10%;background:linear-gradient(#77706a,#5e5852);transform:perspective(400px) rotateX(55deg);opacity:.8}
-#runway:after{content:"";position:absolute;left:0;right:0;top:46%;height:4px;background:repeating-linear-gradient(90deg,#f1ead9 0 60px,transparent 60px 120px);opacity:.7}
-#term{position:absolute;left:0;right:0;top:46%;height:12%;background:linear-gradient(#a99a86,#8c7f70);clip-path:polygon(0 60%,8% 60%,8% 20%,22% 20%,22% 55%,40% 55%,40% 35%,58% 35%,58% 60%,76% 60%,76% 10%,79% 10%,79% 60%,100% 60%,100% 100%,0 100%);filter:blur(2px);opacity:.75}
-#mull{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.3% - 7px),#2a2119 calc(33.3% - 7px) calc(33.3% + 7px),transparent calc(33.3% + 7px) calc(66.6% - 7px),#2a2119 calc(66.6% - 7px) calc(66.6% + 7px),transparent calc(66.6% + 7px))}
-#glass{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.18) 0 18%,transparent 18% 30%,rgba(255,255,255,.08) 30% 34%,transparent 34%)}
-#onGlass{position:absolute;left:0;right:0;top:10%;padding:14px 0 18px;text-align:center;background:linear-gradient(90deg,transparent,rgba(255,246,226,.42) 20%,rgba(255,246,226,.42) 80%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#3a2a16;text-shadow:0 1px 18px rgba(255,240,210,.8)}
-#onGlass .ar{font:700 72px/1.5 Amiri,serif;direction:rtl}
-#onGlass .l1{font:600 22px var(--sans);letter-spacing:.32em;text-transform:uppercase;opacity:.85}
-.night #sky{background:linear-gradient(180deg,#0c1424 0%,#18243a 45%,#25304a 55%,#1b1f28 56%,#121418 100%)}
-.night #sunG{background:radial-gradient(circle,rgba(255,236,200,.35),rgba(255,236,200,0) 55%);width:200px;height:200px;margin:-100px 0 0 -100px;left:78%;top:18%}
-.night #runway{background:linear-gradient(#2b2d33,#1c1d21)}.night #runway:after{background:repeating-linear-gradient(90deg,#ffd27a 0 10px,transparent 10px 80px);opacity:1}
-.night #term{background:linear-gradient(#2c2f38,#1f2128)}.night #onGlass{color:#f6e8cc;text-shadow:0 0 20px rgba(0,0,0,.6)}
+#wall:after{content:"";position:absolute;inset:0;background:radial-gradient(1400px 700px at 3000px 1500px,rgba(255,206,140,.16),transparent 70%),linear-gradient(180deg,rgba(12,9,6,.55),rgba(12,9,6,.15) 60%,rgba(12,9,6,.4))}
+.night #wall{filter:brightness(.55) saturate(.8)}
+
+/* opening: blurred scene, Bismillah and typed lines */
+#veil{position:absolute;inset:0;z-index:3;pointer-events:none;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);background:rgba(18,12,6,.25)}
+#intro{position:absolute;inset:0;z-index:7;display:grid;place-items:center;text-align:center;pointer-events:none;padding:0 7vw;color:#fbf1dc}
+#intro:before{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 50%,rgba(14,9,4,.55),rgba(14,9,4,0) 75%)}
+#intro>div{position:relative;display:grid;place-items:center}#intro>div>*{grid-area:1/1}
+#intro .bis{font:400 clamp(17px,2.9vw,33px)/1.7 Amiri,serif;white-space:nowrap;direction:rtl;padding:0 .3em;color:transparent;background:linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.55) 38%,rgba(255,255,255,1) 47%,rgba(255,255,255,.62) 56%,rgba(255,255,255,.5) 100%) 0 0/250% 100%,linear-gradient(180deg,rgba(255,255,255,.95),rgba(225,236,245,.55) 52%,rgba(255,255,255,.8));-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -.5px 0 rgba(255,255,255,.55)) drop-shadow(0 1px 1px rgba(0,0,0,.4)) drop-shadow(0 6px 18px rgba(0,0,0,.35)) drop-shadow(0 0 14px rgba(255,255,255,.2))}
+#intro .ln{font:500 clamp(13px,1.7vw,20px)/1.6 var(--sans);letter-spacing:.3em;text-transform:uppercase;min-height:1.6em;max-width:30em;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+#intro .ln i{display:inline-block;width:.55em;height:1.05em;margin-left:.15em;vertical-align:-.15em;background:#f3d79a;opacity:0}
+#intro .nm{font:clamp(44px,8vw,92px)/1.25 var(--fn);color:#f6e2b4;margin-top:clamp(8px,2vh,20px);text-shadow:0 2px 24px rgba(0,0,0,.55)}
 
 /* table */
 #table{position:absolute;left:-1400px;width:6000px;height:4000px;background:url(img/marble.jpg) 0 0/1500px 1000px}
@@ -99,20 +96,32 @@ body{font:16px/1.5 var(--sans)}
 .arc span{display:block;font:700 40px/1.55 Amiri,serif;color:#6b4a1c;direction:rtl}#ar0 span{font-size:34px}#ar1 span{font-size:52px}#ar2 span{font-size:46px}
 #cls .mk{display:block;width:170px;height:214px;margin:6px auto 0;background:linear-gradient(160deg,#8e6a2a,#d9b66a 38%,#a67c34 62%,#c9a24f);-webkit-mask:url(../assets/inshaallah.svg) center/contain no-repeat;mask:url(../assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%)}
 
-/* split-flap board */
-#board{width:max-content;padding:26px 28px 30px;border-radius:10px;background:linear-gradient(180deg,#5d6c78,#4c5965);box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15)}
-#board .bh{display:flex;align-items:center;gap:16px;color:#f4c430;font:700 44px/1 var(--sans);letter-spacing:.04em;margin-bottom:16px}
-#board .bh svg{width:56px;height:56px;padding:8px;border:4px solid #f4c430;border-radius:12px;fill:#f4c430}
-#board .cols{display:grid;grid-template-columns:var(--gc);gap:0 18px;color:#f6f1e4;font:600 16px var(--sans);letter-spacing:.1em;margin-bottom:8px;padding:0 10px}
-#board .rows{background:#3e4852;border-radius:6px;padding:10px;display:grid;gap:8px}
-#board .r{display:grid;grid-template-columns:var(--gc);gap:0 18px}
+/* split-flap departures board: wall-hung, metal housing, black flap panel */
+#board{width:max-content;padding:20px 22px 24px;border-radius:8px;background:linear-gradient(180deg,#3a3f46,#24282d 8%,#1b1e22 92%,#2c3036);
+ box-shadow:0 0 0 2px #0c0e10,0 0 0 4px #4a5058,0 0 0 5px #15171a,0 50px 90px -20px rgba(0,0,0,.75),0 0 160px rgba(255,196,120,.12)}
+#board:before,#board:after{content:"";position:absolute;top:-560px;width:14px;height:560px;background:linear-gradient(90deg,#55595f,#b9bdc2 45%,#6a6e74);box-shadow:4px 0 10px rgba(0,0,0,.35)}
+#board:before{left:14%}#board:after{right:14%}
+#board .scr{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d6d9dd,#5d6167 70%)}
+#board .sheen{position:absolute;inset:0;border-radius:8px;pointer-events:none;z-index:4;background:linear-gradient(112deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.07) 38%,rgba(255,255,255,0) 46%,rgba(255,255,255,0) 70%,rgba(255,255,255,.04) 76%,rgba(255,255,255,0) 80%)}
+#board .bh{display:flex;align-items:center;gap:16px;padding:12px 18px;margin-bottom:12px;border-radius:4px;background:linear-gradient(180deg,#14171b,#0b0d10);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.6);color:#f7f3e8;font:700 40px/1 var(--sans);letter-spacing:.08em}
+#board .bh svg{width:50px;height:50px;padding:7px;border-radius:9px;background:#f4c430;fill:#141414}
+#board .bh .arb{font:700 34px/1 Amiri,serif;color:#f4c430;letter-spacing:0}
+#board .bh .clk{margin-left:auto;text-align:right;font:500 13px/1.2 var(--sans);letter-spacing:.2em;color:#9aa1a8}
+#board .bh .clk b{display:block;font:500 30px/1.1 var(--mono);letter-spacing:.06em;color:#ffb347;text-shadow:0 0 12px rgba(255,160,60,.55)}
+#board .cols{display:grid;grid-template-columns:var(--gc);gap:0 18px;color:#f4c430;font:700 15px var(--sans);letter-spacing:.16em;margin-bottom:8px;padding:0 12px}
+#board .rows{background:#08090b;border-radius:4px;padding:12px;display:grid;gap:10px;box-shadow:inset 0 2px 8px rgba(0,0,0,.9)}
+#board .r{display:grid;grid-template-columns:var(--gc);gap:0 18px;padding:4px 0}
+#board .r+.r{border-top:1px solid rgba(255,255,255,.05);padding-top:12px}
 .cells{display:flex;gap:3px}
-.cl{position:relative;width:22px;height:38px;perspective:200px;font:500 23px/38px var(--mono);color:#f3eee2;text-align:center}
-.cl>span{position:absolute;inset:0;background:linear-gradient(180deg,#2b3138,#22272d);border-radius:3px;overflow:hidden;backface-visibility:hidden}
+.cl{position:relative;width:22px;height:38px;perspective:200px;font:500 24px/38px var(--mono);color:#f4f1ea;text-align:center;text-shadow:0 0 1px rgba(255,255,255,.4)}
+.cl>span{position:absolute;inset:0;background:linear-gradient(180deg,#24282e 0%,#1a1d22 48%,#111316 52%,#1c1f24 100%);border-radius:3px;overflow:hidden;backface-visibility:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.6)}
 .cl>span.t{clip-path:inset(0 0 50% 0)}.cl>span.b{clip-path:inset(50% 0 0 0)}
 .cl>span.f{clip-path:inset(0 0 50% 0);transform-origin:50% 50%;z-index:2}
-.cl:after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55);z-index:3}
-#boardLight{position:absolute;inset:-60px;border-radius:30px;background:radial-gradient(60% 60% at 40% 0%,rgba(255,214,150,.25),transparent 70%);pointer-events:none}
+.cl:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#030304;z-index:3}
+.cl:before{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:4px;margin-top:-2px;z-index:4;background:linear-gradient(90deg,#3a3d42 0 3px,transparent 3px calc(100% - 3px),#3a3d42 calc(100% - 3px))}
+.r0 .c3 .cl{color:#6be38a;text-shadow:0 0 6px rgba(107,227,138,.45)}.r1 .c3 .cl{color:#ffd24a;text-shadow:0 0 6px rgba(255,210,74,.4)}.r2 .c3 .cl{color:#f4f1ea}
+.r0 .c0 .cl,.r2 .c0 .cl{color:#ffe7a8}
+#boardLight{position:absolute;inset:-120px;border-radius:40px;background:radial-gradient(55% 55% at 50% 0%,rgba(255,214,150,.22),transparent 70%);pointer-events:none;z-index:-1}
 
 /* camera feel */
 #fx{position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(110% 95% at 50% 45%,transparent 55%,rgba(10,6,2,.55))}
@@ -140,6 +149,7 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 <body>
 <div id="track"><div id="stage">
  <div id="world"></div>
+ <div id="veil"></div><div id="intro"><div><div class="bis" lang="ar">بِسۡــــــــــــــــمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div><div class="ln" id="ln2"></div></div></div>
  <div id="bloom"></div><div id="fx"></div><div id="grain"></div>
 </div></div>
 
@@ -159,7 +169,7 @@ const slugFromHost=()=>{const d=String(SITE.domain||'').toLowerCase(),h=location
 const SLUG=(QS.get('i')||slugFromHost()).replace(/[^a-z0-9-]/gi,'').toLowerCase();
 const DEMO={template:'boarding',groom:{name:'Zayd Yusuf',short:'Zayd',parents:'son of Yusuf & Khadija',home:''},bride:{name:'Amira Ibrahim',short:'Amira',parents:'daughter of Ibrahim & Safiya',home:''},
  event:{label:'Reception',date:'2027-01-15',start:'16:00',end:'21:00',tz:'+05:30'},venue:{name:'Al Noor Convention Centre',place:'Calicut',landmark:''},
- intro:{line1:'With the blessings of Almighty Allah'},closing:{english:'Join us as we begin our forever.'},bp:{colours:'navy',lounge:'golden',cards:'on',flight:'',seat:'Forever',gate:'Nikah',cls:'First'}};
+ intro:{line1:'With the blessings of Almighty Allah',line2:'We invite you to the wedding of'},closing:{english:'Join us as we begin our forever.'},bp:{colours:'navy',lounge:'golden',cards:'on',flight:'',seat:'Forever',gate:'Nikah',cls:'First'}};
 const page=(t,m)=>{document.body.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;background:#16120e;color:#f5ead8;font:20px/1.5 Georgia,serif;text-align:center;padding:24px"><div><p style="font-size:30px;margin:0 0 8px">${t}</p><p style="opacity:.8;margin:0">${m}</p></div></div>`};
 let LOADED=DEMO;
 if(SLUG){try{const r=await fetch(`/invites/${SLUG}.json`,{cache:'no-cache'});if(!r.ok)throw 0;LOADED=await r.json();
@@ -179,13 +189,13 @@ const EV=()=>{const d=G('event.date','2027-01-15'),st=G('event.start','16:00'),e
 
 /* ---------- layout: wide screens lay the passes side by side; upright phones get tall passes ---------- */
 const PORT=()=>innerHeight>innerWidth*1.05;
-const LAY={w:{wallH:760,win:[120,80,1380,620],board:[1600,130],wallet:[700,1180],pg:[260,1090],pb:[920,1170],cls:[930,1600],stamp:[1560,1390],
+const LAY={w:{wallH:760,win:[120,80,1380,620],board:[1600,130],wallet:[1960,1240],pg:[260,1090],pb:[920,1170],cls:[930,1600],stamp:[1560,1390],
   ar:[[1900,900,6,440,270,'dua'],[90,1560,-6,340,210,'mub'],[1980,1600,4,320,190,'ahl']],
-  cam:{open:[810,420,1460,860],dolly:[1060,1330,1760,940],g0:[540,1300,820,560],g1:[720,1300,820,560],b0:[1180,1380,860,580],b1:[1500,1380,860,580],board:[2200,300,1320,640],
+  cam:{intro:[1060,1330,2000,1080],ov:[1060,1330,1560,840],g0:[540,1300,820,560],g1:[720,1300,820,560],b0:[1180,1380,860,580],b1:[1500,1380,860,580],board:[2200,300,1320,640],
    mid:[1150,1400,1500,820],close:[1240,1400,2420,1260]}},
- p:{wallH:1380,win:[90,60,1080,620],board:[150,760],wallet:[300,1480],pg:[170,1720],pb:[330,2420],cls:[330,3460],stamp:[470,3080],
+ p:{wallH:1380,win:[90,60,1080,620],board:[150,760],wallet:[720,1330],pg:[170,1720],pb:[330,2420],cls:[330,3460],stamp:[470,3080],
   ar:[[800,1760,6,400,250,'dua'],[820,2330,-5,330,210,'mub'],[840,2950,4,320,190,'ahl']],
-  cam:{open:[630,370,760,1300],dolly:[620,1800,760,1300],g0:[400,2010,560,1020],g1:[400,2230,560,1020],b0:[560,2760,560,1040],b1:[560,3020,560,1040],board:[580,915,920,1300],
+  cam:{intro:[560,2200,1150,2100],ov:[480,2200,800,1500],g0:[400,2010,560,1020],g1:[400,2230,560,1020],b0:[560,2760,560,1040],b1:[560,3020,560,1040],board:[580,915,920,1300],
    mid:[640,2700,1050,1800],close:[650,2700,1300,2620]}}};
 const ARW={dua:['بارك الله لكما وبارك عليكما','وجمع بينكما في خير'],mub:['زواج مبارك'],ahl:['أهلاً وسهلاً']};
 let L=LAY.w;
@@ -227,8 +237,8 @@ function boardHTML(ev,fl){const up=x=>String(x||'').toUpperCase().replace(/[^A-Z
   :[[t12(ev.S),`${G('event.label','Reception')} · ${G('venue.name','Venue')}`,fl,'BOARDING'],[ev.dm,dd,fl,'ON TIME'],[t12(ev.E),`ARRIVAL · ${G('venue.place','')||G('venue.name','')}`,fl,'CONFIRMED']];
  ROWS=raw.map(r=>r.map((x,i)=>WID[i]?fit(x,WID[i]):''));
  const cols=['TIME','DESTINATION','FLIGHT','STATUS'].map((t,i)=>WID[i]?`<span>${t}</span>`:'').join(''),gc=WID.filter(Boolean).map(n=>`${n*25-3}px`).join(' ');
- return `<div id="boardLight"></div><div class="bh">${plane}DEPARTURES</div><div class="cols" style="--gc:${gc}">${cols}</div>
- <div class="rows">${ROWS.map((r,ri)=>`<div class="r" style="--gc:${gc}">${r.map((x,ci)=>WID[ci]?`<div class="cells">${[...x].map((c,k)=>`<div class="cl" data-r="${ri}" data-c="${ci}" data-k="${k}"><span class="t"></span><span class="b"></span><span class="f"></span></div>`).join('')}</div>`:'').join('')}</div>`).join('')}</div>`}
+ return `<div id="boardLight"></div><div class="sheen"></div>${[[8,8],[8,"r"],["b",8],["b","r"]].map(([y,x])=>`<i class="scr" style="${y==="b"?"bottom:8px":"top:8px"};${x==="r"?"right:8px":"left:8px"}"></i>`).join("")}<div class="bh">${plane}DEPARTURES <span class="arb" lang="ar">المغادرة</span><span class="clk">Local time<b>${esc(t12(ev.S))}</b></span></div><div class="cols" style="--gc:${gc}">${cols}</div>
+ <div class="rows">${ROWS.map((r,ri)=>`<div class="r r${ri}" style="--gc:${gc}">${r.map((x,ci)=>WID[ci]?`<div class="cells c${ci}">${[...x].map((c,k)=>`<div class="cl" data-r="${ri}" data-c="${ci}" data-k="${k}"><span class="t"></span><span class="b"></span><span class="f"></span></div>`).join('')}</div>`:'').join('')}</div>`).join('')}</div>`}
 function boardSetup(){CELLS=[...document.querySelectorAll('#board .cl')].map(el=>{const r=+el.dataset.r,c=+el.dataset.c,k=+el.dataset.k,target=ROWS[r][c][k];
  const tgtI=Math.max(0,FLAP.indexOf(target)),flips=target===' '?0:4+((r*7+c*3+k*5)%5);
  const delay=r*1.1+(c===0?0:c===1?.25:c===2?.9:1.3)+k*.045;
@@ -246,15 +256,11 @@ function boardRender(sec){/* sec: seconds since the board started */
   else{c.f.textContent=nxt;c.b.textContent=cur;c.f.style.transform=`rotateX(${(1-fr)*180}deg)`;c.f.style.clipPath='inset(50% 0 0 0)';c.b.textContent=fr>.9?nxt:cur}}}
 
 /* ---------- build the scene ---------- */
-const FOC=[];
+const FOC=[];let INTRO=['',''],WORDS=null;
 function build(){const ev=EV(),port=PORT();L=port?LAY.p:LAY.w;
  const gi=(G('groom.short','')||G('groom.name','G'))[0].toUpperCase(),bi=(G('bride.short','')||G('bride.name','B'))[0].toUpperCase(),fl=String(G('bp.flight','')||'').trim().toUpperCase().slice(0,8)||`${gi}${bi} ${String(ev.D).padStart(2,'0')}${String(ev.M).padStart(2,'0')}`;
  const W=$('#world');W.className=port?'v':'';$('#stage').classList.toggle('night',G('bp.lounge','golden')==='night');
- const [wx,wy,ww,wh]=L.win;
  W.innerHTML=`<div id="wall" style="height:${L.wallH+1200}px"></div>
- <div class="a" id="win" style="left:${wx}px;top:${wy}px;width:${ww}px;height:${wh}px"><div id="sky"></div><div id="sunG"></div><div id="term"></div><div id="runway"></div>
-  <div id="mull"></div><div id="glass"></div>
-  <div id="onGlass"><div class="ar" lang="ar">بسم الله الرحمن الرحيم</div><div class="l1">${esc(G('intro.line1','With the blessings of Almighty Allah'))}</div></div></div>
  <div class="a" id="board" style="left:${L.board[0]}px;top:${L.board[1]}px">${boardHTML(ev,fl)}</div>
  <div id="table" style="top:${L.wallH}px;left:-1400px"><div id="beam"></div></div>
  <div class="a" id="wallet" style="left:${L.wallet[0]}px;top:${L.wallet[1]}px"><i></i><b>PASSPORT</b></div>
@@ -264,10 +270,12 @@ function build(){const ev=EV(),port=PORT();L=port?LAY.p:LAY.w;
  <div class="a" id="pb">${passHTML('bride',ev,fl)}</div>
  <div class="a" id="stamp" style="left:${L.stamp[0]}px;top:${L.stamp[1]}px"><div>CONFIRMED<small>${esc(fl)} · ${esc(ev.dm)}</small></div></div>`;
  boardSetup();links(ev);
+ WORDS=null;
+ const l2=String(G('intro.line2','')).trim();INTRO=['',!l2||/^we invite you to the wedding( reception)? of$/i.test(l2)?'We are inviting you to the wedding ceremony of':l2];
  FOC.length=0;const rect=(id,w,h)=>{const el=document.getElementById(id);return [id,parseFloat(el.style.left||0)+w/2,parseFloat(el.style.top||0)+h/2]};
  const pw=port?430:900,ph=port?960:400;
  if(G('bp.cards','on')!=='off')L.ar.forEach(([x,y,r,w,h],i)=>FOC.push(['ar'+i,x+w/2,y+h/2]));
- FOC.push(['win',wx+ww/2,wy+wh/2],['board',L.board[0]+(port?400:620),L.board[1]+190],['wallet',L.wallet[0]+260,L.wallet[1]+170],['cls',L.cls[0]+310,L.cls[1]+165]);
+ FOC.push(['board',L.board[0]+(port?400:620),L.board[1]+190],['wallet',L.wallet[0]+260,L.wallet[1]+170],['cls',L.cls[0]+310,L.cls[1]+165]);
  FOC.PW=pw;FOC.PH=ph;
  /* fonts chosen in the designer */
  const FN=G('fonts.names',{}),add=f=>{if(!f||document.querySelector(`link[data-f="${f}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.dataset.f=f;l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g,'+')}&display=swap`;document.head.appendChild(l)};
@@ -276,7 +284,7 @@ function build(){const ev=EV(),port=PORT();L=port?LAY.p:LAY.w;
 
 /* ---------- timeline (seconds; auto-play = 1 per second) ---------- */
 let SEGS=[],TOTAL=0;
-function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('open',5);add('dolly',5);add('groom',8.5);add('bride',8.5);add('board',8);add('close',10);add('end',2.5);TOTAL=c}
+function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('intro',11.5);add('focus',3);add('groom',8.5);add('bride',8.5);add('board',9);add('close',10);add('end',2.5);TOTAL=c}
 timeline();
 const SEG=k=>SEGS.find(s=>s.k===k),segAt=u=>{for(const s of SEGS)if(u<s.a+s.n)return s;return SEGS[SEGS.length-1]};
 let U=Math.max(120,innerHeight*.3);const track=$('#track');const size=()=>{U=Math.max(120,innerHeight*.3);track.style.height=(TOTAL*U+innerHeight)+'px'};size();
@@ -293,16 +301,14 @@ let PP={g:[0,0,0,1],b:[0,0,0,1]};const passPos=()=>PP;
 let last=-1;
 function render(u){const s=segAt(u),k=s.k,f=clamp((u-s.a)/s.n),e=ease(f),C=L.cam;
  const TT=PORT()?7:12;let box,tilt;
- if(k==='open'){box=mix(C.open,mix(C.open,C.dolly,.12),e);tilt=0}
- else if(k==='dolly'){box=mix(mix(C.open,C.dolly,.12),C.dolly,e);tilt=lerp(0,TT,e)}
- else if(k==='groom'){box=f<.16?mix(C.dolly,C.g0,ease(clamp(f/.16))):mix(C.g0,C.g1,ease(clamp((f-.16)/.84)));tilt=TT}
+ if(k==='intro'){box=mix(C.intro,C.ov,e);tilt=TT}
+ else if(k==='focus'){box=mix(C.ov,C.g0,e);tilt=TT}
+ else if(k==='groom'){box=mix(C.g0,C.g1,e);tilt=TT}
  else if(k==='bride'){box=f<.18?mix(C.g1,C.b0,ease(clamp(f/.18))):mix(C.b0,C.b1,ease(clamp((f-.18)/.82)));tilt=TT}
  else if(k==='board'){box=f<.3?mix(C.b1,C.board,ease(f/.3)):C.board;tilt=f<.3?lerp(TT,0,ease(f/.3)):0}
  else{const cf=k==='close'?f:1;box=cf<.28?mix(C.board,C.mid,ease(cf/.28)):mix(C.mid,C.close,ease((cf-.34)/.56));tilt=cf<.28?lerp(0,TT*.7,ease(cf/.28)):lerp(TT*.7,TT*.35,ease((cf-.34)/.56))}
  /* passes slide out of the wallet one after the other */
- const dA=SEG('dolly').a,sl=(t0)=>ease(clamp((u-dA-t0)/2.2)),wl=L.wallet;
- const from=[wl[0]+20,wl[1]+10,-8,.5];
- const g=mix(from,[L.pg[0],L.pg[1],-2.5,1],sl(1.2)),b=mix(from,[L.pb[0],L.pb[1],3,1],sl(2.4));
+ const g=[L.pg[0],L.pg[1],-2.5,1],b=[L.pb[0],L.pb[1],3,1];
  PP={g,b};
  const pl=(id,p,lift)=>{const el=document.getElementById(id);el.style.left=p[0]+'px';el.style.top=p[1]+'px';el.style.transform=`rotate(${p[2]}deg) scale(${p[3]}) translateZ(${lift}px)`;el.style.opacity=p[3]<.55?0:1};
  pl('pg',g,0);pl('pb',b,0);
@@ -310,7 +316,14 @@ function render(u){const s=segAt(u),k=s.k,f=clamp((u-s.a)/s.n),e=ease(f),C=L.cam
  /* foil glint sweeps across each pass while it is in shot */
  const gl=(id,seg)=>{const st=SEG(seg),x=clamp((u-st.a-.6)/2.6);const fo=document.querySelector(`#${id} .foil`);if(fo)fo.style.backgroundPosition=`${lerp(120,-20,x)}% 0`};gl('pg','groom');gl('pb','bride');
  /* words on the glass */
- const og=$('#onGlass');if(og)og.style.opacity=clamp(u/1.6)*(1-clamp((u-SEG('dolly').a-1)/2));
+ /* opening: Bismillah, typed lines, names, then the blur lifts onto the passes */
+ const out=1-clamp((u-9.6)/1.1),type=(id,txt,t0,t1)=>{const el=document.getElementById(id),n=Math.round(txt.length*clamp((u-t0)/(t1-t0)));const k=txt.slice(0,n)+'|'+(u>t0-.3&&u<t1+.6?1:0);if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=esc(txt.slice(0,n))+(u>t0-.3&&u<t1+.6?'<i style="opacity:1"></i>':'')}};
+ const bis=$('#intro .bis'),bf=ease(clamp((u-.3)/1.3))*(1-ease(clamp((u-3)/.9)));bis.style.opacity=bf;bis.style.backgroundPosition=`${lerp(110,-10,clamp((u-.6)/2.4)).toFixed(1)}% 0,0 0`;bis.style.transform=`translateY(${(1-ease(clamp((u-.3)/1.3)))*12}px)`;
+ /* the invitation line: words fade in one by one */
+ if(!WORDS){const ln=$('#ln2');ln.innerHTML=INTRO[1].split(/\s+/).filter(Boolean).map(w=>`<span style="display:inline-block;opacity:0">${esc(w)}</span>`).join(' ');WORDS=[...ln.children]}
+ WORDS.forEach((w,i)=>{const t0=4.2+i*.5,x=ease(clamp((u-t0)/.9));w.style.opacity=x.toFixed(3);w.style.transform=`translateY(${((1-x)*8).toFixed(1)}px)`;w.style.filter=x<1?`blur(${((1-x)*4).toFixed(1)}px)`:''});
+ const io=$('#intro');io.style.opacity=out;io.style.visibility=out>0?'visible':'hidden';
+ const bl=22*(1-ease(clamp((u-9.8)/3.9))),vl=$('#veil');if(bl>.2){vl.style.display='';const f2=`blur(${bl.toFixed(1)}px)`;vl.style.backdropFilter=vl.style.webkitBackdropFilter=f2;vl.style.background=`rgba(18,12,6,${(.25*bl/22).toFixed(3)})`}else vl.style.display='none';
  /* departures board flips in */
  boardRender(Math.max(0,u-SEG('board').a-1.4));
  /* stamp, closing card, calligraphy */
@@ -358,7 +371,7 @@ cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
 if(CAPTURE){window.__capOn=true;window.__cap={dur:TOTAL,frame:t=>{const u=Math.min(TOTAL,t);auto=false;cur=tgt=u;CELLS.forEach(c=>c.last='');render(u);last=u;document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=t*1000}catch(_){}})}}}
 
 /* ---------- designer preview messages ---------- */
-const sceneU=i=>[0,SEG('dolly').a+4.6,SEG('groom').a+5,SEG('bride').a+5,SEG('board').a+7.5,SEG('close').a+9.8][i]||0;
+const sceneU=i=>[0,SEG('focus').a+2.6,SEG('groom').a+5,SEG('bride').a+5,SEG('board').a+7.5,SEG('close').a+9.8][i]||0;
 if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
   if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);build();render(cur)}
   if(m.type==='goto'){setAuto(false);scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}
