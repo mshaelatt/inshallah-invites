@@ -1,6 +1,6 @@
 // Step 1 of automatic payment: check the address is free, keep the design, and create a Razorpay order for it.
 import { put } from '@vercel/blob';
-import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, rzp, cleanConfig, blobUrlOk } from './_lib.js';
+import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, rzp, cleanConfig, blobUrlOk, priceFor } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const kept = await put(`pending/${slug}.json`, JSON.stringify({ slug, cfg, songUrl: blobUrlOk(songUrl) ? songUrl : '' }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
     const r = await rzp('orders', {
       method: 'POST',
-      body: JSON.stringify({ amount: Math.round(ENV.price * 100), currency: 'INR', receipt: `inv-${slug}`.slice(0, 40), notes: { slug, phone: String(phone).slice(0, 20), email: String(email || '').slice(0, 120), pending: kept.url } }),
+      body: JSON.stringify({ amount: Math.round(priceFor(cfg.template) * 100), currency: 'INR', receipt: `inv-${slug}`.slice(0, 40), notes: { tpl: String(cfg.template || 'letter').slice(0, 20), slug, phone: String(phone).slice(0, 20), email: String(email || '').slice(0, 120), pending: kept.url } }),
     });
     const o = await r.json();
     if (!r.ok) { console.error('razorpay order failed', r.status, JSON.stringify(o.error || o).slice(0, 300)); return send(res, 502, { error: 'Payment could not start. Please try again.', detail: o.error && o.error.description }); }

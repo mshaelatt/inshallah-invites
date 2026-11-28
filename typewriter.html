@@ -184,7 +184,8 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 const $=s=>document.querySelector(s),SITE=window.SITE||{},TH=window.INVITE_THEMES||{},LI=window.INVITE_LIGHTS||{},esc=uiEsc;
 const money=n=>(SITE.currency||'₹')+n;
 document.querySelectorAll('[data-site="brand"]').forEach(e=>e.textContent=SITE.brand||'Inshallah Invites');document.querySelectorAll('[data-site="brandAr"]').forEach(e=>e.textContent=SITE.brandAr||'إن شاء الله');
-document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=money(SITE.price||199));
+const priceNow=()=>+((TPL.find(x=>x.id===template)||{}).price||SITE.price||199);
+const showPrice=()=>document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=money(priceNow()));
 document.querySelectorAll('[data-site="domain"]').forEach(e=>e.textContent=SITE.domain||'example.com');
 $('#fcount').textContent=(window.FONT_LIBRARY||[]).length;
 $('#eDate').value=new Date(Date.now()+45*864e5).toISOString().slice(0,10);
@@ -228,7 +229,7 @@ document.querySelectorAll('[data-opt]').forEach(box=>{const k=box.dataset.opt;bo
 const BO=(TPL.find(t=>t.id==='boarding')||{}).options||{};
 document.querySelectorAll('[data-bopt]').forEach(box=>{const k=box.dataset.bopt;box.innerHTML=(BO[k]||[]).map(([v,n,c])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${bo[k]===v}"><i style="background:${esc(c)}"></i>${esc(n)}</button>`).join('');
  box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;bo[k]=b.dataset.v;box.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));push(true);post({type:'goto',i:k==='lounge'?0:k==='cards'?5:2})})});
-function showTemplate(){if(window.LOCK_TEMPLATE){const tp=$('#tpls');if(tp)tp.closest('.panel').hidden=true}document.querySelectorAll('[data-for]').forEach(el=>el.hidden=el.dataset.for!==template);buildPickers();
+function showTemplate(){showPrice();if(window.LOCK_TEMPLATE){const tp=$('#tpls');if(tp)tp.closest('.panel').hidden=true}document.querySelectorAll('[data-for]').forEach(el=>el.hidden=el.dataset.for!==template);buildPickers();
  const t=TPL.find(x=>x.id===template)||TPL[0];const want=t.engine+'?builder=1#builder';if(!frame.src.endsWith(want)){ready=false;frame.src=want}
  $('#fpText').closest('.f').hidden=template==='boarding';$('#fpNames').closest('.panel').hidden=template==='cafe';$('#bism').closest('.f').hidden=template==='cafe';$('#endw').closest('.f').hidden=template==='cafe';$('#i1').closest('.f').hidden=template==='cafe';$('#fpNames').closest('.panel').querySelector('.sub').textContent=template==='boarding'?'The passengers\' names are written in a script. Keep it, or choose from open-source fonts.':template==='typewriter'?'Typewriter faces only, plus Times New Roman. Make them bold or italic.':'Keep the style\'s own fonts, or choose from open-source fonts. Make them bold or italic.'}
 $('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;template=b.dataset.t;try{history.replaceState(null,'','#'+template)}catch(_){}document.querySelectorAll('.tpl').forEach(x=>x.setAttribute('aria-pressed',x===b));showTemplate();save()});
@@ -268,7 +269,7 @@ const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g
 /* ---------- the order message (used for UPI orders) ---------- */
 function orderText(o,extra){const s=o.s,c=cfg(),code=b64(c),eng=(TPL.find(x=>x.id===template)||TPL[0]).engine,link=new URL(eng+'?p='+code,location.href).href,t=template==='letter'?TH[style]:template==='boarding'?{name:`Boarding Pass · ${bo.colours} passes, ${bo.lounge} lounge, Arabic cards ${bo.cards}`}:template==='cafe'?{name:`Café · cup badge "${(c.cafe&&c.cafe.name)||c.groom.short+' & '+c.bride.short}" / ${(c.cafe&&c.cafe.word)||'Café'}`}:{name:`Typewriter · ${tw.look==='vintage'?'Vintage parchment':'Classic desk'} (${tw.body} machine, ${tw.paper} paper, ${tw.edge} edges, ${tw.ink} ink, ${tw.bg} desk)`},l=template==='letter'?LI[lighting]:{name:'—'};
  const fn=c.fonts.names.family?`${c.fonts.names.family}${c.fonts.names.bold?' bold':''}${c.fonts.names.italic?' italic':''}`:'style default',ft=c.fonts.text.family||'style default';
- return [`Assalamu alaikum! New invitation order · ${money(SITE.price||199)} for ${SITE.days||30} days`,'',...extra,`Address: ${s}.${SITE.domain}`,`Contact: WhatsApp +${o.wa}${o.em?' · email '+o.em:''}`,`Template: ${(TPL.find(x=>x.id===template)||{}).name}`,template==='letter'?`Style: ${t.name} · Mood: ${l.name}`:`Style: ${t.name}`,`Fonts: names ${fn}, text ${ft}`,
+ return [`Assalamu alaikum! New invitation order · ${money(priceNow())} for ${SITE.days||30} days`,'',...extra,`Address: ${s}.${SITE.domain}`,`Contact: WhatsApp +${o.wa}${o.em?' · email '+o.em:''}`,`Template: ${(TPL.find(x=>x.id===template)||{}).name}`,template==='letter'?`Style: ${t.name} · Mood: ${l.name}`:`Style: ${t.name}`,`Fonts: names ${fn}, text ${ft}`,
   `Couple: ${c.groom.name} & ${c.bride.name}`,`${c.event.label}: ${c.event.date}, ${c.event.start}${c.event.end?' to '+c.event.end:''}`,`Venue: ${[c.venue.name,c.venue.place].filter(Boolean).join(', ')}`,
   song?`Song: ${song.name}, starting at ${fmt(+$('#mStart').value)} (sending the file here)`:'','',`Preview: ${link}`,'',`ORDER:${s}:${code}`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
 
@@ -300,7 +301,7 @@ $('#copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.
 $('#payBtn').addEventListener('click',()=>{const o=contact();if(!o)return;AUTO?autoPay(o):upiPay(o)});
 /* UPI: works with no setup beyond your UPI ID; you check the payment and publish from admin.html */
 async function upiPay(o){const box=$('#upiBox');box.hidden=false;
- if(SITE.upiId){const u=`upi://pay?pa=${encodeURIComponent(SITE.upiId)}&pn=${encodeURIComponent(SITE.upiName||SITE.brand||'Invitations')}&am=${(+SITE.price||199).toFixed(2)}&cu=INR&tn=${encodeURIComponent('Invitation '+o.s)}`;
+ if(SITE.upiId){const u=`upi://pay?pa=${encodeURIComponent(SITE.upiId)}&pn=${encodeURIComponent(SITE.upiName||SITE.brand||'Invitations')}&am=${priceNow().toFixed(2)}&cu=INR&tn=${encodeURIComponent('Invitation '+o.s)}`;
   $('#upiTo').textContent=`${SITE.upiName||SITE.brand} · ${SITE.upiId}`;$('#upiOpen').href=u;$('#upiOpen').hidden=!/Android|iPhone|iPad/i.test(navigator.userAgent);
   const q=$('#upiQr');q.innerHTML='';try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js');new QRCode(q,{text:u,width:200,height:200,correctLevel:QRCode.CorrectLevel.M})}catch(_){q.textContent=SITE.upiId}}
  else if(SITE.paymentLink){$('#upiTo').textContent=SITE.brand;$('#upiOpen').hidden=false;$('#upiOpen').href=SITE.paymentLink;$('#upiOpen').textContent='Open the payment page';$('#upiOpen').target='_blank';$('#upiQr').hidden=true;$('#qrHint').hidden=true}
@@ -308,7 +309,7 @@ async function upiPay(o){const box=$('#upiBox');box.hidden=false;
  box.scrollIntoView({behavior:'smooth',block:'center'})}
 $('#paidBtn').addEventListener('click',()=>{const o=contact();if(!o)return;const ref=digits($('#upiRef').value);
  if(ref.length!==12){$('#payErr').textContent='Please enter the 12-digit UPI reference number from your payment receipt.';$('#upiRef').focus();return}
- const text=orderText(o,[`PAID ${money(SITE.price||199)} by UPI · ref ${ref}`]);
+ const text=orderText(o,[`PAID ${money(priceNow())} by UPI · ref ${ref}`]);
  if(SITE.whatsapp)window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`,'_blank','noopener');
  else if(SITE.email)location.href=`mailto:${SITE.email}?subject=${encodeURIComponent('Invitation order '+o.s)}&body=${encodeURIComponent(text)}`;
  $('#songNote').hidden=!song;showDone(`We'll check your payment and send your link to +${o.wa}${o.em?' and '+o.em:''}, usually within a few hours.`,'')});

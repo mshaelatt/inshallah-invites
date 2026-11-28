@@ -7,7 +7,7 @@ window.INVITE_TEMPLATES = [
    colours:[["navy","Navy & rose","#1f2d4a"],["ivory","Ivory & gold","#b8924c"],["midnight","Midnight","#141a2b"],["sage","Sage","#6f8a6c"]],
    lounge:[["golden","Golden hour","#e9b872"],["night","Night","#18243a"]],
    cards:[["on","Show Arabic cards","#fbf6ea"],["off","Hide them","#d9d4ca"]]}},
- {id:"cafe", name:"Café", sub:"A 3D coffee house: Bismillah, the machine's display, your names on two cups, the calendar, clock and chalk boards", engine:"k/index.html", thumb:"assets/tpl-cafe.webp", enabled:true},
+ {id:"cafe", name:"Café", sub:"A 3D coffee house: Bismillah, the machine's display, your names on two cups, the calendar, clock and chalk boards", engine:"k/index.html", thumb:"assets/tpl-cafe.webp", enabled:true, price:299},
  {id:"typewriter", name:"Typewriter", sub:"Typed live on a retro typewriter, with a calendar, clock and venue on the wall", engine:"t/index.html", thumb:"assets/tpl-typewriter.webp", enabled:true,
   options:{
    look:[["vintage","Vintage parchment","#d8bf8e"],["classic","Classic desk","#7a5230"]],

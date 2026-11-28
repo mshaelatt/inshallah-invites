@@ -93,10 +93,14 @@ export const blobUrlOk = u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.
 
 /* Publish a paid order. Called by /api/confirm (the customer's browser) and by /api/webhook (Razorpay), whichever comes
    first; the second call finds the file already written for the same order and simply returns the link. */
+/* templates that cost more than the standard price (keep in step with templates.js) */
+export const PRICES = { cafe: 299 };
+export const priceFor = t => PRICES[t] || ENV.price;
+
 export async function publish(orderId) {
   const r = await rzp(`orders/${encodeURIComponent(orderId)}`);
   const order = await r.json();
-  if (!r.ok || order.status !== 'paid' || order.amount < Math.round(ENV.price * 100)) return { code: 402, error: 'Payment is not complete yet.' };
+  if (!r.ok || order.status !== 'paid' || order.amount < Math.round(priceFor((order.notes || {}).tpl) * 100)) return { code: 402, error: 'Payment is not complete yet.' };
   const { slug, phone, email, pending } = order.notes || {};
   const link = `https://${slug}.${ENV.domain}`;
   const have = await readInvite(slug);
