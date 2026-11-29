@@ -29,7 +29,7 @@ ul{padding-left:22px}li{margin:6px 0}
 <h1>Contact us</h1>
 <p class="upd">Last updated 27 November 2026</p>
 <p>We are happy to help with orders, changes to your invitation, payments and custom designs.</p>
-<h2>WhatsApp</h2><p><a data-s="wa" href="#" target="_blank" rel="noopener"></a></p><h2>Email</h2><p><a data-s="email" href="#"></a></p>
+<h2>WhatsApp</h2><p><a data-s="wa" href="#" target="_blank" rel="noopener"></a></p><h2>Email</h2><p><a data-s="email" href="#"></a></p><h2>Instagram</h2><p><a data-s="ig" href="#" target="_blank" rel="noopener"></a></p>
 <h2>When we reply</h2><p>We usually reply within a few hours, between 9 AM and 9 PM IST, every day.</p>
 </main>
 <nav class="foot" aria-label="Policies"><a href="about.html">About us</a><a href="contact.html">Contact us</a><a href="pricing.html">Pricing</a><a href="terms.html">Terms and conditions</a><a href="privacy.html">Privacy policy</a><a href="refunds.html">Cancellation and refunds</a><a href="shipping.html">Delivery policy</a></nav>
@@ -37,6 +37,7 @@ ul{padding-left:22px}li{margin:6px 0}
 {const S=window.SITE||{},p=(S.currency||'₹')+(S.price||199),d=S.days||30,wa=S.whatsapp||'',em=S.email||'';
 document.querySelectorAll('[data-s="price"]').forEach(e=>e.textContent=p);document.querySelectorAll('[data-s="days"]').forEach(e=>e.textContent=d);
 document.querySelectorAll('[data-s="email"]').forEach(e=>{e.textContent=em;if(e.tagName==='A')e.href='mailto:'+em});
+document.querySelectorAll('[data-s="ig"]').forEach(e=>{const ig=String(S.instagram||'').replace(/^@/,'');e.textContent=ig?'@'+ig:'';e.href='https://www.instagram.com/'+ig+'/';if(!ig)e.parentNode.previousElementSibling.hidden=e.parentNode.hidden=true});
 document.querySelectorAll('[data-s="wa"]').forEach(e=>{e.textContent='+'+wa.replace(/^(\d{2})(\d{5})(\d+)$/,'$1 $2 $3');if(e.tagName==='A')e.href='https://wa.me/'+wa})}
 </script>
 </body>
