@@ -89,6 +89,15 @@
           "value": "noindex"
         }
       ]
+    },
+    {
+      "source": "/social/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }
