@@ -16,7 +16,7 @@ header{position:sticky;top:0;z-index:5;background:rgba(11,9,7,.94);backdrop-filt
 .bar{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 h1{font:400 24px/1.2 Georgia,serif;margin:0 12px 0 0;color:var(--gold)}
 .seg{display:inline-flex;border:1px solid var(--line2)}.seg button{background:none;border:0;color:var(--muted);font:500 13px var(--mono);padding:7px 11px;cursor:pointer;border-right:1px solid var(--line)}.seg button:last-child{border-right:0}.seg button.on{background:var(--gold);color:#1a130d}
-input[type=date],input[type=password],input[type=search],select{background:var(--card2);color:var(--ink);border:1px solid var(--line2);padding:7px 9px;font:inherit;font-size:14px;border-radius:0}
+input[type=date],input[type=password],input[type=search],input[type=text],select{background:var(--card2);color:var(--ink);border:1px solid var(--line2);padding:7px 9px;font:inherit;font-size:14px;border-radius:0}
 .btn{background:var(--gold);color:#1a130d;border:0;padding:8px 14px;font:600 13px var(--mono);cursor:pointer;text-transform:uppercase;letter-spacing:.06em}.btn.l{background:none;color:var(--gold);border:1px solid var(--line2)}
 main{max-width:1240px;margin:0 auto;padding:20px 20px 80px}
 .grid{display:grid;gap:14px}.k{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
@@ -35,7 +35,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{
 .fun{display:grid;gap:10px}.fun .row{display:grid;grid-template-columns:170px 1fr 120px;gap:12px;align-items:center}.fun .track{background:var(--card2);height:26px;position:relative}.fun .fill{position:absolute;inset:0 auto 0 0;background:var(--gold);opacity:.85}
 .note{border:1px solid rgba(230,180,92,.45);color:var(--warn);padding:10px 14px;margin-bottom:12px;font-size:14px}
 .muted{color:var(--muted)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-#login{max-width:420px;margin:12vh auto}
+#login{max-width:420px;margin:12vh auto}@media (max-width:460px){#login{margin:10vh 14px}}
 .empty{color:var(--dim);font-size:14px;padding:8px 0}
 @media (max-width:640px){.k{grid-template-columns:1fr 1fr}.tile .n{font-size:24px}main{padding:14px 12px 60px}.bar{padding:10px 12px}.fun .row{grid-template-columns:110px 1fr 70px}.two{grid-template-columns:1fr}h1{width:100%}}
 </style>
@@ -50,8 +50,10 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{
 </div></header>
 
 <div id="login" class="card" hidden>
- <h2>Private</h2><p class="muted" style="margin-top:0">Enter your admin key to see sales and visits. It is kept only in this browser.</p>
- <form id="lf"><input type="password" id="key" autocomplete="current-password" placeholder="Admin key" style="width:100%"><div style="margin-top:12px"><button class="btn">Open insights</button></div><p id="lerr" style="color:var(--bad);font-size:14px"></p></form>
+ <h2>Inshallah Invites · Admin</h2><p class="muted" style="margin-top:0">Sign in to see sales and visits.</p>
+ <form id="lf"><label class="muted" for="user" style="font-size:13px">Username</label><input type="text" id="user" autocomplete="username" autocapitalize="none" spellcheck="false" style="width:100%;margin:4px 0 12px">
+  <label class="muted" for="key" style="font-size:13px">Password</label><input type="password" id="key" autocomplete="current-password" style="width:100%;margin-top:4px">
+  <div style="margin-top:14px"><button class="btn" id="lbtn">Sign in</button></div><p id="lerr" style="color:var(--bad);font-size:14px"></p></form>
 </div>
 
 <main id="app" hidden>
@@ -83,7 +85,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}td.r,th.r{
 
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='insightsKey',TN=Object.fromEntries((window.INVITE_TEMPLATES||[]).map(t=>[t.id,t.name]));
+const KEY='insightsSession',TN=Object.fromEntries((window.INVITE_TEMPLATES||[]).map(t=>[t.id,t.name]));
 const rs=n=>'₹'+Math.round(n).toLocaleString('en-IN'),pc=(a,b)=>b?(100*a/b).toFixed(a/b<.1?1:0)+'%':'–',num=n=>(+n||0).toLocaleString('en-IN');
 const ist=(t=Date.now())=>new Date(t+19800000).toISOString().slice(0,10);
 let D=null,range='30',group='day',ofilter='all';
@@ -97,15 +99,18 @@ document.querySelectorAll('#groups button').forEach(b=>b.onclick=()=>setGroup(b.
 $('#from').onchange=$('#to').onchange=()=>{document.querySelectorAll('#ranges button').forEach(b=>b.classList.remove('on'));load()};
 $('#reload').onclick=()=>load();
 $('#out').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
-$('#lf').onsubmit=e=>{e.preventDefault();try{localStorage.setItem(KEY,$('#key').value.trim())}catch(er){}load()};
+$('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;b.textContent='Signing in…';$('#lerr').textContent='';
+ try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('#user').value,pass:$('#key').value})}),j=await r.json();
+  if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(KEY,j.token)}catch(er){}$('#key').value='';load()}
+ catch(er){$('#lerr').textContent=er.message||String(er)}finally{b.disabled=false;b.textContent='Sign in'}};
 const key=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
 
 async function load(){
- if(!key()){$('#login').hidden=false;$('#app').hidden=true;return}
+ if(!key()){$('#login').hidden=false;$('#app').hidden=true;$('header').hidden=true;return}
  $('#reload').textContent='Loading…';
  try{const r=await fetch(`/api/stats?from=${$('#from').value}&to=${$('#to').value}&g=${group}`,{headers:{'x-admin-key':key()},cache:'no-store'}),j=await r.json();
-  if(r.status===401||r.status===503){try{localStorage.removeItem(KEY)}catch(e){}$('#login').hidden=false;$('#app').hidden=true;$('#lerr').textContent=j.error||'Wrong key.';return}
-  if(!r.ok)throw new Error(j.error||'Could not load.');D=j;$('#login').hidden=true;$('#app').hidden=false;draw()}
+  if(r.status===401||r.status===503){try{localStorage.removeItem(KEY)}catch(e){}$('#login').hidden=false;$('#app').hidden=true;$('header').hidden=true;$('#lerr').textContent=j.error||'Please sign in.';return}
+  if(!r.ok)throw new Error(j.error||'Could not load.');D=j;$('#login').hidden=true;$('header').hidden=false;$('#app').hidden=false;draw()}
  catch(e){$('#notes').innerHTML=`<div class="note">${esc(e.message||e)}</div>`;$('#app').hidden=false}
  finally{$('#reload').textContent='Refresh'}}
 

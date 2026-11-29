@@ -1,8 +1,8 @@
 // Private numbers for insights.html: sales from Razorpay, free redeems and code uses from Blob, visits from Redis.
-// Needs the ADMIN_KEY environment variable; the page sends it in the x-admin-key header.
-import crypto from 'node:crypto';
+// Needs a signed-in owner: the page sends the token from api/login.js in the x-admin-key header.
 import { list } from '@vercel/blob';
 import { ENV, send, rzp, priceFor, redisOn, redis, istDay } from './_lib.js';
+import { tokenOk } from './_admin.js';
 
 const IST = 19800000, DAY = 864e5;
 const dayStart = d => Date.parse(`${d}T00:00:00+05:30`);
@@ -12,12 +12,6 @@ function bucketOf(t, g) {
   if (g === 'month') return d.slice(0, 7);
   if (g === 'week') { const x = new Date(dayStart(d) + IST), wd = (x.getUTCDay() + 6) % 7; return istDay(dayStart(d) - wd * DAY); }
   return d;
-}
-function keyOk(given) {
-  const want = process.env.ADMIN_KEY || '';
-  if (!want || typeof given !== 'string') return false;
-  const a = crypto.createHash('sha256').update(given).digest(), b = crypto.createHash('sha256').update(want).digest();
-  return crypto.timingSafeEqual(a, b);
 }
 async function rzpAll(kind, from, to) {
   const out = [];
@@ -33,8 +27,8 @@ async function rzpAll(kind, from, to) {
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'GET only' });
-  if (!process.env.ADMIN_KEY) return send(res, 503, { error: 'Set ADMIN_KEY in Vercel first.' });
-  if (!keyOk(req.headers['x-admin-key'])) return send(res, 401, { error: 'Wrong key.' });
+  if (!process.env.ADMIN_PASS_HASH) return send(res, 503, { error: 'Sign-in is not set up yet.' });
+  if (!tokenOk(req.headers['x-admin-key'])) return send(res, 401, { error: 'Please sign in again.' });
   const q = req.query || {};
   const today = istDay(), re = /^\d{4}-\d{2}-\d{2}$/;
   const to = re.test(q.to) ? q.to : today, from = re.test(q.from) ? q.from : istDay(Date.now() - 29 * DAY);
