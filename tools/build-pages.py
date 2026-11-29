@@ -5,9 +5,13 @@ import os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'create.html'), encoding='utf-8').read()
 PAGES = {'letter': ('The Letter', 'i/index.html'), 'typewriter': ('Typewriter', 't/index.html'), 'boarding': ('Boarding Pass', 'b/index.html'), 'cafe': ('Café', 'k/index.html')}
+PRICE = {'cafe': 299}
+DESC = {'letter': 'an envelope with a wax seal, cards, calendar, clock and venue', 'typewriter': 'typed on vintage paper with a wall calendar, clock and venue', 'boarding': 'boarding passes and an airport departures board', 'cafe': 'a 3D coffee house with your names on two cups'}
 for tid, (name, engine) in PAGES.items():
     s = src.replace('<script src="site.js">', f"<script>window.LOCK_TEMPLATE='{tid}'</script><script src=\"site.js\">", 1)
-    s = re.sub(r'<title>[^<]*</title>', f'<title>{name} · design your invitation</title>', s, count=1)
+    s = re.sub(r'<title>[^<]*</title>', f'<title>Make your {name} Nikah invitation online · Inshallah Invites</title>'
+               f'\n<meta name="description" content="Design your own animated {name} Muslim wedding invitation: {DESC[tid]}. Add names, date, venue and song, then share your link on WhatsApp. ₹{PRICE.get(tid, 199)}.">'
+               f'\n<link rel="canonical" href="https://inshallahinvites.com/{tid}.html">', s, count=1)
     s = s.replace('<iframe id="frame" src="i/index.html?builder=1#builder"', f'<iframe id="frame" src="{engine}?builder=1#builder"', 1)
     open(os.path.join(ROOT, f'{tid}.html'), 'w', encoding='utf-8').write('<!-- made by tools/build-pages.py from create.html: edit create.html, then run it again -->\n' + s if not s.startswith('<!DOCTYPE') else s.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n<!-- made by tools/build-pages.py from create.html: edit create.html, then run it again -->', 1))
     print('made', f'{tid}.html')

@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /invites/
+Disallow: /insights.html
+Disallow: /admin.html
+Disallow: /studio.html
+Disallow: /create.html
+
+Sitemap: https://inshallahinvites.com/sitemap.xml

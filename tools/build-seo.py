@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""Builds the template pages (templates/*.html), the wording guides (guides/*.html) and sitemap.xml.
+Edit the content below, then run:  python3 tools/build-seo.py"""
+import json, html, datetime, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = 'https://inshallahinvites.com'
+TODAY = datetime.date.today().isoformat()
+BRAND = 'Inshallah Invites'
+E = html.escape
+
+STYLE = """
+:root{--gold:#e2c27c;--ink:#ece6da;--muted:#a59d8f;--line:rgba(226,194,124,.28)}
+*{box-sizing:border-box}body{margin:0;background:#070605;color:var(--ink);font:17px/1.65 Georgia,'Times New Roman',serif}
+a{color:var(--gold)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.hdr a.home{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 14px/1 'Courier New',monospace;letter-spacing:.22em;text-transform:uppercase}
+.hdr .mk{display:inline-block;width:27px;height:35px;background:linear-gradient(160deg,#8e6a2a,#e2c47c 35%,#a67c34 60%,#d9b66a);-webkit-mask:url(/assets/inshaallah.svg) center/contain no-repeat;mask:url(/assets/inshaallah.svg) center/contain no-repeat}
+.hdr nav{display:flex;gap:18px;font:13px/1 'Courier New',monospace;letter-spacing:.12em;text-transform:uppercase}.hdr nav a{color:var(--muted);text-decoration:none}.hdr nav a:hover{color:var(--gold)}
+main{max-width:780px;margin:0 auto;padding:44px 24px 64px}
+.crumb{font:12px/1.4 'Courier New',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}.crumb a{color:var(--muted)}
+h1{font-weight:400;font-size:clamp(32px,5vw,44px);line-height:1.15;margin:0 0 12px}h2{font-weight:400;font-size:26px;margin:40px 0 10px;color:var(--gold)}h3{font-weight:400;font-size:20px;margin:26px 0 6px}
+.lead{font-size:19px;color:#ddd4c4}
+ul,ol{padding-left:22px}li{margin:6px 0}
+.hero{display:block;width:100%;height:auto;border:1px solid var(--line);margin:22px 0 8px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.btn{display:inline-block;padding:13px 22px;font:700 13px/1 'Courier New',monospace;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border:1px solid var(--gold)}
+.btn.p{background:var(--gold);color:#140f09}.btn.l{color:var(--gold)}
+.card{border:1px solid var(--line);padding:20px 22px;margin:16px 0;background:rgba(226,194,124,.03)}
+.card .lbl{font:12px/1.4 'Courier New',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.wording{white-space:pre-line;font-size:17px;line-height:1.7}
+.ar{font-family:Amiri,'Noto Naskh Arabic','Traditional Arabic',serif;font-size:28px;line-height:1.9;direction:rtl;text-align:right;color:#f4ead6}
+.tr{font-style:italic;color:#d6cbb6}.mean{color:var(--muted)}
+.copy{margin-top:12px;background:none;border:1px solid var(--line);color:var(--gold);font:12px/1 'Courier New',monospace;letter-spacing:.12em;text-transform:uppercase;padding:9px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.grid a{display:block;border:1px solid var(--line);text-decoration:none;color:var(--ink)}.grid img{display:block;width:100%;height:auto}.grid span{display:block;padding:10px 12px;font-size:16px}.grid small{display:block;padding:0 12px 12px;color:var(--muted);font-size:14px}
+details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-size:18px}details p{margin:10px 0 0;color:#d6cbb6}
+.foot{max-width:780px;margin:0 auto;padding:22px 24px 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;font:13px/1.4 'Courier New',monospace;color:var(--muted)}
+.foot a{color:var(--muted)}
+@media (max-width:560px){.hdr nav{display:none}}
+"""
+
+FOOT = ('<nav class="foot" aria-label="More"><a href="/">Home</a><a href="/templates/">Templates</a><a href="/guides/">Wording guides</a>'
+        '<a href="/about.html">About us</a><a href="/contact.html">Contact us</a><a href="/pricing.html">Pricing</a><a href="/terms.html">Terms</a>'
+        '<a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a></nav>')
+
+COPY_JS = """<script>document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{const t=b.previousElementSibling.innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy wording',1600)}).catch(()=>{})})</script>"""
+
+
+def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg', extra_js=''):
+    url = f'{SITE}{path}'
+    trail = [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(crumbs)]
+    lds = ld + [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': trail}]
+    crumb_html = ' · '.join(f'<a href="{u}">{E(n)}</a>' for n, u in crumbs[:-1]) + (f' · {E(crumbs[-1][0])}' if len(crumbs) > 1 else '')
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{url}">
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
+<meta property="og:type" content="website"><meta property="og:site_name" content="{BRAND}"><meta property="og:url" content="{url}">
+<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
+<meta property="og:image" content="{SITE}{image}"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>{STYLE}</style>
+{''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)}
+<script src="/count.js" defer></script>
+</head>
+<body>
+<header class="hdr"><a class="home" href="/"><i class="mk" role="img" aria-label="Inshallah"></i>{BRAND}</a><nav><a href="/templates/">Templates</a><a href="/guides/">Wording guides</a><a href="/pricing.html">Pricing</a></nav></header>
+<main>
+<div class="crumb">{crumb_html}</div>
+{body}
+</main>
+{FOOT}
+{extra_js}
+</body>
+</html>
+"""
+
+
+ORG = {'@context': 'https://schema.org', '@type': 'Organization', 'name': BRAND, 'url': SITE + '/', 'logo': SITE + '/assets/icon-180.png',
+       'email': 'hello@inshallahinvites.com', 'sameAs': []}
+
+# ---------------------------------------------------------------- templates
+TEMPLATES = [
+    dict(id='letter', name='The Letter', file='the-letter', price=199, engine='/i/', make='/letter.html', thumb='/assets/tpl-letter.webp',
+         title='The Letter · Animated Nikah Invitation with Envelope and Wax Seal',
+         desc='An animated Muslim wedding invitation that opens like a real letter: envelope, wax seal, cards with your names, calendar, clock and venue. Share it as a link on WhatsApp.',
+         intro='A classic invitation that opens like a real letter. The envelope breaks its wax seal, the cards slide out one by one, and your names, date, time and venue appear in elegant calligraphy, ending with the words insha\'Allah.',
+         scenes=['The envelope arrives and the wax seal breaks', 'Bismillah and your invitation line', 'The groom\'s name and his parents', 'The bride\'s name and her parents', 'A calendar with your date marked', 'A clock with the start time', 'The venue, with a button for directions', 'A Quran verse or blessing, and a calligraphy ending'],
+         change=['Card and envelope styles (Mughal, Moroccan, Art Deco, botanical, minimal and more)', 'Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your song, starting from the part you choose']),
+    dict(id='typewriter', name='Typewriter', file='typewriter', price=199, engine='/t/', make='/typewriter.html', thumb='/assets/tpl-typewriter.webp',
+         title='Typewriter · Vintage Animated Wedding Invitation for Nikah and Walima',
+         desc='A vintage Muslim wedding invitation typed out letter by letter on aged paper, with a wall calendar, clock and framed venue. Your names, your song, your own link.',
+         intro='Your invitation is typed out letter by letter on aged paper, with the soft sound of the keys. A wall calendar, a clock and a framed venue card follow, ending in calligraphy.',
+         scenes=['Paper rolls into the typewriter', 'Bismillah and your invitation typed line by line', 'Both names with your parents\' names', 'A wall calendar with the day circled', 'A clock showing the start time', 'The venue in a frame, with directions', 'A calligraphy ending'],
+         change=['Paper and desk styles', 'Fonts', 'Your own wording', 'Your song']),
+    dict(id='boarding', name='Boarding Pass', file='boarding-pass', price=199, engine='/b/', make='/boarding.html', thumb='/assets/tpl-boarding.webp',
+         title='Boarding Pass · Travel-Themed Animated Muslim Wedding Invitation',
+         desc='A travel-themed Muslim wedding invitation: a glassy Bismillah, two boarding passes on marble, an airport departures board with your date and time, and Arabic cards.',
+         intro='For couples who love to travel. A soft, blurred opening with a glassy Bismillah gives way to two boarding passes on marble, one for each of you, then a split-flap departures board announcing your date, time and venue.',
+         scenes=['A blurred opening with the Bismillah', 'Your invitation line, word by word', 'The groom\'s boarding pass', 'The bride\'s boarding pass', 'A departures board with your date, time and venue', 'Arabic cards and a calligraphy ending'],
+         change=['Pass colours', 'Lounge style', 'Arabic cards on or off', 'Your own wording and song']),
+    dict(id='cafe', name='Café', file='cafe', price=299, engine='/k/', make='/cafe.html', thumb='/assets/tpl-cafe.webp',
+         title='Café · 3D Animated Nikah Invitation in a Coffee House',
+         desc='A real 3D coffee-house wedding invitation: Bismillah, your invitation on the coffee machine\'s display, your names on two cups, the date on a shelf calendar, a vintage clock and chalk boards.',
+         intro='A slow, cinematic walk through a warm 3D coffee house. The coffee machine\'s display types your invitation, two cups turn to show the groom\'s and the bride\'s names, and the calendar, clock and chalk boards tell your guests when and where.',
+         scenes=['A blurred opening with the Bismillah', 'Your invitation typed on the coffee machine\'s display', 'Two cups turning to show both names', 'The date on a vintage calendar on the bookshelf', 'A vintage clock sweeping from the start time to the end time', 'Chalk boards with the venue and all the details', 'A pull-out across the café and a Quran verse to close'],
+         change=['The name printed on the cup badge', 'Your invitation line on the machine\'s display', 'Your names, date, times and venue', 'Your song']),
+]
+
+
+def template_page(t):
+    others = ''.join(f'<a href="/templates/{o["file"]}.html"><img src="{o["thumb"]}" alt="{E(o["name"])} invitation" loading="lazy" width="640" height="480"><span>{E(o["name"])}</span><small>₹{o["price"]}</small></a>' for o in TEMPLATES if o is not t)
+    faq = [
+        ('How do I send the invitation?', f'You get your own link, such as zayd-amira.inshallahinvites.com. Send it on WhatsApp, by email or on Instagram. Guests open it in their browser: there is nothing to download or install.'),
+        ('How long does it stay online?', 'Your link stays live for 30 days from the day you publish it. Ask us on WhatsApp if you need it longer.'),
+        ('Can I add our song?', 'Yes. Upload any song and choose the moment it starts from, so the best part plays as the invitation opens.'),
+        ('Can I see it before I pay?', f'Yes. Watch the full sample, then design yours and see every change in the live preview. You pay ₹{t["price"]} only when you are happy.'),
+        ('Is it suitable for Walima, Mehndi or Engagement?', 'Yes. Change the invitation wording and event name to suit a Nikah, Walima, Mehndi, Haldi, Engagement or reception.'),
+    ]
+    body = f"""<h1>{E(t['name'])}: animated wedding invitation</h1>
+<p class="lead">{E(t['intro'])}</p>
+<img class="hero" src="{t['thumb']}" alt="{E(t['name'])} animated Muslim wedding invitation preview" width="640" height="480">
+<div class="cta"><a class="btn p" href="{t['make']}">Make yours · ₹{t['price']}</a><a class="btn l" href="{t['engine']}">Watch the sample</a></div>
+<h2>What your guests see</h2><ol>{''.join(f'<li>{E(s)}</li>' for s in t['scenes'])}</ol>
+<h2>What you can change</h2><ul>{''.join(f'<li>{E(s)}</li>' for s in t['change'])}<li>Names, parents\' names, date, start and end time, venue and map link</li></ul>
+<h2>How it works</h2><ol><li>Open the designer and add your details. The preview updates as you type.</li><li>Choose your address, for example <i>yournames.inshallahinvites.com</i>.</li><li>Pay ₹{t['price']} and your invitation is live in about two minutes. Share the link with everyone.</li></ol>
+<div class="cta"><a class="btn p" href="{t['make']}">Design my {E(t['name'])} invitation</a></div>
+<h2>Questions</h2>{''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in faq)}
+<h2>Other templates</h2><div class="grid">{others}</div>
+<p>Need help with the words? Read our <a href="/guides/nikah-invitation-wording.html">Nikah invitation wording</a> guide.</p>"""
+    ld = [ORG, {'@context': 'https://schema.org', '@type': 'Product', 'name': f'{t["name"]} animated wedding invitation', 'description': t['desc'],
+                'image': SITE + t['thumb'], 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital wedding invitation',
+                'offers': {'@type': 'Offer', 'price': str(t['price']), 'priceCurrency': 'INR', 'availability': 'https://schema.org/InStock', 'url': SITE + t['make']}},
+          {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}]
+    return page(f'/templates/{t["file"]}.html', t['title'], t['desc'], body, ld, [('Home', '/'), ('Templates', '/templates/'), (t['name'], f'/templates/{t["file"]}.html')], image=t['thumb'])
+
+
+def templates_index():
+    cards = ''.join(f'<a href="/templates/{t["file"]}.html"><img src="{t["thumb"]}" alt="{E(t["name"])} invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>{E(t["desc"])}</small></a>' for t in TEMPLATES)
+    body = f"""<h1>Animated Muslim wedding invitation templates</h1>
+<p class="lead">Four animated invitations for your Nikah, Walima or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
+<div class="grid">{cards}</div>
+<h2>Which one should I choose?</h2>
+<ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li></ul>
+<p>Not sure what to write? Start with our <a href="/guides/">wording guides</a>.</p>"""
+    ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/templates/{t["file"]}.html', 'name': t['name']} for i, t in enumerate(TEMPLATES)]}]
+    return page('/templates/', 'Animated Muslim Wedding Invitation Templates · Nikah, Walima | Inshallah Invites',
+                'Four animated Muslim wedding invitation templates: The Letter, Typewriter, Boarding Pass and a 3D Café. Your names, date, venue and song, shared as a link on WhatsApp.',
+                body, ld, [('Home', '/'), ('Templates', '/templates/')])
+
+
+# ---------------------------------------------------------------- guides
+def wcard(label, text):
+    return f'<div class="card"><div class="lbl">{E(label)}</div><div class="wording">{E(text)}</div><button class="copy" type="button">Copy wording</button></div>'
+
+
+def cta(text='Put your wording into an animated invitation'):
+    return f'<div class="cta"><a class="btn p" href="/templates/">{E(text)}</a></div>'
+
+
+GUIDES = []
+
+GUIDES.append(dict(file='nikah-invitation-wording', name='Nikah invitation wording',
+  title='Nikah Invitation Wording: 12 Islamic Wedding Invitation Examples to Copy',
+  desc='Nikah invitation wording you can copy: formal, simple, from the parents, from the couple, with a Quran verse, and short WhatsApp versions. Plus what to include and in which order.',
+  body=lambda: f"""<h1>Nikah invitation wording: examples you can copy</h1>
+<p class="lead">The right words make an invitation feel personal and blessed. Below is the usual order of a Nikah invitation, then twelve ready-to-use wordings for every kind of family and occasion. Copy one, change the names, and you are done.</p>
+<h2>What to include, in order</h2>
+<ol><li><b>Bismillah</b>: "In the name of Allah, the Most Gracious, the Most Merciful", or the Arabic <bdi lang="ar" dir="rtl" style="white-space:nowrap;font-family:Amiri,serif;font-size:20px">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</bdi>.</li>
+<li><b>A greeting</b>: Assalamu alaikum, or a line of welcome.</li>
+<li><b>Who is inviting</b>: the parents, the families, or the couple themselves.</li>
+<li><b>The invitation line</b>: "request the pleasure of your company at the Nikah of…"</li>
+<li><b>The couple</b>: full names, often with "son of" and "daughter of" and the parents' names.</li>
+<li><b>Date and time</b>: day, date and start time. Add the end time if there is a meal.</li>
+<li><b>Venue</b>: name, area and city, ideally with a map link.</li>
+<li><b>A closing</b>: a du'a, a Quran verse, or "Your presence and du'as will be our blessing."</li>
+<li><b>RSVP</b> (optional): a name and a phone number.</li></ol>
+<h2>Formal wordings</h2>
+{wcard('Formal, from the parents', '''Bismillahir Rahmanir Raheem
+
+Mr and Mrs Yusuf Rahman
+request the honour of your presence
+at the Nikah of their son
+
+Zayd
+with
+Amira
+daughter of Mr and Mrs Ibrahim Hassan
+
+on Friday, 15 January 2027 at 4:00 PM
+Al Noor Convention Centre, Calicut
+
+Your presence and du'as will be our greatest blessing.''')}
+{wcard('Formal, from both families', '''In the name of Allah, the Most Gracious, the Most Merciful
+
+The families of Yusuf & Khadija and Ibrahim & Safiya
+joyfully invite you to celebrate the Nikah of
+
+Zayd & Amira
+
+Friday, 15 January 2027 · 4:00 to 9:00 PM
+Al Noor Convention Centre, Calicut
+
+Dinner will follow, insha'Allah.''')}
+{wcard('Traditional, with salaam', '''Assalamu alaikum wa rahmatullahi wa barakatuh
+
+With the blessings of Allah, we invite you and your family
+to the Nikah ceremony of our beloved children
+
+Zayd, son of Yusuf & Khadija
+and
+Amira, daughter of Ibrahim & Safiya
+
+Friday, 15 January 2027, after Asr
+Al Noor Convention Centre, Calicut''')}
+<h2>From the couple</h2>
+{wcard('Warm, from the couple', '''Bismillah
+
+Alhamdulillah, we are getting married!
+We would love you to be with us as we begin our new life together.
+
+Zayd & Amira
+Friday, 15 January 2027 · 4:00 PM
+Al Noor Convention Centre, Calicut
+
+Please keep us in your du'as.''')}
+{wcard('Modern and simple', '''Two hearts, one Nikah.
+
+Zayd & Amira
+invite you to celebrate their wedding
+
+15 · 01 · 2027
+4:00 PM onwards
+Al Noor Convention Centre, Calicut''')}
+<h2>With a Quran verse</h2>
+{wcard('With Surah Ar-Rum 30:21', '''"Among His signs is that He made spouses for you from among yourselves, so that you find peace in them, and He put love and mercy between you." (Qur'an 30:21, meaning)
+
+We invite you to the Nikah of
+Zayd & Amira
+
+Friday, 15 January 2027 · 4:00 PM
+Al Noor Convention Centre, Calicut''')}
+{wcard('With Surah An-Naba 78:8', '''"And We created you in pairs." (Qur'an 78:8, meaning)
+
+By the grace of Allah, Zayd & Amira
+are to be joined in Nikah.
+Join us on Friday, 15 January 2027 at 4:00 PM
+Al Noor Convention Centre, Calicut''')}
+<p>More verses and du'as, with the Arabic and transliteration, are in <a href="/guides/islamic-wedding-quotes-and-duas.html">Quran verses and du'as for wedding invitations</a>.</p>
+<h2>Short wordings for WhatsApp</h2>
+{wcard('Short WhatsApp message', '''Assalamu alaikum! 🌙
+Alhamdulillah, Zayd & Amira's Nikah is on Friday, 15 January 2027 at 4 PM, Al Noor Convention Centre, Calicut.
+Your presence and du'as mean the world to us. Here is our invitation: [your link]''')}
+{wcard('Reminder, a day before', '''Assalamu alaikum, a gentle reminder: Zayd & Amira's Nikah is tomorrow, insha'Allah, at 4 PM at Al Noor Convention Centre. Directions: [your link]''')}
+{wcard('For friends', '''It's happening! 🎉 Zayd & Amira are getting married, Friday 15 January 2027, 4 PM, Calicut. Be there and bring your du'as! [your link]''')}
+<h2>For a small Nikah at home or in the masjid</h2>
+{wcard('Intimate Nikah', '''Bismillah
+
+In a simple ceremony, with the blessings of Allah,
+Zayd and Amira will be joined in Nikah.
+
+We would be honoured by your presence
+at Masjid Al Huda, Calicut
+on Friday, 15 January 2027, after Jumu'ah.''')}
+{wcard('Nikah and Walima together', '''The families of Zayd and Amira invite you
+to the Nikah at 4:00 PM, followed by the Walima dinner at 7:30 PM
+
+Friday, 15 January 2027
+Al Noor Convention Centre, Calicut''')}
+<h2>Tips for good wording</h2>
+<ul><li>Write the date with the day of the week: guests remember "Friday" better than a number.</li><li>Say "after Asr" or "after Jumu'ah" only if everyone knows the local prayer times; otherwise give the clock time.</li><li>Keep names consistent with how guests know the couple.</li><li>If men and women are seated separately, or there is a dress code, add one short line.</li><li>Always include a map link for the venue. Our animated invitations add a directions button automatically.</li></ul>
+{cta()}"""))
+
+GUIDES.append(dict(file='walima-invitation-wording', name='Walima invitation wording',
+  title='Walima Invitation Wording: Examples for a Walima Dinner Invitation',
+  desc='Walima invitation wording you can copy, from formal family invitations to short WhatsApp messages, plus what a Walima is and what to include.',
+  body=lambda: f"""<h1>Walima invitation wording</h1>
+<p class="lead">The Walima is the wedding feast given by the groom's family after the Nikah, a Sunnah celebration of the marriage with family, friends and neighbours. Here is how to word the invitation, with examples to copy.</p>
+<h2>What to include</h2>
+<ul><li>Bismillah, or a short blessing.</li><li>The host: usually the groom's parents or family.</li><li>The couple's names.</li><li>"Walima dinner" or "Walima reception", with the date, time and venue.</li><li>An optional line for du'as, RSVP or dress code.</li></ul>
+<h2>Examples</h2>
+{wcard('Formal, from the groom\'s parents', '''Bismillahir Rahmanir Raheem
+
+Mr and Mrs Yusuf Rahman
+cordially invite you to the Walima dinner
+of their son Zayd with Amira
+
+Sunday, 17 January 2027 · 7:30 PM
+Al Noor Convention Centre, Calicut
+
+Your presence will be our honour.''')}
+{wcard('Both families', '''Alhamdulillah, with joy in our hearts we invite you to celebrate the Walima of
+
+Zayd & Amira
+
+Sunday, 17 January 2027, from 7:00 PM
+Al Noor Convention Centre, Calicut''')}
+{wcard('Simple and warm', '''Join us for dinner as we celebrate the marriage of Zayd & Amira.
+Walima · Sunday, 17 January 2027 · 7:30 PM
+Al Noor Convention Centre, Calicut
+Please remember the couple in your du'as.''')}
+{wcard('Short WhatsApp message', '''Assalamu alaikum! You are warmly invited to Zayd & Amira's Walima dinner on Sunday, 17 January 2027 at 7:30 PM, Al Noor Convention Centre, Calicut. Invitation and directions: [your link]''')}
+{wcard('Walima with a Sunnah reminder', '''The Prophet ﷺ said to Abdur-Rahman ibn Awf on his marriage: "Give a Walima, even if with one sheep." (Sahih al-Bukhari)
+
+Following this Sunnah, we invite you to the Walima of Zayd & Amira
+Sunday, 17 January 2027 · 7:30 PM · Al Noor Convention Centre, Calicut''')}
+<h2>When to send it</h2><p>Send Walima invitations three to four weeks before, together with the Nikah invitation if both are close together, and a short reminder the day before.</p>
+<p>Also see: <a href="/guides/nikah-invitation-wording.html">Nikah invitation wording</a> · <a href="/guides/digital-wedding-invitation-whatsapp.html">how to send a digital invitation on WhatsApp</a>.</p>
+{cta()}"""))
+
+DUAS = [
+    ('Qur\'an 30:21 (Surah Ar-Rum)', 'وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً',
+     'Wa min ayatihi an khalaqa lakum min anfusikum azwajan litaskunu ilayha wa ja\'ala baynakum mawaddatan wa rahmah',
+     'Among His signs is that He made spouses for you from among yourselves so that you find peace in them, and He put love and mercy between you.'),
+    ('Qur\'an 78:8 (Surah An-Naba)', 'وَخَلَقْنَاكُمْ أَزْوَاجًا', 'Wa khalaqnakum azwaja', 'And We created you in pairs.'),
+    ('Qur\'an 51:49 (Surah Adh-Dhariyat)', 'وَمِن كُلِّ شَيْءٍ خَلَقْنَا زَوْجَيْنِ', 'Wa min kulli shay\'in khalaqna zawjayn', 'And of everything We created pairs.'),
+    ('Qur\'an 2:187 (Surah Al-Baqarah)', 'هُنَّ لِبَاسٌ لَّكُمْ وَأَنتُمْ لِبَاسٌ لَّهُنَّ', 'Hunna libasun lakum wa antum libasun lahunn', 'They are a garment for you, and you are a garment for them.'),
+    ('Qur\'an 25:74, a du\'a for the family', 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا',
+     'Rabbana hab lana min azwajina wa dhurriyyatina qurrata a\'yunin waj\'alna lil-muttaqina imama',
+     'Our Lord, grant us joy in our spouses and children, and make us an example for those who are mindful of You.'),
+    ('The Prophet\'s ﷺ du\'a for a newly married couple (Abu Dawud, Tirmidhi)', 'بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ',
+     'Barakallahu laka wa baraka \'alayka wa jama\'a baynakuma fi khayr', 'May Allah bless you, shower His blessings upon you, and join you together in goodness.'),
+]
+
+GUIDES.append(dict(file='islamic-wedding-quotes-and-duas', name='Quran verses and du\'as for wedding invitations',
+  title='Quran Verses and Duas for Wedding Invitations (Arabic, Transliteration, Meaning)',
+  desc='The most loved Quran verses and du\'as for Muslim wedding invitations, with the Arabic, transliteration and meaning, ready to copy into your Nikah or Walima card.',
+  body=lambda: f"""<h1>Quran verses and du'as for wedding invitations</h1>
+<p class="lead">A verse or du'a gives an invitation its blessing. These are the ones Muslim families use most, each with the Arabic, a transliteration and its meaning in plain English.</p>
+{''.join(f'<div class="card"><div class="lbl">{E(r)}</div><div class="ar" lang="ar">{a}</div><p class="tr">{E(t)}</p><p class="mean">Meaning: {E(m)}</p></div>' for r, a, t, m in DUAS)}
+<h2>Bismillah</h2><div class="card"><div class="ar" lang="ar">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><p class="tr">Bismillahir Rahmanir Raheem</p><p class="mean">Meaning: In the name of Allah, the Most Gracious, the Most Merciful.</p></div>
+<h2>Where to put the verse</h2><ul><li><b>At the top</b>, just under the Bismillah, to set the tone.</li><li><b>At the end</b>, as a closing blessing after the venue.</li><li>Use one verse only: it reads with more weight than several.</li></ul>
+<h2>Respecting the Arabic</h2><p>If you print an invitation with Quran verses, guests may throw it away afterwards. A digital invitation sent as a link avoids this, which is one reason many families now prefer it.</p>
+<p>See these verses in full invitations: <a href="/guides/nikah-invitation-wording.html">Nikah invitation wording</a> · <a href="/guides/walima-invitation-wording.html">Walima invitation wording</a>.</p>
+{cta('Add a verse to an animated invitation')}"""))
+
+GUIDES.append(dict(file='digital-wedding-invitation-whatsapp', name='Digital wedding invitations on WhatsApp',
+  title='How to Send a Digital Wedding Invitation on WhatsApp (Nikah e-invite Guide)',
+  desc='How to make and send a digital Muslim wedding invitation on WhatsApp: when to send it, what message to write with the link, reminders, and etiquette for elders.',
+  body=lambda: f"""<h1>How to send a digital wedding invitation on WhatsApp</h1>
+<p class="lead">More and more families now send their Nikah and Walima invitations as a link: it reaches relatives abroad instantly, costs nothing to print, and guests always have the date, time and directions on their phone.</p>
+<h2>Step by step</h2>
+<ol><li><b>Make the invitation.</b> Choose a <a href="/templates/">template</a>, add your names, parents' names, date, time, venue and song, and pick your link, such as <i>zayd-amira.inshallahinvites.com</i>.</li>
+<li><b>Check it on your own phone</b> first, with the sound on.</li>
+<li><b>Send it personally.</b> A short message from you, then the link. For elders, a voice note or a call before the link is a kind touch.</li>
+<li><b>Use broadcast lists for large groups</b>, not big group chats, so each guest receives it as a personal message.</li>
+<li><b>Send a reminder</b> the day before with the time and directions.</li></ol>
+<h2>When to send it</h2><ul><li>Save the date: two to three months before, for guests travelling from abroad.</li><li>The invitation: three to six weeks before.</li><li>A reminder: the day before.</li></ul>
+<h2>Messages to send with the link</h2>
+{wcard('To family', '''Assalamu alaikum! Alhamdulillah, we are delighted to invite you and your family to Zayd & Amira's Nikah on Friday, 15 January 2027 at 4 PM, Al Noor Convention Centre, Calicut. Please open our invitation: [your link]. Your presence and du'as mean so much to us.''')}
+{wcard('To elders, respectfully', '''Assalamu alaikum, respected uncle. With your du'as, Zayd's Nikah with Amira will take place on Friday, 15 January 2027 at 4 PM at Al Noor Convention Centre, Calicut. We would be honoured by your presence. Our invitation: [your link]''')}
+{wcard('To friends', '''Alhamdulillah, it's official! Zayd & Amira, Friday 15 January 2027, 4 PM, Calicut. Here's our invitation, sound on 🔊 [your link]''')}
+<h2>Etiquette</h2><ul><li>Never send only a link with no message: always greet the person first.</li><li>For close elders, call or visit as well; the link is a convenience, not a replacement.</li><li>Keep the link the same everywhere so guests can find it again.</li><li>Put the venue's map link in the invitation so nobody has to ask for directions.</li></ul>
+<h2>Why a link instead of a video or PDF?</h2><p>A link opens instantly without filling guests' phones, plays your song, keeps the directions one tap away, and looks sharp on every screen.</p>
+{cta('Make my WhatsApp invitation')}"""))
+
+
+def guide_page(g):
+    ld = [ORG, {'@context': 'https://schema.org', '@type': 'Article', 'headline': g['title'], 'description': g['desc'], 'datePublished': '2026-11-29', 'dateModified': TODAY,
+                'author': {'@type': 'Organization', 'name': BRAND}, 'publisher': {'@type': 'Organization', 'name': BRAND, 'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/icon-180.png'}},
+                'mainEntityOfPage': f'{SITE}/guides/{g["file"]}.html', 'image': SITE + '/assets/share.jpg'}]
+    return page(f'/guides/{g["file"]}.html', g['title'], g['desc'], g['body'](), ld, [('Home', '/'), ('Guides', '/guides/'), (g['name'], f'/guides/{g["file"]}.html')], extra_js=COPY_JS)
+
+
+def guides_index():
+    items = ''.join(f'<div class="card"><h3 style="margin-top:0"><a href="/guides/{g["file"]}.html">{E(g["name"])}</a></h3><p style="margin:0" class="mean">{E(g["desc"])}</p></div>' for g in GUIDES)
+    body = f"""<h1>Muslim wedding invitation guides</h1>
+<p class="lead">What to write, which verses to use, and how to send your invitation, with examples you can copy.</p>{items}{cta('See the invitation templates')}"""
+    return page('/guides/', 'Muslim Wedding Invitation Wording Guides · Nikah, Walima, Duas | Inshallah Invites',
+                'Free guides for Muslim wedding invitations: Nikah and Walima invitation wording, Quran verses and du\'as, and how to send a digital invitation on WhatsApp.',
+                body, [ORG], [('Home', '/'), ('Guides', '/guides/')])
+
+
+def main():
+    (ROOT / 'templates').mkdir(exist_ok=True)
+    (ROOT / 'guides').mkdir(exist_ok=True)
+    out = {'templates/index.html': templates_index(), 'guides/index.html': guides_index()}
+    for t in TEMPLATES: out[f'templates/{t["file"]}.html'] = template_page(t)
+    for g in GUIDES: out[f'guides/{g["file"]}.html'] = guide_page(g)
+    for p, s in out.items(): (ROOT / p).write_text(s, encoding='utf-8')
+    urls = [('/', '1.0', 'weekly'), ('/templates/', '0.9', 'weekly'), ('/guides/', '0.8', 'monthly')]
+    urls += [(f'/templates/{t["file"]}.html', '0.9', 'monthly') for t in TEMPLATES]
+    urls += [(f'/guides/{g["file"]}.html', '0.8', 'monthly') for g in GUIDES]
+    urls += [(t['make'], '0.7', 'monthly') for t in TEMPLATES]
+    urls += [(f'/{p}.html', '0.3', 'yearly') for p in ['about', 'contact', 'pricing', 'terms', 'privacy', 'refunds', 'shipping']]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
+        f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n' for u, pr, c in urls) + '</urlset>\n'
+    (ROOT / 'sitemap.xml').write_text(sm, encoding='utf-8')
+    print(f'{len(out)} pages and sitemap.xml with {len(urls)} addresses')
+
+
+if __name__ == '__main__':
+    main()
