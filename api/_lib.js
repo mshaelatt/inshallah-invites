@@ -90,6 +90,16 @@ export async function mail(to, subject, html) {
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/* ---------- visit counting (Upstash Redis on Vercel; off until its env vars exist) ---------- */
+const RURL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '', RTOK = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+export const redisOn = () => !!(RURL && RTOK);
+export async function redis(cmds) {
+  const r = await fetch(`${RURL}/pipeline`, { method: 'POST', headers: { Authorization: `Bearer ${RTOK}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) });
+  if (!r.ok) throw new Error('redis ' + r.status);
+  return (await r.json()).map(x => x.result);
+}
+export const istDay = (t = Date.now()) => new Date(t + 19800000).toISOString().slice(0, 10);   // the day in India
+
 export const blobUrlOk = u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\//.test(u);
 
 /* Publish a paid order. Called by /api/confirm (the customer's browser) and by /api/webhook (Razorpay), whichever comes
@@ -118,7 +128,7 @@ export async function quote(raw, tpl) {
   price = Math.max(0, Math.round(price));
   return { price, base, off: base - price, code, label: c.pct ? `${+c.pct}% off` : `₹${base - price} off` };
 }
-export const markUsed = (code, ref, slug) => code ? put(`codes/${code}/${String(ref).replace(/[^\w-]/g, '')}.json`, JSON.stringify({ code, ref, slug, at: new Date().toISOString() }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('code use not recorded', code, String(e.message || e).slice(0, 200))) : null;
+export const markUsed = (code, ref, slug, more = {}) => code ? put(`codes/${code}/${String(ref).replace(/[^\w-]/g, '')}.json`, JSON.stringify({ code, ref, slug, at: new Date().toISOString(), ...more }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('code use not recorded', code, String(e.message || e).slice(0, 200))) : null;
 
 export async function publish(orderId) {
   const r = await rzp(`orders/${encodeURIComponent(orderId)}`);

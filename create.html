@@ -75,6 +75,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 @media(max-width:560px){.styles{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:20px}}
 </style>
 <link rel="stylesheet" href="film.css">
+<script src="/count.js" defer></script>
 </head>
 <body>
 <nav class="nav"><div class="wrap"><a class="brand" href="index.html" aria-label="Home"><span class="ar" lang="ar" data-site="brandAr">إن شاء الله</span><span class="en" data-site="brand">Inshallah Invites</span></a><span class="muted" style="margin-left:auto;font-size:14px"><b style="color:var(--ink)" data-site="price">₹199</b> · <span data-site="days">30</span> days</span></div></nav>
@@ -306,14 +307,15 @@ function showDone(msg,link){$('#upiBox').hidden=true;$('#payBtn').hidden=true;co
  if(link){$('#liveLink').href=link;$('#liveLink').textContent=link.replace(/^https?:\/\//,'');$('#shareWa').href=`https://wa.me/?text=${encodeURIComponent('Assalamu alaikum! You are warmly invited to our wedding. Please open: '+link)}`}
  box.scrollIntoView({behavior:'smooth',block:'center'})}
 $('#copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(liveLink);$('#copyLink').textContent='Copied'}catch(_){$('#copyLink').textContent='Select & copy'}});
-$('#payBtn').addEventListener('click',()=>{const o=contact();if(!o)return;AUTO?autoPay(o):upiPay(o)});
+$('#payBtn').addEventListener('click',()=>{const o=contact();if(!o)return;window.countStep&&countStep('checkout',{tpl:template,amt:priceNow()});AUTO?autoPay(o):upiPay(o)});
+document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('.panel')&&window.countStep)countStep('design',{tpl:template})},true);
 /* discount and redeem codes (automatic payments only: the server checks every code and sets the price) */
 {const row=$('#codeRow'),inp=$('#code'),st=$('#codeStatus'),ap=$('#codeApply');if(row&&AUTO){row.hidden=false;
  $('#codeOpen').addEventListener('click',()=>{$('#codeBox').hidden=false;$('#codeOpen').hidden=true;inp.focus()});
  const apply=async()=>{const c=inp.value.trim();st.className='status';if(!c){CODE=null;st.textContent='';showPrice();return}
   ap.disabled=true;st.textContent='Checking…';
   try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c,template})}),j=await r.json();
-   if(!r.ok)throw new Error(j.error||'This code is not valid.');CODE={...j,tpl:template};st.className='status ok';
+   if(!r.ok)throw new Error(j.error||'This code is not valid.');CODE={...j,tpl:template};st.className='status ok';window.countStep&&countStep('code',{code:j.code,tpl:template});
    st.textContent=j.price>0?`${j.code} applied · ${j.label}. You pay ${money(j.price)}.`:`${j.code} applied · your invitation is free.`}
   catch(e){CODE=null;st.className='status bad';st.textContent=e.message||String(e)}
   ap.disabled=false;showPrice()};
@@ -338,15 +340,15 @@ async function autoPay(o){const btn=$('#payBtn'),err=$('#payErr'),label=btn.inne
  try{let songUrl='';
   if(song){btn.textContent='Uploading your song…';const {upload}=await import('https://esm.sh/@vercel/blob@2.9.0/client');const r=await upload(`songs/${o.s}.${/\.m4a$/i.test(song.name)?'m4a':'mp3'}`,song,{access:'public',handleUploadUrl:'/api/song',contentType:song.type||'audio/mpeg'});songUrl=r.url}
   if(CODE&&CODE.price===0){btn.textContent='Publishing your invitation…';
-   const r=await fetch('/api/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE.code})}),k=await r.json();
-   if(!r.ok)throw new Error(k.error||'The code could not be used.');liveLink=k.link;
+   const r=await fetch('/api/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE.code,vid:window.countVid&&countVid()})}),k=await r.json();
+   if(!r.ok)throw new Error(k.error||'The code could not be used.');liveLink=k.link;window.countStep&&countStep('paid',{tpl:template,amt:0,code:CODE.code,slug:o.s});
    showDone(`Code accepted. Your invitation goes live in about two minutes${k.mailed?' and the link is in your email':''}. It stays live until ${k.until}.`,k.link);return}
   btn.textContent='Starting payment…';
-  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE&&CODE.price>0?CODE.code:''})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');
+  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE&&CODE.price>0?CODE.code:'',vid:window.countVid&&countVid()})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');
   await loadScript('https://checkout.razorpay.com/v1/checkout.js');const c=cfg();
   await new Promise((res,rej)=>{const rz=new Razorpay({key:j.key,order_id:j.orderId,amount:j.amount,currency:j.currency,name:SITE.brand,description:`Invitation · ${o.s}.${SITE.domain}`,prefill:{contact:'+'+o.wa,email:o.em||undefined},theme:{color:'#1d1d1f'},
    handler:async resp=>{try{btn.textContent='Publishing your invitation…';const v=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)}),k=await v.json();
-     if(!v.ok)throw new Error((k.error||'Publishing failed.')+(k.paymentId?` Payment ID: ${k.paymentId}`:''));liveLink=k.link;
+     if(!v.ok)throw new Error((k.error||'Publishing failed.')+(k.paymentId?` Payment ID: ${k.paymentId}`:''));liveLink=k.link;window.countStep&&countStep('paid',{tpl:template,amt:j.amount/100,oid:j.orderId,code:CODE&&CODE.price>0?CODE.code:'',slug:o.s});
      showDone(`Paid. Your invitation goes live in about two minutes${k.mailed?' and the link is in your email':''}. It stays live until ${k.until}.`,k.link);res()}catch(e){rej(e)}},
    modal:{ondismiss:()=>rej(new Error('Payment cancelled. You can try again.'))}});rz.on('payment.failed',x=>rej(new Error((x.error&&x.error.description)||'Payment failed. You can try again.')));rz.open()});
  }catch(e){err.textContent=e.message||String(e)}

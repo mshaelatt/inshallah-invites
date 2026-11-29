@@ -5,7 +5,7 @@ import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, cleanConfig, blo
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   if (!needs(res, ['ghToken', 'ghRepo', 'domain'])) return;
-  const { slug, phone, email, cfg, songUrl, code } = req.body || {};
+  const { slug, phone, email, cfg, songUrl, code, vid } = req.body || {};
   if (!slugOk(slug)) return send(res, 400, { error: 'Please choose another address.' });
   if (!phoneOk(phone)) return send(res, 400, { error: 'Please enter your WhatsApp number.' });
   if (!emailOk(email)) return send(res, 400, { error: 'Please check your email address.' });
@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     if (await slugTaken(slug)) return send(res, 409, { error: 'That address was just taken. Please choose another.' });
     const ref = `code-${q.code}-${crypto.randomBytes(4).toString('hex')}`;
     const out = await finish({ ref, slug, phone, email, saved: { cfg, songUrl: blobUrlOk(songUrl) ? songUrl : '' }, note: `redeemed with code ${q.code}` });
-    if (out.code === 200 && !out.already) await markUsed(q.code, ref, slug);
+    if (out.code === 200 && !out.already) await markUsed(q.code, ref, slug, { phone, email, tpl: cfg.template, vid: String(vid || '').replace(/[^\w-]/g, '').slice(0, 24) });
     const { code: status, ...body } = out;
     send(res, status, body);
   } catch (e) {
