@@ -1,5 +1,6 @@
 // Shared helpers for the automatic-payment functions (Vercel). Settings come from Vercel environment variables.
 import crypto from 'node:crypto';
+import { put, list } from '@vercel/blob';
 
 export const ENV = {
   rzpId: process.env.RAZORPAY_KEY_ID || '',
@@ -16,7 +17,7 @@ export const ENV = {
   days: +(process.env.DAYS || 30),
 };
 
-export const RESERVED = ['www', 'admin', 'studio', 'mail', 'api', 'app', 'i', 't', 'invites', 'create', 'demo', 'help', 'support', 'shop', 'letter', 'typewriter', 'boarding', 'b'];
+export const RESERVED = ['www', 'admin', 'studio', 'mail', 'api', 'app', 'i', 't', 'invites', 'create', 'demo', 'help', 'support', 'shop', 'letter', 'typewriter', 'boarding', 'b', 'cafe', 'k'];
 export const slugOk = s => typeof s === 'string' && /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(s) && !RESERVED.includes(s);
 export const phoneOk = p => typeof p === 'string' && /^\+?[0-9 ]{10,16}$/.test(p.trim());
 export const emailOk = e => !e || (typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length < 120);
@@ -97,18 +98,48 @@ export const blobUrlOk = u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.
 export const PRICES = { cafe: 299 };
 export const priceFor = t => PRICES[t] || ENV.price;
 
+/* ---------- discount and redeem codes ----------
+   Kept in the Vercel environment variable DISCOUNT_CODES as JSON, so they never appear in the public pages. Example:
+   {"EID20":{"pct":20,"max":50,"until":"2027-03-31"},"FRIENDS":{"off":50},"GIFT":{"pct":100,"max":5,"tpl":["cafe"]}}
+   pct = percent off, off = rupees off, max = how many paid orders may use it, until = last day (IST), tpl = only these templates.
+   Each use is recorded in Blob under codes/<CODE>/ once the invitation is published. */
+export const codeList = () => { try { const o = JSON.parse(process.env.DISCOUNT_CODES || '{}'); const out = {}; for (const k in o) out[k.trim().toUpperCase()] = o[k]; return out; } catch { return {}; } };
+const usesOf = async code => (await list({ prefix: `codes/${code}/`, limit: 1000 })).blobs.length;
+export async function quote(raw, tpl) {
+  const base = priceFor(tpl);
+  const code = String(raw || '').trim().toUpperCase().slice(0, 30);
+  if (!code) return { price: base, base, off: 0, code: '' };
+  const c = codeList()[code];
+  if (!c) return { error: 'This code is not valid.' };
+  if (c.until && Date.now() > new Date(`${c.until}T23:59:59+05:30`).getTime()) return { error: 'This code has expired.' };
+  if (Array.isArray(c.tpl) && c.tpl.length && !c.tpl.includes(tpl)) return { error: 'This code does not work for this template.' };
+  if (c.max && await usesOf(code) >= c.max) return { error: 'This code has been fully used.' };
+  let price = base - (c.pct ? Math.round(base * Math.min(100, +c.pct) / 100) : Math.min(base, +c.off || 0));
+  price = Math.max(0, Math.round(price));
+  return { price, base, off: base - price, code, label: c.pct ? `${+c.pct}% off` : `₹${base - price} off` };
+}
+export const markUsed = (code, ref, slug) => code ? put(`codes/${code}/${String(ref).replace(/[^\w-]/g, '')}.json`, JSON.stringify({ code, ref, slug, at: new Date().toISOString() }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('code use not recorded', code, String(e.message || e).slice(0, 200))) : null;
+
 export async function publish(orderId) {
   const r = await rzp(`orders/${encodeURIComponent(orderId)}`);
   const order = await r.json();
-  if (!r.ok || order.status !== 'paid' || order.amount < Math.round(priceFor((order.notes || {}).tpl) * 100)) return { code: 402, error: 'Payment is not complete yet.' };
-  const { slug, phone, email, pending } = order.notes || {};
-  const link = `https://${slug}.${ENV.domain}`;
+  const nt = order.notes || {}, due = +nt.amt || Math.round(priceFor(nt.tpl) * 100);
+  if (!r.ok || order.status !== 'paid' || order.amount < due) return { code: 402, error: 'Payment is not complete yet.' };
+  const { slug, phone, email, pending } = nt;
   const have = await readInvite(slug);
-  if (have) return have.orderId === orderId ? { code: 200, link, until: have.activeUntil, mailed: false, already: true } : { code: 409, error: 'This address is already live. If it is not yours, contact us with your payment ID.' };
+  if (have) return have.orderId === orderId ? { code: 200, link: `https://${slug}.${ENV.domain}`, until: have.activeUntil, mailed: false, already: true } : { code: 409, error: 'This address is already live. If it is not yours, contact us with your payment ID.' };
   if (!blobUrlOk(pending)) return { code: 400, error: 'Your design could not be found. Contact us with your payment ID.' };
   const pr = await fetch(pending);
   if (!pr.ok) return { code: 400, error: 'Your design could not be found. Contact us with your payment ID.' };
   const saved = await pr.json();
+  const out = await finish({ ref: orderId, slug, phone, email, saved, note: `order ${orderId}${nt.code ? ', code ' + nt.code : ''}` });
+  if (out.code === 200 && !out.already && nt.code) await markUsed(nt.code, orderId, slug);
+  return out;
+}
+
+/* Write a paid (or fully redeemed) design as invitations/<slug>.json and email the link. */
+export async function finish({ ref, slug, phone, email, saved, note }) {
+  const link = `https://${slug}.${ENV.domain}`, orderId = ref;
   const data = cleanConfig(saved.cfg);
   if (!data) return { code: 400, error: 'Your design could not be read. Contact us with your payment ID.' };
   const from = new Date(), until = new Date(from.getTime() + ENV.days * 864e5), d = x => x.toISOString().slice(0, 10);
@@ -116,11 +147,11 @@ export async function publish(orderId) {
   data.music = data.music || {};
   if (blobUrlOk(saved.songUrl)) data.music.file = saved.songUrl;
   delete data.music.fileName;
-  try { await writeInvite(slug, data, `Invitation ${slug} (order ${orderId})`); }
+  try { await writeInvite(slug, data, `Invitation ${slug} (${note})`); }
   catch (e) { const again = await readInvite(slug); if (again && again.orderId === orderId) return { code: 200, link, until: again.activeUntil, mailed: false, already: true }; throw e; }
   const names = `${esc(data.groom && (data.groom.short || data.groom.name))} & ${esc(data.bride && (data.bride.short || data.bride.name))}`;
   const html = `<p>Assalamu alaikum,</p><p>Your invitation for <b>${names}</b> is ready. It goes live within a couple of minutes at:</p><p style="font-size:18px"><a href="${esc(link)}">${esc(link)}</a></p><p>It stays live until ${esc(d(until))}. Share it on WhatsApp with everyone you love.</p><p>Order: ${esc(orderId)}</p>`;
   const mailed = await mail(email, 'Your invitation is ready', html);
-  if (ENV.ownerEmail) await mail(ENV.ownerEmail, `New order: ${slug}`, `<p>${names} · ${esc(link)}</p><p>WhatsApp: ${esc(phone)} · Email: ${esc(email || '-')}</p><p>Order ${esc(orderId)}, live until ${esc(d(until))}</p>`);
+  if (ENV.ownerEmail) await mail(ENV.ownerEmail, `New order: ${slug}`, `<p>${names} · ${esc(link)}</p><p>WhatsApp: ${esc(phone)} · Email: ${esc(email || '-')}</p><p>${esc(note)}, live until ${esc(d(until))}</p>`);
   return { code: 200, link, until: d(until), mailed };
 }

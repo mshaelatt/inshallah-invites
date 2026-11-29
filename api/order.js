@@ -1,21 +1,24 @@
 // Step 1 of automatic payment: check the address is free, keep the design, and create a Razorpay order for it.
 import { put } from '@vercel/blob';
-import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, rzp, cleanConfig, blobUrlOk, priceFor } from './_lib.js';
+import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, rzp, cleanConfig, blobUrlOk, quote } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   if (!needs(res, ['rzpId', 'rzpSecret', 'ghToken', 'ghRepo', 'domain'])) return;
-  const { slug, phone, email, cfg, songUrl } = req.body || {};
+  const { slug, phone, email, cfg, songUrl, code } = req.body || {};
   if (!slugOk(slug)) return send(res, 400, { error: 'Please choose another address.' });
   if (!phoneOk(phone)) return send(res, 400, { error: 'Please enter your WhatsApp number.' });
   if (!emailOk(email)) return send(res, 400, { error: 'Please check your email address.' });
   if (!cleanConfig(cfg)) return send(res, 400, { error: 'Your design could not be read. Please try again.' });
   try {
     if (await slugTaken(slug)) return send(res, 409, { error: 'That address was just taken. Please choose another.' });
+    const q = await quote(code, cfg.template);
+    if (q.error) return send(res, 400, { error: q.error });
+    if (q.price < 1) return send(res, 400, { error: 'This code makes your invitation free. Please press the button again.', free: true });
     const kept = await put(`pending/${slug}.json`, JSON.stringify({ slug, cfg, songUrl: blobUrlOk(songUrl) ? songUrl : '' }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
     const r = await rzp('orders', {
       method: 'POST',
-      body: JSON.stringify({ amount: Math.round(priceFor(cfg.template) * 100), currency: 'INR', receipt: `inv-${slug}`.slice(0, 40), notes: { tpl: String(cfg.template || 'letter').slice(0, 20), slug, phone: String(phone).slice(0, 20), email: String(email || '').slice(0, 120), pending: kept.url } }),
+      body: JSON.stringify({ amount: Math.round(q.price * 100), currency: 'INR', receipt: `inv-${slug}`.slice(0, 40), notes: { tpl: String(cfg.template || 'letter').slice(0, 20), amt: Math.round(q.price * 100), code: q.code, slug, phone: String(phone).slice(0, 20), email: String(email || '').slice(0, 120), pending: kept.url } }),
     });
     const o = await r.json();
     if (!r.ok) { console.error('razorpay order failed', r.status, JSON.stringify(o.error || o).slice(0, 300)); return send(res, 502, { error: 'Payment could not start. Please try again.', detail: o.error && o.error.description }); }

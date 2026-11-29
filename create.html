@@ -28,6 +28,9 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 .slug span{display:flex;align-items:center;padding:0 16px;color:var(--muted);white-space:nowrap;font-size:16px}
 .slug:focus-within{box-shadow:inset 0 0 0 1.5px var(--gold);background:#fff}
 .status{font-size:14px;margin-top:8px;min-height:1.4em}.ok{color:#1f7a45}.bad{color:#b3261e}
+.code{margin:14px 0 0}.code .lk{background:none;border:0;padding:0;color:var(--gold,#e2c27c);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.codein{display:flex;gap:8px}.codein input{flex:1;text-transform:uppercase;letter-spacing:.06em}.codein .btn{white-space:nowrap}
+.total s{font-size:20px;color:var(--muted,#9a8f80);margin-right:10px;font-weight:400}
 .total{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0}.total b{font-size:44px;font-weight:600;letter-spacing:-.03em}
 .after{margin-top:16px;padding:18px;border-radius:var(--r2);background:#eef6f0}.after[hidden]{display:none}
 .pv{position:sticky;top:76px}
@@ -148,7 +151,9 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <div class="two"><div class="f"><label for="phone">Your WhatsApp number</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210"></div>
     <div class="f"><label for="email">Email<span class="opt">Optional</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div></div>
    <p class="hint" style="margin-top:-6px">We send your link to this number<span id="andEmail"> and email, if you add one</span>.</p>
-   <div class="total"><span class="muted">Total</span><b data-site="price">₹199</b></div>
+   <div class="code" id="codeRow" hidden><button class="lk" type="button" id="codeOpen">Have a discount or redeem code?</button>
+    <div class="f" id="codeBox" hidden style="margin-top:10px"><label for="code">Discount or redeem code</label><div class="codein"><input id="code" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Enter your code"><button class="btn" type="button" id="codeApply">Apply</button></div><div class="status" id="codeStatus" role="status"></div></div></div>
+   <div class="total"><span class="muted">Total</span><b><s id="wasPrice" hidden></s><span data-site="price">₹199</span></b></div>
    <button class="btn primary" type="button" id="payBtn" style="width:100%">Pay <span data-site="price">₹199</span></button>
    <p class="hint" style="text-align:center">By paying you agree to our <a href="terms.html" target="_blank">terms</a> and <a href="refunds.html" target="_blank">refund policy</a>.</p>
    <p class="status bad" id="payErr" role="alert"></p>
@@ -183,8 +188,12 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 const $=s=>document.querySelector(s),SITE=window.SITE||{},TH=window.INVITE_THEMES||{},LI=window.INVITE_LIGHTS||{},esc=uiEsc;
 const money=n=>(SITE.currency||'₹')+n;
 document.querySelectorAll('[data-site="brand"]').forEach(e=>e.textContent=SITE.brand||'Inshallah Invites');document.querySelectorAll('[data-site="brandAr"]').forEach(e=>e.textContent=SITE.brandAr||'إن شاء الله');
-const priceNow=()=>+((TPL.find(x=>x.id===template)||{}).price||SITE.price||199);
-const showPrice=()=>document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=money(priceNow()));
+const basePrice=()=>+((TPL.find(x=>x.id===template)||{}).price||SITE.price||199);
+let CODE=null;/* an applied discount or redeem code, as checked by the server: {code,price,off,label,tpl} */
+const priceNow=()=>CODE&&CODE.tpl===template?CODE.price:basePrice();
+const showPrice=()=>{if(CODE&&CODE.tpl!==template){CODE=null;const st=$('#codeStatus');if(st){st.textContent='';st.className='status'}}const p=priceNow();
+ document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=p>0?money(p):'Free');const w=$('#wasPrice');if(w){w.hidden=!CODE;w.textContent=money(basePrice())}
+ const pb=$('#payBtn');if(pb&&!pb.disabled)pb.innerHTML=p>0?`Pay <span data-site="price">${money(p)}</span>`:'Get my invitation';};
 document.querySelectorAll('[data-site="domain"]').forEach(e=>e.textContent=SITE.domain||'example.com');
 $('#fcount').textContent=(window.FONT_LIBRARY||[]).length;
 $('#eDate').value=new Date(Date.now()+45*864e5).toISOString().slice(0,10);
@@ -298,6 +307,18 @@ function showDone(msg,link){$('#upiBox').hidden=true;$('#payBtn').hidden=true;co
  box.scrollIntoView({behavior:'smooth',block:'center'})}
 $('#copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(liveLink);$('#copyLink').textContent='Copied'}catch(_){$('#copyLink').textContent='Select & copy'}});
 $('#payBtn').addEventListener('click',()=>{const o=contact();if(!o)return;AUTO?autoPay(o):upiPay(o)});
+/* discount and redeem codes (automatic payments only: the server checks every code and sets the price) */
+{const row=$('#codeRow'),inp=$('#code'),st=$('#codeStatus'),ap=$('#codeApply');if(row&&AUTO){row.hidden=false;
+ $('#codeOpen').addEventListener('click',()=>{$('#codeBox').hidden=false;$('#codeOpen').hidden=true;inp.focus()});
+ const apply=async()=>{const c=inp.value.trim();st.className='status';if(!c){CODE=null;st.textContent='';showPrice();return}
+  ap.disabled=true;st.textContent='Checking…';
+  try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c,template})}),j=await r.json();
+   if(!r.ok)throw new Error(j.error||'This code is not valid.');CODE={...j,tpl:template};st.className='status ok';
+   st.textContent=j.price>0?`${j.code} applied · ${j.label}. You pay ${money(j.price)}.`:`${j.code} applied · your invitation is free.`}
+  catch(e){CODE=null;st.className='status bad';st.textContent=e.message||String(e)}
+  ap.disabled=false;showPrice()};
+ ap.addEventListener('click',apply);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply()}});
+ inp.addEventListener('input',()=>{if(CODE){CODE=null;st.textContent='';st.className='status';showPrice()}})}}
 /* UPI: works with no setup beyond your UPI ID; you check the payment and publish from admin.html */
 async function upiPay(o){const box=$('#upiBox');box.hidden=false;
  if(SITE.upiId){const u=`upi://pay?pa=${encodeURIComponent(SITE.upiId)}&pn=${encodeURIComponent(SITE.upiName||SITE.brand||'Invitations')}&am=${priceNow().toFixed(2)}&cu=INR&tn=${encodeURIComponent('Invitation '+o.s)}`;
@@ -316,8 +337,12 @@ $('#paidBtn').addEventListener('click',()=>{const o=contact();if(!o)return;const
 async function autoPay(o){const btn=$('#payBtn'),err=$('#payErr'),label=btn.innerHTML;btn.disabled=true;
  try{let songUrl='';
   if(song){btn.textContent='Uploading your song…';const {upload}=await import('https://esm.sh/@vercel/blob@2.9.0/client');const r=await upload(`songs/${o.s}.${/\.m4a$/i.test(song.name)?'m4a':'mp3'}`,song,{access:'public',handleUploadUrl:'/api/song',contentType:song.type||'audio/mpeg'});songUrl=r.url}
+  if(CODE&&CODE.price===0){btn.textContent='Publishing your invitation…';
+   const r=await fetch('/api/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE.code})}),k=await r.json();
+   if(!r.ok)throw new Error(k.error||'The code could not be used.');liveLink=k.link;
+   showDone(`Code accepted. Your invitation goes live in about two minutes${k.mailed?' and the link is in your email':''}. It stays live until ${k.until}.`,k.link);return}
   btn.textContent='Starting payment…';
-  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');
+  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE&&CODE.price>0?CODE.code:''})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');
   await loadScript('https://checkout.razorpay.com/v1/checkout.js');const c=cfg();
   await new Promise((res,rej)=>{const rz=new Razorpay({key:j.key,order_id:j.orderId,amount:j.amount,currency:j.currency,name:SITE.brand,description:`Invitation · ${o.s}.${SITE.domain}`,prefill:{contact:'+'+o.wa,email:o.em||undefined},theme:{color:'#1d1d1f'},
    handler:async resp=>{try{btn.textContent='Publishing your invitation…';const v=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)}),k=await v.json();
