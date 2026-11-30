@@ -318,26 +318,8 @@ function layer(n){let L=CACHE[n];if(!L){const c=document.createElement('canvas')
 const sc=()=>Math.max(.7,Math.min(1.35,CR.w/440));
 function star8(g,x,y,r,rot=0){g.beginPath();for(let i=0;i<16;i++){const a=rot+i*Math.PI/8,rr=i%2?r*.62:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath()}
 
-/* calligrapher's desk: a velvet-covered desk, a reed pen and an inkwell under a warm lamp */
-function qalam(x1,y1,x2,y2,wd){const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);cx.save();cx.translate(x1,y1);cx.rotate(a);
- cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=14;cx.shadowOffsetY=8;
- const gr=cx.createLinearGradient(0,-wd/2,0,wd/2);gr.addColorStop(0,'#5a3a1c');gr.addColorStop(.35,'#c99a5c');gr.addColorStop(.6,'#9a6a35');gr.addColorStop(1,'#4a2f15');cx.fillStyle=gr;
- cx.beginPath();cx.moveTo(0,0);cx.lineTo(wd*3.2,-wd/2);cx.lineTo(L,-wd/2);cx.quadraticCurveTo(L+wd*.4,0,L,wd/2);cx.lineTo(wd*3.2,wd/2);cx.closePath();cx.fill();cx.shadowColor='transparent';
- cx.fillStyle='rgba(40,22,8,.45)';[.34,.62,.86].forEach(k=>{cx.fillRect(L*k,-wd/2,wd*.35,wd)});
- cx.fillStyle='#160d06';cx.beginPath();cx.moveTo(0,0);cx.lineTo(wd*1.2,-wd*.2);cx.lineTo(wd*1.2,wd*.2);cx.closePath();cx.fill();cx.restore()}
-function inkwell(x,y,r){cx.save();cx.fillStyle='rgba(0,0,0,.45)';cx.beginPath();cx.ellipse(x+r*.25,y+r*.9,r*1.25,r*.38,0,0,Math.PI*2);cx.fill();
- const b=cx.createRadialGradient(x-r*.35,y-r*.3,r*.1,x,y,r*1.1);b.addColorStop(0,'#3d3a44');b.addColorStop(.6,'#121016');b.addColorStop(1,'#050407');cx.fillStyle=b;cx.beginPath();cx.ellipse(x,y+r*.2,r,r*.82,0,0,Math.PI*2);cx.fill();
- cx.fillStyle='rgba(255,236,200,.5)';cx.beginPath();cx.ellipse(x-r*.42,y-r*.05,r*.12,r*.3,-.5,0,Math.PI*2);cx.fill();
- const n=cx.createLinearGradient(x-r*.45,0,x+r*.45,0);n.addColorStop(0,'#7a5a24');n.addColorStop(.5,'#e8c77a');n.addColorStop(1,'#6d4f1e');cx.fillStyle=n;cx.fillRect(x-r*.42,y-r*.78,r*.84,r*.28);
- cx.fillStyle='#0b0907';cx.beginPath();cx.ellipse(x,y-r*.78,r*.42,r*.11,0,0,Math.PI*2);cx.fill();cx.restore()}
-function calligraphy(u,t){velvetCloth(t);{const lp=cx.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.75);lp.addColorStop(0,'rgba(255,186,104,.12)');lp.addColorStop(.55,'rgba(0,0,0,0)');lp.addColorStop(1,'rgba(0,0,0,.5)');cx.fillStyle=lp;cx.fillRect(0,0,W,H)}const {x,y,w,h}=CR,s=sc(),room=W-(x+w),a=eo((u-.3)/1.5);
- cx.save();cx.globalAlpha=Math.max(.0001,a);
- if(room>150*s){const ix=x+w+room*.42,iy=y+h*.8;qalam(ix-6*s,iy-14*s,ix+room*.3,iy-h*.55,9*s);inkwell(ix,iy,26*s);
-  /* a few loose sheets of practice strokes on the left */
-  const lx=x-Math.min(x*.55,170*s);if(x>150*s){cx.save();cx.translate(lx,y+h*.2);cx.rotate(-.09);cx.fillStyle='rgba(236,220,186,.9)';cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=18;cx.fillRect(-60*s,0,120*s,160*s);cx.shadowColor='transparent';
-   cx.strokeStyle='rgba(43,29,18,.55)';cx.lineWidth=2.2*s;cx.lineCap='round';for(let i=0;i<5;i++){const yy=(24+i*28)*s;cx.beginPath();cx.moveTo(40*s,yy);cx.bezierCurveTo(10*s,yy-10*s,-10*s,yy+8*s,-44*s,yy-2*s);cx.stroke()}cx.restore()}}
- else{const ix=x+w-26*s,iy=Math.min(H-34*s,y+h+44*s);qalam(x+w*.18,iy+10*s,x+w*.86,iy-2*s,8*s);inkwell(ix,iy,22*s)}
- cx.restore()}
+/* calligrapher's desk: burnished paper on a velvet-covered desk under a warm lamp */
+function calligraphy(u,t){velvetCloth(t);{const lp=cx.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.75);lp.addColorStop(0,'rgba(255,186,104,.12)');lp.addColorStop(.55,'rgba(0,0,0,0)');lp.addColorStop(1,'rgba(0,0,0,.5)');cx.fillStyle=lp;cx.fillRect(0,0,W,H)}}
 
 /* jaali: sunlight through a carved marble screen falls across the wall and the arch */
 function jaaliTile(){if(CACHE.jt)return CACHE.jt;const S=64,c=document.createElement('canvas');c.width=c.height=Math.round(S*DPR);const g=c.getContext('2d');g.scale(DPR,DPR);g.filter='blur(1.6px)';g.fillStyle='#fff3d6';
