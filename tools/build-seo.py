@@ -112,6 +112,30 @@ TEMPLATES = [
          intro='A slow, cinematic walk through a warm 3D coffee house. The coffee machine\'s display types your invitation, two cups turn to show the groom\'s and the bride\'s names, and the calendar, clock and chalk boards tell your guests when and where.',
          scenes=['A blurred opening with the Bismillah', 'Your invitation typed on the coffee machine\'s display', 'Two cups turning to show both names', 'The date on a vintage calendar on the bookshelf', 'A vintage clock sweeping from the start time to the end time', 'Chalk boards with the venue and all the details', 'A pull-out across the café and a Quran verse to close'],
          change=['The name printed on the cup badge', 'Your invitation line on the machine\'s display', 'Your names, date, times and venue', 'Your song']),
+    dict(id='garden', name='Swaying Garden', file='swaying-garden', price=199, engine='/g/', make='/garden.html', thumb='/assets/tpl-garden.webp',
+         title='Swaying Garden · Floral Animated Nikah Invitation',
+         desc='A soft, illustrated floral Muslim wedding invitation: flowers climb and sway round an arch while petals drift, with Bismillah, your names, date, time, venue and Quran 30:21.',
+         intro='A gentle, hand-drawn garden. Flowers climb both sides of an arch and sway as petals drift down, while your invitation appears inside it one scene at a time.',
+         scenes=['Bismillah inside a floral arch', 'Your invitation line, word by word', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='moonlit', name='Moonlit Clouds', file='moonlit-clouds', price=199, engine='/m/', make='/moonlit.html', thumb='/assets/tpl-moonlit.webp',
+         title='Moonlit Clouds · Dreamy Animated Muslim Wedding Invitation',
+         desc='A dreamy Muslim wedding invitation: soft clouds part to a crescent moon and a starry sky, with your invitation on a frosted-glass card.',
+         intro='Soft clouds drift apart to show a crescent moon and twinkling stars. Your invitation appears on a frosted-glass card, scene by scene, ending in golden calligraphy.',
+         scenes=['Clouds part to the Bismillah', 'Your invitation line, word by word', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='ivory', name='Embossed Ivory', file='embossed-ivory', price=199, engine='/v/', make='/ivory.html', thumb='/assets/tpl-ivory.webp',
+         title='Embossed Ivory · Elegant Gold-Foil Nikah Invitation',
+         desc='An elegant Muslim wedding invitation on ivory paper with a raised Islamic geometric pattern and gold-foil names that catch the light.',
+         intro='Ivory paper with a raised Islamic geometric pattern, and a slow light that sweeps across it. Your names, date and time are set in gold foil inside a fine double frame.',
+         scenes=['The Bismillah on raised ivory paper', 'Your invitation line, word by word', 'Both names in gold foil', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='minimal', name='Minimal Type', file='minimal-type', price=199, engine='/n/', make='/minimal.html', thumb='/assets/tpl-minimal.webp',
+         title='Minimal Type · Modern Animated Nikah Invitation',
+         desc='A clean, modern Muslim wedding invitation: each line slides in on a fine-lined card, from Bismillah to your names, date, time and venue.',
+         intro='Simple and elegant. A fine line draws a frame, then each line of your invitation slides in on its own, ending with the Inshallah calligraphy in deep green.',
+         scenes=['A fine line draws the frame, then the Bismillah', 'Your invitation line', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and an Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
 ]
 
 
@@ -145,14 +169,14 @@ def template_page(t):
 def templates_index():
     cards = ''.join(f'<a href="/templates/{t["file"]}.html"><img src="{t["thumb"]}" alt="{E(t["name"])} invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>{E(t["desc"])}</small></a>' for t in TEMPLATES)
     body = f"""<h1>Animated Muslim wedding invitation templates</h1>
-<p class="lead">Four animated invitations for your Nikah, Walima or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
+<p class="lead">Eight animated invitations for your Nikah, Walima or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
 <div class="grid">{cards}</div>
 <h2>Which one should I choose?</h2>
-<ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li></ul>
+<ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li><li><b>Swaying Garden</b> for soft, illustrated florals.</li><li><b>Moonlit Clouds</b> for a dreamy night sky.</li><li><b>Embossed Ivory</b> for classic ivory and gold.</li><li><b>Minimal Type</b> for clean, modern typography.</li></ul>
 <p>Not sure what to write? Start with our <a href="/guides/">wording guides</a>.</p>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/templates/{t["file"]}.html', 'name': t['name']} for i, t in enumerate(TEMPLATES)]}]
     return page('/templates/', 'Animated Muslim Wedding Invitation Templates · Nikah, Walima | Inshallah Invites',
-                'Four animated Muslim wedding invitation templates: The Letter, Typewriter, Boarding Pass and a 3D Café. Your names, date, venue and song, shared as a link on WhatsApp.',
+                'Eight animated Muslim wedding invitation templates, from The Letter and a 3D Café to Swaying Garden and Embossed Ivory. Your names, date, venue and song, shared as a link on WhatsApp.',
                 body, ld, [('Home', '/'), ('Templates', '/templates/')])
 
 

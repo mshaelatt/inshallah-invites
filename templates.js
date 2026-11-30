@@ -16,5 +16,9 @@ window.INVITE_TEMPLATES = [
    edge:[["straight","Straight","#ffffff"],["torn","Torn & burnt","#8a5a2a"]],
    ink:[["black","Black","#1f1b17"],["charcoal","Charcoal","#3b3936"],["blue","Blue","#1f3a6b"],["sepia","Sepia","#5a3a1f"]],
    names:[["red","Red ribbon","#b3261e"],["same","Same as ink","#1f1b17"]],
-   bg:[["warm","Honey oak","#b07a42"],["dark","Walnut","#4a2c1a"],["light","Whitewash","#e3dacb"],["linen","Grey linen","#c4bcb0"],["stone","Stone","#cec5b7"]]}}
+   bg:[["warm","Honey oak","#b07a42"],["dark","Walnut","#4a2c1a"],["light","Whitewash","#e3dacb"],["linen","Grey linen","#c4bcb0"],["stone","Stone","#cec5b7"]]}},
+ {id:"garden", name:"Swaying Garden", sub:"Illustrated flowers sway round an arch while petals drift; Bismillah, your names, date, time, venue and a Quran verse", engine:"g/index.html", thumb:"assets/tpl-garden.webp", enabled:true},
+ {id:"moonlit", name:"Moonlit Clouds", sub:"Soft clouds part to a crescent moon and starry sky, with your invitation on frosted glass", engine:"m/index.html", thumb:"assets/tpl-moonlit.webp", enabled:true},
+ {id:"ivory", name:"Embossed Ivory", sub:"Ivory paper with a raised Islamic geometric pattern and gold-foil names that catch the light", engine:"v/index.html", thumb:"assets/tpl-ivory.webp", enabled:true},
+ {id:"minimal", name:"Minimal Type", sub:"Clean, modern typography: each line slides in on a fine-lined card", engine:"n/index.html", thumb:"assets/tpl-minimal.webp", enabled:true}
 ];
