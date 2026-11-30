@@ -69,6 +69,7 @@ def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg', extra_j
 <style>{STYLE}</style>
 {''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)}
 <script src="/count.js" defer></script>
+<script src="/theme.js"></script><link rel="stylesheet" href="/theme.css">
 </head>
 <body>
 <header class="hdr"><a class="home" href="/"><i class="mk" role="img" aria-label="Inshallah"></i>{BRAND}</a><nav><a href="/templates/">Templates</a><a href="/guides/">Wording guides</a><a href="/pricing.html">Pricing</a></nav></header>

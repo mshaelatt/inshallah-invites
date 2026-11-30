@@ -36,6 +36,7 @@ Plain static site: HTML, CSS and vanilla JavaScript. No framework, no build step
 | `robots.txt`, `vercel.json` | Search settings. `vercel.json` sends `X-Robots-Tag: noindex` for the engines (`/i/ /t/ /b/ /k/ /g/ /m/ /v/ /n/ /c/ /j/ /r/ /w/ /e/ /h/ /s/`), `invites/`, `api/` and the owner pages, so couples' invitations never appear in search; `index.html` also adds noindex on couple subdomains. |
 | `templates.js`, `fonts.js`, `ui.js`, `ui.css` | Shared template list, font list and helpers. |
 | `film.css` | The site-wide theme. Loaded after each page's own styles. |
+| `theme.js`, `theme.css` | Light and dark mode for the website (not the invitations or the owner pages). `theme.js` runs in each page's `<head>`, puts `data-theme` on `<html>` (dark unless the visitor picked light; remembered in localStorage `ii-theme`) and adds the sun/moon switch to the top bar (`.front .hdr` on the homepage, `nav.nav .wrap` in the designer, `header.hdr` elsewhere). `theme.css` holds the light colours, loaded last. The homepage film stays dark in both modes. New public pages need both files before `</head>`. |
 | `assets/` | Images. `assets/inshaallah.svg` is the owner's own إن شاء الله calligraphy: always use this file for the word, never type it in a font. `assets/share.jpg` is the WhatsApp/social link-preview image (1200x630). |
 
 The engines read flags from the URL hash: `#embed` (silent preview inside a homepage card), `#builder` (inside the designer), `#capture`.
