@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Inshallah Invites"><meta property="og:url" content="https://inshallahinvites.com/">
 <meta property="og:title" content="Inshallah Invites · Animated wedding invitations"><meta property="og:description" content="Design an animated wedding invitation in minutes. Your names, your song, your own link. From ₹49 for 30 days.">
 <meta property="og:image" content="https://inshallahinvites.com/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Design an animated Muslim wedding invitation for your Nikah or Walima in minutes. Fourteen templates, your names, venue and song, shared as your own link on WhatsApp. From ₹49.">
+<meta name="description" content="Design an animated Muslim wedding invitation for your Nikah or Walima in minutes. Fourteen animated invitations and 15 save the date cards, your names, venue and song, shared as your own link on WhatsApp. From ₹49.">
 <link rel="canonical" href="https://inshallahinvites.com/">
 <script>/* couple subdomains are private invitations: keep them out of search results */
 (function(){var h=location.hostname.toLowerCase();if(/\.inshallahinvites\.com$/.test(h)&&!/^www\./.test(h)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}})();</script>
@@ -227,7 +227,7 @@ const INFO={letter:['A kraft envelope with a wax seal opens to printed cards, th
  boarding:['Bismillah and your invitation typed over a soft blur, then two boarding passes on marble, the departures board with your times, and a slow pull-out to the ending.',['4 pass colours, golden hour or night lighting','Flight, gate, seat and class wording','Departures board in 12-hour time','Arabic cards and a golden Inshallah ending']]};
 $('#tcount').textContent=`${TP.length} to choose from, or ask for your own`;
 const waLink=SITE.whatsapp?`https://wa.me/${String(SITE.whatsapp).replace(/\D/g,'')}?text=${encodeURIComponent('Assalamu alaikum! I would like a custom wedding invitation design.')}`:'';
-const STY=[['all','All'],['luxury','Luxury'],['classic','Classic'],['heritage','Heritage'],['floral','Floral'],['modern','Modern'],['night','Night'],['3d','3D'],['travel','Travel']],MOODS=[['light','Light'],['dark','Dark']],TAGN={luxury:'Luxury',classic:'Classic',heritage:'Heritage',floral:'Floral',modern:'Modern',night:'Night','3d':'3D',travel:'Travel',vintage:'Vintage',dreamy:'Dreamy',colourful:'Colourful'};
+const STY=[['all','All'],['savedate','Save the Date'],['luxury','Luxury'],['classic','Classic'],['heritage','Heritage'],['floral','Floral'],['modern','Modern'],['night','Night'],['3d','3D'],['travel','Travel']],MOODS=[['light','Light'],['dark','Dark']],TAGN={savedate:'Save the Date',luxury:'Luxury',classic:'Classic',heritage:'Heritage',floral:'Floral',modern:'Modern',night:'Night','3d':'3D',travel:'Travel',vintage:'Vintage',dreamy:'Dreamy',colourful:'Colourful'};
 $('#tgrid').innerHTML=TP.map(t=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.tags||[],hay=[t.name,t.sub,d,...f,...tags.map(x=>TAGN[x]||x),t.mood||'',t.keys||''].join(' ').toLowerCase();
  return `<article class="tcard" data-id="${esc(t.id)}" data-tags="${esc(tags.join(' '))}" data-mood="${esc(t.mood||'')}" data-hay="${esc(hay)}"><div class="ph" data-eng="${esc(t.engine)}" title="Play ${esc(t.name)}"><img src="${esc(t.thumb||POSTER[t.id])}" alt="${esc(t.name)} template" loading="lazy" width="640" height="480"><button class="btn light small play" type="button">▶ Play</button></div>
  <div class="bd"><div class="hd"><h3>${esc(t.name)}</h3><span class="pr">${(SITE.currency||'₹')+(t.price||SITE.price||199)}</span></div><p title="${esc(d)}">${esc(d)}</p><div class="tags">${tags.map(x=>`<span>${esc(TAGN[x]||x)}</span>`).join('')}</div><div class="acts"><a class="btn primary" href="${encodeURIComponent(t.id)}.html">Customize</a><a class="btn light" href="${esc(t.engine)}">Preview</a></div></div></article>`}).join('')+
@@ -246,7 +246,7 @@ $('#tgrid').innerHTML=TP.map(t=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.tags|
  $('#treset').addEventListener('click',()=>{q.value='';st.s='all';st.m='';run()});
  addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
  run()}
-$('#tgrid').addEventListener('click',e=>{const ph=e.target.closest('.ph[data-eng]');if(!ph||ph.querySelector('iframe'))return;ph.innerHTML=`<iframe src="${esc(ph.dataset.eng)}?embed=1#embed" title="Template film" allow="autoplay"></iframe>`});
+$('#tgrid').addEventListener('click',e=>{const ph=e.target.closest('.ph[data-eng]');if(!ph||ph.querySelector('iframe'))return;const [ep,eh]=ph.dataset.eng.split('#');ph.innerHTML=`<iframe src="${esc(ep)}?embed=1#${esc(eh?eh+',embed':'embed')}" title="Template film" allow="autoplay"></iframe>`});
 }
 </script>
 </body>

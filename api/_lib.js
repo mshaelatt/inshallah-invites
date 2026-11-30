@@ -73,7 +73,7 @@ export function cleanConfig(c) {
   if (s.length > 20000) return null;
   const out = JSON.parse(s);
   delete out.activeFrom; delete out.activeUntil; delete out.contact;
-  if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal', 'calligraphy', 'jaali', 'jasmine', 'velvet', 'ebru', 'sheesh'].includes(out.template)) out.template = 'letter';
+  if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal', 'calligraphy', 'jaali', 'jasmine', 'velvet', 'ebru', 'sheesh'].includes(out.template) && !/^std-[a-z0-9-]{2,30}$/.test(String(out.template))) out.template = 'letter';
   return out;
 }
 
@@ -106,7 +106,8 @@ export const blobUrlOk = u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.
    first; the second call finds the file already written for the same order and simply returns the link. */
 /* templates that cost more or less than the standard price (keep in step with templates.js) */
 export const PRICES = { cafe: 299, garden: 49, moonlit: 49, ivory: 49, minimal: 49, calligraphy: 49, jaali: 49, jasmine: 49, velvet: 49, ebru: 49, sheesh: 49 };
-export const priceFor = t => PRICES[t] || ENV.price;
+/* save the date cards (std-…) are 49 */
+export const priceFor = t => PRICES[t] || (/^std-[a-z0-9-]{2,30}$/.test(String(t)) ? 49 : ENV.price);
 
 /* ---------- discount and redeem codes ----------
    Kept in the Vercel environment variable DISCOUNT_CODES as JSON, so they never appear in the public pages. Example:
