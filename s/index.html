@@ -12,23 +12,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Italiana&family=Montserrat:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Syne:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="designs.css">
 <style>
-/* Save the Date engine: one physical card, photographed on a surface. The card settles onto the surface, the foil
-   catches the light, and the card tilts gently under the finger or mouse. Designs live in designs.js / designs.css. */
+/* Save the Date engine: one physical card, photographed on a surface. Scroll (or let it play): the blank card settles,
+   then the camera moves in on each part as it is printed (Bismillah, title, monogram, couple, date, venue, ending) and
+   pulls back to the whole card while the foil catches the light. Designs live in designs.js / designs.css. */
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#1b1714;font:16px/1.5 'Inter',system-ui,sans-serif}
-#stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+html,body{margin:0;background:#1b1714;font:16px/1.5 'Inter',system-ui,sans-serif;overflow-x:clip}
+#track{position:relative}
+#stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;overflow:hidden}
+html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 #surface{position:absolute;inset:-4%;background:var(--sur,#d9d0c3);filter:url(#surface-grain)}
 #light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 22% 12%,rgba(255,248,232,.38),transparent 55%),radial-gradient(130% 110% at 85% 105%,rgba(0,0,0,.38),transparent 60%),linear-gradient(115deg,transparent 58%,rgba(0,0,0,.07) 58.4%,rgba(0,0,0,.07) 70%,transparent 70.4%)}
-#wrap{position:relative;width:min(82vw,calc(78svh*5/7),440px);perspective:1400px;transform:translateY(-2svh)}
+#wrap{position:relative;width:min(82vw,calc(78svh*5/7),440px);perspective:1400px;will-change:transform}
+#cam{position:relative;transform:translateY(-2svh)}
 #lift{filter:drop-shadow(var(--sx,0) var(--sy,14px) var(--sb,18px) rgba(20,14,8,var(--sa,.32))) drop-shadow(0 2px 2px rgba(20,14,8,.18))}
-@media(max-width:600px){#wrap{width:min(84vw,calc(68svh*5/7));transform:translateY(-6svh)}}
+@media(max-width:600px){#wrap{width:min(84vw,calc(68svh*5/7))}#cam{transform:translateY(-6svh)}}
 /* controls, as on the other templates */
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:40px;border:1px solid rgba(40,30,20,.25);background:rgba(255,252,246,.88);color:#2c2418;font:500 15px/1 'Inter',sans-serif;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .btn.solid{background:#2a2420;color:#fbf6ea;border-color:#2a2420}
 #ui{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 16px;transition:opacity .6s}
 #ui .made{flex-basis:100%;order:-1;text-align:center;font:13px/1.3 'Inter',sans-serif;color:rgba(30,24,18,.75);text-decoration:none;margin-bottom:2px;text-shadow:0 1px 0 rgba(255,255,255,.4)}#ui .made b{font-weight:600}
 #ui.off{opacity:0;pointer-events:none}
-.embed #ui{display:none!important}
+.embed #ui,.embed #hint,.embed #play,.embed #top{display:none!important}
+#hint{position:fixed;left:50%;bottom:max(76px,calc(env(safe-area-inset-bottom) + 64px));transform:translateX(-50%);z-index:42;font-size:16px;padding:12px 22px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#play{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:41}
+#top{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:41;display:flex;gap:8px}#top [hidden]{display:none}
+@media(max-width:600px){#ui{padding:0 12px 0 112px;justify-content:flex-end}}
 </style>
 <script src="/count.js" defer></script>
 </head>
@@ -77,9 +85,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1714;font:16px/1.5 
   <linearGradient id="g-copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e4a32"/><stop offset=".3" stop-color="#eab299"/><stop offset=".55" stop-color="#9e543a"/><stop offset=".78" stop-color="#f5c7b2"/><stop offset="1" stop-color="#7a3c26"/></linearGradient>
  </defs>
 </svg>
-<div id="stage"><div id="surface"></div><div id="light"></div>
- <div id="wrap"><div id="lift"><div class="physical-card" id="card"><div class="sub" id="sub"></div><div class="art" id="art"></div><div class="gloss"></div></div></div></div>
-</div>
+<div id="track"><div id="stage"><div id="surface"></div><div id="light"></div>
+ <div id="cam"><div id="wrap"><div id="lift"><div class="physical-card" id="card"><div class="sub" id="sub"></div><div class="art" id="art"></div><div class="gloss"></div></div></div></div></div>
+</div></div>
+<button id="hint" class="btn solid" type="button">▶ Open the save the date</button>
+<div id="top"><button class="btn" id="music" type="button" aria-pressed="false" hidden><span id="mlab">Music off</span></button></div>
+<button class="btn" id="play" type="button" aria-pressed="false"><span>Play</span></button>
 <div id="ui" class="off"><a class="btn solid" id="aMap" target="_blank" rel="noopener" href="#">Get directions</a><a class="btn" id="aCal" target="_blank" rel="noopener" href="#">Add to calendar</a><button class="btn" id="aShare" type="button">Share</button><a class="made" id="aMake" href="#" target="_blank" rel="noopener"></a></div>
 <script src="designs.js"></script>
 <script>
@@ -115,25 +126,77 @@ function build(){const id=DS[G('template')]?G('template'):pick,ds=DS[id],d=data(
  const card=$('#card');card.className=`physical-card d-${id.replace(/^std-/,'')} ${ds.cut||''}`;$('#sub').className='sub '+ds.sub;$('#art').innerHTML=ds.html(d);
  document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=`${d.g} & ${d.b} · Save the date`;links(d)}
 
-/* motion: the card settles onto the surface, foil catches the light, then the card answers the pointer */
-let T=0,last=0,tx=0,ty=0,cx=0,cy=0,playing=true;
-function frame(t){const s=eo(t/1.7),lift=1-s;const card=$('#card'),L=$('#lift');
- const rx=18*lift+cy*-7,ry=cx*9,rz=-5*lift;card.style.transform=`translateY(${(-7*lift).toFixed(2)}%) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${(1+.07*lift).toFixed(4)})`;
- card.style.opacity=eo(t/.5).toFixed(3);L.style.setProperty('--sy',(14+46*lift+cy*6).toFixed(1)+'px');L.style.setProperty('--sx',(-cx*10).toFixed(1)+'px');L.style.setProperty('--sb',(18+40*lift).toFixed(1)+'px');L.style.setProperty('--sa',(.32-.14*lift).toFixed(3));
- const sweep=t<1.1?120:t<3.4?120-140*ease((t-1.1)/2.3):50+cx*40+cy*20+Math.sin(t*.35)*6;card.style.setProperty('--sheen',sweep.toFixed(1)+'%');card.style.setProperty('--tilt',(cx*20).toFixed(1)+'deg');
- $('#ui').classList.toggle('off',t<2.4)}
-const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture');
+/* ---------- timeline: the blank card settles, then one scene per part of the card, then the pull-back ---------- */
+const SCN=[['bis','.bis'],['title','.k,.sd,header,.mo'],['mono','.mono,.crest,.seal,.stamp,.sun,.ribbon'],['couple','.nm,.lede,.wr'],['date','.dt,.yr,.num,.cal,.stub,.perf,.pm,.cancel'],['venue','.vn'],['end','.nt,.mk,footer']];
+const SCN_ORDER=['card','bis','title','mono','couple','date','venue','end'];/* the designer's scene buttons, in this order */
+const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture'),PLAYNOW=HASH.includes('play');
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce)T=4;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,track=$('#track');
+let SEGS=[],TOTAL=10,U=Math.max(120,innerHeight*.3);
+function layout(){const card=$('#card'),wrap=$('#wrap'),art=$('#art'),keep=[card.style.transform,wrap.style.transform];card.style.transform=wrap.style.transform='none';
+ const cr=card.getBoundingClientRect(),picked=[];SEGS=[];let c=0;const add=(k,n,box,els)=>{SEGS.push({k,a:c,n,box,els});c+=n};
+ art.querySelectorAll('.rv').forEach(e=>{e.classList.remove('rv');e.style.cssText=''});add('card',3.2,null,[]);
+ for(const [k,sel] of SCN){const all=[...art.querySelectorAll(sel)],els=all.filter(e=>!all.some(o=>o!==e&&o.contains(e))&&!picked.some(o=>o===e||o.contains(e)));if(!els.length)continue;
+  els.forEach(e=>{picked.push(e);e.classList.add('rv')});let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  els.forEach(e=>{const r=e.getBoundingClientRect();if(!r.width&&!r.height)return;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)});
+  add(k,2.4+els.length*.45,x1>x0?{x:(x0-cr.left)/cr.width,y:(y0-cr.top)/cr.height,w:(x1-x0)/cr.width,h:(y1-y0)/cr.height}:null,els)}
+ add('full',6,null,[]);TOTAL=c;card.style.transform=keep[0];wrap.style.transform=keep[1];size()}
+/* where the camera looks for a scene: close enough to fill the screen, never closer than 1.9x */
+function aim(s){if(!s||!s.box)return{z:1,fx:.5,fy:.5};const cw=$('#wrap').offsetWidth,ch=cw*1.4,b=s.box,bw=Math.max(b.w*cw,40),bh=Math.max(b.h*ch,24);
+ return{z:clamp(Math.min(innerWidth*.84/bw,innerHeight*.56/bh),1,1.9),fx:b.x+b.w/2,fy:b.y+b.h/2}}
+const segAt=u=>{let i=0;SEGS.forEach((s,k)=>{if(u>=s.a)i=k});return i};
+let tx=0,ty=0,cx=0,cy=0;
+function render(u){const card=$('#card'),wrap=$('#wrap'),L=$('#lift'),i=segAt(u),S=SEGS[i],t=u;
+ /* the card settles onto the surface */
+ const lift=1-eo(t/2.4);card.style.opacity=eo(t/.6).toFixed(3);
+ card.style.transform=`translateY(${(-7*lift).toFixed(2)}%) rotateX(${(18*lift+cy*-6).toFixed(2)}deg) rotateY(${(cx*8).toFixed(2)}deg) rotateZ(${(-5*lift).toFixed(2)}deg) scale(${(1+.07*lift).toFixed(4)})`;
+ L.style.setProperty('--sy',(14+46*lift+cy*6).toFixed(1)+'px');L.style.setProperty('--sx',(-cx*10).toFixed(1)+'px');L.style.setProperty('--sb',(18+40*lift).toFixed(1)+'px');L.style.setProperty('--sa',(.32-.14*lift).toFixed(3));
+ /* the camera eases from the last scene's aim to this one's */
+ const A=aim(SEGS[Math.max(0,i-1)]),B=aim(S),k=ease((u-S.a)/1.4),z=A.z+(B.z-A.z)*k,fx=A.fx+(B.fx-A.fx)*k,fy=A.fy+(B.fy-A.fy)*k,cw=wrap.offsetWidth,ch=cw*1.4;
+ wrap.style.transform=`translate(${((.5-fx)*cw*z).toFixed(1)}px,${((.5-fy)*ch*z).toFixed(1)}px) scale(${z.toFixed(4)})`;
+ /* each part is printed in turn and stays */
+ for(const s of SEGS)s.els.forEach((e,j)=>{const x=eo((u-s.a-.6-j*.45)/1.1);
+  if(e.classList.contains('ribbon')){e.style.transformOrigin='0 50%';e.style.transform=`scaleX(${x.toFixed(3)})`;e.style.opacity=x>0?1:0}
+  else if(e.matches('.seal,.stamp')){const r=e.classList.contains('seal')?'translate(-50%,-50%) rotate(-8deg) ':'rotate(3deg) ';e.style.transform=r+`scale(${(1.45-.45*x).toFixed(3)})`;e.style.opacity=x.toFixed(3)}
+  else{e.style.opacity=x.toFixed(3);e.style.translate=`0 ${((1-x)*1.6).toFixed(2)}cqw`;e.style.filter=x<1?`blur(${((1-x)*3).toFixed(1)}px)`:''}});
+ /* the foil catches the light as each part arrives, and once more at the end */
+ const F=SEGS[SEGS.length-1],sweep=u>=F.a?(u<F.a+2.6?120-140*ease((u-F.a)/2.6):50+cx*40+cy*20):120-140*ease((u-S.a-.4)/2.4);
+ card.style.setProperty('--sheen',sweep.toFixed(1)+'%');card.style.setProperty('--tilt',(cx*20).toFixed(1)+'deg');
+ $('#ui').classList.toggle('off',u<F.a+2.5);$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none'}
+
+/* ---------- music ---------- */
+const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
+const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?'Music off':'Music on'};
+bgm.addEventListener('play',mShow);bgm.addEventListener('pause',mShow);
+bgm.addEventListener('loadedmetadata',()=>{mReady=true;$('#music').hidden=false;const s=+mcfg.startAt||0;if(s<bgm.duration)bgm.currentTime=s;mPlay()},{once:true});
+bgm.addEventListener('ended',()=>{if(mcfg.loop!==false){bgm.currentTime=+mcfg.startAt||0;mPlay()}});
+if(mcfg.file&&!BUILDER){bgm.volume=clamp(+mcfg.volume||.55);bgm.src=/^(\/|https?:|blob:)/.test(mcfg.file)?mcfg.file:'/i/music/'+encodeURI(mcfg.file)}
+$('#music').addEventListener('click',e=>{e.stopPropagation();if(bgm.paused){mMuted=false;mPlay()}else{mMuted=true;bgm.pause()}});
+['pointerup','touchend','keydown'].forEach(t=>addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#top'))mPlay()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else mPlay()});
+
+/* ---------- auto-play and scroll, as on the other templates ---------- */
+function size(){U=Math.max(120,innerHeight*.3);track.style.height=(TOTAL*U+innerHeight)+'px'}
+const playBtn=$('#play');let auto=false,au=0,lt=0,sync=0,cur=0,tgt=0,touched=false,sentEnd=false,last=-1;
+function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?'Pause':'Play';playBtn.setAttribute('aria-pressed',v)}
+playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
+const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
+$('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay();setAuto(true)});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2},{passive:true});
 addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=clamp(e.gamma/30,-1,1);ty=clamp((e.beta-45)/30,-1,1)},{passive:true});
-let sentEnd=false;
-function loop(ts){const dt=last?Math.min(50,ts-last)/1000:0;last=ts;if(window.__capOn){requestAnimationFrame(loop);return}
- if(playing)T+=dt;cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;frame(T);
- if(BUILDER&&!sentEnd&&T>4.2){sentEnd=true;try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}
- requestAnimationFrame(loop)}
-build();frame(T);requestAnimationFrame(loop);
-if(CAPTURE){window.__capOn=true;window.__cap={dur:4,frame:t=>{T=t;cx=cy=0;frame(t)}}}
+function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;if(window.__capOn){requestAnimationFrame(loop);return}
+ if(auto){au=Math.min(TOTAL,au+dt/1000);cur=tgt=au;if(ts-sync>400||au>=TOTAL){sync=ts;scrollTo(0,au*U)}
+  if(au>=TOTAL){if(BUILDER&&!sentEnd){sentEnd=true;try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){au=0;scrollTo(0,0)}else setAuto(false)}}
+ else{tgt=scrollY/U;cur=reduce?tgt:cur+(tgt-cur)*.12;if(Math.abs(tgt-cur)<.0005)cur=tgt}
+ cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;render(cur);requestAnimationFrame(loop)}
+build();layout();
+if(reduce&&!BUILDER&&!CAPTURE){scrollTo(0,TOTAL*U)}
+if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
+cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
+document.fonts&&document.fonts.ready.then(()=>{layout()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
+if(CAPTURE){window.__capOn=true;window.__cap={get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u)}}}
+const sceneU=i=>{const want=SCN_ORDER.slice(clamp(i|0,0,7));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='card'?2.6:s.a+Math.min(s.n-.4,1.4+s.els.length*.45)};
 
 /* links */
 function links(d){const v=[d.venue,d.place].filter(Boolean).join(', ');$('#aMap').href=G('venue.map','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}`;
@@ -142,8 +205,9 @@ function links(d){const v=[d.venue,d.place].filter(Boolean).join(', ');$('#aMap'
 
 /* designer preview messages */
 if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
-  if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);build()}
-  if(m.type==='play'){T=0;sentEnd=false;playing=true}});
+  if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);build();layout();last=-1}
+  if(m.type==='goto'){setAuto(false);scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}
+  if(m.type==='play'){au=0;scrollTo(0,0);cur=tgt=0;sentEnd=false;setAuto(true)}});
  try{parent.postMessage({type:'ready',template:G('template')},(location.origin==='null'?'*':location.origin))}catch(_){}}
 })();
 
