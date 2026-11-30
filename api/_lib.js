@@ -104,8 +104,8 @@ export const blobUrlOk = u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.
 
 /* Publish a paid order. Called by /api/confirm (the customer's browser) and by /api/webhook (Razorpay), whichever comes
    first; the second call finds the file already written for the same order and simply returns the link. */
-/* templates that cost more than the standard price (keep in step with templates.js) */
-export const PRICES = { cafe: 299 };
+/* templates that cost more or less than the standard price (keep in step with templates.js) */
+export const PRICES = { cafe: 299, garden: 49, moonlit: 49, ivory: 49, minimal: 49, calligraphy: 49, jaali: 49, jasmine: 49, velvet: 49, ebru: 49, sheesh: 49 };
 export const priceFor = t => PRICES[t] || ENV.price;
 
 /* ---------- discount and redeem codes ----------
