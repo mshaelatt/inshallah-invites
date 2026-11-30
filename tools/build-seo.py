@@ -136,6 +136,42 @@ TEMPLATES = [
          intro='Simple and elegant. A fine line draws a frame, then each line of your invitation slides in on its own, ending with the Inshallah calligraphy in deep green.',
          scenes=['A fine line draws the frame, then the Bismillah', 'Your invitation line', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and an Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='calligraphy', name="Calligrapher's Desk", file='calligraphers-desk', price=199, engine='/c/', make='/calligraphy.html', thumb='/assets/tpl-calligraphy.webp',
+         title="Calligrapher's Desk · Hand-Written Calligraphy Nikah Invitation",
+         desc='A luxury Muslim wedding invitation written line by line on burnished paper, at a walnut desk with a reed pen and inkwell, inside a gold manuscript frame.',
+         intro='A quiet, hand-crafted feel. At a walnut desk under a warm lamp, every line of your invitation is written onto burnished paper as if by a reed pen, inside a gold manuscript frame.',
+         scenes=['A folded card opens to the Bismillah, written right to left', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='jaali', name='Jaali Light', file='jaali-light', price=199, engine='/j/', make='/jaali.html', thumb='/assets/tpl-jaali.webp',
+         title='Jaali Light · Mughal Marble Arch Wedding Invitation',
+         desc='A luxury Muslim wedding invitation on an ivory marble arch, with sunlight falling through a carved jaali screen and drifting slowly across it.',
+         intro='Inspired by Mughal marble screens. Sunlight falls through a carved jaali and its patterned light drifts across the wall and over an ivory arch that holds your invitation.',
+         scenes=['Carved marble doors open to the Bismillah in the arch', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='jasmine', name='Night Jasmine', file='night-jasmine', price=199, engine='/r/', make='/jasmine.html', thumb='/assets/tpl-jasmine.webp',
+         title='Night Jasmine · Floral Night Sky Nikah Invitation',
+         desc='A luxury Muslim wedding invitation where strings of jasmine open one by one in a midnight sky, with fireflies and a frosted-glass card.',
+         intro='A fragrant, moonless night. Strings of jasmine hang from above and open one by one as your invitation goes on, while fireflies drift past a frosted-glass card.',
+         scenes=['The Bismillah under strings of jasmine buds', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='velvet', name='Velvet & Wax', file='velvet-and-wax', price=199, engine='/w/', make='/velvet.html', thumb='/assets/tpl-velvet.webp',
+         title='Velvet & Wax · Luxury Gold-Foil Nikah Invitation',
+         desc='A luxury Muslim wedding invitation: a bottle-green velvet folio, an oxblood wax seal with your initials and a cream card with gold-foil names.',
+         intro='Like opening a couture box. A bottle-green velvet folio with gold stitching parts past an oxblood wax seal with your initials, revealing a cream card in gold foil.',
+         scenes=['The wax seal breaks and the velvet folio opens to the Bismillah', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='ebru', name='Ebru Marbling', file='ebru-marbling', price=199, engine='/e/', make='/ebru.html', thumb='/assets/tpl-ebru.webp',
+         title='Ebru Marbling · Ottoman Marbled Paper Wedding Invitation',
+         desc='A luxury Muslim wedding invitation where drops of colour spread into rings on water and are combed into Ottoman ebru marbling around a cream card.',
+         intro='The old Ottoman art of ebru, made as it plays. Drops of deep blue, coral, gold and teal spread into rings on water, then a comb draws them into marbling around your card.',
+         scenes=['Colour drops onto water as the card opens to the Bismillah', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='sheesh', name='Sheesh Mahal', file='sheesh-mahal', price=199, engine='/h/', make='/sheesh.html', thumb='/assets/tpl-sheesh.webp',
+         title='Sheesh Mahal · Mirror Palace Candlelit Nikah Invitation',
+         desc='A luxury Muslim wedding invitation in a hall of mirror mosaic lit by one candle, with your invitation on dark glass inside a silver arch.',
+         intro='A palace of mirrors at night. One candle is lit and thousands of mirror pieces glint around your invitation, set on dark glass inside a silver arch.',
+         scenes=['Mirrored doors open as a candle is lit, then the Bismillah', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
 ]
 
 
@@ -169,14 +205,14 @@ def template_page(t):
 def templates_index():
     cards = ''.join(f'<a href="/templates/{t["file"]}.html"><img src="{t["thumb"]}" alt="{E(t["name"])} invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>{E(t["desc"])}</small></a>' for t in TEMPLATES)
     body = f"""<h1>Animated Muslim wedding invitation templates</h1>
-<p class="lead">Eight animated invitations for your Nikah, Walima or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
+<p class="lead">Fourteen animated invitations for your Nikah, Walima or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
 <div class="grid">{cards}</div>
 <h2>Which one should I choose?</h2>
-<ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li><li><b>Swaying Garden</b> for soft, illustrated florals.</li><li><b>Moonlit Clouds</b> for a dreamy night sky.</li><li><b>Embossed Ivory</b> for classic ivory and gold.</li><li><b>Minimal Type</b> for clean, modern typography.</li></ul>
+<ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li><li><b>Swaying Garden</b> for soft, illustrated florals.</li><li><b>Moonlit Clouds</b> for a dreamy night sky.</li><li><b>Embossed Ivory</b> for classic ivory and gold.</li><li><b>Minimal Type</b> for clean, modern typography.</li><li><b>Calligrapher's Desk</b> for a hand-written, manuscript feel.</li><li><b>Jaali Light</b> for Mughal marble and soft sunlight.</li><li><b>Night Jasmine</b> for a fragrant, floral night.</li><li><b>Velvet &amp; Wax</b> for a couture box with gold foil and a wax seal.</li><li><b>Ebru Marbling</b> for colourful Ottoman marbling.</li><li><b>Sheesh Mahal</b> for a candlelit palace of mirrors.</li></ul>
 <p>Not sure what to write? Start with our <a href="/guides/">wording guides</a>.</p>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/templates/{t["file"]}.html', 'name': t['name']} for i, t in enumerate(TEMPLATES)]}]
     return page('/templates/', 'Animated Muslim Wedding Invitation Templates · Nikah, Walima | Inshallah Invites',
-                'Eight animated Muslim wedding invitation templates, from The Letter and a 3D Café to Swaying Garden and Embossed Ivory. Your names, date, venue and song, shared as a link on WhatsApp.',
+                'Fourteen animated Muslim wedding invitation templates, from The Letter and a 3D Café to Swaying Garden and Embossed Ivory. Your names, date, venue and song, shared as a link on WhatsApp.',
                 body, ld, [('Home', '/'), ('Templates', '/templates/')])
 
 

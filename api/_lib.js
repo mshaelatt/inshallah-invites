@@ -17,7 +17,7 @@ export const ENV = {
   days: +(process.env.DAYS || 30),
 };
 
-export const RESERVED = ['www', 'admin', 'studio', 'mail', 'api', 'app', 'i', 't', 'invites', 'create', 'demo', 'help', 'support', 'shop', 'letter', 'typewriter', 'boarding', 'b', 'cafe', 'k', 'garden', 'g', 'moonlit', 'm', 'ivory', 'v', 'minimal', 'n'];
+export const RESERVED = ['www', 'admin', 'studio', 'mail', 'api', 'app', 'i', 't', 'invites', 'create', 'demo', 'help', 'support', 'shop', 'letter', 'typewriter', 'boarding', 'b', 'cafe', 'k', 'garden', 'g', 'moonlit', 'm', 'ivory', 'v', 'minimal', 'n', 'calligraphy', 'c', 'jaali', 'j', 'jasmine', 'r', 'velvet', 'w', 'ebru', 'e', 'sheesh', 'h'];
 export const slugOk = s => typeof s === 'string' && /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(s) && !RESERVED.includes(s);
 export const phoneOk = p => typeof p === 'string' && /^\+?[0-9 ]{10,16}$/.test(p.trim());
 export const emailOk = e => !e || (typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length < 120);
@@ -73,7 +73,7 @@ export function cleanConfig(c) {
   if (s.length > 20000) return null;
   const out = JSON.parse(s);
   delete out.activeFrom; delete out.activeUntil; delete out.contact;
-  if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal'].includes(out.template)) out.template = 'letter';
+  if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal', 'calligraphy', 'jaali', 'jasmine', 'velvet', 'ebru', 'sheesh'].includes(out.template)) out.template = 'letter';
   return out;
 }
 

@@ -20,5 +20,11 @@ window.INVITE_TEMPLATES = [
  {id:"garden", name:"Swaying Garden", sub:"Illustrated flowers sway round an arch while petals drift; Bismillah, your names, date, time, venue and a Quran verse", engine:"g/index.html", thumb:"assets/tpl-garden.webp", enabled:true},
  {id:"moonlit", name:"Moonlit Clouds", sub:"Soft clouds part to a crescent moon and starry sky, with your invitation on frosted glass", engine:"m/index.html", thumb:"assets/tpl-moonlit.webp", enabled:true},
  {id:"ivory", name:"Embossed Ivory", sub:"Ivory paper with a raised Islamic geometric pattern and gold-foil names that catch the light", engine:"v/index.html", thumb:"assets/tpl-ivory.webp", enabled:true},
- {id:"minimal", name:"Minimal Type", sub:"Clean, modern typography: each line slides in on a fine-lined card", engine:"n/index.html", thumb:"assets/tpl-minimal.webp", enabled:true}
+ {id:"minimal", name:"Minimal Type", sub:"Clean, modern typography: each line slides in on a fine-lined card", engine:"n/index.html", thumb:"assets/tpl-minimal.webp", enabled:true},
+ {id:"calligraphy", name:"Calligrapher's Desk", sub:"A reed pen writes every line on burnished paper at a walnut desk, with an inkwell beside it", engine:"c/index.html", thumb:"assets/tpl-calligraphy.webp", enabled:true},
+ {id:"jaali", name:"Jaali Light", sub:"Sunlight through a carved marble screen falls across an ivory arch that holds your invitation", engine:"j/index.html", thumb:"assets/tpl-jaali.webp", enabled:true},
+ {id:"jasmine", name:"Night Jasmine", sub:"Strings of jasmine open one by one through a midnight sky, with fireflies and a frosted card", engine:"r/index.html", thumb:"assets/tpl-jasmine.webp", enabled:true},
+ {id:"velvet", name:"Velvet & Wax", sub:"A bottle-green velvet folio opens past an oxblood wax seal to a cream card in gold foil", engine:"w/index.html", thumb:"assets/tpl-velvet.webp", enabled:true},
+ {id:"ebru", name:"Ebru Marbling", sub:"Drops of colour spread into rings on water and are combed into Ottoman marbling round your card", engine:"e/index.html", thumb:"assets/tpl-ebru.webp", enabled:true},
+ {id:"sheesh", name:"Sheesh Mahal", sub:"One candle lights a hall of mirror mosaic that glints around your invitation", engine:"h/index.html", thumb:"assets/tpl-sheesh.webp", enabled:true}
 ];
