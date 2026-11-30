@@ -24,46 +24,60 @@ body{font:16px/1.5 var(--sans);color:var(--ink)}
 #card{position:absolute;left:50%;top:50%;width:min(88vw,500px);height:min(80svh,740px);transform:translate(-50%,-50%);container-type:size;display:grid;place-items:center}
 #card .sc{grid-area:1/1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9cqh 9cqw;opacity:0;visibility:hidden;gap:1.6cqh}
 #card .sc>*{margin:0}
+/* opening: a folded card with a seal; the seal breaks and both halves swing open */
+#doors{position:absolute;inset:0;perspective:1600px;z-index:5;pointer-events:none}
+.door{position:absolute;top:0;bottom:0;width:50%;background:var(--door,#fbf6ee);box-shadow:inset 0 0 0 1px rgba(176,141,87,.5),inset 0 0 0 7px var(--door,#fbf6ee),inset 0 0 0 8px rgba(176,141,87,.3),0 14px 40px rgba(40,30,15,.18);backface-visibility:hidden;will-change:transform,opacity}
+.door.l{left:0;transform-origin:0 50%}.door.r{right:0;transform-origin:100% 50%}
+.door .dk{position:absolute;top:50%;width:62%;height:1px;background:var(--acc);opacity:.6}.door.l .dk{right:14%}.door.r .dk{left:14%}
+#seal{position:absolute;left:50%;top:50%;width:clamp(74px,22cqw,110px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;z-index:6;
+ background:radial-gradient(circle at 35% 30%,var(--seal2,#8fb08a),var(--seal,#4f6f55) 70%);box-shadow:0 6px 18px rgba(30,20,10,.3),inset 0 2px 3px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.25);color:var(--sealInk,#fbf3e2);font:400 calc(clamp(22px,7cqw,34px)*var(--fs,1))/1 var(--fn)}
+#seal:before{content:"";position:absolute;inset:9%;border-radius:50%;border:1px dashed rgba(255,255,255,.45)}
+#seal small{display:block;font:500 9px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;opacity:.8;margin-top:4px;text-align:center}
+#cardHint{position:absolute;left:0;right:0;bottom:7cqh;text-align:center;z-index:6;font:500 calc(clamp(9px,2.2cqw,12px)*var(--fs,1))/1.3 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--soft)}
 #card *{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
-.k{font:500 clamp(10px,2.6cqw,13px)/1.4 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--soft)}
-.bis{font:500 clamp(20px,7cqw,40px)/1.9 var(--ar);direction:rtl;color:var(--ink);white-space:nowrap}
-.l1{font:italic 400 clamp(16px,5cqw,26px)/1.35 var(--ft);color:var(--soft)}
-.l2{font:500 clamp(15px,4.6cqw,24px)/1.45 var(--ft);color:var(--ink);max-width:22em}
+.k{font:500 calc(clamp(9px,2.2cqw,11px)*var(--fs,1))/1.4 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--soft)}
+.bis{font:500 calc(clamp(17px,6.0cqw,34px)*var(--fs,1))/1.9 var(--ar);direction:rtl;color:var(--ink);white-space:nowrap}
+.l1{font:italic 400 calc(clamp(14px,4.3cqw,22px)*var(--fs,1))/1.35 var(--ft);color:var(--soft)}
+.l2{font:500 calc(clamp(13px,4.0cqw,21px)*var(--fs,1))/1.45 var(--ft);color:var(--ink);max-width:22em}
 .l2 span{display:inline-block}
-.nm{font:400 clamp(38px,13cqw,74px)/1.1 var(--fn);color:var(--name);padding:0 .1em}
-.par{font:italic 400 clamp(14px,4.2cqw,21px)/1.35 var(--ft);color:var(--soft)}
-.amp{font:400 clamp(26px,8cqw,44px)/1 var(--fn);color:var(--acc);margin:.6cqh 0!important}
-.day{font:500 clamp(70px,30cqw,170px)/.95 var(--ft);color:var(--ink);letter-spacing:-.02em}
-.mon{font:500 clamp(16px,5.2cqw,28px)/1.2 var(--ft);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
-.wd{font:italic 400 clamp(18px,5.4cqw,28px)/1.2 var(--ft);color:var(--soft)}
-.tm{font:500 clamp(28px,9.5cqw,52px)/1.15 var(--ft);color:var(--ink)}
-.tm small{display:block;font:italic 400 clamp(14px,4cqw,20px)/1.4 var(--ft);color:var(--soft);margin:.6cqh 0}
-.vn{font:500 clamp(24px,8.2cqw,44px)/1.15 var(--ft);color:var(--ink);max-width:14em}
-.pl{font:italic 400 clamp(15px,4.6cqw,24px)/1.35 var(--ft);color:var(--soft)}
-.ay{font:500 clamp(20px,6.6cqw,36px)/2 var(--ar);direction:rtl;color:var(--ink)}
-.en{font:italic 400 clamp(16px,5cqw,26px)/1.4 var(--ft);color:var(--ink);max-width:18em}
-.msg{font:italic 400 clamp(17px,5.4cqw,28px)/1.4 var(--ft);color:var(--ink);max-width:16em}
-.mk{display:block;width:clamp(110px,34cqw,190px);aspect-ratio:170/214;background:var(--mk);-webkit-mask:url(../assets/inshaallah.svg) center/contain no-repeat;mask:url(../assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%)}
-.rule{width:clamp(40px,16cqw,90px);height:1px;background:var(--acc);transform-origin:50% 50%}
-.orn{width:clamp(80px,30cqw,160px);height:auto;color:var(--acc)}
+.nm{font:400 calc(clamp(33px,11.2cqw,64px)*var(--fs,1))/1.1 var(--fn);color:var(--name);padding:0 .1em}
+.par{font:italic 400 calc(clamp(12px,3.6cqw,18px)*var(--fs,1))/1.35 var(--ft);color:var(--soft)}
+.amp{font:400 calc(clamp(22px,6.9cqw,38px)*var(--fs,1))/1 var(--fn);color:var(--acc);margin:.6cqh 0!important}
+.day{font:500 calc(clamp(60px,25.8cqw,146px)*var(--fs,1))/.95 var(--ft);color:var(--ink);letter-spacing:-.02em}
+.mon{font:500 calc(clamp(14px,4.5cqw,24px)*var(--fs,1))/1.2 var(--ft);letter-spacing:.24em;text-transform:uppercase;color:var(--ink)}
+.wd{font:italic 400 calc(clamp(15px,4.6cqw,24px)*var(--fs,1))/1.2 var(--ft);color:var(--soft)}
+.tm{font:500 calc(clamp(24px,8.2cqw,45px)*var(--fs,1))/1.15 var(--ft);color:var(--ink)}
+.tm small{display:block;font:italic 400 calc(clamp(12px,3.4cqw,17px)*var(--fs,1))/1.4 var(--ft);color:var(--soft);margin:.6cqh 0}
+.vn{font:500 calc(clamp(21px,7.1cqw,38px)*var(--fs,1))/1.15 var(--ft);color:var(--ink);max-width:14em}
+.pl{font:italic 400 calc(clamp(13px,4.0cqw,21px)*var(--fs,1))/1.35 var(--ft);color:var(--soft)}
+.ay{font:500 calc(clamp(17px,5.7cqw,31px)*var(--fs,1))/2 var(--ar);direction:rtl;color:var(--ink)}
+.en{font:italic 400 calc(clamp(14px,4.3cqw,22px)*var(--fs,1))/1.4 var(--ft);color:var(--ink);max-width:18em}
+.msg{font:italic 400 calc(clamp(15px,4.6cqw,24px)*var(--fs,1))/1.4 var(--ft);color:var(--ink);max-width:16em}
+.mk{display:block;width:calc(clamp(95px,29.2cqw,163px)*var(--fs,1));aspect-ratio:170/214;background:var(--mk);-webkit-mask:url(../assets/inshaallah.svg) center/contain no-repeat;mask:url(../assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%)}
+.rule{width:calc(clamp(34px,13.8cqw,77px)*var(--fs,1));height:1px;background:var(--acc);transform-origin:50% 50%}
+.orn{width:calc(clamp(69px,25.8cqw,138px)*var(--fs,1));height:auto;color:var(--acc)}
 .r{will-change:opacity,transform}
 
 /* ---------- looks ---------- */
 body.garden{--bg:#f6efe4;--ink:#2f4a3a;--soft:#6f7d6f;--name:#3e5c47;--acc:#b08d57}
+body.garden .door.l{border-radius:100% 0 0 14px/34% 0 0 14px}body.garden .door.r{border-radius:0 100% 14px 0/0 34% 14px 0}
 body.garden #card:before{content:"";position:absolute;inset:0;border-radius:50% 50% 14px 14px/34% 34% 14px 14px;background:rgba(255,252,246,.86);box-shadow:0 18px 60px rgba(64,52,30,.12),inset 0 0 0 1px rgba(176,141,87,.45),inset 0 0 0 8px rgba(255,252,246,.86),inset 0 0 0 9px rgba(176,141,87,.28)}
 body.moonlit{--bg:#2b2a4a;--ink:#fbf6ee;--soft:#e2dcef;--name:#f6e2b4;--acc:#f1d39a}
 body.moonlit #card:before{content:"";position:absolute;inset:0;border-radius:24px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 30px 80px rgba(10,8,30,.35)}
+body.moonlit{--door:#2f2c58;--seal:#b98f45;--seal2:#f1d39a;--sealInk:#2b2a4a}body.moonlit .door{border-radius:24px 0 0 24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 20px 50px rgba(10,8,30,.4)}body.moonlit .door.r{border-radius:0 24px 24px 0}
 body.moonlit .sc{text-shadow:0 1px 14px rgba(20,16,50,.45)}
 body.ivory{--bg:#f2ebdd;--ink:#4f3d2a;--soft:#8a7458;--name:#a37b34;--acc:#b8924c}
 body.ivory #card:before{content:"";position:absolute;inset:0;border:1.5px solid rgba(176,138,72,.75);box-shadow:inset 0 0 0 6px #f6f0e3,inset 0 0 0 7px rgba(176,138,72,.5);background:rgba(248,243,233,.55)}
 body.ivory .nm,body.ivory .day,body.ivory .tm{background:linear-gradient(100deg,#8a6526 0%,#c9a24f 30%,#f3dc9f 46%,#c9a24f 60%,#8a6526 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 -1px 0 rgba(90,64,30,.18))}
 body.ivory .orn{color:#b8924c}
+body.ivory{--door:#f5efe2;--seal:#8a2f2a;--seal2:#c2564c;--sealInk:#f6e3c0}
 body.minimal{--bg:#f7f5f0;--ink:#151515;--soft:#5d5d58;--name:#151515;--acc:#1f4d3a;--fn:'Cormorant Garamond',Georgia,serif;--mk:#1f4d3a}
-body.minimal .nm{font-style:italic;font-weight:500;letter-spacing:-.01em;font-size:clamp(36px,12cqw,70px)}
-body.minimal .amp{font:italic 400 clamp(22px,6cqw,34px)/1 var(--serif)}
+body.minimal .nm{font-style:italic;font-weight:500;letter-spacing:-.01em;font-size:calc(clamp(31px,10.3cqw,60px)*var(--fs,1))}
+body.minimal .amp{font:italic 400 calc(clamp(19px,5.2cqw,29px)*var(--fs,1))/1 var(--serif)}
 body.minimal .k{color:var(--acc)}
 body.minimal .ln{display:block;overflow:hidden}
 body.minimal .ln>span{display:inline-block}
+body.minimal{--door:#fbfaf6;--seal:#1f4d3a;--seal2:#2f6b52}body.minimal .door{box-shadow:inset 0 0 0 1px rgba(31,77,58,.55),0 10px 30px rgba(0,0,0,.08)}
 
 /* ---------- controls (same as the other templates) ---------- */
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:40px;border:1px solid rgba(60,50,30,.25);background:rgba(255,252,246,.86);color:#2c2418;font:500 15px/1 var(--sans);text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -129,7 +143,7 @@ const EV=()=>{const d=G('event.date','2027-01-15'),st=G('event.start','16:00'),e
 const ORN='<svg class="orn r" viewBox="0 0 160 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M2 12h56M102 12h56"/><path d="M80 3l9 9-9 9-9-9z"/><path d="M80 7.5l4.5 4.5-4.5 4.5-4.5-4.5z" fill="currentColor"/><circle cx="64" cy="12" r="1.6" fill="currentColor"/><circle cx="96" cy="12" r="1.6" fill="currentColor"/></svg>';
 const MIN=LOOK==='minimal',wrap=(cls,txt,d)=>MIN?`<p class="${cls} ln r" data-d="${d}"><span>${txt}</span></p>`:`<p class="${cls} r" data-d="${d}">${txt}</p>`;
 let SEGS=[],TOTAL=0;
-function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('open',6.5);add('invite',5.5);add('couple',9);add('date',5.5);add('time',5.5);add('venue',6.5);add('verse',7);add('end',8);TOTAL=c}
+function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('card',3.6);add('open',6.5);add('invite',5.5);add('couple',9);add('date',5.5);add('time',5.5);add('venue',6.5);add('verse',7);add('end',8);TOTAL=c}
 timeline();
 const SEG=k=>SEGS.find(s=>s.k===k);
 let WORDS=[];
@@ -146,7 +160,10 @@ function build(){const ev=EV(),showBis=G('bismillah',true)!==false;
   venue:`<p class="k r" data-d=".3">Venue</p>${wrap('vn',esc(G('venue.name','The venue')),.9)}${place?wrap('pl',esc(place),1.7):''}<div class="rule r" data-d="2.3"></div>`,
   verse:`<p class="ay r" lang="ar" data-d=".5">وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p><p class="en r" data-d="1.8">“And He placed between you love and mercy.”</p><p class="k r" data-d="2.8">Qur’an 30:21</p>`,
   end:`${wrap('msg',esc(G('closing.english',DEMO.closing.english)),.4)}<i class="mk r" role="img" aria-label="إن شاء الله" data-d="1.4"></i>${wrap('par',`${esc(G('groom.short','')||gN.split(' ')[0])} &amp; ${esc(G('bride.short','')||bN.split(' ')[0])}`,2.6)}`};
- $('#card').innerHTML=SEGS.map(s=>`<section class="sc" data-k="${s.k}">${H[s.k]}</section>`).join('');
+ const ini=n=>(String(n).trim()[0]||'').toUpperCase(),gi=ini(G('groom.short','')||gN),bi=ini(G('bride.short','')||bN);
+ $('#card').innerHTML=SEGS.filter(s=>s.k!=='card').map(s=>`<section class="sc" data-k="${s.k}">${H[s.k]}</section>`).join('')+
+  `<div id="doors"><div class="door l"><i class="dk"></i></div><div class="door r"><i class="dk"></i></div><div id="seal"><div>${esc(gi)}<span style="opacity:.7">&amp;</span>${esc(bi)}</div></div><div id="cardHint">You are invited</div></div>`;
+ const sz=parseFloat(G('look.size',100));document.documentElement.style.setProperty('--fs',(clamp(isFinite(sz)?sz:100,70,140)/100).toFixed(2));
  WORDS=[...document.querySelectorAll('.l2.w span')];
  /* fonts chosen in the designer */
  const add=f=>{if(!f||document.querySelector(`link[data-f="${f}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.dataset.f=f;l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g,'+')}:ital,wght@0,400;0,700;1,400&display=swap`;document.head.appendChild(l)};
@@ -226,11 +243,17 @@ function minimal(u,t){cx.fillStyle='#f7f5f0';cx.fillRect(0,0,W,H);cx.fillStyle=n
  cx.fillStyle='rgba(31,77,58,.8)';cx.font=`500 11px Inter,sans-serif`;cx.textAlign='center';cx.globalAlpha=d;cx.fillText('·  ·  ·',W/2,y+h+28);cx.globalAlpha=1}
 
 const DRAW={garden,moonlit,ivory,minimal}[LOOK];
-let IDLE=0;function amb(u){cx.setTransform(DPR,0,0,DPR,0,0);DRAW(u,u+IDLE)}
+let IDLE=0;function amb(u){cx.setTransform(DPR,0,0,DPR,0,0);DRAW(Math.max(0,u-2.8),u+IDLE)}
 
 /* ---------- render one moment ---------- */
 let last=-1;
 function render(u){
+ /* the folded card: seal appears, breaks, then both halves swing open */
+ {const c=SEG('card'),t=u-c.a,dl=document.querySelector('.door.l'),dr=document.querySelector('.door.r'),se=$('#seal'),hi=$('#cardHint'),D=$('#doors');
+  if(dl){const op=ease((t-1.5)/1.8),pop=eo(t/.7),brk=clamp((t-1.1)/.6);
+   dl.style.transform=`rotateY(${(-112*op).toFixed(1)}deg)`;dr.style.transform=`rotateY(${(112*op).toFixed(1)}deg)`;dl.style.opacity=dr.style.opacity=(1-clamp((t-2.9)/.6)).toFixed(3);
+   se.style.opacity=(pop*(1-brk)).toFixed(3);se.style.transform=`translate(-50%,-50%) scale(${(lerp(.6,1,pop)+brk*.35).toFixed(3)}) rotate(${(brk*-14).toFixed(1)}deg)`;se.style.filter=brk>0?`blur(${(brk*3).toFixed(1)}px)`:'';
+   hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<3.6?'visible':'hidden'}}
  for(const s of SEGS){const el=document.querySelector(`.sc[data-k="${s.k}"]`);if(!el)continue;const isEnd=s.k==='end';
   const fin=clamp((u-s.a)/.8),fout=isEnd?1:1-clamp((u-(s.a+s.n-.8))/.8),vis=u>=s.a-.01&&(isEnd||u<s.a+s.n);const o=vis?Math.min(fin,fout):0;
   el.style.opacity=o.toFixed(3);el.style.visibility=o>0?'visible':'hidden';if(o<=0)continue;
