@@ -12,9 +12,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Italiana&family=Montserrat:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Syne:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="designs.css">
 <style>
-/* Save the Date engine: one physical card, photographed on a surface. Scroll (or let it play): the blank card settles,
-   then the camera moves in on each part as it is printed (Bismillah, title, monogram, couple, date, venue, ending) and
-   pulls back to the whole card while the foil catches the light. Designs live in designs.js / designs.css. */
+/* Save the Date engine: a suite of cards photographed on a surface. Scroll (or let it play): the blank cover card settles,
+   the camera moves in on each part as it is printed, then six pages slide in one after another (invitation, the couple,
+   date & time, venue, Arabic wording, asking for their presence) and all seven are laid out together.
+   Designs live in designs.js / designs.css. */
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:#1b1714;font:16px/1.5 'Inter',system-ui,sans-serif;overflow-x:clip}
 #track{position:relative}
@@ -106,7 +107,8 @@ const ENGINES={letter:'/i/',typewriter:'/t/',boarding:'/b/',cafe:'/k/',garden:'/
 /* settings: the same loader as the other templates */
 const slugFromHost=()=>{const d=String(SITE.domain||'').toLowerCase(),h=location.hostname.toLowerCase();if(!d||!h.endsWith('.'+d))return '';const s=h.slice(0,-(d.length+1));return s&&s!=='www'&&!s.includes('.')?s:''};
 const SLUG=(QS.get('i')||slugFromHost()).replace(/[^a-z0-9-]/gi,'').toLowerCase();
-const DEMO={template:pick,groom:{name:'Zayd Yusuf',short:'Zayd'},bride:{name:'Amira Ibrahim',short:'Amira'},event:{label:'Nikah',date:'2027-01-15',start:'16:00',end:'21:00',tz:'+05:30'},
+const DEMO={template:pick,groom:{name:'Zayd Yusuf',short:'Zayd',parents:'son of Yusuf & Khadija'},bride:{name:'Amira Ibrahim',short:'Amira',parents:'daughter of Ibrahim & Safiya'},
+ intro:{line1:'With the blessings of Almighty Allah',line2:'We invite you to the wedding of'},closing:{english:'Your presence and du’as will be our greatest blessing.'},event:{label:'Nikah',date:'2027-01-15',start:'16:00',end:'21:00',tz:'+05:30'},
  venue:{name:'Al Noor Convention Centre',place:'Calicut',landmark:''},std:{mono:'',note:'Invitation to follow'}};
 const page=(t,m)=>{document.body.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;background:#16120e;color:#f5ead8;font:20px/1.5 Georgia,serif;text-align:center;padding:24px"><div><p style="font-size:30px;margin:0 0 8px">${t}</p><p style="opacity:.8;margin:0">${m}</p></div></div>`};
 let LOADED=DEMO;
@@ -123,21 +125,23 @@ function data(){const date=G('event.date','2027-01-15'),[Y,M,D]=date.split('-').
  const mono=String(G('std.mono','')).replace(/[^A-Za-z؀-ۿ]/g,'').toUpperCase(),ini=s=>(String(s).trim()[0]||'').toUpperCase();
  return{G:gN,B:bN,g,b,m1:mono[0]||ini(g),m2:mono[1]||ini(b),Y,M,D,wd:dt.toLocaleDateString('en-GB',{weekday:'long'}),mon:dt.toLocaleDateString('en-GB',{month:'long'}),monS:dt.toLocaleDateString('en-GB',{month:'short'}),
   ord:ORD[D]||String(D),venue:G('venue.name',''),place:[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', '),note:G('std.note',''),bis:G('bismillah',true)!==false,label:G('event.label','Nikah'),
+  gp:G('groom.parents',''),bp:G('bride.parents',''),line1:G('intro.line1',DEMO.intro.line1),line2:G('intro.line2',DEMO.intro.line2),closing:G('closing.english',DEMO.closing.english),
+  landmark:G('venue.landmark',''),town:G('venue.place',''),time:(()=>{const mn=x=>{const [h,m]=String(x).split(':').map(Number);return h*60+(m||0)},ap=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`},st=G('event.start','16:00'),en=G('event.end','');return ap(mn(st))+(en?' – '+ap(mn(en)):'')})(),
   gAr:G('groom.ar','')||(window.STD_AR?STD_AR.toAr(g):''),bAr:G('bride.ar','')||(window.STD_AR?STD_AR.toAr(b):'')}}
 let D0=null;
 function build(){const id=DS[G('template')]?G('template'):pick,ds=DS[id],d=data();D0=d;
  const card=$('#card');card.className=`physical-card d-${id.replace(/^std-/,'')} ${ds.cut||''}`;$('#sub').className='sub '+ds.sub;$('#art').innerHTML=ds.html(d);
- /* the Arabic cards, stacked over the main one */
+ /* the pages, stacked over the cover card */
  const W=$('#wrap'),short=id.replace(/^std-/,'');W.querySelectorAll('.xl').forEach(e=>e.remove());
- (window.STD_EXTRA?STD_EXTRA(id,d):[]).forEach(c=>{const L=document.createElement('div');L.className='lift xl';L.innerHTML=`<div class="physical-card ac d-${short} ${c.cut} af-${c.f}" style="--ai:${c.ink};--aa:${c.acc}"><div class="sub ${ds.sub}"></div><div class="art">${c.html}</div><div class="gloss"></div></div>`;W.appendChild(L)});
+ (window.STD_EXTRA?STD_EXTRA(id,d):[]).forEach(c=>{const L=document.createElement('div');L.className='lift xl';L.innerHTML=`<div class="physical-card ac d-${short} ${c.cut} af-${c.f}${c.cls||''}" style="--ai:${c.ink};--aa:${c.acc};${c.vars||''}"><div class="sub ${ds.sub}"></div><div class="art">${c.html}</div><div class="gloss"></div></div>`;W.appendChild(L)});
  document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=`${d.g} & ${d.b} · Save the date`;links(d)}
 
 /* ---------- timeline: the blank card settles, then one scene per part of the card, then the pull-back ---------- */
 const SCN=[['bis','.bis'],['title','.k,.sd,header,.mo'],['mono','.mono,.crest,.seal,.stamp,.sun,.ribbon'],['couple','.nm,.lede,.wr'],['date','.dt,.yr,.num,.cal,.stub,.perf,.pm,.cancel'],['venue','.vn'],['end','.nt,.mk,footer']];
-const SCN_ORDER=['card','bis','title','mono','couple','date','venue','end','ar1','ar2','ar3','suite'];/* the designer's scene buttons, in this order */
-const XEL='.av,.ah,.an,.al,.ae,.aw,.ahj,.aorn,.ag,.adu,.mk,.sprig';
+const SCN_ORDER=['card','bis','title','mono','couple','date','venue','end','p1','p2','p3','p4','p5','p6','suite'];/* the designer's scene buttons, in this order */
+const XEL='.pk,.pbis,.porn,.pl1,.pl2,.pnm,.ppar,.pamp,.pwd,.pday,.pmon,.ptm,.phj,.ppin,.pvn,.ppl,.pan,.par,.ptr,.pdu,.pmsg,.mk,.psig,.sprig';
 /* where each card lies in the closing suite: x, y (percent of a card), turn, scale */
-const SUITE=[[-26,-24,-4,.54],[27,-20,3,.54],[-24,27,2.5,.54],[26,30,-3,.54]];
+const SUITE=[[0,0,0,.42],[-39,-40,-3,.36],[0,-44,1.5,.36],[39,-40,3,.36],[-39,40,2,.36],[0,44,-1.5,.36],[39,40,-2.5,.36]];
 const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture'),PLAYNOW=HASH.includes('play');
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,track=$('#track');
@@ -148,12 +152,12 @@ function layout(){const card=$('#card'),wrap=$('#wrap'),art=$('#art'),keep=[card
  for(const [k,sel] of SCN){const all=[...art.querySelectorAll(sel)],els=all.filter(e=>!all.some(o=>o!==e&&o.contains(e))&&!picked.some(o=>o===e||o.contains(e)));if(!els.length)continue;
   els.forEach(e=>{picked.push(e);e.classList.add('rv')});let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   els.forEach(e=>{const r=e.getBoundingClientRect();if(!r.width&&!r.height)return;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)});
-  add(k,2.4+els.length*.45,x1>x0?{x:(x0-cr.left)/cr.width,y:(y0-cr.top)/cr.height,w:(x1-x0)/cr.width,h:(y1-y0)/cr.height}:null,els)}
- add('full',3.6,null,[]);
- [...$('#wrap').querySelectorAll('.xl')].forEach((L,j)=>{const els=[...L.querySelectorAll(XEL)].filter(e=>!e.closest('svg')||e.matches('svg'));add('ar'+(j+1),2.6+els.length*.42+1.2,null,els,1.5,j+1)});
+  add(k,1.9+els.length*.38,x1>x0?{x:(x0-cr.left)/cr.width,y:(y0-cr.top)/cr.height,w:(x1-x0)/cr.width,h:(y1-y0)/cr.height}:null,els)}
+ add('full',2.8,null,[]);
+ [...$('#wrap').querySelectorAll('.xl')].forEach((L,j)=>{const els=[...L.querySelectorAll(XEL)].filter(e=>!e.closest('svg')||e.matches('svg'));add('p'+(j+1),1.6+els.length*.4+1.3,null,els,1.4,j+1)});
  add('suite',6,null,[]);TOTAL=c;card.style.transform=keep[0];wrap.style.transform=keep[1];size()}
 /* where the camera looks for a scene: close enough to fill the screen, never closer than 1.9x */
-function aim(s){if(s&&s.k==='suite')return{z:.94,fx:.5,fy:.5};if(s&&s.ci)return{z:1.06,fx:.5,fy:.5};if(!s||!s.box)return{z:1,fx:.5,fy:.5};const cw=$('#wrap').offsetWidth,ch=cw*1.4,b=s.box,bw=Math.max(b.w*cw,40),bh=Math.max(b.h*ch,24);
+function aim(s){if(s&&s.k==='suite')return{z:Math.min(.86,innerWidth*.94/($('#wrap').offsetWidth*1.18),innerHeight*.9/($('#wrap').offsetWidth*1.4*1.2)),fx:.5,fy:.5};if(s&&s.ci)return{z:1.06,fx:.5,fy:.5};if(!s||!s.box)return{z:1,fx:.5,fy:.5};const cw=$('#wrap').offsetWidth,ch=cw*1.4,b=s.box,bw=Math.max(b.w*cw,40),bh=Math.max(b.h*ch,24);
  return{z:clamp(Math.min(innerWidth*.84/bw,innerHeight*.56/bh),1,1.9),fx:b.x+b.w/2,fy:b.y+b.h/2}}
 const segAt=u=>{let i=0;SEGS.forEach((s,k)=>{if(u>=s.a)i=k});return i};
 let tx=0,ty=0,cx=0,cy=0;
@@ -166,7 +170,7 @@ function render(u){const card=$('#card'),wrap=$('#wrap'),L=$('#lift'),i=segAt(u)
  const A=aim(SEGS[Math.max(0,i-1)]),B=aim(S),k=ease((u-S.a)/1.4),z=A.z+(B.z-A.z)*k,fx=A.fx+(B.fx-A.fx)*k,fy=A.fy+(B.fy-A.fy)*k,cw=wrap.offsetWidth,ch=cw*1.4;
  wrap.style.transform=`translate(${((.5-fx)*cw*z).toFixed(1)}px,${((.5-fy)*ch*z).toFixed(1)}px) scale(${(z*(S.ci?1+.03*clamp((u-S.a)/S.n):1)).toFixed(4)})`;
  /* each part is printed in turn and stays */
- for(const s of SEGS)s.els.forEach((e,j)=>{const x=eo((u-s.a-s.off-j*.45)/1.1);
+ for(const s of SEGS)s.els.forEach((e,j)=>{const x=eo((u-s.a-s.off-j*(s.ci?.4:.38))/1.1);
   if(e.classList.contains('ribbon')){e.style.transformOrigin='0 50%';e.style.transform=`scaleX(${x.toFixed(3)})`;e.style.opacity=x>0?1:0}
   else if(e.matches('.seal,.stamp')){const r=e.classList.contains('seal')?'translate(-50%,-50%) rotate(-8deg) ':'rotate(3deg) ';e.style.transform=r+`scale(${(1.45-.45*x).toFixed(3)})`;e.style.opacity=x.toFixed(3)}
   else{e.style.opacity=x.toFixed(3);e.style.translate=`0 ${((1-x)*1.6).toFixed(2)}cqw`;e.style.filter=x<1?`blur(${((1-x)*3).toFixed(1)}px)`:''}});
@@ -215,7 +219,7 @@ cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{layout()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
 if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u)}}}
-const sceneU=i=>{const want=SCN_ORDER.slice(clamp(i|0,0,11));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='card'?2.6:s.k==='suite'?s.a+4:s.ci?s.a+s.n-1:s.a+Math.min(s.n-.4,1.4+s.els.length*.45)};
+const sceneU=i=>{const want=SCN_ORDER.slice(clamp(i|0,0,14));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='card'?2.6:s.k==='suite'?s.a+4:s.ci?s.a+s.n-1:s.a+Math.min(s.n-.4,1.4+s.els.length*.45)};
 
 /* links */
 function links(d){const v=[d.venue,d.place].filter(Boolean).join(', ');$('#aMap').href=G('venue.map','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}`;

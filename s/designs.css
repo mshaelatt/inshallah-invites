@@ -232,40 +232,56 @@
 .d-airmail .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#4a5670;margin-top:1.4cqw!important;max-width:60cqw}
 .d-airmail .nt{font:italic 400 3.4cqw/1.4 'Playfair Display',serif;color:#4a5670;margin-top:2cqw!important}
 
-/* ---------- the Arabic cards (names, Hijri date, du'a): same paper and cut, laid out for Arabic ---------- */
+/* ---------- the pages (invitation, couple, date & time, venue, Arabic, presence): same paper and cut ---------- */
 .physical-card.ac .art{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15cqw 11cqw;color:var(--ai)}
 .ac.af-amiri{--arf:'Amiri','Noto Naskh Arabic',serif}.ac.af-ruqaa{--arf:'Aref Ruqaa','Amiri',serif}.ac.af-kufi{--arf:'Reem Kufi','Noto Naskh Arabic',sans-serif}
 .ac [lang=ar]{direction:rtl;font-family:var(--arf);font-weight:400}
-.ac .art>p,.ac .art>h2,.ac .art>.aorn,.ac .art>.mk{position:relative;z-index:9}
-.ac .av{font-size:4.6cqw;line-height:2;color:var(--aa)}
-.ac .ah{font-size:6.6cqw;line-height:1.7;color:var(--aa);margin-top:1cqw!important}
-.ac .an{font-size:15cqw;line-height:1.3;display:flex;flex-direction:column;align-items:center;margin:2cqw 0 1cqw!important}
-.ac .an i{font-style:normal;font-size:8cqw;line-height:1.1;color:var(--aa);-webkit-text-fill-color:currentColor}
-.ac .al{font-size:5.6cqw;line-height:1.8}
-.ac .ae{font:400 2.4cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--aa);margin-top:4cqw!important;max-width:70cqw}
-.ac .ae.it{font:italic 400 3.9cqw/1.45 'Cormorant Garamond',serif;letter-spacing:0;text-transform:none;max-width:66cqw;margin-top:3cqw!important}
-.ac .aw{font-size:12cqw;line-height:1.5;margin-top:2cqw!important}
-.ac .ahj{font-size:8.6cqw;line-height:1.6}
-.ac .aorn{display:block;width:32cqw;height:5.4cqw;color:var(--aa);margin:3cqw 0!important}
-.ac .ag{font-size:5.4cqw;line-height:1.8;color:var(--aa)}
-.ac .adu{font-size:8.4cqw;line-height:2;max-width:76cqw;margin:3cqw 0 0!important}
-.ac .mk{width:11cqw;margin-top:5cqw!important}
+.ac .art>p,.ac .art>.porn,.ac .art>.ppin,.ac .art>.mk{position:relative;z-index:9}
+.ac .pk{font:500 2.4cqw/1.6 var(--pss);letter-spacing:.42em;text-transform:uppercase;color:var(--aa);padding-left:.42em}
+.ac .pbis{font-size:6.4cqw;line-height:1.9;white-space:nowrap}
+.ac .porn{display:block;width:32cqw;height:5.4cqw;color:var(--aa);margin:3cqw 0!important}
+.ac .pl1{font:italic 400 5cqw/1.4 var(--ps);color:var(--aa);max-width:70cqw}
+.ac .pl2{font:400 7cqw/1.3 var(--pd);margin:3cqw 0 4cqw!important;max-width:74cqw}
+.ac .pnm{font:400 9cqw/1.15 var(--pd);max-width:80cqw}
+.ac .ppar{font:italic 400 4cqw/1.4 var(--ps);color:var(--aa);margin-top:1.6cqw!important}
+.ac .pamp{font:italic 400 9cqw/1 var(--ps);color:var(--aa);margin:4cqw 0!important}
+.ac .pnm:first-of-type{margin-top:5cqw!important}
+.ac .pwd{font:italic 400 5.4cqw/1.3 var(--ps);color:var(--aa);margin-top:3cqw!important}
+.ac .pday{font:400 34cqw/.95 var(--pd);letter-spacing:-.02em}
+.ac .pmon{font:500 4.4cqw/1.3 var(--pd);letter-spacing:.24em;text-transform:uppercase}
+.ac .ptm{font:400 6.4cqw/1.3 var(--pd)}
+.ac .phj{font-size:5cqw;line-height:1.8;color:var(--aa);margin-top:2cqw!important}
+.ac .ppin{width:7cqw;height:9.4cqw;color:var(--aa);margin:6cqw 0 4cqw!important}
+.ac .pvn{font:400 9.4cqw/1.15 var(--pd);max-width:78cqw}
+.ac .ppl{font:italic 400 5cqw/1.4 var(--ps);color:var(--aa);margin-top:3cqw!important;max-width:70cqw}
+.ac .pan{font-size:6.4cqw;line-height:1.8;color:var(--aa)}
+.ac .par{font-size:7.4cqw;line-height:2.05;max-width:80cqw;margin:2cqw 0 3cqw!important}
+.ac .ptr{font:italic 400 3.7cqw/1.45 var(--ps);color:var(--aa);max-width:70cqw;margin-bottom:3cqw!important}
+.ac .pdu{font-size:6cqw;line-height:2;max-width:76cqw;color:var(--aa)}
+.ac .pmsg{font:italic 400 6cqw/1.4 var(--ps);max-width:70cqw}
+.ac .mk{width:16cqw;margin-top:6cqw!important}
+.ac .psig{font:400 6cqw/1.3 var(--pd);margin-top:4cqw!important}
+/* script fonts set the names and lines larger; small-caps designs set display lines in capitals */
+.ac.scr .pl1,.ac.scr .ppar,.ac.scr .pwd,.ac.scr .ppl,.ac.scr .ptr{font-style:normal;font-size:6cqw;line-height:1.3}
+.ac.scr .ptr{font-size:4.6cqw}.ac.scr .pamp{font-style:normal;font-size:11cqw}.ac.scr .pmsg{font-style:normal;font-size:7.6cqw;line-height:1.3}
+.ac.up .pl2,.ac.up .pnm,.ac.up .pvn,.ac.up .psig{text-transform:uppercase;letter-spacing:.08em}
+.ac.up .pnm{font-size:7.6cqw}.ac.up .pvn{font-size:7.4cqw}.ac.up .pl2{font-size:5.6cqw}
+.ac.light .pl2,.ac.light .pnm,.ac.light .pvn,.ac.light .pday,.ac.light .ptm,.ac.light .psig,.ac.light .pmon{font-weight:300}
 /* per design */
-.ac.d-cotton .an{font-size:14cqw}
 .ac.d-arch .art{padding:24cqw 13cqw 11cqw}
+.ac.d-arch .pday,.ac.d-emerald .pday{font-size:26cqw}
 .ac.d-vellum .art{padding:15cqw 14cqw}
 .ac.d-emerald .art{padding:16cqw 13cqw}
 .ac.d-editorial header,.ac.d-editorial footer{position:absolute;left:8cqw;right:8cqw}.ac.d-editorial header{top:8cqw}.ac.d-editorial footer{bottom:7cqw}
-.ac.d-editorial .an{font-size:14cqw}
+.ac.d-editorial .pday{font-style:italic;color:#7a2a2a}
 .ac.d-terracotta .sun{left:auto;right:-10cqw;top:-8cqw;width:60cqw;height:60cqw}
-.ac.d-calendar .art{padding:14cqw 12cqw}
-.ac.d-pill .art{padding:26cqw 12cqw}.ac.d-pill .an{font-size:13cqw}.ac.d-pill .adu{font-size:7.6cqw;max-width:66cqw}
-.ac.d-mughal .art{padding:34cqw 16cqw 22cqw}.ac.d-mughal .an{font-size:12.5cqw}.ac.d-mughal .adu{font-size:7cqw;max-width:62cqw}.ac.d-mughal .aw{font-size:10cqw}.ac.d-mughal .ahj{font-size:7.4cqw}.ac.d-mughal .av{font-size:3.8cqw}
-.ac.d-deboss .an,.ac.d-deboss .aw,.ac.d-deboss .adu{text-shadow:0 1px 1px rgba(255,255,255,.85),0 -1px 1px rgba(0,0,0,.24)}
-.ac.d-deboss .ahj{color:#7d2b2b;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -.5px .5px rgba(0,0,0,.35)}
-.ac.d-girih .art{justify-content:flex-end;padding:10cqw 11cqw 13cqw}.ac.d-girih .girih{height:44%}
+.ac.d-pill .art{padding:26cqw 12cqw}.ac.d-pill .par{font-size:6.4cqw;max-width:66cqw}.ac.d-pill .pday{font-size:28cqw}
+.ac.d-mughal .art{padding:34cqw 16cqw 22cqw}.ac.d-mughal .pnm,.ac.d-mughal .pvn{font-size:7.4cqw}.ac.d-mughal .pday{font-size:22cqw}.ac.d-mughal .par{font-size:5.6cqw;max-width:64cqw}.ac.d-mughal .ptr{font-size:3.1cqw;max-width:60cqw}.ac.d-mughal .pl2{font-size:6cqw}.ac.d-mughal .pdu{font-size:5cqw;max-width:60cqw}.ac.d-mughal .mk{width:12cqw}
+.ac.d-deboss .pnm,.ac.d-deboss .pl2,.ac.d-deboss .pvn,.ac.d-deboss .par{color:rgba(0,0,0,.16);text-shadow:0 1px 1px rgba(255,255,255,.85),0 -1px 1px rgba(0,0,0,.24)}
+.ac.d-deboss .pday{color:#7d2b2b;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -.5px .5px rgba(0,0,0,.35)}
+.ac.d-girih .art{justify-content:flex-end;padding:10cqw 11cqw 13cqw}.ac.d-girih .girih{height:30%}.ac.d-girih .pday{font-size:26cqw}
 .ac.d-ticket .tframe{position:absolute;inset:5cqw;border:.5cqw dotted rgba(38,57,43,.35);border-radius:2cqw}
+.ac.d-ticket .pnm,.ac.d-ticket .pvn{font-weight:700;letter-spacing:-.01em}.ac.d-ticket .pday{font-weight:700}
 .ac.d-wreath .sprig{position:relative;z-index:9;width:56cqw;margin-bottom:1cqw!important}
-.ac.d-airmail .art{padding:15cqw 12cqw}
-.ac.af-kufi .adu{font-size:7.2cqw;line-height:1.9;max-width:80cqw}
-.ac.d-girih .girih{height:34%}
+.ac.af-kufi .par{font-size:6.6cqw}
+.ac .pday{line-height:1.02}.ac .pmon{margin-top:2cqw!important}
