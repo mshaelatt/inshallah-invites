@@ -119,5 +119,31 @@ D['std-airmail']={name:'Airmail Postmark',sub:'paper-cotton-ivory',cut:'',sur:'#
  <svg class="cancel" viewBox="0 0 60 24" aria-hidden="true"><path d="M0 4q7.5-4 15 0t15 0 15 0 15 0M0 12q7.5-4 15 0t15 0 15 0 15 0M0 20q7.5-4 15 0t15 0 15 0 15 0" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
  <div class="txt"><p class="sd">Save the Date</p><h1 class="nm">${esc(d.g)} &amp; ${esc(d.b)}</h1><p class="dt">${esc(d.wd)}, ${d.D} ${esc(d.mon)} ${d.Y}</p><p class="vn">${place(d)}</p>${note(d)}</div>`};
 
+
+/* ---------- the Arabic cards: three more cards in each design's own paper, cut, colours and finish ---------- */
+const AT={
+ 'std-cotton':{f:'amiri',ink:'#26221e',acc:'#6e655b',fin:'letterpress-dark',deco:'<div class="frame"></div>'},
+ 'std-arch':{f:'ruqaa',ink:'#efe2c4',acc:'#cdb98d',fin:'foil-gold',mk:'gold',deco:'<div class="ring r1"></div><div class="ring r2"></div>'},
+ 'std-deckle':{f:'amiri',ink:'#3b2a20',acc:'#9b625d',fin:'',deco:''},
+ 'std-vellum':{f:'amiri',ink:'#2f4030',acc:'#5c6f58',fin:'',deco:k=>`<svg class="bot" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${olive(-6,132-k*6,56,-.8,.08,8,31+k*7,'#5d7a5b')}${olive(106,10+k*8,52,2.5,.07,7,41+k*5,'#7b9478')}</svg><div class="vellum-sheet"></div><i class="brad"></i>`},
+ 'std-emerald':{f:'ruqaa',ink:'#efe2c4',acc:'#bfb08f',fin:'foil-gold',mk:'gold',deco:'<div class="ring r1"></div><div class="ring r2"></div>'+['tl','tr','bl','br'].map(c=>`<svg class="cn ${c}" viewBox="0 0 20 20" aria-hidden="true"><path d="${star8(10,10,9)}" fill="url(#g-gold)"/><circle cx="10" cy="10" r="2.4" fill="#132a22"/></svg>`).join('')},
+ 'std-editorial':{f:'kufi',ink:'#2a1f1d',acc:'#7a2a2a',fin:'',deco:(k,d)=>`<header><span>${['Names','Hijri date','Du&rsquo;a'][k]}</span><span>No. 0${k+2}</span></header><footer><span>${esc(d.g)} &amp; ${esc(d.b)}</span><span>${d.Y}</span></footer>`},
+ 'std-terracotta':{f:'kufi',ink:'#f6e7d7',acc:'#f6dccb',fin:'',mk:'cream',deco:'<div class="sun"></div>'},
+ 'std-calendar':{f:'amiri',ink:'#dfe4ea',acc:'#aeb6c0',fin:'foil-silver',mk:'cream',deco:''},
+ 'std-pill':{f:'ruqaa',ink:'#3a2a22',acc:'#9e543a',fin:'foil-copper',deco:''},
+ 'std-mughal':{f:'ruqaa',ink:'#6b1f24',acc:'#a07a35',fin:'',mk:'gold',deco:`<svg class="arch" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="${cusped(0)}" fill="none" stroke="url(#g-gold)" stroke-width="1.1"/><path d="${cusped(3)}" fill="none" stroke="url(#g-gold)" stroke-width=".45"/></svg>`},
+ 'std-deboss':{f:'kufi',ink:'#5a524a',acc:'#7d2b2b',fin:'blind-deboss',deco:''},
+ 'std-girih':{f:'kufi',ink:'#efe2d6',acc:'#d79c7e',fin:'foil-copper',mk:'gold',deco:()=>{let g='';for(let y=-1;y<4;y++)for(let x=-1;x<7;x++){const cx=x*18+(y%2?9:0),cy=y*15.6;g+=`<path d="${star8(cx,cy,8.6,.7)}"/><circle cx="${cx}" cy="${cy}" r="2.6"/>`}return `<svg class="girih" viewBox="0 0 100 70" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="none" stroke="url(#g-copper)" stroke-width=".55">${g}</g></svg>`}},
+ 'std-ticket':{f:'kufi',ink:'#26392b',acc:'#4c6150',fin:'',cut:'',deco:'<div class="tframe"></div>'},
+ 'std-wreath':{f:'amiri',ink:'#4c3b37',acc:'#b07a70',fin:'',deco:k=>{let w='';const G=['#7d9a7a','#9db39a','#5f7d5f'];for(let i=0;i<14;i++){const a=Math.PI+.25+i/13*(Math.PI-.5),x=50+Math.cos(a)*44,y=58+Math.sin(a)*44;w+=`<path d="${leaf(x,y,5+rnd(i+k*20)*3,a+Math.PI/2+(i%2?.5:-.5),.38)}" fill="${G[i%3]}" fill-opacity=".75"/>`}return `<svg class="sprig" viewBox="0 0 100 40" aria-hidden="true"><g filter="url(#watercolour)">${w}<circle cx="50" cy="14.5" r="2.4" fill="#e3a9a0"/><circle cx="46.6" cy="15.6" r="1.8" fill="#f2cfc4"/><circle cx="53.4" cy="15.6" r="1.8" fill="#f2cfc4"/></g></svg>`}},
+ 'std-airmail':{f:'amiri',ink:'#1f3a6b',acc:'#b2332e',fin:'',deco:'<div class="air"></div>'}};
+const ORN='<svg class="aorn" viewBox="0 0 120 20" aria-hidden="true"><path d="M2 10h44M74 10h44" stroke="currentColor" stroke-width=".8"/><path d="'+star8(60,10,8)+'" fill="currentColor"/><circle cx="52" cy="10" r="1.4" fill="currentColor"/><circle cx="68" cy="10" r="1.4" fill="currentColor"/></svg>';
+window.STD_EXTRA=(id,d)=>{const t=AT[id],A=window.STD_AR;if(!t||!A)return [];const ds=A.dates(d.Y,d.M,d.D),fin=t.fin||'',deco=k=>typeof t.deco==='function'?t.deco(k,d):t.deco||'',base={cut:t.cut!=null?t.cut:(D[id]||{}).cut||'',f:t.f,ink:t.ink,acc:t.acc};
+ return [
+  `${deco(0)}<p class="av" lang="ar">${A.VERSE}</p><p class="ah" lang="ar">${A.SAVE}</p><h2 class="an ${fin}" lang="ar"><span>${esc(d.gAr)}</span><i>و</i><span>${esc(d.bAr)}</span></h2><p class="al" lang="ar">${A.label(d.label)}</p><p class="ae">${esc(d.g)} &amp; ${esc(d.b)}</p>`,
+  `${deco(1)}<p class="ah" lang="ar">${A.GODWILL}</p><p class="aw ${fin}" lang="ar">${ds.weekday}</p><p class="ahj ${fin}" lang="ar">${ds.hijri}</p>${ORN}<p class="ag" lang="ar">${ds.greg}</p><p class="ae">${esc(d.wd)}, ${d.D} ${esc(d.mon)} ${d.Y}${d.venue?` · ${esc(d.venue)}`:''}</p>`,
+  `${deco(2)}<p class="ah" lang="ar">${A.DUA_H}</p><p class="adu ${fin}" lang="ar">${A.DUA}</p><p class="ae it">${A.DUA_EN}</p>${mk(t.mk||'')}`
+ ].map(html=>Object.assign({html},base))};
+
 window.STD_DESIGNS=Object.assign(window.STD_DESIGNS||{},D);
 })();

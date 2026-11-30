@@ -9,7 +9,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Save the date"><meta property="og:description" content="Open to see our save the date, with the date and venue.">
 <script src="../site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Italiana&family=Montserrat:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Syne:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Italiana&family=Montserrat:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Syne:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="designs.css">
 <style>
 /* Save the Date engine: one physical card, photographed on a surface. Scroll (or let it play): the blank card settles,
@@ -24,7 +24,8 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 #light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 22% 12%,rgba(255,248,232,.38),transparent 55%),radial-gradient(130% 110% at 85% 105%,rgba(0,0,0,.38),transparent 60%),linear-gradient(115deg,transparent 58%,rgba(0,0,0,.07) 58.4%,rgba(0,0,0,.07) 70%,transparent 70.4%)}
 #wrap{position:relative;width:min(82vw,calc(78svh*5/7),440px);perspective:1400px;will-change:transform}
 #cam{position:relative;transform:translateY(-2svh)}
-#lift{filter:drop-shadow(var(--sx,0) var(--sy,14px) var(--sb,18px) rgba(20,14,8,var(--sa,.32))) drop-shadow(0 2px 2px rgba(20,14,8,.18))}
+#wrap>.lift{filter:brightness(var(--br,1)) drop-shadow(var(--sx,0) var(--sy,14px) var(--sb,18px) rgba(20,14,8,var(--sa,.32))) drop-shadow(0 2px 2px rgba(20,14,8,.18));transform-origin:50% 50%;will-change:transform}
+#wrap>.xl{position:absolute;left:0;top:0;width:100%}
 @media(max-width:600px){#wrap{width:min(84vw,calc(68svh*5/7))}#cam{transform:translateY(-6svh)}}
 /* controls, as on the other templates */
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:40px;border:1px solid rgba(40,30,20,.25);background:rgba(255,252,246,.88);color:#2c2418;font:500 15px/1 'Inter',sans-serif;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -86,12 +87,13 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
  </defs>
 </svg>
 <div id="track"><div id="stage"><div id="surface"></div><div id="light"></div>
- <div id="cam"><div id="wrap"><div id="lift"><div class="physical-card" id="card"><div class="sub" id="sub"></div><div class="art" id="art"></div><div class="gloss"></div></div></div></div></div>
+ <div id="cam"><div id="wrap"><div class="lift" id="lift"><div class="physical-card" id="card"><div class="sub" id="sub"></div><div class="art" id="art"></div><div class="gloss"></div></div></div></div></div>
 </div></div>
 <button id="hint" class="btn solid" type="button">▶ Open the save the date</button>
 <div id="top"><button class="btn" id="music" type="button" aria-pressed="false" hidden><span id="mlab">Music off</span></button></div>
 <button class="btn" id="play" type="button" aria-pressed="false"><span>Play</span></button>
 <div id="ui" class="off"><a class="btn solid" id="aMap" target="_blank" rel="noopener" href="#">Get directions</a><a class="btn" id="aCal" target="_blank" rel="noopener" href="#">Add to calendar</a><button class="btn" id="aShare" type="button">Share</button><a class="made" id="aMake" href="#" target="_blank" rel="noopener"></a></div>
+<script src="arabic.js"></script>
 <script src="designs.js"></script>
 <script>
 (async()=>{
@@ -120,29 +122,38 @@ const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eight
 function data(){const date=G('event.date','2027-01-15'),[Y,M,D]=date.split('-').map(Number),dt=new Date(Y,M-1,D),gN=G('groom.name','Groom'),bN=G('bride.name','Bride'),g=G('groom.short','')||gN.split(' ')[0],b=G('bride.short','')||bN.split(' ')[0];
  const mono=String(G('std.mono','')).replace(/[^A-Za-z؀-ۿ]/g,'').toUpperCase(),ini=s=>(String(s).trim()[0]||'').toUpperCase();
  return{G:gN,B:bN,g,b,m1:mono[0]||ini(g),m2:mono[1]||ini(b),Y,M,D,wd:dt.toLocaleDateString('en-GB',{weekday:'long'}),mon:dt.toLocaleDateString('en-GB',{month:'long'}),monS:dt.toLocaleDateString('en-GB',{month:'short'}),
-  ord:ORD[D]||String(D),venue:G('venue.name',''),place:[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', '),note:G('std.note',''),bis:G('bismillah',true)!==false,label:G('event.label','Nikah')}}
+  ord:ORD[D]||String(D),venue:G('venue.name',''),place:[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', '),note:G('std.note',''),bis:G('bismillah',true)!==false,label:G('event.label','Nikah'),
+  gAr:G('groom.ar','')||(window.STD_AR?STD_AR.toAr(g):''),bAr:G('bride.ar','')||(window.STD_AR?STD_AR.toAr(b):'')}}
 let D0=null;
 function build(){const id=DS[G('template')]?G('template'):pick,ds=DS[id],d=data();D0=d;
  const card=$('#card');card.className=`physical-card d-${id.replace(/^std-/,'')} ${ds.cut||''}`;$('#sub').className='sub '+ds.sub;$('#art').innerHTML=ds.html(d);
+ /* the Arabic cards, stacked over the main one */
+ const W=$('#wrap'),short=id.replace(/^std-/,'');W.querySelectorAll('.xl').forEach(e=>e.remove());
+ (window.STD_EXTRA?STD_EXTRA(id,d):[]).forEach(c=>{const L=document.createElement('div');L.className='lift xl';L.innerHTML=`<div class="physical-card ac d-${short} ${c.cut} af-${c.f}" style="--ai:${c.ink};--aa:${c.acc}"><div class="sub ${ds.sub}"></div><div class="art">${c.html}</div><div class="gloss"></div></div>`;W.appendChild(L)});
  document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=`${d.g} & ${d.b} · Save the date`;links(d)}
 
 /* ---------- timeline: the blank card settles, then one scene per part of the card, then the pull-back ---------- */
 const SCN=[['bis','.bis'],['title','.k,.sd,header,.mo'],['mono','.mono,.crest,.seal,.stamp,.sun,.ribbon'],['couple','.nm,.lede,.wr'],['date','.dt,.yr,.num,.cal,.stub,.perf,.pm,.cancel'],['venue','.vn'],['end','.nt,.mk,footer']];
-const SCN_ORDER=['card','bis','title','mono','couple','date','venue','end'];/* the designer's scene buttons, in this order */
+const SCN_ORDER=['card','bis','title','mono','couple','date','venue','end','ar1','ar2','ar3','suite'];/* the designer's scene buttons, in this order */
+const XEL='.av,.ah,.an,.al,.ae,.aw,.ahj,.aorn,.ag,.adu,.mk,.sprig';
+/* where each card lies in the closing suite: x, y (percent of a card), turn, scale */
+const SUITE=[[-26,-24,-4,.54],[27,-20,3,.54],[-24,27,2.5,.54],[26,30,-3,.54]];
 const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture'),PLAYNOW=HASH.includes('play');
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,track=$('#track');
 let SEGS=[],TOTAL=10,U=Math.max(120,innerHeight*.3);
 function layout(){const card=$('#card'),wrap=$('#wrap'),art=$('#art'),keep=[card.style.transform,wrap.style.transform];card.style.transform=wrap.style.transform='none';
- const cr=card.getBoundingClientRect(),picked=[];SEGS=[];let c=0;const add=(k,n,box,els)=>{SEGS.push({k,a:c,n,box,els});c+=n};
+ const cr=card.getBoundingClientRect(),picked=[];SEGS=[];let c=0;const add=(k,n,box,els,off=.6,ci=0)=>{SEGS.push({k,a:c,n,box,els,off,ci});c+=n};
  art.querySelectorAll('.rv').forEach(e=>{e.classList.remove('rv');e.style.cssText=''});add('card',3.2,null,[]);
  for(const [k,sel] of SCN){const all=[...art.querySelectorAll(sel)],els=all.filter(e=>!all.some(o=>o!==e&&o.contains(e))&&!picked.some(o=>o===e||o.contains(e)));if(!els.length)continue;
   els.forEach(e=>{picked.push(e);e.classList.add('rv')});let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   els.forEach(e=>{const r=e.getBoundingClientRect();if(!r.width&&!r.height)return;x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)});
   add(k,2.4+els.length*.45,x1>x0?{x:(x0-cr.left)/cr.width,y:(y0-cr.top)/cr.height,w:(x1-x0)/cr.width,h:(y1-y0)/cr.height}:null,els)}
- add('full',6,null,[]);TOTAL=c;card.style.transform=keep[0];wrap.style.transform=keep[1];size()}
+ add('full',3.6,null,[]);
+ [...$('#wrap').querySelectorAll('.xl')].forEach((L,j)=>{const els=[...L.querySelectorAll(XEL)].filter(e=>!e.closest('svg')||e.matches('svg'));add('ar'+(j+1),2.6+els.length*.42+1.2,null,els,1.5,j+1)});
+ add('suite',6,null,[]);TOTAL=c;card.style.transform=keep[0];wrap.style.transform=keep[1];size()}
 /* where the camera looks for a scene: close enough to fill the screen, never closer than 1.9x */
-function aim(s){if(!s||!s.box)return{z:1,fx:.5,fy:.5};const cw=$('#wrap').offsetWidth,ch=cw*1.4,b=s.box,bw=Math.max(b.w*cw,40),bh=Math.max(b.h*ch,24);
+function aim(s){if(s&&s.k==='suite')return{z:.94,fx:.5,fy:.5};if(s&&s.ci)return{z:1.06,fx:.5,fy:.5};if(!s||!s.box)return{z:1,fx:.5,fy:.5};const cw=$('#wrap').offsetWidth,ch=cw*1.4,b=s.box,bw=Math.max(b.w*cw,40),bh=Math.max(b.h*ch,24);
  return{z:clamp(Math.min(innerWidth*.84/bw,innerHeight*.56/bh),1,1.9),fx:b.x+b.w/2,fy:b.y+b.h/2}}
 const segAt=u=>{let i=0;SEGS.forEach((s,k)=>{if(u>=s.a)i=k});return i};
 let tx=0,ty=0,cx=0,cy=0;
@@ -153,16 +164,24 @@ function render(u){const card=$('#card'),wrap=$('#wrap'),L=$('#lift'),i=segAt(u)
  L.style.setProperty('--sy',(14+46*lift+cy*6).toFixed(1)+'px');L.style.setProperty('--sx',(-cx*10).toFixed(1)+'px');L.style.setProperty('--sb',(18+40*lift).toFixed(1)+'px');L.style.setProperty('--sa',(.32-.14*lift).toFixed(3));
  /* the camera eases from the last scene's aim to this one's */
  const A=aim(SEGS[Math.max(0,i-1)]),B=aim(S),k=ease((u-S.a)/1.4),z=A.z+(B.z-A.z)*k,fx=A.fx+(B.fx-A.fx)*k,fy=A.fy+(B.fy-A.fy)*k,cw=wrap.offsetWidth,ch=cw*1.4;
- wrap.style.transform=`translate(${((.5-fx)*cw*z).toFixed(1)}px,${((.5-fy)*ch*z).toFixed(1)}px) scale(${z.toFixed(4)})`;
+ wrap.style.transform=`translate(${((.5-fx)*cw*z).toFixed(1)}px,${((.5-fy)*ch*z).toFixed(1)}px) scale(${(z*(S.ci?1+.03*clamp((u-S.a)/S.n):1)).toFixed(4)})`;
  /* each part is printed in turn and stays */
- for(const s of SEGS)s.els.forEach((e,j)=>{const x=eo((u-s.a-.6-j*.45)/1.1);
+ for(const s of SEGS)s.els.forEach((e,j)=>{const x=eo((u-s.a-s.off-j*.45)/1.1);
   if(e.classList.contains('ribbon')){e.style.transformOrigin='0 50%';e.style.transform=`scaleX(${x.toFixed(3)})`;e.style.opacity=x>0?1:0}
   else if(e.matches('.seal,.stamp')){const r=e.classList.contains('seal')?'translate(-50%,-50%) rotate(-8deg) ':'rotate(3deg) ';e.style.transform=r+`scale(${(1.45-.45*x).toFixed(3)})`;e.style.opacity=x.toFixed(3)}
   else{e.style.opacity=x.toFixed(3);e.style.translate=`0 ${((1-x)*1.6).toFixed(2)}cqw`;e.style.filter=x<1?`blur(${((1-x)*3).toFixed(1)}px)`:''}});
+ /* the Arabic cards slide in over the main one, the earlier cards settle back into a stack, then all four are laid out */
+ const lifts=[...wrap.children].filter(e=>e.classList.contains('lift')),xs=SEGS.filter(s=>s.ci),Su=SEGS.find(s=>s.k==='suite'),sp=Su?ease((u-Su.a)/2.4):0;
+ const ent=lifts.map((_,k)=>k?(xs[k-1]?ease((u-xs[k-1].a)/1.6):0):1);
+ lifts.forEach((el,k)=>{const e=ent[k],depth=ent.slice(k+1).reduce((a,b)=>a+b,0),rest=k?(k%2?1.4:-1.2):0;
+  let x=(k?(k%2?1.2:-1):0)*e,y=(1-e)*118-4.5*depth,r=(1-e)*(k%2?10:-10)+rest*e,sc=1-.045*depth,br=1-.1*depth;
+  const S=SUITE[k]||[0,0,0,.5];x+=(S[0]-x)*sp;y+=(S[1]-y)*sp;r+=(S[2]-r)*sp;sc+=(S[3]-sc)*sp;br+=(1-br)*sp;
+  el.style.transform=`translate(${x.toFixed(2)}%,${y.toFixed(2)}%) rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(4)})`;el.style.setProperty('--br',br.toFixed(3));
+  if(k){el.style.visibility=e>.001?'visible':'hidden';el.style.opacity=clamp(e*3).toFixed(3);el.style.setProperty('--sy',(14+30*(1-e)).toFixed(1)+'px');el.style.setProperty('--sb',(18+26*(1-e)).toFixed(1)+'px')}});
  /* the foil catches the light as each part arrives, and once more at the end */
- const F=SEGS[SEGS.length-1],sweep=u>=F.a?(u<F.a+2.6?120-140*ease((u-F.a)/2.6):50+cx*40+cy*20):120-140*ease((u-S.a-.4)/2.4);
- card.style.setProperty('--sheen',sweep.toFixed(1)+'%');card.style.setProperty('--tilt',(cx*20).toFixed(1)+'deg');
- $('#ui').classList.toggle('off',u<F.a+2.5);$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none'}
+ const F=SEGS[SEGS.length-1],sweep=u>=F.a?(u<F.a+2.6?120-140*ease((u-F.a)/2.6):50+cx*40+cy*20):120-140*ease((u-S.a-S.off)/2.4);
+ wrap.style.setProperty('--sheen',sweep.toFixed(1)+'%');wrap.style.setProperty('--tilt',(cx*20).toFixed(1)+'deg');
+ $('#ui').classList.toggle('off',u<F.a+2.4);$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none'}
 
 /* ---------- music ---------- */
 const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
@@ -195,8 +214,8 @@ if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!t
 cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{layout()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
-if(CAPTURE){window.__capOn=true;window.__cap={get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u)}}}
-const sceneU=i=>{const want=SCN_ORDER.slice(clamp(i|0,0,7));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='card'?2.6:s.a+Math.min(s.n-.4,1.4+s.els.length*.45)};
+if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u)}}}
+const sceneU=i=>{const want=SCN_ORDER.slice(clamp(i|0,0,11));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='card'?2.6:s.k==='suite'?s.a+4:s.ci?s.a+s.n-1:s.a+Math.min(s.n-.4,1.4+s.els.length*.45)};
 
 /* links */
 function links(d){const v=[d.venue,d.place].filter(Boolean).join(', ');$('#aMap').href=G('venue.map','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}`;
