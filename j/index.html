@@ -224,15 +224,44 @@ function sizeAmb(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=$('#stage'
  const r=$('#card').getBoundingClientRect();CR={x:r.left,y:r.top,w:r.width,h:r.height};TILE=null;NOISE=null;CACHE={}}
 function noise(){if(NOISE)return NOISE;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),d=g.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=200+hsh(i)*55;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=18}g.putImageData(d,0,0);return NOISE=cx.createPattern(c,'repeat')}
 
+/* ---------- velvet cloth: draped folds with a soft sheen on their slopes, and a fine pile; one colour per look ---------- */
+const VCOL={garden:['#4f6352','#869a85','#d6e2d1'],moonlit:['#0e0e26','#272657','#8c84c6'],ivory:['#a8977a','#dccfb5','#fcf6ea'],minimal:['#9a9386','#d2ccbf','#f7f3eb'],
+ calligraphy:['#22090d','#561820','#c46670'],jaali:['#8f7756','#c9b088','#f5e6c8'],jasmine:['#020c11','#0c2a32','#4d8d91'],velvet:['#03120d','#11382c','#5f9c84'],ebru:['#060d20','#162853','#6079ba'],sheesh:['#060409','#1b1323','#6d5680']};
+const VP=new Float32Array(512);for(let i=0;i<512;i++)VP[i]=hsh(i*7.13+.5);
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),h=(a,b)=>VP[((a&255)+((b&255)*57))&511];
+ const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const fbm=(x,y)=>vn(x,y)*.55+vn(x*2.03+17,y*2.03+9)*.3+vn(x*4.1+31,y*4.1+3)*.15;
+const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+function cloth(){if(CACHE.cloth)return CACHE.cloth;const [S0,B0,H0]=(VCOL[LOOK]||VCOL.velvet).map(hex),q=2,w=Math.ceil(W/q)+2,h=Math.ceil(H/q)+2,F=new Float32Array(w*h),seed=LOOK.length*13.7;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=i*q,y=j*q,wx=(fbm(x*.0028+seed,y*.0028)-.5)*260,wy=(fbm(x*.0025+40,y*.0025+seed)-.5)*120;
+  F[j*w+i]=1.0*Math.sin((x+wx)*.016+1.3)*(.55+.6*fbm(x*.0018+5,y*.0018))+.55*Math.sin((x*.92+y*.38+wx*.7+wy)*.029+2.1)+.22*Math.sin((x*.35-y*.94+wx)*.041)+.4*(fbm(x*.0045+seed,y*.0045+11)-.5)}
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),D=im.data,A=58,L=[-.45,-.6,.66];
+ const o=document.createElement('canvas');o.width=w;o.height=h;const go=o.getContext('2d'),io=go.createImageData(w,h),O=io.data;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=j*w+i,l=F[j*w+Math.max(0,i-1)],r=F[j*w+Math.min(w-1,i+1)],t=F[Math.max(0,j-1)*w+i],b=F[Math.min(h-1,j+1)*w+i],gx=(r-l)*A/(2*q)*.5,gy=(b-t)*A/(2*q)*.5,
+   nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl,dif=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]),rim=Math.pow(1-nz,1.25),x=i*q,y=j*q,
+   streak=(fbm(x*.03+seed,y*.0035)-.5)*.07,crush=(fbm(x*.008,y*.008+seed)-.5)*.08,
+   s=clamp(.05+1.05*Math.pow(dif,1.4)+streak+crush,0,1.25),sh=clamp(Math.pow(rim,.8)*2.6+streak*.3,0,1);
+  for(let ch=0;ch<3;ch++){const base=s<.6?S0[ch]+(B0[ch]-S0[ch])*(s/.6):B0[ch]+(H0[ch]-B0[ch])*Math.min(1,(s-.6)/.9);D[k*4+ch]=Math.min(255,base+(H0[ch]-base)*sh*.75)}D[k*4+3]=255;
+  const lum=clamp(.5+(s-.75)*.5+sh*.35,0,1)*255;O[k*4]=O[k*4+1]=O[k*4+2]=lum;O[k*4+3]=255}
+ g.putImageData(im,0,0);go.putImageData(io,0,0);
+ /* the pile: a crisp per-pixel grain at screen resolution */
+ const P=document.createElement('canvas'),PS=Math.round(180*DPR);P.width=P.height=PS;const gp=P.getContext('2d'),pd=gp.createImageData(PS,PS);
+ for(let i=0;i<pd.data.length;i+=4){const v=hsh(i*.37+3),dk=v<.5;pd.data[i]=pd.data[i+1]=pd.data[i+2]=dk?0:255;pd.data[i+3]=Math.round(Math.abs(v-.5)*2*26)}gp.putImageData(pd,0,0);
+ return CACHE.cloth={c,o,pile:cx.createPattern(P,'repeat')}}
+/* draw the cloth; a slow, soft light drifts across it */
+function velvetCloth(t,sheenA=.16){const C=cloth();cx.save();cx.imageSmoothingQuality='high';cx.drawImage(C.c,0,0,C.c.width*2,C.c.height*2);
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle=C.pile;cx.fillRect(0,0,W*DPR,H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);
+ const lx=lerp(-.25,1.25,(Math.sin(t*.035)+1)/2)*W,lg=cx.createRadialGradient(lx,H*.3,0,lx,H*.3,Math.max(W,H)*.7);lg.addColorStop(0,`rgba(255,250,240,${sheenA})`);lg.addColorStop(1,'rgba(255,250,240,0)');
+ cx.globalCompositeOperation='soft-light';cx.fillStyle=lg;cx.fillRect(0,0,W,H);cx.restore()}
+/* lay the cloth's folds over something already drawn, as if printed on the velvet */
+function velvetOver(a){const C=cloth();cx.save();cx.globalAlpha=a;cx.globalCompositeOperation='overlay';cx.drawImage(C.o,0,0,C.o.width*2,C.o.height*2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.setTransform(1,0,0,1,0,0);cx.fillStyle=C.pile;cx.fillRect(0,0,W*DPR,H*DPR);cx.restore()}
+
 /* garden */
 const FLC=['#e9b7b0','#f2d2c4','#d88f8f','#f7e6d8','#c9a6c9','#efc9a8'];
 function petalFlower(x,y,r,rot,col,n=5){cx.save();cx.translate(x,y);cx.rotate(rot);for(let i=0;i<n;i++){cx.save();cx.rotate(i*Math.PI*2/n);const g=cx.createRadialGradient(0,-r*.55,r*.05,0,-r*.55,r*.75);g.addColorStop(0,'#fffaf4');g.addColorStop(1,col);cx.fillStyle=g;cx.beginPath();cx.ellipse(0,-r*.55,r*.38,r*.6,0,0,Math.PI*2);cx.fill();cx.restore()}
  cx.fillStyle='#d9a441';cx.beginPath();cx.arc(0,0,r*.2,0,Math.PI*2);cx.fill();cx.fillStyle='rgba(120,80,30,.35)';for(let i=0;i<6;i++){cx.beginPath();cx.arc(Math.cos(i)*r*.1,Math.sin(i)*r*.1,r*.035,0,Math.PI*2);cx.fill()}cx.restore()}
 function leaf(x,y,l,rot,col){cx.save();cx.translate(x,y);cx.rotate(rot);cx.fillStyle=col;cx.beginPath();cx.moveTo(0,0);cx.quadraticCurveTo(l*.5,-l*.32,l,0);cx.quadraticCurveTo(l*.5,l*.32,0,0);cx.fill();cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=.8;cx.beginPath();cx.moveTo(l*.08,0);cx.lineTo(l*.9,0);cx.stroke();cx.restore()}
-function garden(u,t){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fbf7f0');g.addColorStop(1,'#f3eadc');cx.fillStyle=g;cx.fillRect(0,0,W,H);
- /* watercolour washes */
- [[.12,.18,'rgba(232,180,170,.16)'],[.88,.22,'rgba(170,200,160,.16)'],[.1,.86,'rgba(170,200,160,.18)'],[.9,.84,'rgba(236,196,170,.16)']].forEach(([a,b,c],i)=>{const R=Math.max(W,H)*.32,x=W*a+Math.sin(t*.2+i)*8,y=H*b;const r=cx.createRadialGradient(x,y,0,x,y,R);r.addColorStop(0,c);r.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=r;cx.fillRect(0,0,W,H)});
- cx.fillStyle=noise();cx.fillRect(0,0,W,H);
+function garden(u,t){velvetCloth(t);
  /* vines climb both sides of the arch, then sway */
  const grow=eo((u-.2)/4.5),{x,y,w,h}=CR,s=Math.max(.7,Math.min(1.35,w/440)),N=21,off=12*s,mid=x+w/2,shoulder=y+h*.34;
  for(const dir of [-1,1])for(let i=0;i<N;i++){const tt=i/(N-1);if(tt>grow)continue;let px,py;
@@ -254,7 +283,7 @@ function cloudSprites(){if(CLOUDS)return CLOUDS;CLOUDS=[];for(let v=0;v<4;v++){c
    gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.6,'rgba(236,224,242,.75)');gr.addColorStop(1,'rgba(236,224,242,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
   g.filter='none';g.globalCompositeOperation='destination-out';const fade=g.createLinearGradient(0,Ht*.62,0,Ht);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,.9)');g.fillStyle=fade;g.fillRect(0,0,Wd,Ht);CLOUDS.push(c)}return CLOUDS}
 function cloud(x,y,sc,a,v){const c=cloudSprites()[v%4],w=c.width*sc*.62,h=c.height*sc*.62;cx.save();cx.globalAlpha=clamp(a);cx.drawImage(c,x-w/2,y-h/2,w,h);cx.restore()}
-function moonlit(u,t){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#17183a');g.addColorStop(.5,'#3d3466');g.addColorStop(.85,'#8c6b95');g.addColorStop(1,'#d7a9b4');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+function moonlit(u,t){velvetCloth(t);
  for(let i=0;i<110;i++){const x=hsh(i)*W,y=hsh(i+300)*H*.7,tw=.35+.65*Math.abs(Math.sin(t*(.6+hsh(i+7))+i));cx.fillStyle=`rgba(255,248,230,${(tw*.85).toFixed(3)})`;cx.beginPath();cx.arc(x,y,.5+hsh(i+9)*1.2,0,Math.PI*2);cx.fill()}
  /* crescent moon above the card */
  const mR=Math.min(W,H)*.07,side=CR.x+CR.w+mR*1.6<W-mR*.4,mx=side?CR.x+CR.w+mR*1.7:W*.5+CR.w*.3,my=(side?CR.y+mR*1.6:Math.max(mR*1.3,CR.y-mR*.9))+Math.sin(t*.3)*4,glow=cx.createRadialGradient(mx,my,mR*.6,mx,my,mR*5);glow.addColorStop(0,'rgba(255,236,190,.32)');glow.addColorStop(1,'rgba(255,236,190,0)');cx.fillStyle=glow;cx.fillRect(0,0,W,H);
@@ -273,14 +302,11 @@ function ivoryTile(){if(TILE)return TILE;const S=Math.round(96*DPR),c=document.c
   g.beginPath();g.arc(c0+ox,c0+oy,r*.32,0,Math.PI*2);g.stroke();[[0,0],[96,0],[0,96],[96,96]].forEach(([a,b])=>{g.beginPath();g.arc(a+ox,b+oy,r*.42,0,Math.PI*2);g.stroke()});
   g.beginPath();g.moveTo(0+ox,48+oy);g.lineTo(18+ox,48+oy);g.moveTo(78+ox,48+oy);g.lineTo(96+ox,48+oy);g.moveTo(48+ox,0+oy);g.lineTo(48+ox,18+oy);g.moveTo(48+ox,78+oy);g.lineTo(48+ox,96+oy);g.stroke()};
  star(1,1,'rgba(120,92,50,.16)',2.2);star(-1,-1,'rgba(255,255,255,.95)',2.2);star(0,0,'rgba(236,226,206,1)',1.6);return TILE=cx.createPattern(c,'repeat')}
-function ivory(u,t){cx.fillStyle='#f2ebdd';cx.fillRect(0,0,W,H);cx.save();cx.scale(1/DPR,1/DPR);const p=ivoryTile();p.setTransform(new DOMMatrix().translate(W*DPR/2,H*DPR/2));cx.fillStyle=p;cx.globalAlpha=eo(u/2.5);cx.fillRect(0,0,W*DPR,H*DPR);cx.restore();
- cx.fillStyle=noise();cx.fillRect(0,0,W,H);
- /* a slow light sweeps across the raised pattern */
- const lx=lerp(-.3,1.3,(t*.045)%1)*W,lg=cx.createRadialGradient(lx,H*.3,0,lx,H*.3,Math.max(W,H)*.6);lg.addColorStop(0,'rgba(255,250,236,.45)');lg.addColorStop(1,'rgba(255,250,236,0)');cx.fillStyle=lg;cx.fillRect(0,0,W,H);
+function ivory(u,t){velvetCloth(t);cx.save();cx.scale(1/DPR,1/DPR);const p=ivoryTile();p.setTransform(new DOMMatrix().translate(W*DPR/2,H*DPR/2));cx.fillStyle=p;cx.globalAlpha=.6*eo(u/2.5);cx.fillRect(0,0,W*DPR,H*DPR);cx.restore();
  const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(120,90,50,0)');vg.addColorStop(1,'rgba(120,90,50,.16)');cx.fillStyle=vg;cx.fillRect(0,0,W,H)}
 
 /* minimal */
-function minimal(u,t){cx.fillStyle='#f7f5f0';cx.fillRect(0,0,W,H);cx.fillStyle=noise();cx.fillRect(0,0,W,H);
+function minimal(u,t){velvetCloth(t);
  const {x,y,w,h}=CR,d=eo((u-.3)/3.5);cx.strokeStyle='rgba(31,77,58,.55)';cx.lineWidth=1;
  /* one fine line draws a frame round the card */
  const per=2*(w+h),L=per*d;cx.beginPath();cx.moveTo(x+w/2,y);const seg=[[x+w,y],[x+w,y+h],[x,y+h],[x,y],[x+w/2,y]];let px=x+w/2,py=y,left=L;
@@ -292,13 +318,7 @@ function layer(n){let L=CACHE[n];if(!L){const c=document.createElement('canvas')
 const sc=()=>Math.max(.7,Math.min(1.35,CR.w/440));
 function star8(g,x,y,r,rot=0){g.beginPath();for(let i=0;i<16;i++){const a=rot+i*Math.PI/8,rr=i%2?r*.62:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath()}
 
-/* calligrapher's desk: a walnut desk, a reed pen and an inkwell under a warm lamp */
-function wood(){if(CACHE.wood)return CACHE.wood;const c=document.createElement('canvas');c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.scale(DPR,DPR);
- const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#2b1b0f');bg.addColorStop(.5,'#3b2616');bg.addColorStop(1,'#24160c');g.fillStyle=bg;g.fillRect(0,0,W,H);
- for(let i=0;i<Math.ceil(H/3)+4;i++){const y0=i*3+hsh(i)*3-6;g.strokeStyle=hsh(i+1)>.55?`rgba(12,6,2,${(.1+hsh(i+2)*.22).toFixed(3)})`:`rgba(120,82,46,${(.05+hsh(i+2)*.14).toFixed(3)})`;g.lineWidth=.5+hsh(i+3)*1.7;g.beginPath();
-  for(let x=-20;x<=W+20;x+=16){const y=y0+Math.sin(x*.0035+i*.21)*7+Math.sin(x*.012+hsh(i)*9)*2;x===-20?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
- const lp=g.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.75);lp.addColorStop(0,'rgba(255,186,104,.2)');lp.addColorStop(.55,'rgba(0,0,0,0)');lp.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=lp;g.fillRect(0,0,W,H);
- return CACHE.wood=c}
+/* calligrapher's desk: a velvet-covered desk, a reed pen and an inkwell under a warm lamp */
 function qalam(x1,y1,x2,y2,wd){const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1);cx.save();cx.translate(x1,y1);cx.rotate(a);
  cx.shadowColor='rgba(0,0,0,.55)';cx.shadowBlur=14;cx.shadowOffsetY=8;
  const gr=cx.createLinearGradient(0,-wd/2,0,wd/2);gr.addColorStop(0,'#5a3a1c');gr.addColorStop(.35,'#c99a5c');gr.addColorStop(.6,'#9a6a35');gr.addColorStop(1,'#4a2f15');cx.fillStyle=gr;
@@ -310,7 +330,7 @@ function inkwell(x,y,r){cx.save();cx.fillStyle='rgba(0,0,0,.45)';cx.beginPath();
  cx.fillStyle='rgba(255,236,200,.5)';cx.beginPath();cx.ellipse(x-r*.42,y-r*.05,r*.12,r*.3,-.5,0,Math.PI*2);cx.fill();
  const n=cx.createLinearGradient(x-r*.45,0,x+r*.45,0);n.addColorStop(0,'#7a5a24');n.addColorStop(.5,'#e8c77a');n.addColorStop(1,'#6d4f1e');cx.fillStyle=n;cx.fillRect(x-r*.42,y-r*.78,r*.84,r*.28);
  cx.fillStyle='#0b0907';cx.beginPath();cx.ellipse(x,y-r*.78,r*.42,r*.11,0,0,Math.PI*2);cx.fill();cx.restore()}
-function calligraphy(u,t){cx.drawImage(wood(),0,0,W,H);const {x,y,w,h}=CR,s=sc(),room=W-(x+w),a=eo((u-.3)/1.5);
+function calligraphy(u,t){velvetCloth(t);{const lp=cx.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.max(W,H)*.75);lp.addColorStop(0,'rgba(255,186,104,.12)');lp.addColorStop(.55,'rgba(0,0,0,0)');lp.addColorStop(1,'rgba(0,0,0,.5)');cx.fillStyle=lp;cx.fillRect(0,0,W,H)}const {x,y,w,h}=CR,s=sc(),room=W-(x+w),a=eo((u-.3)/1.5);
  cx.save();cx.globalAlpha=Math.max(.0001,a);
  if(room>150*s){const ix=x+w+room*.42,iy=y+h*.8;qalam(ix-6*s,iy-14*s,ix+room*.3,iy-h*.55,9*s);inkwell(ix,iy,26*s);
   /* a few loose sheets of practice strokes on the left */
@@ -324,7 +344,7 @@ function jaaliTile(){if(CACHE.jt)return CACHE.jt;const S=64,c=document.createEle
  star8(g,32,32,21);g.fill();[[0,0],[64,0],[0,64],[64,64]].forEach(([a,b])=>{g.beginPath();g.moveTo(a,b-9);g.lineTo(a+9,b);g.lineTo(a,b+9);g.lineTo(a-9,b);g.closePath();g.fill()});
  [[32,0],[0,32],[64,32],[32,64]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,3,0,Math.PI*2);g.fill()});return CACHE.jt=cx.createPattern(c,'repeat')}
 function archPath(g,x,y,w,h){const a=y+h*.27;g.beginPath();g.moveTo(x,y+h);g.lineTo(x,a);g.bezierCurveTo(x,a-h*.12,x+w*.3,y+h*.05,x+w/2,y);g.bezierCurveTo(x+w*.7,y+h*.05,x+w,a-h*.12,x+w,a);g.lineTo(x+w,y+h);g.closePath()}
-function jaali(u,t){const g0=cx.createLinearGradient(0,0,0,H);g0.addColorStop(0,'#eadcc2');g0.addColorStop(1,'#d6c19c');cx.fillStyle=g0;cx.fillRect(0,0,W,H);cx.fillStyle=noise();cx.fillRect(0,0,W,H);
+function jaali(u,t){velvetCloth(t);
  const sun=eo((u-.1)/3.2),L=layer('jl'),g=L.g,lx=W*(.42+.12*Math.sin(t*.04)),ly=H*.5,R=Math.max(W,H)*.62;
  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,L.c.width,L.c.height);
  const p=jaaliTile();p.setTransform(new DOMMatrix().translate((W*.3+t*2.2)*DPR,H*.1*DPR).skewX(-24+5*Math.sin(t*.05)).scale(1.15,.92));g.fillStyle=p;g.fillRect(0,0,L.c.width,L.c.height);
@@ -345,7 +365,7 @@ function budSprites(){if(CACHE.buds)return CACHE.buds;const out=[],S=56;for(let 
    g.fillStyle='#f0dc9c';g.beginPath();g.arc(0,0,r*.09,0,Math.PI*2);g.fill()}
   out.push(c)}return CACHE.buds=out}
 function glowDot(x,y,r,a,col){const gr=cx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${a.toFixed(3)})`);gr.addColorStop(1,`rgba(${col},0)`);cx.fillStyle=gr;cx.fillRect(x-r,y-r,r*2,r*2)}
-function jasmine(u,t){const g0=cx.createLinearGradient(0,0,0,H);g0.addColorStop(0,'#050f16');g0.addColorStop(.6,'#0c2129');g0.addColorStop(1,'#163a3f');cx.fillStyle=g0;cx.fillRect(0,0,W,H);
+function jasmine(u,t){velvetCloth(t);
  for(let i=0;i<14;i++){const x=hsh(i+5)*W+Math.sin(t*.05+i)*30,y=hsh(i+25)*H,r=(30+hsh(i+45)*90)*Math.max(.7,W/1200);glowDot(x,y,r,.05+hsh(i+65)*.06,i%3?'190,220,200':'240,215,160')}
  const B=budSprites(),s=sc(),bs=30*s,{x:cxl,w:cw}=CR,side=Math.max(0,cxl),open=k=>B[Math.max(0,Math.min(9,Math.round(k*9)))];
  const strand=(x0,len,seed,ph)=>{const n=Math.floor(len/(22*s));cx.strokeStyle='rgba(225,215,185,.35)';cx.lineWidth=1;cx.beginPath();
@@ -361,10 +381,7 @@ function jasmine(u,t){const g0=cx.createLinearGradient(0,0,0,H);g0.addColorStop(
  for(let i=0;i<22;i++){const ph=(t*(.02+hsh(i)*.02)+hsh(i+7))%1,x=hsh(i+11)*W+Math.sin(t*.5+i)*40,y=H*(1-ph),a=(.25+.5*Math.abs(Math.sin(t*1.3+i)))*eo((u-1)/3);glowDot(x,y,7*s,a,'246,226,160')}}
 
 /* velvet & wax: crushed bottle-green velvet with a stitched folio round the card */
-function velvet(u,t){cx.fillStyle='#0f2a22';cx.fillRect(0,0,W,H);
- for(let i=0;i<9;i++){const x=W*hsh(i+3)+Math.sin(t*.06+i)*W*.04,y=H*hsh(i+13)+Math.cos(t*.05+i)*H*.04,r=Math.max(W,H)*(.18+hsh(i+23)*.25),gr=cx.createRadialGradient(x,y,0,x,y,r);const lt=i%2===0;gr.addColorStop(0,lt?'rgba(62,120,98,.38)':'rgba(3,14,10,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(0,0,W,H)}
- const bx=lerp(-.4,1.4,(t*.03)%1)*W,bg=cx.createLinearGradient(bx-W*.25,0,bx+W*.25,H*.4);bg.addColorStop(0,'rgba(140,200,170,0)');bg.addColorStop(.5,'rgba(140,200,170,.1)');bg.addColorStop(1,'rgba(140,200,170,0)');cx.fillStyle=bg;cx.fillRect(0,0,W,H);
- cx.fillStyle=noise();cx.fillRect(0,0,W,H);
+function velvet(u,t){velvetCloth(t);
  const {x,y,w,h}=CR,s=sc(),o=24*s,rr=10*s,rect=(g,a,b,c,d,r)=>{g.beginPath();g.roundRect?g.roundRect(a,b,c,d,r):g.rect(a,b,c,d)};
  cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=30;cx.fillStyle='rgba(6,22,17,.55)';rect(cx,x-o,y-o,w+o*2,h+o*2,rr);cx.fill();cx.restore();
  cx.save();cx.strokeStyle='rgba(214,180,110,.6)';cx.lineWidth=1.4;cx.setLineDash([6*s,5*s]);rect(cx,x-o+9*s,y-o+9*s,w+o*2-18*s,h+o*2-18*s,rr*.6);cx.stroke();cx.restore();
@@ -372,7 +389,7 @@ function velvet(u,t){cx.fillStyle='#0f2a22';cx.fillRect(0,0,W,H);
 
 /* ebru: drops of paint spread on water, then a comb draws them into a pattern */
 const EBC=['#f2e6c9','#c8553d','#e9c46a','#2a9d8f','#f7f3ea','#9cc3e4','#b5452f','#f2e6c9','#3f6fb0','#e9c46a'];
-function ebru(u,t){cx.fillStyle='#15274d';cx.fillRect(0,0,W,H);const S=Math.hypot(W,H)*.5,N=260,polys=[];
+function ebru(u,t){velvetCloth(t);const S=Math.hypot(W,H)*.5,N=260,polys=[];
  /* colour after colour dropped on the same spot spreads into rings */
  for(let i=0;i<60;i++){const ti=.1+i*.062;if(u<ti)break;const ci=Math.floor(i/4),C=[W*((ci%5+.5)/5+(hsh(ci)-.5)*.16),H*((Math.floor(ci/5)+.5)/3+(hsh(ci+40)-.5)*.2)],rr=S*(.05+hsh(i+80)*.04)*eo((u-ti)/.9),r2=rr*rr;
   for(const P of polys)for(const q of P.p){const dx=q[0]-C[0],dy=q[1]-C[1],d2=dx*dx+dy*dy||1e-6,k=Math.sqrt(1+r2/d2);q[0]=C[0]+dx*k;q[1]=C[1]+dy*k}
@@ -381,21 +398,21 @@ function ebru(u,t){cx.fillStyle='#15274d';cx.fillRect(0,0,W,H);const S=Math.hypo
  const comb=(t0,vert,z,sp,ph)=>{const pr=ease((u-t0)/2.2);if(pr<=0)return;for(const P of polys)for(const q of P.p){const v=vert?q[0]:q[1],m=z*pr*Math.sin(Math.PI*v/sp+ph);if(vert)q[1]+=m;else q[0]+=m}};
  comb(4.6,true,H*.16,W/2.4,0);comb(7,false,W*.06,H/5,1.3);
  const wv=Math.sin(t*.12)*4;for(const P of polys){cx.fillStyle=P.c;cx.beginPath();P.p.forEach(([x,y],k)=>{const yy=y+Math.sin(x*.01+t*.15)*wv;k?cx.lineTo(x,yy):cx.moveTo(x,yy)});cx.closePath();cx.fill()}
- cx.fillStyle=noise();cx.fillRect(0,0,W,H);const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(5,10,25,0)');vg.addColorStop(1,'rgba(5,10,25,.35)');cx.fillStyle=vg;cx.fillRect(0,0,W,H)}
+ velvetOver(.8);const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(5,10,25,0)');vg.addColorStop(1,'rgba(5,10,25,.35)');cx.fillStyle=vg;cx.fillRect(0,0,W,H)}
 
-/* sheesh mahal: walls of mirror mosaic that catch the light of one candle */
+/* sheesh mahal: mirror-work sewn on velvet, catching the light of one candle */
 function mosaic(){if(CACHE.mos)return CACHE.mos;const mk=()=>{const c=document.createElement('canvas');c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.scale(DPR,DPR);return [c,g]};
- const [cd,gd]=mk(),[cl,gl]=mk(),s=W<600?13:17,hh=s*.866,cell=s*8,glints=[];gd.fillStyle='#050407';gd.fillRect(0,0,W,H);gl.fillStyle='#000';gl.fillRect(0,0,W,H);let n=0;
+ const [cd,gd]=mk(),[cl,gl]=mk(),s=W<600?13:17,hh=s*.866,cell=s*8,glints=[];let n=0;
  for(let r=0;r*hh<H+hh;r++){const y=r*hh;for(let k=-2;k*s/2<W+s;k++,n++){const x0=k*s/2-(r%2)*s/2,up=(k+r)%2===0,P=up?[[x0,y+hh],[x0+s/2,y],[x0+s,y+hh]]:[[x0,y],[x0+s,y],[x0+s/2,y+hh]],cxp=x0+s/2,cyp=y+(up?hh*2/3:hh/3);
   const lx=((cxp%cell)+cell)%cell-cell/2,ly=(((cyp+cell/2)%cell)+cell)%cell-cell/2,R=cell*.36,inS=Math.max(Math.abs(lx),Math.abs(ly))<R*.74||(Math.abs(lx)+Math.abs(ly))<R*1.04,rim=!inS&&(Math.max(Math.abs(lx),Math.abs(ly))<R*.9||(Math.abs(lx)+Math.abs(ly))<R*1.22),h1=hsh(n),v=110+h1*145,
    fill=g=>{g.beginPath();P.forEach(([a,b],i)=>{const px=cxp+(a-cxp)*.84,py=cyp+(b-cyp)*.84;i?g.lineTo(px,py):g.moveTo(px,py)});g.closePath();g.fill()};
-  const dv=14+h1*22;gd.fillStyle=inS?`rgb(${dv+12|0},${dv+4|0},${dv-6|0})`:`rgb(${dv|0},${dv|0},${dv+5|0})`;fill(gd);
-  gl.fillStyle=inS?`rgb(${v|0},${v*.8|0},${v*.48|0})`:rim?`rgb(${v*.45|0},${v*.43|0},${v*.42|0})`:`rgb(${v|0},${v*.97|0},${v*.93|0})`;fill(gl);
-  if(hsh(n+7)>.93)glints.push({x:cxp,y:cyp,f:.6+hsh(n+3)*1.6,ph:hsh(n+5)*6.3,g:inS})}}
+  if(!inS)continue;const dv=26+h1*30;gd.fillStyle=`rgb(${dv|0},${dv|0},${dv+6|0})`;fill(gd);gd.strokeStyle='rgba(205,165,85,.55)';gd.lineWidth=.7;gd.stroke();
+  gl.fillStyle=`rgb(${v|0},${v*.96|0},${v*.9|0})`;fill(gl);
+  if(hsh(n+7)>.8)glints.push({x:cxp,y:cyp,f:.6+hsh(n+3)*1.6,ph:hsh(n+5)*6.3,g:inS})}}
  return CACHE.mos={dark:cd,lit:cl,glints}}
 function sheesh(u,t){const M=mosaic(),{x,y,w,h}=CR,s=sc(),lit=.1+.9*eo((u-.2)/2.6),fl=1+.05*Math.sin(t*9.3)+.035*Math.sin(t*14.7+1)+.025*Math.sin(t*23.1),
   room=H-(y+h)>70*s,lx=W/2,ly=room?Math.min(H-26*s,y+h+(H-y-h)*.55):y+h*.9,R=Math.max(W,H)*(.42+.3*lit)*fl;
- cx.drawImage(M.dark,0,0,W,H);
+ velvetCloth(t,.1);cx.drawImage(M.dark,0,0,W,H);
  const L=layer('sh'),g=L.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,L.c.width,L.c.height);g.drawImage(M.lit,0,0);
  g.globalCompositeOperation='destination-in';g.setTransform(DPR,0,0,DPR,0,0);const m=g.createRadialGradient(lx,ly,0,lx,ly,R);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.45,'rgba(0,0,0,.5)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,W,H);
  cx.save();cx.globalAlpha=clamp(lit*fl*.95);cx.drawImage(L.c,0,0,W,H);cx.globalCompositeOperation='lighter';
