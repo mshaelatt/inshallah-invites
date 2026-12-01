@@ -1,7 +1,7 @@
 # Save the Date batch pipeline
 
 100 new Save the Date templates (numbers 16–115) are added in 10 batches of 10 (`b01` … `b10`). Batch 1 was built by hand as the
-pattern; a scheduled task runs every 30 minutes and builds, checks and publishes the next pending batch, until all 10 are live.
+pattern; a scheduled task runs every hour and builds, checks and publishes the next pending batch, until all 10 are live.
 
 ## Files
 

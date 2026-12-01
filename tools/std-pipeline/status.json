@@ -1,6 +1,6 @@
 {
  "total_new": 100,
- "interval_minutes": 30,
+ "interval_minutes": 60,
  "next": "b02",
  "batches": {
   "b01": {
