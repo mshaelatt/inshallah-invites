@@ -7,24 +7,16 @@ src = open(os.path.join(ROOT, 'create.html'), encoding='utf-8').read()
 PAGES = {'letter': ('The Letter', 'i/index.html'), 'typewriter': ('Typewriter', 't/index.html'), 'boarding': ('Boarding Pass', 'b/index.html'), 'cafe': ('Café', 'k/index.html'), 'garden': ('Swaying Garden', 'g/index.html'), 'moonlit': ('Moonlit Clouds', 'm/index.html'), 'ivory': ('Embossed Ivory', 'v/index.html'), 'minimal': ('Minimal Type', 'n/index.html'), 'calligraphy': ("Calligrapher's Desk", 'c/index.html'), 'jaali': ('Jaali Light', 'j/index.html'), 'jasmine': ('Night Jasmine', 'r/index.html'), 'velvet': ('Velvet & Wax', 'w/index.html'), 'ebru': ('Ebru Marbling', 'e/index.html'), 'sheesh': ('Sheesh Mahal', 'h/index.html')}
 PRICE = {'cafe': 299, 'garden': 49, 'moonlit': 49, 'ivory': 49, 'minimal': 49, 'calligraphy': 49, 'jaali': 49, 'jasmine': 49, 'velvet': 49, 'ebru': 49, 'sheesh': 49}
 DESC = {'letter': 'an envelope with a wax seal, cards, calendar, clock and venue', 'typewriter': 'typed on vintage paper with a wall calendar, clock and venue', 'boarding': 'boarding passes and an airport departures board', 'cafe': 'a 3D coffee house with your names on two cups', 'garden': 'illustrated flowers swaying round an arch', 'moonlit': 'clouds parting to a crescent moon', 'ivory': 'a raised Islamic pattern on ivory paper with gold foil', 'minimal': 'clean, modern typography', 'calligraphy': 'a reed pen writing every line on burnished paper', 'jaali': 'sunlight through a carved marble screen on an ivory arch', 'jasmine': 'jasmine opening through a midnight sky', 'velvet': 'a velvet folio, wax seal and gold foil', 'ebru': 'Ottoman marbling made as it plays', 'sheesh': 'a mirror-mosaic hall lit by one candle'}
-# save the date cards: one engine (s/) with the design after #
-STD = {
-    'std-cotton': ('Cotton Letterpress', 's/index.html#std-cotton', 'deep-impression letterpress on 600gsm cotton with a blind-debossed frame'),
-    'std-arch': ('Gilded Arch', 's/index.html#std-arch', 'an arch die-cut in matte black with hot gold foil and a monogram'),
-    'std-deckle': ('Deckle & Ribbon', 's/index.html#std-deckle', 'torn-edge handmade paper, a silk ribbon and a red wax seal with your initials'),
-    'std-vellum': ('Vellum Veil', 's/index.html#std-vellum', 'olive branches on sage linen under a translucent vellum sheet held by a brass brad'),
-    'std-emerald': ('Emerald Crest', 's/index.html#std-emerald', 'emerald velvet stock with a gold-foil frame and an interlaced initial crest'),
-    'std-editorial': ('Editorial Issue', 's/index.html#std-editorial', 'a magazine-cover layout with oversized Bodoni date numerals on blush paper'),
-    'std-terracotta': ('Terracotta Sun', 's/index.html#std-terracotta', 'a half-arch die-cut in clay-coloured stock with a blind-debossed sun'),
-    'std-calendar': ('Midnight Calendar', 's/index.html#std-calendar', 'navy linen with chamfered corners and your day ringed in silver foil on a calendar'),
-    'std-pill': ('Copper Monogram', 's/index.html#std-pill', 'a tall pill die-cut in ivory cotton with an oversized copper-foil monogram'),
-    'std-mughal': ('Mughal Frame', 's/index.html#std-mughal', 'deckled cream paper in a gold-foil multi-foil Mughal arch with lattice corners'),
-    'std-deboss': ('Blind Deboss', 's/index.html#std-deboss', 'tone-on-tone pressed lettering with no ink, and only the date printed'),
-    'std-girih': ('Copper Girih', 's/index.html#std-girih', 'an Islamic girih star lattice in copper foil fading down black stock'),
-    'std-ticket': ('Perforated Stub', 's/index.html#std-ticket', 'a notched, perforated ticket on sage linen with a tear-off date stub'),
-    'std-wreath': ('Botanical Wreath', 's/index.html#std-wreath', 'a hand-painted leaf and blossom wreath on blush paper with your names inside'),
-    'std-airmail': ('Airmail Postmark', 's/index.html#std-airmail', 'airmail stripes, a perforated stamp with your monogram and a dated postmark'),
-}
+# save the date cards: one engine (s/) with the design after #. The list comes from templates.js (ids std-...),
+# and s/batches.js (which batch file holds which design) is written from the entries' "batch" field.
+import json as _json, subprocess as _sp
+_T = _json.loads(_sp.run(['node', '-e', "global.window={};require('./templates.js');console.log(JSON.stringify(window.INVITE_TEMPLATES))"],
+                         cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+STD = {t['id']: (t['name'], t['engine'], t['sub'][0].lower() + t['sub'][1:]) for t in _T if t['id'].startswith('std-')}
+_REG = {t['id']: t['batch'] for t in _T if t['id'].startswith('std-') and t.get('batch')}
+open(os.path.join(ROOT, 's', 'batches.js'), 'w', encoding='utf-8').write(
+    '/* made by tools/build-pages.py from templates.js: which batch file in s/b/ holds each Save the Date design */\n'
+    'window.STD_BATCH=' + _json.dumps(_REG, ensure_ascii=False, indent=0).replace('\n', '') + ';\n')
 for k, (n, e, d) in STD.items():
     PAGES[k] = (n, e); DESC[k] = d; PRICE[k] = 49
 

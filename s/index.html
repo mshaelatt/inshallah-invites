@@ -84,6 +84,7 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
    <feBlend mode="multiply" in="SourceGraphic" in2="l"/>
   </filter>
   <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a67c2e"/><stop offset=".3" stop-color="#f3d78c"/><stop offset=".5" stop-color="#b88a38"/><stop offset=".74" stop-color="#fae6a8"/><stop offset="1" stop-color="#8f6822"/></linearGradient>
+  <linearGradient id="g-silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c8288"/><stop offset=".32" stop-color="#eef2f5"/><stop offset=".55" stop-color="#8e949a"/><stop offset=".78" stop-color="#ffffff"/><stop offset="1" stop-color="#686e73"/></linearGradient>
   <linearGradient id="g-copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e4a32"/><stop offset=".3" stop-color="#eab299"/><stop offset=".55" stop-color="#9e543a"/><stop offset=".78" stop-color="#f5c7b2"/><stop offset="1" stop-color="#7a3c26"/></linearGradient>
  </defs>
 </svg>
@@ -96,27 +97,35 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 <div id="ui" class="off"><a class="btn solid" id="aMap" target="_blank" rel="noopener" href="#">Get directions</a><a class="btn" id="aCal" target="_blank" rel="noopener" href="#">Add to calendar</a><button class="btn" id="aShare" type="button">Share</button><a class="made" id="aMake" href="#" target="_blank" rel="noopener"></a></div>
 <script src="arabic.js"></script>
 <script src="designs.js"></script>
+<script src="batches.js"></script>
 <script>
 (async()=>{
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),eo=x=>1-Math.pow(1-clamp(x),3),ease=x=>(x=clamp(x),x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
 const QS=new URLSearchParams(location.search),SITE=window.SITE||{},DS=window.STD_DESIGNS||{};
 const HASH=location.hash.slice(1).split(/[,&]/),FLAG=k=>QS.get(k)==='1'||HASH.includes(k);
-const pick=HASH.find(h=>DS[h])||(DS[QS.get('d')]?QS.get('d'):'')||'std-cotton';
+/* designs added in batches live in s/b/<batch>.js and .css; batches.js says which batch holds which design */
+const REG=window.STD_BATCH||{},known=k=>!!(k&&(DS[k]||REG[k]));
+const ensure=id=>{if(!id||DS[id]||!REG[id])return Promise.resolve();const b=REG[id];
+ const css=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href=`b/${b}.css`;l.onload=l.onerror=r;document.head.appendChild(l)}),
+  js=new Promise(r=>{const sc=document.createElement('script');sc.src=`b/${b}.js`;sc.onload=sc.onerror=r;document.head.appendChild(sc)});return Promise.all([css,js])};
+const pick=HASH.find(known)||(known(QS.get('d'))?QS.get('d'):'')||'std-cotton';
+await ensure(pick);
 const ENGINES={letter:'/i/',typewriter:'/t/',boarding:'/b/',cafe:'/k/',garden:'/g/',moonlit:'/m/',ivory:'/v/',minimal:'/n/',calligraphy:'/c/',jaali:'/j/',jasmine:'/r/',velvet:'/w/',ebru:'/e/',sheesh:'/h/'};
 
 /* settings: the same loader as the other templates */
 const slugFromHost=()=>{const d=String(SITE.domain||'').toLowerCase(),h=location.hostname.toLowerCase();if(!d||!h.endsWith('.'+d))return '';const s=h.slice(0,-(d.length+1));return s&&s!=='www'&&!s.includes('.')?s:''};
 const SLUG=(QS.get('i')||slugFromHost()).replace(/[^a-z0-9-]/gi,'').toLowerCase();
 const DEMO={template:pick,groom:{name:'Zayd Yusuf',short:'Zayd',parents:'son of Yusuf & Khadija'},bride:{name:'Amira Ibrahim',short:'Amira',parents:'daughter of Ibrahim & Safiya'},
- intro:{line1:'With the blessings of Almighty Allah',line2:'We invite you to the wedding of'},closing:{english:'Your presence and du’as will be our greatest blessing.'},event:{label:'Nikah',date:'2027-01-15',start:'16:00',end:'21:00',tz:'+05:30'},
+ intro:{line1:'With gratitude to the Almighty and the blessings of our families',line2:'Together with their loving families, joyfully request your presence at the Nikah of'},closing:{english:'Your presence and du’as will be our greatest blessing.'},event:{label:'Nikah',date:'2027-01-15',start:'16:00',end:'21:00',tz:'+05:30'},
  venue:{name:'Al Noor Convention Centre',place:'Calicut',landmark:''},std:{mono:'',note:'Invitation to follow'}};
 const page=(t,m)=>{document.body.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;background:#16120e;color:#f5ead8;font:20px/1.5 Georgia,serif;text-align:center;padding:24px"><div><p style="font-size:30px;margin:0 0 8px">${t}</p><p style="opacity:.8;margin:0">${m}</p></div></div>`};
 let LOADED=DEMO;
 if(SLUG){try{const r=await fetch(`/invites/${SLUG}.json`,{cache:'no-cache'});if(!r.ok)throw 0;LOADED=await r.json();
- if(!DS[LOADED.template]){location.replace((ENGINES[LOADED.template]||'/i/')+location.search);return}if(slugFromHost()&&location.pathname!=='/')history.replaceState(null,'','/')}catch(_){page('Invitation not found','Please check the link you were sent.');return}}
+ await ensure(LOADED.template);if(!DS[LOADED.template]){location.replace((ENGINES[LOADED.template]||'/i/')+location.search);return}if(slugFromHost()&&location.pathname!=='/')history.replaceState(null,'','/')}catch(_){page('Invitation not found','Please check the link you were sent.');return}}
 const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v))a[k]=merge(a[k]&&typeof a[k]==='object'?a[k]:{},v);else if(v!==''&&v!=null)a[k]=v}return a};
 let CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(JSON.stringify(LOADED)));
 try{const q=QS.get('p');if(q)CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(_){}
+await ensure(CFG.template);
 const G=(p,d='')=>{let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''||(typeof o==='string'&&!o.trim())?d:o};
 if(G('activeUntil')){const end=new Date(G('activeUntil')+'T23:59:59');if(Date.now()>end){page('This invitation has ended','Thank you for celebrating with us.');return}}
 
@@ -125,7 +134,8 @@ function data(){const date=G('event.date','2027-01-15'),[Y,M,D]=date.split('-').
  const mono=String(G('std.mono','')).replace(/[^A-Za-z؀-ۿ]/g,'').toUpperCase(),ini=s=>(String(s).trim()[0]||'').toUpperCase();
  return{G:gN,B:bN,g,b,m1:mono[0]||ini(g),m2:mono[1]||ini(b),Y,M,D,wd:dt.toLocaleDateString('en-GB',{weekday:'long'}),mon:dt.toLocaleDateString('en-GB',{month:'long'}),monS:dt.toLocaleDateString('en-GB',{month:'short'}),
   ord:ORD[D]||String(D),venue:G('venue.name',''),place:[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', '),note:G('std.note',''),bis:G('bismillah',true)!==false,label:G('event.label','Nikah'),
-  gp:G('groom.parents',''),bp:G('bride.parents',''),line1:G('intro.line1',DEMO.intro.line1),line2:G('intro.line2',DEMO.intro.line2),closing:G('closing.english',DEMO.closing.english),
+  gp:G('groom.parents',''),bp:G('bride.parents',''),opening:G('std.opening','')||G('intro.line1',DEMO.intro.line1),preface:G('std.preface','')||G('intro.line2',DEMO.intro.line2),
+  time2:G('std.time2',''),dress:G('std.dress',''),rsvp:G('std.rsvp',''),hosts:G('std.hosts','')||`${g}, ${b} & both families`,line1:G('intro.line1',DEMO.intro.line1),line2:G('intro.line2',DEMO.intro.line2),closing:G('closing.english',DEMO.closing.english),
   landmark:G('venue.landmark',''),town:G('venue.place',''),time:(()=>{const mn=x=>{const [h,m]=String(x).split(':').map(Number);return h*60+(m||0)},ap=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`},st=G('event.start','16:00'),en=G('event.end','');return ap(mn(st))+(en?' – '+ap(mn(en)):'')})(),
   gAr:G('groom.ar','')||(window.STD_AR?STD_AR.toAr(g):''),bAr:G('bride.ar','')||(window.STD_AR?STD_AR.toAr(b):'')}}
 let D0=null;

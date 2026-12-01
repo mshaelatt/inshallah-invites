@@ -1,0 +1,77 @@
+{
+ "total_new": 100,
+ "interval_minutes": 30,
+ "next": "b02",
+ "batches": {
+  "b01": {
+   "templates": "16-25",
+   "status": "published",
+   "at": "2026-11-30T20:23Z",
+   "commit": null,
+   "note": "built by hand as the pattern"
+  },
+  "b02": {
+   "templates": "26-35",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  },
+  "b03": {
+   "templates": "36-45",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  },
+  "b04": {
+   "templates": "46-55",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  },
+  "b05": {
+   "templates": "56-65",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  },
+  "b06": {
+   "templates": "66-75",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  },
+  "b07": {
+   "templates": "76-85",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  },
+  "b08": {
+   "templates": "86-95",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  },
+  "b09": {
+   "templates": "96-105",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  },
+  "b10": {
+   "templates": "106-115",
+   "status": "pending",
+   "at": null,
+   "commit": null,
+   "note": ""
+  }
+ }
+}
