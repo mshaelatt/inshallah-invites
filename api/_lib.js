@@ -73,6 +73,8 @@ export function cleanConfig(c) {
   if (s.length > 20000) return null;
   const out = JSON.parse(s);
   delete out.activeFrom; delete out.activeUntil; delete out.contact;
+  /* photos on the beach cards: only ones stored in our Blob store are published */
+  if (out.beach && typeof out.beach === 'object') for (const v of Object.values(out.beach)) if (v && typeof v === 'object' && 'photo' in v && !blobUrlOk(v.photo)) delete v.photo;
   if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal', 'calligraphy', 'jaali', 'jasmine', 'velvet', 'ebru', 'sheesh'].includes(out.template) && !/^std-[a-z0-9-]{2,30}$/.test(String(out.template))) out.template = 'letter';
   return out;
 }

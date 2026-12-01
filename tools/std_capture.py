@@ -76,13 +76,14 @@ async def shots(ids, size, keys, out):
             await pg.goto(f'{base}/s/index.html?d={i}#capture')
             await pg.wait_for_function('window.__cap')
             await pg.evaluate('document.fonts.ready')
-            await pg.wait_for_timeout(600)
+            await pg.evaluate("Promise.all([...document.querySelectorAll('#wrap img')].map(i=>i.decode().catch(()=>{})))")
+            await pg.wait_for_timeout(1200)
             segs = await pg.evaluate('window.__cap.segs()')
             for s in segs:
                 if s['k'] in keys:
                     t = s['a'] + s['n'] - .3
                     await pg.evaluate(f'window.__cap.frame({t})')
-                    await pg.wait_for_timeout(250)
+                    await pg.wait_for_timeout(600 if s['k'] == 'cover' else 250)
                     f = f'{out}/{i}_{s["k"]}.jpg'
                     await pg.screenshot(path=f, type='jpeg', quality=85)
                     res[(i, s['k'])] = f

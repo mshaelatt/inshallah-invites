@@ -1,0 +1,135 @@
+/* Save the Date · Tidal Mirror (see tidal.js). Pictures move only on the card on show (.live) and stop with html.still. */
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@300;400;500&family=Pinyon+Script&display=swap');
+
+/* tide paper: warm ivory with a faint printed dot screen and a sheen */
+.paper-tide{background-color:#f7f3eb;background-image:linear-gradient(128deg,rgba(255,252,244,.55) 0%,rgba(255,252,244,.06) 45%,rgba(18,26,29,.07) 100%),radial-gradient(rgba(29,40,44,.05) .9px,transparent 1.1px);background-size:100% 100%,1.6cqw 1.6cqw;filter:url(#cotton-paper)}
+.d-tidal{border-radius:2.4cqw;--sea:#1d282c;--sand:#c8a35f;--muted:#5d6a6d}
+.d-tidal .gloss{border-radius:inherit;mix-blend-mode:normal;opacity:.45}/* a plain sheen: a blended one over moving pictures costs a full redraw each frame */
+
+/* ---------- the photograph ---------- */
+.d-tidal .cv{position:relative;width:100%;height:var(--ph,70cqw);flex:none;overflow:hidden;border-radius:1.6cqw;background:#d8d2c7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 1.6cqw 3.6cqw rgba(18,26,29,.18)}
+.d-tidal .cv.full{position:absolute;inset:0;height:auto;border-radius:0;box-shadow:none}
+.d-tidal .cvp,.d-tidal .mi{position:absolute;left:0;top:0;width:100%;height:100%}
+.d-tidal .zm{position:absolute;inset:0;display:block}
+.d-tidal .ph{display:block;width:100%;height:100%;object-fit:cover;max-width:none}
+.d-tidal .fx{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at center,transparent 56%,rgba(16,24,28,.28) 100%),repeating-radial-gradient(circle at 25% 35%,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+
+/* the film grade */
+.film-beach-golden .ph{filter:contrast(1.04) saturate(1.14) sepia(.16) brightness(1.03)}
+.film-sea-mist .ph{filter:contrast(.96) saturate(.92) brightness(1.05)}
+.film-dusk-horizon .ph{filter:contrast(1.1) saturate(1.18) sepia(.22) brightness(.96)}
+.d-tidal .cv.baked .ph{filter:none}
+
+/* the reflection: a true mirror of the picture, flipped at the band's edge and tinted like water or glass */
+.d-tidal .mir{position:absolute;overflow:hidden;z-index:3;pointer-events:none}
+.d-tidal .mir .mi{opacity:.58}
+.d-tidal .mir .tint{position:absolute;inset:0}
+.mirror-bottom-tide .mir{left:0;right:0;bottom:0;height:34%;border-top:1px solid rgba(255,255,255,.45);transform-origin:50% 0}
+.mirror-bottom-tide .mi{top:-194.12%;height:294.12%;transform:translateY(32%) scaleY(-1)}
+.mirror-bottom-tide .tint{background:linear-gradient(180deg,rgba(255,248,232,.06) 0%,rgba(235,244,242,.34) 55%,rgba(255,244,214,.24) 100%),repeating-linear-gradient(180deg,rgba(255,255,255,.07) 0 1px,transparent 1px 7px)}
+.mirror-top-reflection .mir{left:0;right:0;top:0;height:28%;border-bottom:1px solid rgba(255,255,255,.42)}
+.mirror-top-reflection .mi{top:0;height:357.14%;transform:translateY(-44%) scaleY(-1)}
+.mirror-top-reflection .mi{opacity:.5}
+.mirror-top-reflection .tint{background:linear-gradient(0deg,rgba(255,255,255,.05) 0%,rgba(242,247,248,.36) 100%)}
+.mirror-glass-split .mir{top:0;bottom:0;left:50%;width:50%;border-left:1px solid rgba(255,255,255,.55)}
+.mirror-glass-split .mi{left:-100%;width:200%;transform:scaleX(-1);opacity:.9}
+.mirror-glass-split .mi .ph{filter:brightness(1.05) contrast(.97)}
+.mirror-glass-split .tint{background:linear-gradient(90deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.04) 60%,rgba(200,163,95,.16) 100%)}
+.mirror-horizon-ripple .mir{left:0;right:0;top:52%;height:22%;transform-origin:50% 0;-webkit-mask:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+.mirror-horizon-ripple .mi{top:-236.36%;height:454.55%;transform:translateY(4%) scaleY(-1);opacity:.42}
+.mirror-horizon-ripple .tint{background:linear-gradient(180deg,transparent 0%,rgba(255,246,224,.3) 50%,transparent 100%),repeating-linear-gradient(180deg,rgba(255,255,255,.08) 0 1px,transparent 1px 5px)}
+
+/* the camera: each move starts from where the still picture rests, so nothing jumps when the card goes live */
+.cam-slow-drift .cvp .ph,.cam-slow-drift .mi .ph{transform:scale(1.06) translate(-1.5%,-1%)}
+.cam-slow-push-in .cvp .ph,.cam-slow-push-in .mi .ph{transform:scale(1.02)}
+.cam-pan-right-gentle .cvp .ph,.cam-pan-right-gentle .mi .ph{transform:scale(1.1) translate(-2.5%,0)}
+.cam-pan-left-gentle .cvp .ph,.cam-pan-left-gentle .mi .ph{transform:scale(1.1) translate(2.5%,0)}
+.cam-parallax-float .cvp .ph,.cam-parallax-float .mi .ph{transform:scale(1.07) translate(0,1.2%) rotate(-.3deg)}
+.cam-gentle-breathe .cvp .ph,.cam-gentle-breathe .mi .ph{transform:scale(1.04)}
+.live .cv .ph{will-change:transform}
+.live .cam-slow-drift .ph{animation:tdDrift 14s ease-in-out infinite alternate}
+.live .cam-slow-push-in .ph{animation:tdPush 16s ease-in-out infinite alternate}
+.live .cam-pan-right-gentle .ph{animation:tdPanR 15s ease-in-out infinite alternate}
+.live .cam-pan-left-gentle .ph{animation:tdPanL 15s ease-in-out infinite alternate}
+.live .cam-parallax-float .ph{animation:tdFloat 12s ease-in-out infinite alternate}
+.live .cam-gentle-breathe .ph{animation:tdBreathe 10s ease-in-out infinite alternate}
+.live .mirror-bottom-tide .mir{will-change:transform;animation:tdTide 5.5s ease-in-out infinite alternate}
+html.still .live .ph,html.still .live .mir{animation:none!important;will-change:auto}
+@media (prefers-reduced-motion:reduce){.live .ph,.live .mir{animation:none!important}}
+@keyframes tdDrift{0%{transform:scale(1.06) translate3d(-1.5%,-1%,0)}100%{transform:scale(1.12) translate3d(1.5%,1%,0)}}
+@keyframes tdPush{0%{transform:scale(1.02)}100%{transform:scale(1.14) translate3d(0,-1.5%,0)}}
+@keyframes tdPanR{0%{transform:scale(1.1) translate3d(-2.5%,0,0)}100%{transform:scale(1.1) translate3d(2.5%,-.5%,0)}}
+@keyframes tdPanL{0%{transform:scale(1.1) translate3d(2.5%,0,0)}100%{transform:scale(1.1) translate3d(-2.5%,-.5%,0)}}
+@keyframes tdFloat{0%{transform:scale(1.07) translate3d(0,1.2%,0) rotate(-.3deg)}100%{transform:scale(1.11) translate3d(0,-1.2%,0) rotate(.3deg)}}
+@keyframes tdBreathe{0%{transform:scale(1.04)}100%{transform:scale(1.09)}}
+@keyframes tdTide{0%{transform:scaleY(.98);opacity:.85}100%{transform:scaleY(1.03) translateY(.3cqw);opacity:1}}
+
+/* ---------- the ten cards ---------- */
+.ac.d-tidal .art{justify-content:flex-start;align-items:stretch;padding:5.2cqw 5.4cqw 4.6cqw;gap:0;color:var(--sea);text-align:center}
+.ac.d-tidal .art>*{position:relative;z-index:9}
+.d-tidal .tk{font:500 2.1cqw/1.4 'Montserrat',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 2.6cqw;padding-left:.24em}
+.d-tidal .tcap{font:italic 400 3.3cqw/1.35 'Cormorant Garamond',Georgia,serif;color:var(--muted);margin:2.2cqw 2cqw 0}
+.d-tidal .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:1.6cqw 2cqw 0;min-height:0}
+.d-tidal .tb>*{margin:0}
+.d-tidal [lang=ar]{font-family:'Amiri','Noto Naskh Arabic',serif;direction:rtl}
+.d-tidal .tar{font-size:5.6cqw;line-height:1.85;color:var(--sea);max-width:84cqw}
+.d-tidal .tar.big{font-size:7.6cqw;line-height:1.7;white-space:nowrap}
+.d-tidal .ttl{font:400 2.5cqw/1.5 'Montserrat',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a7343;margin-top:1cqw}
+.d-tidal .tme{font:italic 400 3.9cqw/1.4 'Cormorant Garamond',Georgia,serif;color:var(--muted);margin-top:1.4cqw!important;max-width:76cqw}
+.d-tidal .tme span{font-style:normal;font:500 2.1cqw/1 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8a7343;white-space:nowrap}
+.d-tidal .tln{font:400 7.4cqw/1.15 'Pinyon Script',cursive;color:#9b7a3d;margin-top:2.4cqw!important}
+.d-tidal .tpre{font:italic 400 3.9cqw/1.4 'Cormorant Garamond',Georgia,serif;color:var(--muted);max-width:74cqw}
+.d-tidal .tnm{font:400 8.6cqw/1.1 'Pinyon Script',cursive;color:var(--sea);margin-top:1.6cqw!important}
+.d-tidal .tpar{font:500 2.1cqw/1.5 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:.6cqw!important}
+.d-tidal .tamp{font:italic 400 6cqw/1 'Cormorant Garamond',Georgia,serif;color:#9b7a3d;margin-top:1.6cqw!important}
+.d-tidal .tq{font:italic 400 5.2cqw/1.35 'Cormorant Garamond',Georgia,serif;color:var(--sea);max-width:78cqw}
+.d-tidal .tsub{font:500 2.2cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:2.4cqw!important}
+.d-tidal .tbadge{font:500 2.2cqw/1.4 'Montserrat',sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#8a7343;padding-left:.34em}
+.d-tidal .tmy{font:600 5cqw/1.2 'Cormorant Garamond',Georgia,serif;letter-spacing:.18em;text-transform:uppercase;margin-top:.8cqw!important;padding-left:.18em}
+.d-tidal .tcal{width:100%;display:flex;justify-content:center;margin-top:1.6cqw!important}
+.d-tidal .pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:.4cqw 0;width:100%;max-width:76cqw;font:400 3.7cqw/1 'Cormorant Garamond',Georgia,serif;color:var(--sea);--aa:#8c3b2b}
+.d-tidal .pcal b{font:500 1.8cqw/1 'Montserrat',sans-serif;letter-spacing:.14em;color:var(--muted);padding-bottom:1.2cqw;border-bottom:1px solid rgba(29,40,44,.18);margin-bottom:1cqw}
+.d-tidal .pcal span{position:relative;height:5.6cqw;display:flex;align-items:center;justify-content:center}
+.d-tidal .pcal .on em{position:relative;z-index:2;font-style:normal;font-weight:700;color:#8c3b2b;font-size:4.2cqw}
+.d-tidal .pcal .on.m-ring:before{content:"";position:absolute;width:7cqw;height:7cqw;border-radius:50%;border:.35cqw solid #8c3b2b;transform:rotate(-5deg)}
+.d-tidal .pcal .on.m-stamp:before{content:"";position:absolute;width:7cqw;height:7cqw;border:.3cqw double #8c3b2b;transform:rotate(-8deg)}
+.d-tidal .pcal .on.m-dot:before{content:"";position:absolute;width:6.6cqw;height:6.6cqw;border-radius:50%;background:#8c3b2b}
+.d-tidal .pcal .on.m-dot em{color:#fff8ec}
+.d-tidal .pcal .on.m-foil:before{content:"";position:absolute;width:7cqw;height:7cqw;border-radius:50%;background:linear-gradient(115deg,#a67c2e,#f3d78c 30%,#b88a38 50%,#fae6a8 74%,#8f6822)}
+.d-tidal .pcal .on.m-foil em{color:#2a1d0c}
+.d-tidal .pcal .on svg{position:absolute;inset:-1cqw;width:calc(100% + 2cqw);height:calc(100% + 2cqw);color:#8c3b2b}
+.d-tidal .thj{font-size:4.4cqw;line-height:1.6;color:#8a7343;margin-top:1.4cqw!important}
+.d-tidal .the{font:500 2.1cqw/1.4 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.d-tidal .tdate{font:italic 400 5.4cqw/1.3 'Cormorant Garamond',Georgia,serif;color:var(--sea)}
+.d-tidal .tsl{list-style:none;padding:0;margin:2.4cqw 0 0!important;width:100%;max-width:78cqw}
+.d-tidal .tsl li{display:flex;align-items:baseline;gap:3cqw;padding:1.5cqw 0;border-top:1px solid rgba(29,40,44,.14);text-align:left}
+.d-tidal .tsl li:last-child{border-bottom:1px solid rgba(29,40,44,.14)}
+.d-tidal .tsl b{flex:none;width:22cqw;font:600 3.6cqw/1.2 'Cormorant Garamond',Georgia,serif;color:#8a7343}
+.d-tidal .tsl span{font:400 3.6cqw/1.3 'Cormorant Garamond',Georgia,serif;color:var(--sea)}
+.d-tidal .tvn{font:400 8cqw/1.1 'Pinyon Script',cursive;color:var(--sea);max-width:82cqw}
+.d-tidal .tpl{font:italic 400 4.2cqw/1.35 'Cormorant Garamond',Georgia,serif;color:var(--muted);margin-top:1.4cqw!important;max-width:76cqw}
+.d-tidal .tco{font:500 2.1cqw/1.5 'Montserrat',sans-serif;letter-spacing:.2em;color:#8a7343;margin-top:1.6cqw!important}
+.d-tidal .tat{font:500 2.2cqw/1.6 'Montserrat',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:2.4cqw!important;padding:1.2cqw 2.4cqw;border:1px solid rgba(200,163,95,.55);border-radius:10cqw}
+.d-tidal .tan{font-size:5cqw;line-height:1.7;color:#8a7343}
+.d-tidal .thd{font:400 7.4cqw/1.1 'Pinyon Script',cursive;color:#9b7a3d}
+.d-tidal .tnt{list-style:none;padding:0;margin:2cqw 0 0!important;max-width:76cqw}
+.d-tidal .tnt li{font:400 3.8cqw/1.4 'Cormorant Garamond',Georgia,serif;color:var(--sea);padding:1.2cqw 0}
+.d-tidal .tnt li+li{border-top:1px solid rgba(200,163,95,.4)}
+.d-tidal .trs{font:500 2.1cqw/1.5 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#8a7343;margin-top:2cqw!important}
+.d-tidal .tmsg{font:italic 400 4.4cqw/1.4 'Cormorant Garamond',Georgia,serif;color:var(--sea);max-width:78cqw}
+.d-tidal .tso{font:500 2.2cqw/1.5 'Montserrat',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#8a7343;margin-top:2.4cqw!important}
+.d-tidal .tsig{font:400 6.4cqw/1.15 'Pinyon Script',cursive;color:var(--sea);margin-top:.8cqw!important}
+.ac.d-tidal .mk{width:9cqw;margin-top:1.8cqw!important;background:linear-gradient(115deg,#a67c2e,#e8c98a 40%,#b88a38 60%,#d9b66a)}
+
+/* ---------- the cover ---------- */
+#card.d-tidal .art{justify-content:flex-end;padding:0;z-index:5}
+.d-tidal .tcv{position:relative;z-index:6;width:100%;padding:30cqw 8cqw 9cqw;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fbf6ec;background:linear-gradient(180deg,transparent 0%,rgba(14,20,24,.42) 34%,rgba(14,20,24,.74) 100%)}
+.d-tidal .tcv>*{margin:0}
+.d-tidal .tcv .k{font:500 2.3cqw/1.4 'Montserrat',sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#f1dcae;padding-left:.42em}
+.d-tidal .tcv .sd{font:400 15cqw/1 'Pinyon Script',cursive;color:#f6e6c4;margin-top:1.4cqw;text-shadow:0 .4cqw 2cqw rgba(0,0,0,.3)}
+.d-tidal .tcv .nm{font:400 7cqw/1.15 'Cormorant Garamond',Georgia,serif;letter-spacing:.06em;margin-top:2.4cqw}
+.d-tidal .tcv .nm span{font-style:italic;color:#e9cf96}
+.d-tidal .tcv .dt{font:500 2.6cqw/1.5 'Montserrat',sans-serif;letter-spacing:.24em;text-transform:uppercase;margin-top:2.4cqw;padding-left:.24em}
+.d-tidal .tcv .vn{font:italic 400 4cqw/1.35 'Cormorant Garamond',Georgia,serif;color:#efe3cc;margin-top:1cqw}
+.d-tidal .tcv .nt{font:500 2.1cqw/1.5 'Montserrat',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e9cf96;margin-top:1.8cqw}
+.d-tidal .tcv .mk{width:9cqw;margin-top:3cqw;background:#f1dcae}
