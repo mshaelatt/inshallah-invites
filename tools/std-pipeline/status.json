@@ -68,8 +68,8 @@
   },
   "b10": {
    "templates": "106-115",
-   "status": "building",
-   "at": "2026-12-01T11:10Z",
+   "status": "published",
+   "at": "2026-12-01T11:44Z",
    "commit": null,
    "note": "scheduled run"
   }
