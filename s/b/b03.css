@@ -1,0 +1,168 @@
+/* Save the Date · batch 3 (templates 36-45): papers, die-cuts and cover layouts. Sizes in cqw (100cqw = card width). */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Allura&family=Great+Vibes&family=Italianno&family=Parisienne&family=Josefin+Sans:wght@300;400;600&family=El+Messiri:wght@400;500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Mrs+Saint+Delafield&display=swap');
+
+/* papers */
+.paper-ivory36{background-color:#f4f0e6;filter:url(#cotton-paper)}
+.paper-white37{background-color:#faf8f4;filter:url(#cotton-paper)}
+.paper-champagne{background-color:#efe3cc;background-image:linear-gradient(160deg,rgba(255,250,235,.5),transparent 40%,rgba(200,170,120,.18));filter:url(#cotton-paper)}
+.paper-dune{background-color:#f1dcc0;background-image:linear-gradient(180deg,#f6e6cf,#f1dcc0 35%,#e5bf96 75%,#d9a87c);filter:url(#cotton-paper)}
+.paper-dove{background-color:#e4e4e2;filter:url(#linen-weave)}
+.paper-warmwhite{background-color:#fbf7f0;filter:url(#handmade-deckle)}
+.paper-charcoal{background-color:#232326;filter:url(#cotton-paper)}
+.paper-crisp{background-color:#fbfbfa;filter:url(#cotton-paper)}
+.paper-henna{background-color:#f3e2c7;background-image:radial-gradient(ellipse at 50% 40%,rgba(255,248,230,.5),transparent 70%);filter:url(#handmade-deckle)}
+.paper-cream45{background-color:#f2eee2;filter:url(#cotton-paper)}
+
+/* die-cuts */
+.cut-tallarch{border-radius:50% 50% 0 0/26% 26% 0 0}
+.cut-arch38{border-radius:50% 50% 2cqw 2cqw/36% 36% 2cqw 2cqw}
+.cut-arch42{border-radius:50cqw 50cqw 0 0}
+.cut-fold{clip-path:polygon(0 0,82% 0,100% 12.86%,100% 100%,0 100%)}
+.cut-round44{border-radius:7cqw}
+
+/* 36 cypress */
+.d-cypress .cy,.ac.d-cypress .cy{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-cypress .row{position:absolute;left:16cqw;bottom:4cqw;width:68cqw;z-index:3}
+.d-cypress .art{justify-content:flex-start;padding:22cqw 14cqw 40cqw;color:#26352b}
+.d-cypress .bis{font-size:3.8cqw;color:#2f4a3a}
+.d-cypress .sd{font:400 13cqw/1.1 'Pinyon Script',cursive;color:#2f4a3a;margin-top:1cqw!important}
+.d-cypress .nm{font:400 8.6cqw/1.1 'Cormorant Garamond',serif;letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;margin-top:3cqw!important;padding-left:.1em}
+.d-cypress .nm span{font:400 7cqw/1 'Pinyon Script',cursive;color:#9a7a3a;letter-spacing:0;text-transform:none}
+.d-cypress .dt{font:italic 400 4.2cqw/1.4 'Cormorant Garamond',serif;margin-top:4cqw!important}
+.d-cypress .vn{font:500 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#4e6455;margin-top:1.4cqw!important;max-width:64cqw}
+.d-cypress .nt{font:400 5cqw/1.2 'Pinyon Script',cursive;color:#2f4a3a;margin-top:1.4cqw!important}
+.ac.d-cypress .row.s{position:absolute;left:24cqw;bottom:-1cqw;width:52cqw;z-index:3;opacity:.9}
+.ac.d-cypress .art{padding:22cqw 14cqw 30cqw}
+.ac.d-cypress .pcal{max-width:66cqw}.ac.d-cypress .par{font-size:5.8cqw;max-width:68cqw}.ac.d-cypress .par2{font-size:4.4cqw;max-width:66cqw}.ac.d-cypress .ptr{font-size:4.2cqw;max-width:64cqw}
+
+/* 37 iznik tulip */
+.d-tulip .iz,.ac.d-tulip .iz{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-tulip .art{padding:28cqw 12cqw;color:#1b2a55}
+.d-tulip .bis{font-size:4cqw;color:#1d3f8a}
+.d-tulip .k{font:600 2.5cqw/1 'Montserrat',sans-serif;letter-spacing:.5em;text-transform:uppercase;padding-left:.5em;color:#c0392b;margin-top:2cqw!important}
+.d-tulip .nm{font:400 10cqw/1.05 'Libre Caslon Display',serif;display:flex;flex-direction:column;margin:4cqw 0!important}
+.d-tulip .nm span{font:400 9cqw/1.1 'Allura',cursive;color:#2a9d8f}
+.d-tulip .dt{font:500 3cqw/1.5 'Montserrat',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#1d3f8a}
+.d-tulip .vn{font:italic 400 4cqw/1.4 'Libre Caslon Display',serif;margin-top:1.6cqw!important;max-width:64cqw}
+.d-tulip .nt{font:400 5.4cqw/1.2 'Allura',cursive;color:#c0392b;margin-top:1.6cqw!important}
+.ac.d-tulip .art{padding:26cqw 12cqw}
+
+/* 38 chandelier */
+.d-chandelier .ch{position:absolute;left:5cqw;top:0;width:90cqw;z-index:3;filter:drop-shadow(0 .3cqw .3cqw rgba(60,40,10,.25))}
+.d-chandelier .art{padding:56cqw 13cqw 8cqw;color:#3b2f22}
+.d-chandelier .bis{font:400 4.2cqw/1.8 'Aref Ruqaa',serif;color:#5a4630}
+.d-chandelier .sd{font:400 13cqw/1.1 'Great Vibes',cursive;color:#8a6a35}
+.d-chandelier .nm{font:400 9.6cqw/1.05 'Bodoni Moda',serif;display:flex;flex-direction:column;margin-top:3cqw!important}
+.d-chandelier .nm span{font:italic 400 6cqw/1.3 'Bodoni Moda',serif;color:#8a6a35}
+.d-chandelier .dt{font:400 4.4cqw/1.3 'Bodoni Moda',serif;letter-spacing:.24em;padding-left:.24em;margin-top:4cqw!important}
+.d-chandelier .vn{font:500 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6a5a44;margin-top:1.6cqw!important;max-width:62cqw}
+.d-chandelier .mk{width:10cqw;margin-top:3cqw!important}
+.ac.d-chandelier .ch.s{position:absolute;left:20cqw;width:60cqw;top:0;z-index:3}
+.ac.d-chandelier .art{padding:36cqw 13cqw 12cqw}
+.ac.d-chandelier .pcal{max-width:68cqw}.ac.d-chandelier .par{font-size:5.8cqw;max-width:68cqw}.ac.d-chandelier .par2{font-size:4.4cqw;max-width:66cqw}.ac.d-chandelier .ptr{font-size:4.2cqw;max-width:64cqw}
+
+/* 39 sand dune */
+.d-sand .du,.ac.d-sand .du{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.d-sand .art{justify-content:flex-start;padding:22cqw 11cqw;color:#4a2c18}
+.d-sand .k{font:500 2.5cqw/1 'Montserrat',sans-serif;letter-spacing:.6em;text-transform:uppercase;padding-left:.6em;color:#7d4a28}
+.d-sand .nm{font:400 12cqw/1 'Italiana',serif;letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:column;margin:6cqw 0 4cqw!important}
+.d-sand .nm span{font:400 12cqw/1 'Italianno',cursive;color:#9a5a30;text-transform:none}
+.d-sand .dt{font:400 4.6cqw/1.3 'Italiana',serif;letter-spacing:.14em}
+.d-sand .yr{font:400 7cqw/1.3 'Italiana',serif;letter-spacing:.4em;padding-left:.4em;color:#7d4a28}
+.d-sand .vn{font:500 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#5e3a20;margin-top:4cqw!important;max-width:70cqw}
+.d-sand .nt{font:400 6cqw/1.2 'Italianno',cursive;color:#7d4a28;margin-top:1cqw!important}
+.ac.d-sand .art{padding:14cqw 12cqw 30cqw}
+
+/* 40 silver filigree */
+.d-filigree .fil,.ac.d-filigree .fil{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-filigree .sc,.ac.d-filigree .sc{position:absolute;width:30cqw;z-index:3}
+.d-filigree .sc.tl,.ac.d-filigree .sc.tl{left:4cqw;top:4cqw}.d-filigree .sc.tr,.ac.d-filigree .sc.tr{right:4cqw;top:4cqw;transform:scaleX(-1)}
+.d-filigree .sc.bl,.ac.d-filigree .sc.bl{left:4cqw;bottom:4cqw;transform:scaleY(-1)}.d-filigree .sc.br,.ac.d-filigree .sc.br{right:4cqw;bottom:4cqw;transform:scale(-1)}
+.d-filigree .mono{width:16cqw;height:16cqw;border-radius:50%;border:.4cqw solid #9ea2a8;display:flex;align-items:center;justify-content:center;gap:.6cqw;font:400 5cqw/1 'Cinzel',serif;color:#2e2f33;margin-bottom:4cqw!important;box-shadow:inset 0 0 0 1cqw #e4e4e2,inset 0 0 0 1.15cqw #9ea2a8}
+.d-filigree .art{padding:16cqw 14cqw;color:#2e2f33}
+.d-filigree .bis{font-size:3.8cqw;color:#45474d}
+.d-filigree .sd{font:400 12cqw/1.1 'Parisienne',cursive;color:#4a4d55}
+.d-filigree .nm{font:400 7cqw/1.25 'Cinzel',serif;letter-spacing:.14em;display:flex;flex-direction:column;margin-top:3cqw!important;padding-left:.14em}
+.d-filigree .nm span{font:400 7cqw/1 'Parisienne',cursive;color:#5d6068;letter-spacing:0}
+.d-filigree .dt{font:500 3cqw/1.5 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:4cqw!important}
+.d-filigree .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#5d6068;margin-top:1.4cqw!important;max-width:62cqw}
+.d-filigree .nt{font:400 5cqw/1.2 'Parisienne',cursive;color:#5d6068;margin-top:1.6cqw!important}
+.ac.d-filigree .art{padding:18cqw 15cqw}
+.ac.d-filigree .pcal{max-width:64cqw}.ac.d-filigree .par{font-size:5.8cqw;max-width:66cqw}.ac.d-filigree .par2{font-size:4.4cqw;max-width:64cqw}.ac.d-filigree .ptr{font-size:4.2cqw;max-width:62cqw}
+
+/* 41 magnolia */
+.d-magnolia .mg{position:absolute;left:0;right:0;top:2cqw;width:100%;z-index:3}
+.d-magnolia .art{padding:42cqw 12cqw 12cqw;color:#3e3530}
+.d-magnolia .bis{font-size:3.8cqw;color:#5a4a42}
+.d-magnolia .sd{font:400 12cqw/1.1 'Pinyon Script',cursive;color:#a8675a}
+.d-magnolia .nm{font:400 9.4cqw/1.05 'Playfair Display',serif;display:flex;flex-direction:column;margin-top:3cqw!important}
+.d-magnolia .nm span{font:italic 400 6.4cqw/1.3 'Playfair Display',serif;color:#6e7d5e}
+.d-magnolia .dt{font:italic 400 4cqw/1.4 'Playfair Display',serif;margin-top:4cqw!important}
+.d-magnolia .vn{font:500 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6a5d55;margin-top:1.6cqw!important;max-width:64cqw}
+.d-magnolia .nt{font:400 5cqw/1.2 'Pinyon Script',cursive;color:#a8675a;margin-top:1.6cqw!important}
+.ac.d-magnolia .mg{position:absolute;left:0;right:0;top:0;width:100%;z-index:3}
+.ac.d-magnolia .mg.s1{top:auto;bottom:0;transform:scale(-1)}
+.ac.d-magnolia .art{padding:30cqw 12cqw 30cqw}
+.ac.d-magnolia .pcal{max-width:68cqw}
+
+/* 42 byzantine mosaic */
+.d-mosaic .mo,.ac.d-mosaic .mo{position:absolute;inset:0;width:100%;height:100%;z-index:2;filter:drop-shadow(0 .15cqw .15cqw rgba(0,0,0,.5))}
+.d-mosaic .art{padding:30cqw 16cqw 14cqw;color:#f1e8d6}
+.d-mosaic .bis{font:400 4.2cqw/1.8 'Aref Ruqaa',serif;color:#e8d7b0}
+.d-mosaic .sd{font:italic 400 9cqw/1.1 'Cormorant Garamond',serif;margin-top:1cqw!important}
+.d-mosaic .nm{font:700 6.6cqw/1.25 'Cinzel Decorative',serif;letter-spacing:.06em;display:flex;flex-direction:column;margin-top:4cqw!important}
+.d-mosaic .nm span{font:italic 400 7cqw/1.1 'Cormorant Garamond',serif}
+.d-mosaic .dt{font:400 2.9cqw/1.5 'Cinzel',serif;letter-spacing:.2em;text-transform:uppercase;color:#d8b45c;margin-top:4cqw!important}
+.d-mosaic .vn{font:300 2.4cqw/1.6 'Montserrat',sans-serif;letter-spacing:.16em;color:#bfb7a8;margin-top:1.4cqw!important;max-width:60cqw}
+.d-mosaic .mk{width:10cqw;margin-top:4cqw!important}
+.ac.d-mosaic .art{padding:28cqw 17cqw 14cqw}
+.ac.d-mosaic .pnm,.ac.d-mosaic .pvn{font-size:6.2cqw}.ac.d-mosaic .pcal{max-width:62cqw;font-size:3.2cqw}.ac.d-mosaic .pcal span{height:6cqw}
+.ac.d-mosaic .par{font-size:5.2cqw;max-width:62cqw}.ac.d-mosaic .par2{font-size:4cqw;max-width:60cqw}.ac.d-mosaic .ptr{font-size:3.5cqw;max-width:60cqw}.ac.d-mosaic .pbis.big{font-size:7.6cqw}.ac.d-mosaic .pmsg{font-size:5.4cqw}
+
+/* 43 origami */
+.d-origami .fold,.ac.d-origami .fold{position:absolute;right:0;top:0;width:18cqw;height:18cqw;z-index:6;background:linear-gradient(225deg,transparent 50%,#8aa18a 50%,#a3b8a3 70%,#7e957e);clip-path:polygon(0 0,100% 100%,0 100%);filter:drop-shadow(-.6cqw .6cqw .6cqw rgba(0,0,0,.2))}
+.d-origami .cr{position:absolute;left:12cqw;top:14cqw;width:22cqw;z-index:3}
+.d-origami .art{align-items:flex-start;text-align:left;justify-content:flex-end;padding:12cqw 12cqw 16cqw;color:#222}
+.d-origami .k{font:600 2.5cqw/1 'Josefin Sans',sans-serif;letter-spacing:.5em;text-transform:uppercase;color:#5f7a5f}
+.d-origami .nm{font:300 11cqw/1.02 'Josefin Sans',sans-serif;text-transform:uppercase;letter-spacing:.02em;display:flex;flex-direction:column;margin:5cqw 0 3cqw!important}
+.d-origami .nm span{font:400 10cqw/1 'Allura',cursive;color:#5f7a5f;text-transform:none;padding-left:6cqw}
+.d-origami .sd{font:600 5cqw/1.2 'Josefin Sans',sans-serif;letter-spacing:.14em;border-top:1px solid #222;padding-top:3cqw;margin-top:3cqw!important;width:100%}
+.d-origami .vn{font:400 2.5cqw/1.6 'Josefin Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#555;margin-top:2cqw!important;max-width:70cqw}
+.d-origami .nt{font:400 6cqw/1.1 'Allura',cursive;color:#5f7a5f;margin-top:2cqw!important}
+.ac.d-origami .cr.s{position:absolute;left:50%;top:10cqw;width:16cqw;margin-left:-8cqw;z-index:3}
+.ac.d-origami .art{padding:18cqw 12cqw}
+.ac.d-origami .pnm,.ac.d-origami .pvn{font-weight:300}
+
+/* 44 henna */
+.d-henna .hn,.ac.d-henna .hn{position:absolute;width:30cqw;z-index:3}
+.d-henna .hn.tl,.ac.d-henna .hn.tl{left:2cqw;top:2cqw}.d-henna .hn.tr,.ac.d-henna .hn.tr{right:2cqw;top:2cqw;transform:scaleX(-1)}
+.d-henna .hn.bl,.ac.d-henna .hn.bl{left:2cqw;bottom:2cqw;transform:scaleY(-1)}.d-henna .hn.br,.ac.d-henna .hn.br{right:2cqw;bottom:2cqw;transform:scale(-1)}
+.d-henna .hb{position:absolute;inset:6cqw;border:1px dashed rgba(122,62,29,.45);border-radius:5cqw;z-index:2}
+.d-henna .art{padding:22cqw 13cqw;color:#4a2512}
+.d-henna .bis{font-size:4cqw;color:#7a3e1d}
+.d-henna .sd{font:400 13cqw/1.1 'Great Vibes',cursive;color:#7a3e1d;margin-top:1cqw!important}
+.d-henna .nm{font:500 9cqw/1.1 'Cormorant Garamond',serif;display:flex;flex-direction:column;margin-top:3cqw!important}
+.d-henna .nm span{font:400 8cqw/1 'Great Vibes',cursive;color:#b8862a}
+.d-henna .dt{font:italic 500 4.4cqw/1.4 'Cormorant Garamond',serif;margin-top:4cqw!important}
+.d-henna .vn{font:500 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7a4a30;margin-top:1.6cqw!important;max-width:62cqw}
+.d-henna .nt{font:400 5.4cqw/1.2 'Great Vibes',cursive;color:#7a3e1d;margin-top:1.6cqw!important}
+.ac.d-henna .art{padding:24cqw 14cqw}
+.ac.d-henna .pcal{max-width:66cqw}.ac.d-henna .par{font-size:5.8cqw;max-width:68cqw}.ac.d-henna .par2{font-size:4.4cqw;max-width:64cqw}.ac.d-henna .ptr{font-size:4.2cqw;max-width:62cqw}
+
+/* 45 pressed fern */
+.d-fern .fn,.ac.d-fern .fn{position:absolute;left:4cqw;top:0;width:26cqw;height:100%;z-index:2}
+.d-fern .glassine,.ac.d-fern .glassine{position:absolute;left:3cqw;top:-1cqw;bottom:-1cqw;width:28cqw;z-index:4;background:rgba(250,250,245,.42);-webkit-backdrop-filter:blur(1.4px);backdrop-filter:blur(1.4px);border-left:1px solid rgba(255,255,255,.7);border-right:1px solid rgba(255,255,255,.7);box-shadow:0 0 1.4cqw rgba(60,60,40,.12)}
+.d-fern .art{align-items:flex-end;padding:12cqw 9cqw 12cqw 36cqw;color:#2a2a24}
+.d-fern .txt{display:flex;flex-direction:column;align-items:center;width:100%}
+.d-fern .bis{font-size:3.4cqw;color:#3f5a35}
+.d-fern .k{font:500 2.2cqw/1 'Montserrat',sans-serif;letter-spacing:.45em;text-transform:uppercase;padding-left:.45em;color:#3f5a35;margin-top:2cqw!important}
+.d-fern .nm{font:400 13cqw/1 'Mrs Saint Delafield',cursive;display:flex;flex-direction:column;margin:5cqw 0 3cqw!important}
+.d-fern .nm span{font:italic 400 5cqw/1.3 'EB Garamond',serif;color:#3f5a35}
+.d-fern .dt{font:400 6cqw/1.2 'EB Garamond',serif;letter-spacing:.08em}
+.d-fern .vn{font:italic 400 3.6cqw/1.45 'EB Garamond',serif;color:#4a4a40;margin-top:2cqw!important;max-width:50cqw}
+.d-fern .nt{font:400 6cqw/1.1 'Mrs Saint Delafield',cursive;color:#3f5a35;margin-top:2cqw!important}
+.ac.d-fern .art{padding:13cqw 7cqw 13cqw 36cqw}
+.ac.d-fern .pnm,.ac.d-fern .pvn{font-size:6.6cqw;max-width:56cqw}.ac.d-fern .pl1,.ac.d-fern .ppar,.ac.d-fern .ppl,.ac.d-fern .pwd,.ac.d-fern .pmsg{max-width:56cqw}
+.ac.d-fern .pcal{max-width:56cqw;font-size:3cqw}.ac.d-fern .pcal span{height:5.6cqw}.ac.d-fern .pcal b{font-size:1.5cqw;letter-spacing:0}.ac.d-fern .pmy{font-size:5.2cqw}
+.ac.d-fern .pbis.big{font-size:6.4cqw;white-space:normal}.ac.d-fern .ptr,.ac.d-fern .art>.ptr{font-size:3.8cqw;max-width:56cqw}
+.ac.d-fern .par{font-size:4.8cqw;max-width:56cqw}.ac.d-fern .par2{font-size:3.8cqw;max-width:56cqw}.ac.d-fern .pan{font-size:5cqw}.ac.d-fern .pk{letter-spacing:.24em;padding-left:.24em}
