@@ -25,7 +25,24 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 #light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 22% 12%,rgba(255,248,232,.38),transparent 55%),radial-gradient(130% 110% at 85% 105%,rgba(0,0,0,.38),transparent 60%),linear-gradient(115deg,transparent 58%,rgba(0,0,0,.07) 58.4%,rgba(0,0,0,.07) 70%,transparent 70.4%)}
 #wrap{position:relative;width:min(82vw,calc(78svh*5/7),440px);perspective:1400px;will-change:transform}
 #cam{position:relative;transform:translateY(-2svh)}
-#wrap>.lift{filter:brightness(var(--br,1)) drop-shadow(var(--sx,0) var(--sy,14px) var(--sb,18px) rgba(20,14,8,var(--sa,.32))) drop-shadow(0 2px 2px rgba(20,14,8,.18));transform-origin:50% 50%;will-change:transform}
+#wrap>.lift{transform-origin:50% 50%;will-change:transform,opacity}
+#wrap .physical-card{will-change:auto}
+/* each card's shadow is drawn once and only moved, never recomputed while scrolling */
+#wrap .lsh,#wrap .lsc{position:absolute;inset:0;pointer-events:none;container-type:inline-size}
+#wrap .lsh{will-change:transform,opacity;opacity:.3}
+#wrap .lsh>i,#wrap .lsc>i{position:absolute;inset:0;display:block;background:#140e08}
+#wrap .lsh>i{filter:blur(16px)}#wrap .lsc{transform:translateY(2px);opacity:.2}#wrap .lsc>i{filter:blur(1.6px)}
+#wrap .ldim{position:absolute;inset:-2px;z-index:90;background:#000;opacity:0;pointer-events:none}
+#wrap .ptex{position:absolute;inset:0;z-index:2147483000;pointer-events:none;mix-blend-mode:multiply;border-radius:inherit;background-size:256px 256px}
+#load{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--sur,#d9d0c3);transition:opacity .5s}
+#load.done{opacity:0;pointer-events:none}
+#load p{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;font:500 13px/1.4 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(40,30,20,.7)}
+#load i{width:34px;height:34px;border-radius:50%;border:2px solid rgba(40,30,20,.18);border-top-color:rgba(40,30,20,.7);animation:ld 1s linear infinite}
+@keyframes ld{to{transform:rotate(360deg)}}
+html.loading,html.loading body{overflow:hidden}
+/* phones: foil keeps its gradient and shine, without the micro-texture that is recomputed as the light moves */
+@media(pointer:coarse){#wrap .foil-gold,#wrap .foil-copper,#wrap .foil-silver{filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}}
+html.embed #load{background:transparent}html.embed #load p{display:none}
 #wrap>.xl{position:absolute;left:0;top:0;width:100%}
 @media(max-width:600px){#wrap{width:min(84vw,calc(68svh*5/7))}#cam{transform:translateY(-6svh)}}
 /* controls, as on the other templates */
@@ -89,6 +106,7 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
   <linearGradient id="g-copper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e4a32"/><stop offset=".3" stop-color="#eab299"/><stop offset=".55" stop-color="#9e543a"/><stop offset=".78" stop-color="#f5c7b2"/><stop offset="1" stop-color="#7a3c26"/></linearGradient>
  </defs>
 </svg>
+<div id="load"><p><i></i>Preparing your save the date</p></div>
 <div id="track"><div id="stage"><div id="surface"></div><div id="light"></div>
  <div id="cam"><div id="wrap"><div class="lift" id="lift"><div class="physical-card" id="card"><div class="sub" id="sub"></div><div class="art" id="art"></div><div class="gloss"></div></div></div></div></div>
 </div></div>
@@ -145,7 +163,31 @@ function build(){const id=DS[G('template')]?G('template'):pick,ds=DS[id],d=data(
  /* the pages, stacked over the cover card */
  const W=$('#wrap'),short=id.replace(/^std-/,'');W.querySelectorAll('.xl').forEach(e=>e.remove());
  (window.STD_EXTRA?STD_EXTRA(id,d):[]).forEach(c=>{const L=document.createElement('div');L.className='lift xl';L.innerHTML=`<div class="physical-card ac d-${short} ${c.cut} af-${c.f}${c.cls||''}" style="--ai:${c.ink};--aa:${c.acc};${c.vars||''}"><div class="sub ${ds.sub}"></div><div class="art">${c.html}</div><div class="gloss"></div></div>`;W.insertBefore(L,$('#lift'))});
- document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=`${d.g} & ${d.b} · Save the date`;links(d)}
+ document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=`${d.g} & ${d.b} · Save the date`;links(d);dress()}
+/* each card gets a shadow drawn once (moved, never recomputed), a dimming layer for the stack, and its paper texture as a ready image */
+const $$=q=>[...document.querySelectorAll(q)];
+function dress(){$$('#wrap>.lift').forEach(L=>{const C=L.querySelector('.physical-card');if(!C)return;const cut=[...C.classList].filter(c=>/^cut-/.test(c)).join(' ');
+ L.__sh=L.__dm=null;L.querySelectorAll(':scope>.lsh,:scope>.lsc').forEach(e=>e.remove());L.insertAdjacentHTML('afterbegin',`<i class="lsh"><i class="${cut}"></i></i><i class="lsc"><i class="${cut}"></i></i>`);
+ if(!C.querySelector(':scope>.ldim'))C.insertAdjacentHTML('beforeend','<i class="ldim"></i>')});paper()}
+const TEX={},TEXP=(()=>{const dpr=Math.min(2,devicePixelRatio||1),S=256,mk=(id,turb,light)=>new Promise(res=>{const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${S*dpr}" height="${S*dpr}" viewBox="0 0 ${S} ${S}"><filter id="f" x="0" y="0" width="${S}" height="${S}" filterUnits="userSpaceOnUse">${turb}${light}</filter><rect width="${S}" height="${S}" filter="url(#f)"/></svg>`,url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),im=new Image();
+ im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=S*dpr;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>{TEX[id]=b?URL.createObjectURL(b):url;res()})}catch(_){TEX[id]=url;res()}};im.onerror=()=>res();im.src=url});
+ return Promise.all([mk('cotton-paper','<feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch"/>','<feDiffuseLighting lighting-color="#fffdf9" surfaceScale="1.4"><feDistantLight azimuth="45" elevation="58"/></feDiffuseLighting>'),
+  mk('linen-weave','<feTurbulence type="turbulence" baseFrequency="0.45 0.95" numOctaves="2" stitchTiles="stitch"/>','<feDiffuseLighting lighting-color="#faf8f5" surfaceScale="1.1"><feDistantLight azimuth="60" elevation="65"/></feDiffuseLighting>'),
+  mk('handmade-deckle','<feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/>','<feDiffuseLighting lighting-color="#ffffff" surfaceScale="1.8"><feDistantLight azimuth="35" elevation="52"/></feDiffuseLighting>')]).then(()=>{TEX.ready=true;paper()})})();
+const DECKLE='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700" preserveAspectRatio="none"><filter id="d" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="5" seed="12"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter><rect x="3" y="3" width="494" height="694" filter="url(#d)"/></svg>')+'")';
+/* background pictures that carry their own live filter (such as marble veins) are drawn once into a ready image */
+const SVGB=new Map();
+async function svgBake(){const dpr=Math.min(2,devicePixelRatio||1),jobs=[];
+ $$('#wrap *').forEach(e=>{if(e.__sb)return;const bg=getComputedStyle(e).backgroundImage;if(!bg||bg.indexOf('image/svg+xml')<0||!/(%3C|<)filter/i.test(bg))return;e.__sb=1;
+  const urls=bg.match(/url\("data:image\/svg\+xml[^"]*"\)/g)||[];urls.forEach(u=>{if(!/(%3C|<)filter/i.test(u))return;const src=u.slice(5,-2),r=e.getBoundingClientRect(),key=src+'|'+Math.round(r.width/50);
+   if(!SVGB.has(key))SVGB.set(key,new Promise(res=>{const im=new Image();im.onload=()=>{try{const nw=im.naturalWidth||r.width||300,nh=im.naturalHeight||r.height||300,k=Math.min(2048/Math.max(nw,nh),dpr*Math.max(1,r.width/nw,r.height/nh)),c=document.createElement('canvas');
+     c.width=Math.max(1,Math.round(nw*k));c.height=Math.max(1,Math.round(nh*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b?URL.createObjectURL(b):null))}catch(_){res(null)}};im.onerror=()=>res(null);im.src=src}));
+   jobs.push(SVGB.get(key).then(bl=>{if(bl)e.style.backgroundImage=(e.style.backgroundImage||getComputedStyle(e).backgroundImage).split(u).join(`url("${bl}")`)}))})});
+ await Promise.all(jobs)}
+function paper(){if(!TEX.ready)return;const re=/url\(["']?[^)"']*#(cotton-paper|linen-weave|handmade-deckle)["']?\)/;
+ $$('#wrap *').forEach(e=>{if(e.__pp)return;const cs=getComputedStyle(e),m=cs.filter.match(re);if(!m)return;e.__pp=1;const f=cs.filter.replace(re,'').trim();e.style.filter=f||'none';
+  if(cs.position==='static')e.style.position='relative';e.style.isolation='isolate';const t=document.createElement('i');t.className='ptex';t.style.backgroundImage=`url(${TEX[m[1]]})`;e.appendChild(t);
+  if(m[1]==='handmade-deckle'&&cs.clipPath==='none'&&(cs.maskImage||cs.webkitMaskImage||'none')==='none'){e.style.webkitMaskImage=e.style.maskImage=DECKLE;e.style.webkitMaskSize=e.style.maskSize='100% 100%'}})}
 
 /* ---------- timeline: the invitation page settles first, the other pages slide in over it one by one,
    the Save the Date cover comes last and is printed part by part, then all seven cards are laid out ---------- */
@@ -173,7 +215,7 @@ function layout(){const wrap=$('#wrap'),art=$('#art');lit();SEGS=[];let c=0;cons
 /* where the camera looks: a little closer on each card, further out for the suite */
 function aim(s){if(s&&s.k==='suite')return{z:Math.min(.86,innerWidth*.94/($('#wrap').offsetWidth*1.18),innerHeight*.9/($('#wrap').offsetWidth*1.4*1.2)),fx:.5,fy:.5};return{z:1.05,fx:.5,fy:.5}}
 const segAt=u=>{let i=0;SEGS.forEach((s,k)=>{if(u>=s.a)i=k});return i};
-let tx=0,ty=0,cx=0,cy=0;
+let tx=0,ty=0,cx=0,cy=0;const COARSE=matchMedia('(pointer:coarse)').matches;/* phones: lines fade and rise without the soft-focus, which costs a redraw each frame */
 /* write a style only when it changes, so the phone repaints as little as possible */
 const ST=(e,k,v)=>{const c=e.__st||(e.__st={});if(c[k]!==v){c[k]=v;k.startsWith('--')?e.style.setProperty(k,v):e.style[k]=v}};
 function render(u){const wrap=$('#wrap'),i=segAt(u),S=SEGS[i];
@@ -184,19 +226,19 @@ function render(u){const wrap=$('#wrap'),i=segAt(u),S=SEGS[i];
  for(const s of SEGS)s.els.forEach((e,j)=>{const x=eo((u-s.a-s.off-j*(s.k==='cover'?.32:.4))/1.1);
   if(e.classList.contains('ribbon')){ST(e,'transformOrigin','0 50%');ST(e,'transform',`scaleX(${x.toFixed(3)})`);ST(e,'opacity',x>0?'1':'0')}
   else if(e.matches('.seal,.stamp')){const r=e.classList.contains('seal')?'translate(-50%,-50%) rotate(-8deg) ':'rotate(3deg) ';ST(e,'transform',r+`scale(${(1.45-.45*x).toFixed(3)})`);ST(e,'opacity',x.toFixed(3))}
-  else{ST(e,'opacity',x.toFixed(3));ST(e,'translate',`0 ${((1-x)*1.6).toFixed(2)}cqw`);ST(e,'filter',x<1&&x>0?`blur(${((1-x)*3).toFixed(1)}px)`:'')}});
+  else{ST(e,'opacity',x.toFixed(3));ST(e,'translate',`0 ${((1-x)*1.6).toFixed(2)}cqw`);ST(e,'filter',x<1&&x>0&&!COARSE?`blur(${((1-x)*3).toFixed(1)}px)`:'')}});
  /* the first card settles onto the surface; each next card slides in over the last and the earlier ones settle back into a stack */
  const cards=SEGS.filter(s=>s.card),Su=SEGS[SEGS.length-1],sp=ease((u-Su.a)/2.4),ent=cards.map((s,k)=>k?ease((u-s.a)/1.6):1),lift=1-eo(u/2.4);
  cards.forEach((s,k)=>{const el=s.card,inner=el.firstElementChild,e=ent[k],depth=ent.slice(k+1).reduce((a,b)=>a+b,0),cover=s.k==='cover',rest=k&&!cover?(k%2?1.4:-1.2):0;
   let x=(k&&!cover?(k%2?1.2:-1):0)*e,y=(1-e)*118-4.5*depth,r=(1-e)*(k%2?10:-10)+rest*e,sc=1-.045*depth,br=1-.1*depth,rx=cy*-6;
   if(!k){y-=7*lift;r-=5*lift;sc*=1+.07*lift;rx+=18*lift}
   const T=cover?SUITE_COVER:SUITE_PAGES[k]||[0,0,0,.36];x+=(T[0]-x)*sp;y+=(T[1]-y)*sp;r+=(T[2]-r)*sp;sc+=(T[3]-sc)*sp;br+=(1-br)*sp;
-  ST(el,'transform',`translate(${x.toFixed(2)}%,${y.toFixed(2)}%) rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(4)}) rotateX(${rx.toFixed(1)}deg) rotateY(${(cx*8).toFixed(1)}deg)`);ST(inner,'transform','');
-  const lf=k?1-e:lift;ST(el,'filter',`brightness(${br.toFixed(2)}) drop-shadow(0 ${(14+40*lf).toFixed(0)}px ${(18+32*lf).toFixed(0)}px rgba(20,14,8,${(.32-.12*lf).toFixed(2)})) drop-shadow(0 2px 2px rgba(20,14,8,.18))`);
-  if(k){ST(el,'visibility',e>.001?'visible':'hidden');ST(el,'opacity',clamp(e*3).toFixed(3))}});
+  ST(el,'transform',`translate(${x.toFixed(2)}%,${y.toFixed(2)}%) rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(4)}) rotateX(${rx.toFixed(1)}deg) rotateY(${(cx*8).toFixed(1)}deg)`);const lf=k?1-e:lift,SH=el.__sh||(el.__sh=el.querySelector(':scope>.lsh')),DM=el.__dm||(el.__dm=el.querySelector('.ldim'));
+  if(SH){ST(SH,'transform',`translateY(${(14+40*lf).toFixed(1)}px) scale(${(1+.05*lf).toFixed(3)})`);ST(SH,'opacity',(.34-.12*lf).toFixed(2))}if(DM)ST(DM,'opacity',(Math.round((1-br)*50)/50).toFixed(2));
+  if(k){ST(el,'opacity',clamp(e*3).toFixed(3))}/* kept drawn while waiting, so no card is drawn for the first time mid-scroll */});
  /* the foil catches the light as each card arrives, and once more at the end */
  const sweep=u>=Su.a?(u<Su.a+2.6?120-140*ease((u-Su.a)/2.6):50+cx*40+cy*20):120-140*ease((u-S.a-S.off)/2.6);
- const sv=(Math.round(sweep/2)*2)+'%',tv=(Math.round(cx*10)*2)+'deg';SHEEN.forEach(e=>ST(e,'--sheen',sv));TILT.forEach(e=>ST(e,'--tilt',tv));
+ const q=COARSE?4:2,sv=(Math.round(sweep/q)*q)+'%',tv=(Math.round(cx*10)*2)+'deg';SHEEN.forEach(e=>ST(e,'--sheen',sv));TILT.forEach(e=>ST(e,'--tilt',tv));
  const UI=$('#ui'),off=u<Su.a+2.4;if(UI.__off!==off){UI.__off=off;UI.classList.toggle('off',off)}const H=$('#hint');ST(H,'opacity',u<.2?'1':'0');ST(H,'pointerEvents',u<.2?'auto':'none')}
 
 /* ---------- music ---------- */
@@ -227,9 +269,19 @@ function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;if(window.__capOn){req
  if(cur!==rl.u||cx!==rl.x||cy!==rl.y){rl.u=cur;rl.x=cx;rl.y=cy;render(cur)}requestAnimationFrame(loop)}
 var rl={u:-1,x:0,y:0};
 build();layout();
-if(reduce&&!BUILDER&&!CAPTURE){scrollTo(0,TOTAL*U)}
-if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
-cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
+/* everything is made ready before the first scroll: the paper, the fonts and the pictures, then every card is drawn once behind the cover */
+const LD=$('#load'),frame=()=>new Promise(r=>requestAnimationFrame(()=>r())),upto=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+const start=()=>{if(reduce&&!BUILDER&&!CAPTURE){scrollTo(0,TOTAL*U)}
+ if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
+ cur=tgt=scrollY/U;rl.u=-1;render(cur);requestAnimationFrame(loop)};
+if(CAPTURE){LD.remove();start()}
+else{document.documentElement.classList.add('loading');cur=tgt=0;render(0);
+ await upto(Promise.all([TEXP,document.fonts?document.fonts.ready:0]),6000);layout();
+ await upto(svgBake(),4000);
+ await upto(Promise.all([...document.querySelectorAll('#wrap img')].map(i=>i.decode?i.decode().catch(()=>{}):0)),3000);
+ const cv=SEGS.find(x=>x.k==='cover');for(const u of [cv?cv.a+.01:0,TOTAL,0]){render(u);await frame();await frame()}
+ await upto(new Promise(()=>{}),180);
+ document.documentElement.classList.remove('loading');LD.classList.add('done');setTimeout(()=>LD.remove(),600);start()}
 document.fonts&&document.fonts.ready.then(()=>{layout()});
 let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
 if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u)}}}
@@ -242,7 +294,7 @@ function links(d){const v=[d.venue,d.place].filter(Boolean).join(', ');$('#aMap'
 
 /* designer preview messages */
 if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
-  if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);build();layout();last=-1}
+  if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);build();layout();svgBake();last=-1}
   if(m.type==='goto'){setAuto(false);scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}
   if(m.type==='play'){au=0;scrollTo(0,0);cur=tgt=0;sentEnd=false;setAuto(true)}});
  try{parent.postMessage({type:'ready',template:G('template')},(location.origin==='null'?'*':location.origin))}catch(_){}}
