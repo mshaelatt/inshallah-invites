@@ -220,7 +220,7 @@ function build(){const ev=EV(),showBis=G('bismillah',true)!==false;
 /* ---------- ambient layer: drawn from the timeline, so every frame is repeatable ---------- */
 const cv=$('#amb'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,CR={x:0,y:0,w:0,h:0},TILE=null,NOISE=null,CACHE={};
 const hsh=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-function sizeAmb(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=$('#stage').clientHeight||innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+function sizeAmb(){DPR=Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio||1);W=innerWidth;H=$('#stage').clientHeight||innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
  const r=$('#card').getBoundingClientRect();CR={x:r.left,y:r.top,w:r.width,h:r.height};TILE=null;NOISE=null;CACHE={}}
 function noise(){if(NOISE)return NOISE;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),d=g.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=200+hsh(i)*55;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=18}g.putImageData(d,0,0);return NOISE=cx.createPattern(c,'repeat')}
 
@@ -249,12 +249,14 @@ function cloth(){if(CACHE.cloth)return CACHE.cloth;const [S0,B0,H0]=(VCOL[LOOK]|
  for(let i=0;i<pd.data.length;i+=4){const v=hsh(i*.37+3),dk=v<.5;pd.data[i]=pd.data[i+1]=pd.data[i+2]=dk?0:255;pd.data[i+3]=Math.round(Math.abs(v-.5)*2*26)}gp.putImageData(pd,0,0);
  return CACHE.cloth={c,o,pile:cx.createPattern(P,'repeat')}}
 /* draw the cloth; a slow, soft light drifts across it */
-function velvetCloth(t,sheenA=.16){const C=cloth();cx.save();cx.imageSmoothingQuality='high';cx.drawImage(C.c,0,0,C.c.width*2,C.c.height*2);
- cx.setTransform(1,0,0,1,0,0);cx.fillStyle=C.pile;cx.fillRect(0,0,W*DPR,H*DPR);cx.setTransform(DPR,0,0,DPR,0,0);
+/* the cloth and its pile are drawn once at screen size, then copied each frame */
+function clothBase(){if(CACHE.base)return CACHE.base;const C=cloth(),b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;const g=b.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(C.c,0,0,C.c.width*2*DPR,C.c.height*2*DPR);g.fillStyle=C.pile;g.fillRect(0,0,b.width,b.height);return CACHE.base=b}
+function clothOver(){if(CACHE.over)return CACHE.over;const C=cloth(),b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;const g=b.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(C.o,0,0,C.o.width*2*DPR,C.o.height*2*DPR);return CACHE.over=b}
+function velvetCloth(t,sheenA=.16){cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(clothBase(),0,0);cx.setTransform(DPR,0,0,DPR,0,0);
  const lx=lerp(-.25,1.25,(Math.sin(t*.035)+1)/2)*W,lg=cx.createRadialGradient(lx,H*.3,0,lx,H*.3,Math.max(W,H)*.7);lg.addColorStop(0,`rgba(255,250,240,${sheenA})`);lg.addColorStop(1,'rgba(255,250,240,0)');
  cx.globalCompositeOperation='soft-light';cx.fillStyle=lg;cx.fillRect(0,0,W,H);cx.restore()}
 /* lay the cloth's folds over something already drawn, as if printed on the velvet */
-function velvetOver(a){const C=cloth();cx.save();cx.globalAlpha=a;cx.globalCompositeOperation='overlay';cx.drawImage(C.o,0,0,C.o.width*2,C.o.height*2);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.setTransform(1,0,0,1,0,0);cx.fillStyle=C.pile;cx.fillRect(0,0,W*DPR,H*DPR);cx.restore()}
+function velvetOver(a){const C=cloth();cx.save();cx.globalAlpha=a;cx.globalCompositeOperation='overlay';cx.setTransform(1,0,0,1,0,0);cx.drawImage(clothOver(),0,0);cx.setTransform(DPR,0,0,DPR,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.setTransform(1,0,0,1,0,0);cx.fillStyle=C.pile;cx.fillRect(0,0,W*DPR,H*DPR);cx.restore()}
 
 /* garden */
 const FLC=['#e9b7b0','#f2d2c4','#d88f8f','#f7e6d8','#c9a6c9','#efc9a8'];
@@ -287,7 +289,9 @@ function moonlit(u,t){velvetCloth(t);
  for(let i=0;i<110;i++){const x=hsh(i)*W,y=hsh(i+300)*H*.7,tw=.35+.65*Math.abs(Math.sin(t*(.6+hsh(i+7))+i));cx.fillStyle=`rgba(255,248,230,${(tw*.85).toFixed(3)})`;cx.beginPath();cx.arc(x,y,.5+hsh(i+9)*1.2,0,Math.PI*2);cx.fill()}
  /* crescent moon above the card */
  const mR=Math.min(W,H)*.07,side=CR.x+CR.w+mR*1.6<W-mR*.4,mx=side?CR.x+CR.w+mR*1.7:W*.5+CR.w*.3,my=(side?CR.y+mR*1.6:Math.max(mR*1.3,CR.y-mR*.9))+Math.sin(t*.3)*4,glow=cx.createRadialGradient(mx,my,mR*.6,mx,my,mR*5);glow.addColorStop(0,'rgba(255,236,190,.32)');glow.addColorStop(1,'rgba(255,236,190,0)');cx.fillStyle=glow;cx.fillRect(0,0,W,H);
- cx.save();cx.beginPath();cx.arc(mx,my,mR,0,Math.PI*2);cx.arc(mx+mR*.42,my-mR*.18,mR*.86,0,Math.PI*2,true);cx.fillStyle='#fbe9bf';cx.shadowColor='rgba(255,230,170,.8)';cx.shadowBlur=24;cx.fill('evenodd');cx.restore();
+ if(!CACHE.moon||CACHE.moon.r!==mR){const pd=40,sz=Math.ceil((mR+pd)*2*DPR),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.scale(DPR,DPR);const o=mR+pd;
+  g.beginPath();g.arc(o,o,mR,0,Math.PI*2);g.arc(o+mR*.42,o-mR*.18,mR*.86,0,Math.PI*2,true);g.fillStyle='#fbe9bf';g.shadowColor='rgba(255,230,170,.8)';g.shadowBlur=24*DPR;g.fill('evenodd');CACHE.moon={r:mR,c,o}}
+ cx.drawImage(CACHE.moon.c,mx-CACHE.moon.o,my-CACHE.moon.o,CACHE.moon.o*2,CACHE.moon.o*2);
  const s=Math.max(.7,Math.min(1.5,W/900)),part=ease((u-.4)/5.5);
  /* far clouds drift slowly */
  for(let i=0;i<6;i++){const sp=5+hsh(i)*7,x=((hsh(i+50)*W*1.6+t*sp)%(W*1.6))-W*.3,y=H*(.14+hsh(i+60)*.5);cloud(x,y,(.55+hsh(i+70)*.5)*s,.28+hsh(i+80)*.2,i)}
@@ -328,16 +332,22 @@ function jaaliTile(){if(CACHE.jt)return CACHE.jt;const S=64,c=document.createEle
 function archPath(g,x,y,w,h){const a=y+h*.27;g.beginPath();g.moveTo(x,y+h);g.lineTo(x,a);g.bezierCurveTo(x,a-h*.12,x+w*.3,y+h*.05,x+w/2,y);g.bezierCurveTo(x+w*.7,y+h*.05,x+w,a-h*.12,x+w,a);g.lineTo(x+w,y+h);g.closePath()}
 function jaali(u,t){velvetCloth(t);
  const sun=eo((u-.1)/3.2),L=layer('jl'),g=L.g,lx=W*(.42+.12*Math.sin(t*.04)),ly=H*.5,R=Math.max(W,H)*.62;
+ /* the light through the screen drifts very slowly, so it is redrawn only once it has moved */
+ if(L.t==null||Math.abs(t-L.t)>.4){L.t=t;
  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,L.c.width,L.c.height);
  const p=jaaliTile();p.setTransform(new DOMMatrix().translate((W*.3+t*2.2)*DPR,H*.1*DPR).skewX(-24+5*Math.sin(t*.05)).scale(1.15,.92));g.fillStyle=p;g.fillRect(0,0,L.c.width,L.c.height);
- g.globalCompositeOperation='destination-in';g.setTransform(DPR,0,0,DPR,0,0);const m=g.createRadialGradient(lx,ly,0,lx,ly,R);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.55,'rgba(0,0,0,.7)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='destination-in';g.setTransform(DPR,0,0,DPR,0,0);const m=g.createRadialGradient(lx,ly,0,lx,ly,R);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.55,'rgba(0,0,0,.7)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,W,H)}
  cx.fillStyle=`rgba(90,62,30,${(.2*sun).toFixed(3)})`;cx.fillRect(0,0,W,H);cx.save();cx.globalAlpha=.9*sun;cx.drawImage(L.c,0,0,W,H);cx.restore();
  /* the marble arch card */
- const {x,y,w,h}=CR,s=sc();cx.save();cx.shadowColor='rgba(80,52,20,.35)';cx.shadowBlur=44;cx.shadowOffsetY=20;archPath(cx,x,y,w,h);const mg=cx.createLinearGradient(x,y,x+w,y+h);mg.addColorStop(0,'#fdfaf3');mg.addColorStop(.5,'#f5eee0');mg.addColorStop(1,'#ede3cf');cx.fillStyle=mg;cx.fill();cx.restore();
- cx.save();archPath(cx,x,y,w,h);cx.clip();cx.strokeStyle='rgba(150,135,115,.16)';cx.lineWidth=1;for(let i=0;i<7;i++){cx.beginPath();const y0=y+h*hsh(i+3);cx.moveTo(x-10,y0);for(let k=0;k<=12;k++){const xx=x+w*k/12;cx.lineTo(xx,y0+Math.sin(k*.9+i*2)*h*.03+k*h*.012*(hsh(i)-.5))}cx.stroke()}
- cx.globalAlpha=.32*sun;cx.drawImage(L.c,0,0,W,H);cx.restore();
- cx.strokeStyle='rgba(184,137,63,.85)';cx.lineWidth=1.3;archPath(cx,x+10*s,y+10*s,w-20*s,h-20*s);cx.stroke();cx.strokeStyle='rgba(184,137,63,.5)';cx.lineWidth=.7;archPath(cx,x+16*s,y+16*s,w-32*s,h-32*s);cx.stroke();
- cx.fillStyle='rgba(184,137,63,.85)';star8(cx,x+w/2,y+10*s,5*s,Math.PI/8);cx.fill()}
+ /* the marble arch card: drawn once, then the moving light is laid over it */
+ const {x,y,w,h}=CR,s=sc();if(!CACHE.arch){const A=layer('archA').g,B=layer('archB').g;[A,B].forEach(q=>{q.setTransform(DPR,0,0,DPR,0,0)});
+  A.save();A.shadowColor='rgba(80,52,20,.35)';A.shadowBlur=44*DPR;A.shadowOffsetY=20*DPR;archPath(A,x,y,w,h);const mg=A.createLinearGradient(x,y,x+w,y+h);mg.addColorStop(0,'#fdfaf3');mg.addColorStop(.5,'#f5eee0');mg.addColorStop(1,'#ede3cf');A.fillStyle=mg;A.fill();A.restore();
+  A.save();archPath(A,x,y,w,h);A.clip();A.strokeStyle='rgba(150,135,115,.16)';A.lineWidth=1;for(let i=0;i<7;i++){A.beginPath();const y0=y+h*hsh(i+3);A.moveTo(x-10,y0);for(let k=0;k<=12;k++){const xx=x+w*k/12;A.lineTo(xx,y0+Math.sin(k*.9+i*2)*h*.03+k*h*.012*(hsh(i)-.5))}A.stroke()}A.restore();
+  B.strokeStyle='rgba(184,137,63,.85)';B.lineWidth=1.3;archPath(B,x+10*s,y+10*s,w-20*s,h-20*s);B.stroke();B.strokeStyle='rgba(184,137,63,.5)';B.lineWidth=.7;archPath(B,x+16*s,y+16*s,w-32*s,h-32*s);B.stroke();
+  B.fillStyle='rgba(184,137,63,.85)';star8(B,x+w/2,y+10*s,5*s,Math.PI/8);B.fill();CACHE.arch=1}
+ cx.drawImage(layer('archA').c,0,0,W,H);
+ cx.save();archPath(cx,x,y,w,h);cx.clip();cx.globalAlpha=.32*sun;cx.drawImage(L.c,0,0,W,H);cx.restore();
+ cx.drawImage(layer('archB').c,0,0,W,H)}
 
 /* night jasmine: strings of jasmine open one by one as the night goes on */
 function budSprites(){if(CACHE.buds)return CACHE.buds;const out=[],S=56;for(let k=0;k<10;k++){const c=document.createElement('canvas');c.width=c.height=Math.round(S*DPR);const g=c.getContext('2d');g.scale(DPR,DPR);g.translate(S/2,S/2);const b=k/9,r=S*.42;
@@ -371,16 +381,21 @@ function velvet(u,t){velvetCloth(t);
 
 /* ebru: drops of paint spread on water, then a comb draws them into a pattern */
 const EBC=['#f2e6c9','#c8553d','#e9c46a','#2a9d8f','#f7f3ea','#9cc3e4','#b5452f','#f2e6c9','#3f6fb0','#e9c46a'];
-function ebru(u,t){velvetCloth(t);const S=Math.hypot(W,H)*.5,N=260,polys=[];
+function ebru(u,t){velvetCloth(t);const polys=ebruPaint(u),wv=Math.sin(t*.12)*4;for(const P of polys){cx.fillStyle=P.c;cx.beginPath();P.p.forEach(([x,y],k)=>{const yy=y+Math.sin(x*.01+t*.15)*wv;k?cx.lineTo(x,yy):cx.moveTo(x,yy)});cx.closePath();cx.fill()}
+ velvetOver(.8);const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(5,10,25,0)');vg.addColorStop(1,'rgba(5,10,25,.35)');cx.fillStyle=vg;cx.fillRect(0,0,W,H)}
+function ebruPaint(u){u=Math.min(u,9.3);const key=u>=9.2?'end':u.toFixed(3);if(CACHE.eb&&CACHE.eb.key===key)return CACHE.eb.p;
+ const S=Math.hypot(W,H)*.5,N=matchMedia('(pointer:coarse)').matches?180:260;let polys=[];
+ const du=Math.min(u,4.7),dk='d'+(du>=4.7?'end':du.toFixed(3));
+ if(CACHE.ebd&&CACHE.ebd.key===dk)polys=CACHE.ebd.p.map(P=>({c:P.c,p:P.p.map(q=>[q[0],q[1]])}));else{
  /* colour after colour dropped on the same spot spreads into rings */
  for(let i=0;i<60;i++){const ti=.1+i*.062;if(u<ti)break;const ci=Math.floor(i/4),C=[W*((ci%5+.5)/5+(hsh(ci)-.5)*.16),H*((Math.floor(ci/5)+.5)/3+(hsh(ci+40)-.5)*.2)],rr=S*(.05+hsh(i+80)*.04)*eo((u-ti)/.9),r2=rr*rr;
   for(const P of polys)for(const q of P.p){const dx=q[0]-C[0],dy=q[1]-C[1],d2=dx*dx+dy*dy||1e-6,k=Math.sqrt(1+r2/d2);q[0]=C[0]+dx*k;q[1]=C[1]+dy*k}
   const p=[];for(let k=0;k<N;k++){const a=k/N*Math.PI*2;p.push([C[0]+Math.cos(a)*rr,C[1]+Math.sin(a)*rr])}polys.push({p,c:EBC[(i+ci*3)%EBC.length]})}
+  CACHE.ebd={key:dk,p:polys.map(P=>({c:P.c,p:P.p.map(q=>[q[0],q[1]])}))}}
  /* the comb: smooth waves dragged through the paint, first across, then down */
  const comb=(t0,vert,z,sp,ph)=>{const pr=ease((u-t0)/2.2);if(pr<=0)return;for(const P of polys)for(const q of P.p){const v=vert?q[0]:q[1],m=z*pr*Math.sin(Math.PI*v/sp+ph);if(vert)q[1]+=m;else q[0]+=m}};
  comb(4.6,true,H*.16,W/2.4,0);comb(7,false,W*.06,H/5,1.3);
- const wv=Math.sin(t*.12)*4;for(const P of polys){cx.fillStyle=P.c;cx.beginPath();P.p.forEach(([x,y],k)=>{const yy=y+Math.sin(x*.01+t*.15)*wv;k?cx.lineTo(x,yy):cx.moveTo(x,yy)});cx.closePath();cx.fill()}
- velvetOver(.8);const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(5,10,25,0)');vg.addColorStop(1,'rgba(5,10,25,.35)');cx.fillStyle=vg;cx.fillRect(0,0,W,H)}
+ CACHE.eb={key,p:polys};return polys}
 
 /* sheesh mahal: mirror-work sewn on velvet, catching the light of one candle */
 function mosaic(){if(CACHE.mos)return CACHE.mos;const mk=()=>{const c=document.createElement('canvas');c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.scale(DPR,DPR);return [c,g]};
@@ -395,9 +410,11 @@ function mosaic(){if(CACHE.mos)return CACHE.mos;const mk=()=>{const c=document.c
 function sheesh(u,t){const M=mosaic(),{x,y,w,h}=CR,s=sc(),lit=.1+.9*eo((u-.2)/2.6),fl=1+.05*Math.sin(t*9.3)+.035*Math.sin(t*14.7+1)+.025*Math.sin(t*23.1),
   room=H-(y+h)>70*s,lx=W/2,ly=room?Math.min(H-26*s,y+h+(H-y-h)*.55):y+h*.9,R=Math.max(W,H)*(.42+.3*lit)*fl;
  velvetCloth(t,.1);cx.drawImage(M.dark,0,0,W,H);
- const L=layer('sh'),g=L.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,L.c.width,L.c.height);g.drawImage(M.lit,0,0);
- g.globalCompositeOperation='destination-in';g.setTransform(DPR,0,0,DPR,0,0);const m=g.createRadialGradient(lx,ly,0,lx,ly,R);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.45,'rgba(0,0,0,.5)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,W,H);
- cx.save();cx.globalAlpha=clamp(lit*fl*.95);cx.drawImage(L.c,0,0,W,H);cx.globalCompositeOperation='lighter';
+ /* the candle-lit mirrors, kept for each size of the light (the flicker only needs a few) */
+ const st=Math.max(W,H)*.02,Rq=Math.max(st,Math.round(R/st)*st),SM=CACHE.shm||(CACHE.shm=new Map());let Lc=SM.get(Rq);
+ if(!Lc){if(SM.size>14)SM.delete(SM.keys().next().value);const c=document.createElement('canvas');c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.drawImage(M.lit,0,0);
+  g.globalCompositeOperation='destination-in';g.setTransform(DPR,0,0,DPR,0,0);const m=g.createRadialGradient(lx,ly,0,lx,ly,Rq);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(.45,'rgba(0,0,0,.5)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,W,H);SM.set(Rq,Lc=c)}
+ cx.save();cx.globalAlpha=clamp(lit*fl*.95);cx.drawImage(Lc,0,0,W,H);cx.globalCompositeOperation='lighter';
  const wg=cx.createRadialGradient(lx,ly,0,lx,ly,R*.6);wg.addColorStop(0,'rgba(255,170,70,.22)');wg.addColorStop(1,'rgba(255,170,70,0)');cx.fillStyle=wg;cx.fillRect(0,0,W,H);
  for(const p of M.glints){const gg=Math.pow(Math.max(0,Math.sin(t*p.f+p.ph)),16),fo=clamp(1-Math.hypot(p.x-lx,p.y-ly)/R),a=gg*fo*lit;if(a<.03)continue;const r=(3+9*gg)*s;
   cx.strokeStyle=p.g?`rgba(255,226,160,${a.toFixed(3)})`:`rgba(255,250,235,${a.toFixed(3)})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(p.x-r,p.y);cx.lineTo(p.x+r,p.y);cx.moveTo(p.x,p.y-r);cx.lineTo(p.x,p.y+r);cx.stroke();glowDot(p.x,p.y,r*.7,a*.7,'255,240,210')}
@@ -475,7 +492,8 @@ function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;
  /* the flowers, clouds and light keep moving gently even while paused */
  if(cur!==last){render(cur);last=cur}else if(!reduce){IDLE+=dt/1000;amb(cur)}
  requestAnimationFrame(loop)}
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const r=scrollY/U;size();scrollTo(0,r*U);sizeAmb();last=-1},80)});
+/* the phone's address bar showing or hiding is not a real resize: keep the drawn cloth */
+let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;const r=scrollY/U;size();scrollTo(0,r*U);sizeAmb();last=-1},80)});
 cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{sizeAmb();last=-1});
 if(CAPTURE){window.__capOn=true;window.__cap={dur:TOTAL,frame:t=>{const u=Math.min(TOTAL,t);auto=false;cur=tgt=u;render(u);last=u}}}

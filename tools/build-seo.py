@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the template pages (templates/*.html), the wording guides (guides/*.html) and sitemap.xml.
 Edit the content below, then run:  python3 tools/build-seo.py"""
-import json, html, datetime, pathlib
+import json, html, datetime, pathlib, subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://inshallahinvites.com'
@@ -40,7 +40,7 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
 @media (max-width:560px){.hdr nav{display:none}}
 """
 
-FOOT = ('<nav class="foot" aria-label="More"><a href="/">Home</a><a href="/templates/">Templates</a><a href="/guides/">Wording guides</a>'
+FOOT = ('<nav class="foot" aria-label="More"><a href="/">Home</a><a href="/wedding-invitations/">Wedding invitations</a><a href="/templates/">Templates</a><a href="/save-the-date/">Save the date cards</a><a href="/guides/">Wording guides</a>'
         '<a href="/about.html">About us</a><a href="/contact.html">Contact us</a><a href="/pricing.html">Pricing</a><a href="/terms.html">Terms</a>'
         '<a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a></nav>')
 
@@ -72,7 +72,7 @@ def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg', extra_j
 <script src="/theme.js"></script><link rel="stylesheet" href="/theme.css">
 </head>
 <body>
-<header class="hdr"><a class="home" href="/"><i class="mk" role="img" aria-label="Inshallah"></i>{BRAND}</a><nav><a href="/templates/">Templates</a><a href="/guides/">Wording guides</a><a href="/pricing.html">Pricing</a></nav></header>
+<header class="hdr"><a class="home" href="/"><i class="mk" role="img" aria-label="Inshallah"></i>{BRAND}</a><nav><a href="/templates/">Templates</a><a href="/save-the-date/">Save the date</a><a href="/guides/">Wording guides</a><a href="/pricing.html">Pricing</a></nav></header>
 <main>
 <div class="crumb">{crumb_html}</div>
 {body}
@@ -210,11 +210,99 @@ def templates_index():
 <div class="grid">{cards}</div>
 <h2>Which one should I choose?</h2>
 <ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li><li><b>Swaying Garden</b> for soft, illustrated florals.</li><li><b>Moonlit Clouds</b> for a dreamy night sky.</li><li><b>Embossed Ivory</b> for classic ivory and gold.</li><li><b>Minimal Type</b> for clean, modern typography.</li><li><b>Calligrapher's Desk</b> for a hand-written, manuscript feel.</li><li><b>Jaali Light</b> for Mughal marble and soft sunlight.</li><li><b>Night Jasmine</b> for a fragrant, floral night.</li><li><b>Velvet &amp; Wax</b> for a couture box with gold foil and a wax seal.</li><li><b>Ebru Marbling</b> for colourful Ottoman marbling.</li><li><b>Sheesh Mahal</b> for a candlelit palace of mirrors.</li></ul>
+<h2>Save the date cards</h2><p>Announcing the date first? See all <a href="/save-the-date/">{len(STD)} animated save the date cards</a>, from letterpress cotton and Carrara marble to watercolour florals, each at ₹49.</p>
 <p>Not sure what to write? Start with our <a href="/guides/">wording guides</a>.</p>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/templates/{t["file"]}.html', 'name': t['name']} for i, t in enumerate(TEMPLATES)]}]
     return page('/templates/', 'Animated Muslim Wedding Invitation Templates · Nikah, Walima | Inshallah Invites',
                 'Fourteen animated Muslim wedding invitation templates, from The Letter and a 3D Café to Swaying Garden and Embossed Ivory. Your names, date, venue and song, shared as a link on WhatsApp.',
                 body, ld, [('Home', '/'), ('Templates', '/templates/')])
+
+
+# ---------------------------------------------------------------- save the date cards and the wedding invitations hub
+def load_std():
+    T = json.loads(subprocess.run(['node', '-e', "global.window={};require('./templates.js');console.log(JSON.stringify(window.INVITE_TEMPLATES))"],
+                                  cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    return [t for t in T if t['id'].startswith('std-') and t.get('enabled', True)]
+
+
+STD = load_std()
+STD_GROUPS = [('floral', 'Floral and botanical save the dates'), ('luxury', 'Luxury gold foil, velvet and wax seal save the dates'),
+              ('heritage', 'Islamic, Mughal and heritage save the dates'), ('classic', 'Classic letterpress and ivory save the dates'),
+              ('modern', 'Modern and minimal save the dates')]
+
+
+def std_card(t):
+    return (f'<a href="/{t["id"]}.html"><img src="/{t["thumb"]}" alt="{E(t["name"])} save the date card" loading="lazy" width="640" height="480">'
+            f'<span>{E(t["name"])}</span><small>{E(t.get("sub", ""))}</small></a>')
+
+
+STD_FAQ = [
+    ('What is a digital save the date?', 'A save the date tells guests your wedding date early, so they keep the day free before the full invitation arrives. Ours is an animated card your guests open from a link on WhatsApp, with your names, date, venue and song.'),
+    ('When should we send the save the date?', 'Most couples send it three to six months before the Nikah, or eight to twelve months ahead for a destination wedding or if many guests travel from abroad.'),
+    ('What does each save the date card show?', 'Six cards in order: Bismillah, the bride and groom with their parents, the date marked on a calendar with the Hijri date, the time and venue, Arabic blessings with Quran 30:21, and closing words with your hosts. Then the Save the Date cover and the full suite.'),
+    ('How much does a save the date cost?', 'Every save the date card is ₹49, and your link stays live for 30 days.'),
+    ('Can we change the wording and add Arabic names?', 'Yes. Change every line, add your names in Arabic, a second time, a dress code, an RSVP note and the names of your hosts. The preview updates as you type.'),
+]
+
+
+def std_index():
+    groups = ''
+    for tag, head in STD_GROUPS:
+        items = [t for t in STD if tag in t.get('tags', []) or (tag == 'modern' and 'minimal' in t.get('tags', []))]
+        if items:
+            groups += f'<h2 id="{tag}">{E(head)}</h2><div class="grid">{"".join(std_card(t) for t in items)}</div>'
+    jump = ' · '.join(f'<a href="#{tag}">{E(head.split(" save")[0])}</a>' for tag, head in STD_GROUPS)
+    body = f"""<h1>Save the date cards for Muslim weddings</h1>
+<p class="lead">{len(STD)} animated digital save the date cards for your Nikah, Walima or reception. Each one is a suite of printed-looking cards on its own paper, with Bismillah, your names, the date marked on a calendar with the Hijri date, the time and venue, Arabic blessings and your closing words, shared as one link on WhatsApp. ₹49 each.</p>
+<div class="cta"><a class="btn p" href="/{STD[0]['id']}.html">Make a save the date</a><a class="btn l" href="/guides/save-the-date-wording.html">Save the date wording</a></div>
+<p class="mean">Jump to: {jump}</p>
+{groups}
+<h2>Questions</h2>{''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in STD_FAQ)}
+<p>Ready for the full invitation too? See the <a href="/templates/">animated wedding invitation templates</a>.</p>"""
+    ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Save the date cards', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/{t["id"]}.html', 'name': f'{t["name"]} save the date card'} for i, t in enumerate(STD)]},
+          {'@context': 'https://schema.org', '@type': 'Product', 'name': 'Animated digital save the date card', 'description': 'Animated save the date cards for Muslim weddings, shared as a link on WhatsApp.',
+           'image': SITE + '/' + STD[0]['thumb'], 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital save the date',
+           'offers': {'@type': 'AggregateOffer', 'lowPrice': '49', 'highPrice': '49', 'priceCurrency': 'INR', 'offerCount': str(len(STD)), 'availability': 'https://schema.org/InStock'}},
+          {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in STD_FAQ]}]
+    return page('/save-the-date/', f'Save the Date Cards · {len(STD)} Animated Digital Save the Dates for Muslim Weddings | {BRAND}',
+                f'{len(STD)} animated digital save the date cards for your Nikah or Walima: floral, gold foil, marble, Mughal and minimal designs with your names, date, Hijri date, venue and song. Share on WhatsApp. ₹49.',
+                body, ld, [('Home', '/'), ('Save the date cards', '/save-the-date/')], image='/' + STD[0]['thumb'])
+
+
+HUB_FAQ = [
+    ('What is an online wedding invitation?', 'An invitation your guests open from a link instead of a printed card or a video. It plays an animated invitation with your names, date, venue and song, and keeps the map and Add to calendar one tap away.'),
+    ('How do we send it?', 'You get your own address, such as zayd-amira.inshallahinvites.com, to send on WhatsApp, email or Instagram. Guests need nothing installed.'),
+    ('Which events can it be used for?', 'Nikah, Walima, reception, engagement, Mehndi, Haldi and other wedding functions. Change the invitation line and event name to suit.'),
+    ('How much does it cost?', 'Save the date cards and the ten 2D animated invitations are ₹49. The Letter, Typewriter and Boarding Pass are ₹199, and the 3D Café is ₹299. Each link is live for 30 days.'),
+    ('Can we see it before we pay?', 'Yes. Watch every sample, design yours with a live preview, and pay only when you are happy with it.'),
+]
+
+
+def hub():
+    tcards = ''.join(f'<a href="/templates/{t["file"]}.html"><img src="{t["thumb"]}" alt="{E(t["name"])} animated wedding invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>₹{t["price"]}</small></a>' for t in TEMPLATES)
+    scards = ''.join(std_card(t) for t in STD[:12])
+    body = f"""<h1>Online wedding invitations and e-invites</h1>
+<p class="lead">Animated digital wedding invitation cards for Muslim weddings: your Nikah, Walima or reception invitation with Bismillah, your names and your parents' names, the date, time and venue, a Quran verse and your song, sent as your own link on WhatsApp. Plus {len(STD)} save the date cards to announce the date first.</p>
+<div class="cta"><a class="btn p" href="/templates/">See the invitations</a><a class="btn l" href="/save-the-date/">See the save the dates</a></div>
+<h2>Animated wedding invitation templates</h2><div class="grid">{tcards}</div>
+<h2>Save the date cards</h2><p>Send these first, months before the wedding. Every design is ₹49.</p><div class="grid">{scards}</div>
+<p><a href="/save-the-date/">See all {len(STD)} save the date cards</a></p>
+<h2>Invitations for every function</h2>
+<ul><li><b>Nikah invitation</b>: Bismillah, the invitation line, both families and Quran 30:21. See <a href="/guides/nikah-invitation-wording.html">Nikah invitation wording</a>.</li>
+<li><b>Walima invitation</b>: the dinner after the Nikah, hosted by the groom's family. See <a href="/guides/walima-invitation-wording.html">Walima invitation wording</a>.</li>
+<li><b>Save the date</b>: the date, the place and a short blessing. See <a href="/guides/save-the-date-wording.html">save the date wording</a>.</li>
+<li><b>Engagement, Mehndi, Haldi and reception</b>: change the event name and the invitation line in the designer.</li></ul>
+<h2>Why a link and not a video or PDF</h2><p>A link opens instantly, plays your song, looks sharp on every phone, and keeps directions and Add to calendar one tap away. Guests never fill their phone with a large file, and you can share it in every family group at once. See <a href="/guides/digital-wedding-invitation-whatsapp.html">how to send it on WhatsApp</a>.</p>
+<h2>How it works</h2><ol><li>Pick an invitation or save the date and add your details. The preview updates as you type.</li><li>Add your song and choose your address, for example <i>yournames.inshallahinvites.com</i>.</li><li>Pay and your invitation is live in about two minutes.</li></ol>
+<h2>Questions</h2>{''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in HUB_FAQ)}"""
+    ld = [ORG, {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in HUB_FAQ]},
+          {'@context': 'https://schema.org', '@type': 'Product', 'name': 'Online wedding invitation', 'description': 'Animated digital wedding invitations and save the date cards for Muslim weddings, shared as a link.',
+           'image': SITE + '/assets/share.jpg', 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital wedding invitation',
+           'offers': {'@type': 'AggregateOffer', 'lowPrice': '49', 'highPrice': '299', 'priceCurrency': 'INR', 'offerCount': str(len(TEMPLATES) + len(STD)), 'availability': 'https://schema.org/InStock'}}]
+    return page('/wedding-invitations/', f'Online Wedding Invitations · Digital Wedding Invitation Cards & E-Invites for Nikah | {BRAND}',
+                f'Animated online wedding invitations and e-invite cards for Muslim weddings: Nikah, Walima and reception invitations and {len(STD)} save the date cards with your names, venue and song, shared on WhatsApp. From ₹49.',
+                body, ld, [('Home', '/'), ('Wedding invitations', '/wedding-invitations/')])
 
 
 # ---------------------------------------------------------------- guides
@@ -423,6 +511,46 @@ GUIDES.append(dict(file='digital-wedding-invitation-whatsapp', name='Digital wed
 {cta('Make my WhatsApp invitation')}"""))
 
 
+GUIDES.append(dict(file='save-the-date-wording', name='Save the date wording',
+  title='Save the Date Wording for Muslim Weddings: Examples for Nikah and Walima',
+  desc='Save the date wording examples for a Muslim wedding: Islamic, formal, short and WhatsApp messages for your Nikah or Walima, with Bismillah and du\'a lines you can copy.',
+  body=lambda: f"""<h1>Save the date wording for Muslim weddings</h1>
+<p class="lead">A save the date only needs four things: your names, the date, the town and a promise that the invitation will follow. Here are examples to copy, from formal to short.</p>
+<h2>Islamic and formal</h2>
+{wcard('With Bismillah', '''Bismillahir Rahmanir Raheem
+With the blessings of Allah and our families
+Zayd & Amira
+are getting married
+Friday, 15 January 2027 · Calicut
+Please save the date. Invitation to follow, Inshallah.''')}
+{wcard("With a du'a", '''Alhamdulillah, by the will of Allah
+Zayd Yusuf & Amira Ibrahim
+will be joined in Nikah
+on Friday, 15 January 2027
+Al Noor Convention Centre, Calicut
+Keep us in your du'as. Formal invitation to follow.''')}
+{wcard('From the parents', '''Yusuf & Khadija and Ibrahim & Safiya
+joyfully ask you to save the date
+for the Nikah of their children
+Zayd & Amira
+Friday, 15 January 2027 · Calicut''')}
+<h2>Short and modern</h2>
+{wcard('Short', '''Save the date
+Zayd & Amira
+15 · 01 · 2027
+Calicut, Kerala
+Invitation to follow, Inshallah''')}
+{wcard('For the Walima', '''Save the date for the Walima of
+Zayd & Amira
+Sunday, 17 January 2027 · Calicut
+Details to follow, Inshallah''')}
+<h2>Message to send with the link on WhatsApp</h2>
+{wcard('To family', '''Assalamu alaikum! Alhamdulillah, Zayd & Amira's Nikah is on Friday 15 January 2027 in Calicut. Please save the date: here is our save the date, sound on [your link]. Keep us in your du'as.''')}
+{wcard('To friends', '''Save the date! We're getting married on 15 January 2027 in Calicut, Inshallah. Open this with sound on [your link]''')}
+<h2>Tips</h2><ul><li>Send it three to six months before the Nikah, or earlier if guests travel from abroad.</li><li>Keep it short: the full invitation will carry the times, the venue's map and the programme.</li><li>Add the Hijri date if your families use it. Our save the date cards add it for you.</li><li>Use the same names and spelling you will use on the invitation.</li></ul>
+<div class="cta"><a class="btn p" href="/save-the-date/">See the save the date cards</a></div>"""))
+
+
 def guide_page(g):
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'Article', 'headline': g['title'], 'description': g['desc'], 'datePublished': '2026-11-29', 'dateModified': TODAY,
                 'author': {'@type': 'Organization', 'name': BRAND}, 'publisher': {'@type': 'Organization', 'name': BRAND, 'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/icon-180.png'}},
@@ -442,14 +570,17 @@ def guides_index():
 def main():
     (ROOT / 'templates').mkdir(exist_ok=True)
     (ROOT / 'guides').mkdir(exist_ok=True)
-    out = {'templates/index.html': templates_index(), 'guides/index.html': guides_index()}
+    (ROOT / 'save-the-date').mkdir(exist_ok=True)
+    (ROOT / 'wedding-invitations').mkdir(exist_ok=True)
+    out = {'templates/index.html': templates_index(), 'guides/index.html': guides_index(), 'save-the-date/index.html': std_index(), 'wedding-invitations/index.html': hub()}
     for t in TEMPLATES: out[f'templates/{t["file"]}.html'] = template_page(t)
     for g in GUIDES: out[f'guides/{g["file"]}.html'] = guide_page(g)
     for p, s in out.items(): (ROOT / p).write_text(s, encoding='utf-8')
-    urls = [('/', '1.0', 'weekly'), ('/templates/', '0.9', 'weekly'), ('/guides/', '0.8', 'monthly')]
+    urls = [('/', '1.0', 'weekly'), ('/wedding-invitations/', '0.9', 'weekly'), ('/templates/', '0.9', 'weekly'), ('/save-the-date/', '0.9', 'weekly'), ('/guides/', '0.8', 'monthly')]
     urls += [(f'/templates/{t["file"]}.html', '0.9', 'monthly') for t in TEMPLATES]
     urls += [(f'/guides/{g["file"]}.html', '0.8', 'monthly') for g in GUIDES]
     urls += [(t['make'], '0.7', 'monthly') for t in TEMPLATES]
+    urls += [(f'/{t["id"]}.html', '0.6', 'monthly') for t in STD]
     urls += [(f'/{p}.html', '0.3', 'yearly') for p in ['about', 'contact', 'pricing', 'terms', 'privacy', 'refunds', 'shipping']]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n' for u, pr, c in urls) + '</urlset>\n'

@@ -39,6 +39,7 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 #play{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:41}
 #top{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:41;display:flex;gap:8px}#top [hidden]{display:none}
 @media(max-width:600px){#ui{padding:0 12px 0 112px;justify-content:flex-end}}
+@media(pointer:coarse){.btn{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,252,246,.96)}}
 </style>
 <script src="/count.js" defer></script>
 </head>
@@ -157,8 +158,14 @@ const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture'),PLAYNO
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,track=$('#track');
 let SEGS=[],TOTAL=10,U=Math.max(120,innerHeight*.3);
-function layout(){const wrap=$('#wrap'),art=$('#art');SEGS=[];let c=0;const add=(k,n,els,off,card)=>{SEGS.push({k,a:c,n,els,off,card});c+=n};
- art.querySelectorAll('.rv').forEach(e=>{e.classList.remove('rv');e.style.cssText=''});
+let SHEEN=[],TILT=[];
+/* the parts of the cards whose look depends on the foil's light or the tilt */
+function lit(){const sel={sheen:new Set(),tilt:new Set()},walk=R=>{for(const r of R){if(r.cssRules&&!r.selectorText){try{walk(r.cssRules)}catch(_){}continue}if(!r.selectorText)continue;const t=r.style.cssText;
+ for(const [k,v] of [['sheen','--sheen'],['tilt','--tilt']])if(t.includes('var('+v))r.selectorText.split(',').forEach(x=>sel[k].add(x.replace(/::?(before|after)/g,'').trim()))}};
+ for(const S of document.styleSheets){try{walk(S.cssRules)}catch(_){}}
+ const W=$('#wrap'),pick=k=>{const o=new Set();sel[k].forEach(q=>{try{W.querySelectorAll(q).forEach(e=>o.add(e))}catch(_){}});return[...o]};SHEEN=pick('sheen');TILT=pick('tilt')}
+function layout(){const wrap=$('#wrap'),art=$('#art');lit();SEGS=[];let c=0;const add=(k,n,els,off,card)=>{SEGS.push({k,a:c,n,els,off,card});c+=n};
+ art.querySelectorAll('.rv').forEach(e=>{e.classList.remove('rv');e.style.cssText='';e.__st=null});if(window.rl)rl.u=-1;
  [...wrap.querySelectorAll('.xl')].forEach((L,j)=>{const els=[...L.querySelectorAll(XEL)].filter(e=>!e.closest('svg')||e.matches('svg'));add('p'+(j+1),(j?1.6:1.4)+els.length*.4+1.4,els,j?1.4:1.1,L)});
  const all=[...art.querySelectorAll(MAINSEL)],mels=all.filter(e=>!all.some(o=>o!==e&&o.contains(e)));mels.forEach(e=>e.classList.add('rv'));
  add('cover',1.6+mels.length*.32+2.4,mels,1.4,$('#lift'));
@@ -167,29 +174,30 @@ function layout(){const wrap=$('#wrap'),art=$('#art');SEGS=[];let c=0;const add=
 function aim(s){if(s&&s.k==='suite')return{z:Math.min(.86,innerWidth*.94/($('#wrap').offsetWidth*1.18),innerHeight*.9/($('#wrap').offsetWidth*1.4*1.2)),fx:.5,fy:.5};return{z:1.05,fx:.5,fy:.5}}
 const segAt=u=>{let i=0;SEGS.forEach((s,k)=>{if(u>=s.a)i=k});return i};
 let tx=0,ty=0,cx=0,cy=0;
+/* write a style only when it changes, so the phone repaints as little as possible */
+const ST=(e,k,v)=>{const c=e.__st||(e.__st={});if(c[k]!==v){c[k]=v;k.startsWith('--')?e.style.setProperty(k,v):e.style[k]=v}};
 function render(u){const wrap=$('#wrap'),i=segAt(u),S=SEGS[i];
  /* the camera eases from the last card's aim to this one's, with a slow push while each card is read */
  const A=aim(SEGS[Math.max(0,i-1)]),B=aim(S),k=ease((u-S.a)/1.4),z=(A.z+(B.z-A.z)*k)*(S.card?1+.03*clamp((u-S.a)/S.n):1);
- wrap.style.transform=`scale(${z.toFixed(4)})`;
+ ST(wrap,'transform',`scale(${z.toFixed(4)})`);
  /* each line is printed in turn and stays */
  for(const s of SEGS)s.els.forEach((e,j)=>{const x=eo((u-s.a-s.off-j*(s.k==='cover'?.32:.4))/1.1);
-  if(e.classList.contains('ribbon')){e.style.transformOrigin='0 50%';e.style.transform=`scaleX(${x.toFixed(3)})`;e.style.opacity=x>0?1:0}
-  else if(e.matches('.seal,.stamp')){const r=e.classList.contains('seal')?'translate(-50%,-50%) rotate(-8deg) ':'rotate(3deg) ';e.style.transform=r+`scale(${(1.45-.45*x).toFixed(3)})`;e.style.opacity=x.toFixed(3)}
-  else{e.style.opacity=x.toFixed(3);e.style.translate=`0 ${((1-x)*1.6).toFixed(2)}cqw`;e.style.filter=x<1?`blur(${((1-x)*3).toFixed(1)}px)`:''}});
+  if(e.classList.contains('ribbon')){ST(e,'transformOrigin','0 50%');ST(e,'transform',`scaleX(${x.toFixed(3)})`);ST(e,'opacity',x>0?'1':'0')}
+  else if(e.matches('.seal,.stamp')){const r=e.classList.contains('seal')?'translate(-50%,-50%) rotate(-8deg) ':'rotate(3deg) ';ST(e,'transform',r+`scale(${(1.45-.45*x).toFixed(3)})`);ST(e,'opacity',x.toFixed(3))}
+  else{ST(e,'opacity',x.toFixed(3));ST(e,'translate',`0 ${((1-x)*1.6).toFixed(2)}cqw`);ST(e,'filter',x<1&&x>0?`blur(${((1-x)*3).toFixed(1)}px)`:'')}});
  /* the first card settles onto the surface; each next card slides in over the last and the earlier ones settle back into a stack */
  const cards=SEGS.filter(s=>s.card),Su=SEGS[SEGS.length-1],sp=ease((u-Su.a)/2.4),ent=cards.map((s,k)=>k?ease((u-s.a)/1.6):1),lift=1-eo(u/2.4);
  cards.forEach((s,k)=>{const el=s.card,inner=el.firstElementChild,e=ent[k],depth=ent.slice(k+1).reduce((a,b)=>a+b,0),cover=s.k==='cover',rest=k&&!cover?(k%2?1.4:-1.2):0;
   let x=(k&&!cover?(k%2?1.2:-1):0)*e,y=(1-e)*118-4.5*depth,r=(1-e)*(k%2?10:-10)+rest*e,sc=1-.045*depth,br=1-.1*depth,rx=cy*-6;
   if(!k){y-=7*lift;r-=5*lift;sc*=1+.07*lift;rx+=18*lift}
   const T=cover?SUITE_COVER:SUITE_PAGES[k]||[0,0,0,.36];x+=(T[0]-x)*sp;y+=(T[1]-y)*sp;r+=(T[2]-r)*sp;sc+=(T[3]-sc)*sp;br+=(1-br)*sp;
-  el.style.transform=`translate(${x.toFixed(2)}%,${y.toFixed(2)}%) rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(4)})`;el.style.setProperty('--br',br.toFixed(3));
-  inner.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${(cx*8).toFixed(2)}deg)`;
-  const lf=k?1-e:lift;el.style.setProperty('--sy',(14+40*lf+cy*6).toFixed(1)+'px');el.style.setProperty('--sx',(-cx*10).toFixed(1)+'px');el.style.setProperty('--sb',(18+32*lf).toFixed(1)+'px');el.style.setProperty('--sa',(.32-.12*lf).toFixed(3));
-  if(k){el.style.visibility=e>.001?'visible':'hidden';el.style.opacity=clamp(e*3).toFixed(3)}});
+  ST(el,'transform',`translate(${x.toFixed(2)}%,${y.toFixed(2)}%) rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(4)}) rotateX(${rx.toFixed(1)}deg) rotateY(${(cx*8).toFixed(1)}deg)`);ST(inner,'transform','');
+  const lf=k?1-e:lift;ST(el,'filter',`brightness(${br.toFixed(2)}) drop-shadow(0 ${(14+40*lf).toFixed(0)}px ${(18+32*lf).toFixed(0)}px rgba(20,14,8,${(.32-.12*lf).toFixed(2)})) drop-shadow(0 2px 2px rgba(20,14,8,.18))`);
+  if(k){ST(el,'visibility',e>.001?'visible':'hidden');ST(el,'opacity',clamp(e*3).toFixed(3))}});
  /* the foil catches the light as each card arrives, and once more at the end */
  const sweep=u>=Su.a?(u<Su.a+2.6?120-140*ease((u-Su.a)/2.6):50+cx*40+cy*20):120-140*ease((u-S.a-S.off)/2.6);
- wrap.style.setProperty('--sheen',sweep.toFixed(1)+'%');wrap.style.setProperty('--tilt',(cx*20).toFixed(1)+'deg');
- $('#ui').classList.toggle('off',u<Su.a+2.4);$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none'}
+ const sv=(Math.round(sweep/2)*2)+'%',tv=(Math.round(cx*10)*2)+'deg';SHEEN.forEach(e=>ST(e,'--sheen',sv));TILT.forEach(e=>ST(e,'--tilt',tv));
+ const UI=$('#ui'),off=u<Su.a+2.4;if(UI.__off!==off){UI.__off=off;UI.classList.toggle('off',off)}const H=$('#hint');ST(H,'opacity',u<.2?'1':'0');ST(H,'pointerEvents',u<.2?'auto':'none')}
 
 /* ---------- music ---------- */
 const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
@@ -210,18 +218,20 @@ playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
 const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
 $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay();setAuto(true)});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2},{passive:true});
-addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=clamp(e.gamma/30,-1,1);ty=clamp((e.beta-45)/30,-1,1)},{passive:true});
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=Math.round(clamp(e.gamma/30,-1,1)*25)/25;ty=Math.round(clamp((e.beta-45)/30,-1,1)*25)/25},{passive:true});
 function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;if(window.__capOn){requestAnimationFrame(loop);return}
  if(auto){au=Math.min(TOTAL,au+dt/1000);cur=tgt=au;if(ts-sync>400||au>=TOTAL){sync=ts;scrollTo(0,au*U)}
   if(au>=TOTAL){if(BUILDER&&!sentEnd){sentEnd=true;try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){au=0;scrollTo(0,0)}else setAuto(false)}}
  else{tgt=scrollY/U;cur=reduce?tgt:cur+(tgt-cur)*.12;if(Math.abs(tgt-cur)<.0005)cur=tgt}
- cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;render(cur);requestAnimationFrame(loop)}
+ cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;if(Math.abs(tx-cx)<.002)cx=tx;if(Math.abs(ty-cy)<.002)cy=ty;
+ if(cur!==rl.u||cx!==rl.x||cy!==rl.y){rl.u=cur;rl.x=cx;rl.y=cy;render(cur)}requestAnimationFrame(loop)}
+var rl={u:-1,x:0,y:0};
 build();layout();
 if(reduce&&!BUILDER&&!CAPTURE){scrollTo(0,TOTAL*U)}
 if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
 cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{layout()});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
+let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
 if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u)}}}
 const sceneU=i=>{const want=SCN_ORDER.slice(clamp(i|0,0,7));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8};
 
