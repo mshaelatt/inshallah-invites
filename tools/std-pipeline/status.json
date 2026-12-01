@@ -54,10 +54,10 @@
   },
   "b08": {
    "templates": "86-95",
-   "status": "pending",
-   "at": null,
+   "status": "building",
+   "at": "2026-12-01T09:09Z",
    "commit": null,
-   "note": ""
+   "note": "scheduled run"
   },
   "b09": {
    "templates": "96-105",
