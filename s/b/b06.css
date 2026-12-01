@@ -1,0 +1,179 @@
+/* Save the Date · batch 6 (templates 66-75): papers, die-cuts and cover layouts. Sizes in cqw (100cqw = card width). */
+@import url('https://fonts.googleapis.com/css2?family=Allura&family=El+Messiri:wght@400;500&family=Gilda+Display&family=Great+Vibes&family=Mrs+Saint+Delafield&family=Parisienne&family=Tenor+Sans&display=swap');
+
+/* papers */
+.paper-forest66{background-color:#1f3b2d;background-image:radial-gradient(ellipse at 50% 30%,rgba(120,170,130,.16),transparent 60%),radial-gradient(ellipse at 50% 110%,rgba(5,15,10,.5),transparent 60%);filter:url(#linen-weave)}
+.paper-champagne{background-color:#f1e4c8;background-image:radial-gradient(ellipse at 50% 25%,rgba(255,250,235,.7),transparent 60%),linear-gradient(180deg,transparent 55%,rgba(200,165,100,.18));filter:url(#cotton-paper)}
+.paper-slate{background-color:#4f5a5c;background-image:radial-gradient(ellipse at 35% 25%,rgba(255,255,255,.14),transparent 55%),radial-gradient(ellipse at 70% 90%,rgba(20,28,30,.35),transparent 60%),radial-gradient(circle at 20% 70%,rgba(255,255,255,.05) .3cqw,transparent .4cqw),radial-gradient(circle at 70% 30%,rgba(0,0,0,.08) .3cqw,transparent .4cqw);background-size:100% 100%,100% 100%,7cqw 9cqw,5cqw 6cqw;filter:url(#cotton-paper)}
+.paper-white69{background-color:#fdfcfa;filter:url(#cotton-paper)}
+.paper-burgundy70{background-color:#5a1a22;background-image:linear-gradient(115deg,rgba(255,255,255,.05),transparent 40%,rgba(255,255,255,.07) 60%,transparent 80%);filter:url(#linen-weave)}
+.paper-rice{background-color:#f7f3ea;background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.6),transparent 60%),repeating-linear-gradient(83deg,rgba(150,130,100,.05) 0 .2cqw,transparent .2cqw 2.4cqw),repeating-linear-gradient(-12deg,rgba(150,130,100,.04) 0 .15cqw,transparent .15cqw 3.6cqw);filter:url(#handmade-deckle)}
+.paper-sunset{background-color:#e9a487;background-image:linear-gradient(180deg,#f6c9a0 0%,#f2b693 40%,#df917b 70%,#c96b5c 100%);filter:url(#cotton-paper)}
+.paper-mint{background-color:#dcefe6;background-image:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.4),transparent 65%);filter:url(#cotton-paper)}
+.paper-cream74{background-color:#f2ead9;background-image:radial-gradient(ellipse at 50% 50%,rgba(255,252,240,.6),transparent 65%),radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(150,120,70,.16));filter:url(#cotton-paper)}
+.paper-ice{background-color:#f4f7f9;background-image:radial-gradient(ellipse at 50% 0%,rgba(200,215,230,.45),transparent 55%),radial-gradient(ellipse at 50% 100%,rgba(220,230,240,.5),transparent 60%);filter:url(#cotton-paper)}
+
+/* die-cuts */
+.cut-arch67{border-radius:50% 50% 1.4cqw 1.4cqw/34% 34% 1.4cqw 1.4cqw}
+.cut-pebble{border-radius:44% 56% 48% 52%/30% 33% 40% 43%}
+.cut-torn71{clip-path:polygon(0.8% 1.4%,10% 0.4%,20% 1.6%,30% 0.6%,40% 1.2%,50% 0.3%,60% 1.5%,70% 0.5%,80% 1.3%,90% 0.4%,99.2% 1.2%,98.6% 10%,99.6% 20%,98.8% 30%,99.5% 40%,98.6% 50%,99.7% 60%,98.7% 70%,99.4% 80%,98.6% 90%,99.3% 98.8%,90% 99.6%,80% 98.7%,70% 99.5%,60% 98.6%,50% 99.7%,40% 98.8%,30% 99.6%,20% 98.6%,10% 99.4%,0.6% 98.9%,1.4% 90%,0.4% 80%,1.2% 70%,0.3% 60%,1.5% 50%,0.5% 40%,1.3% 30%,0.4% 20%,1.2% 10%)}
+.cut-arch72{border-radius:50% 50% 0 0/36% 36% 0 0}
+.cut-round73{border-radius:6cqw}
+.cut-frame74{-webkit-mask:radial-gradient(circle at 0 0,#0000 4cqw,#000 4.1cqw) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 4cqw,#000 4.1cqw) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 4cqw,#000 4.1cqw) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 4cqw,#000 4.1cqw) bottom right/51% 51% no-repeat;mask:radial-gradient(circle at 0 0,#0000 4cqw,#000 4.1cqw) top left/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 4cqw,#000 4.1cqw) top right/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 4cqw,#000 4.1cqw) bottom left/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 4cqw,#000 4.1cqw) bottom right/51% 51% no-repeat}
+
+/* shared bits */
+.physical-card .mk.ink{background:#151515}
+
+/* 66 cedar forest */
+.d-cedar .fr,.ac.d-cedar .fr{position:absolute;inset:4.5cqw;border:.25cqw solid rgba(217,187,118,.7);box-shadow:inset 0 0 0 .8cqw transparent,inset 0 0 0 1cqw rgba(217,187,118,.35);z-index:2}
+.d-cedar .cd{position:absolute;left:12cqw;bottom:6.5cqw;width:76cqw;z-index:3}
+.d-cedar .art{justify-content:flex-start;padding:15cqw 13cqw 60cqw;color:#f3ecdc}
+.d-cedar .bis{font:400 4cqw/1.8 'Aref Ruqaa',serif;color:#e8dcc0}
+.d-cedar .sd{font:400 12cqw/1.1 'Allura',cursive}
+.d-cedar .nm{font:400 7.4cqw/1.2 'Cinzel',serif;letter-spacing:.12em;text-transform:uppercase;display:flex;flex-direction:column;margin-top:2.4cqw!important;padding-left:.12em}
+.d-cedar .nm span{font:400 8cqw/1 'Allura',cursive;letter-spacing:0;text-transform:none;color:#d9bb76}
+.d-cedar .dt{font:400 3cqw/1.5 'Cinzel',serif;letter-spacing:.2em;text-transform:uppercase;color:#d9bb76;margin-top:3.6cqw!important}
+.d-cedar .vn{font:300 2.4cqw/1.6 'Montserrat',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#c9d3c4;margin-top:1.2cqw!important;max-width:66cqw}
+.d-cedar .nt{font:400 5.4cqw/1.2 'Allura',cursive;color:#d9bb76;margin-top:1cqw!important}
+.ac.d-cedar .cd.s{position:absolute;left:22cqw;bottom:6cqw;width:56cqw;z-index:3;opacity:.85}
+.ac.d-cedar .art{padding:13cqw 13cqw 36cqw}
+.ac.d-cedar .pcal{max-width:66cqw;font-size:3.2cqw}.ac.d-cedar .pcal span{height:6cqw}
+.ac.d-cedar .pbis.big{font-size:7.4cqw}.ac.d-cedar .par{font-size:5.4cqw;max-width:68cqw}.ac.d-cedar .par2{font-size:4cqw;max-width:66cqw}.ac.d-cedar .ptr{font-size:3.5cqw;max-width:64cqw}.ac.d-cedar .pmsg{font-size:5.6cqw}
+
+/* 67 champagne bubbles */
+.d-champagne .bb,.ac.d-champagne .bb{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.ac.d-champagne .bb.s{top:auto;bottom:0;height:50%}
+.d-champagne .art{padding:30cqw 14cqw 16cqw;color:#3a2e1d}
+.d-champagne .bis{font-size:3.8cqw;color:#5a4830}
+.d-champagne .sd{font:400 13cqw/1.1 'Great Vibes',cursive;color:#9a7634}
+.d-champagne .nm{font:400 10cqw/1.05 'Bodoni Moda',serif;display:flex;flex-direction:column;margin-top:3cqw!important}
+.d-champagne .nm span{font:italic 400 7cqw/1.3 'Bodoni Moda',serif;color:#9a7634}
+.d-champagne .dt{font:500 4.4cqw/1.4 'Bodoni Moda',serif;letter-spacing:.2em;margin-top:4cqw!important}
+.d-champagne .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#5e4e36;margin-top:1.4cqw!important;max-width:64cqw}
+.d-champagne .nt{font:400 5.6cqw/1.2 'Great Vibes',cursive;color:#9a7634;margin-top:1.4cqw!important}
+.ac.d-champagne .art{padding:26cqw 13cqw 14cqw}
+.ac.d-champagne .pcal{max-width:68cqw}
+.ac.d-champagne .pbis.big{font-size:8cqw}.ac.d-champagne .par{font-size:5.8cqw;max-width:70cqw}.ac.d-champagne .par2{font-size:4.4cqw;max-width:70cqw}
+
+/* 68 river stone */
+.d-riverstone .cn{display:block;width:30cqw;margin-bottom:4cqw!important;position:relative;z-index:6}
+.d-riverstone .art{padding:20cqw 16cqw 22cqw;color:#f1eee6}
+.d-riverstone .sd{font:400 2.8cqw/1.6 'Tenor Sans',sans-serif;letter-spacing:.5em;text-transform:uppercase;padding-left:.5em;color:#b9c9ad}
+.d-riverstone .nm{font:400 8cqw/1.25 'Tenor Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;display:flex;flex-direction:column;margin-top:3cqw!important;padding-left:.14em}
+.d-riverstone .nm span{font:italic 300 8cqw/1.1 'Cormorant Garamond',serif;letter-spacing:0;text-transform:none;color:#b9c9ad}
+.d-riverstone .rl{display:block;width:22cqw;height:.35cqw;background:#9fb393;border-radius:1cqw;margin:5cqw 0 4cqw!important}
+.d-riverstone .dt{font:400 3cqw/1.5 'Tenor Sans',sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.d-riverstone .vn{font:italic 400 4.2cqw/1.4 'Cormorant Garamond',serif;color:#d6dccf;margin-top:1.6cqw!important;max-width:58cqw}
+.d-riverstone .nt{font:italic 400 4.4cqw/1.3 'Cormorant Garamond',serif;color:#b9c9ad;margin-top:1.4cqw!important}
+.ac.d-riverstone .cn.s{display:block;position:absolute;left:43cqw;top:10cqw;width:14cqw;z-index:6}
+.ac.d-riverstone .art{padding:24cqw 17cqw 22cqw}
+.ac.d-riverstone .pcal{max-width:62cqw;font-size:3.2cqw}.ac.d-riverstone .pcal span{height:6cqw}
+.ac.d-riverstone .pbis.big{font-size:7cqw;white-space:normal;max-width:64cqw}.ac.d-riverstone .par{font-size:5.2cqw;max-width:62cqw}.ac.d-riverstone .par2{font-size:3.9cqw;max-width:58cqw}.ac.d-riverstone .ptr{font-size:3.4cqw;max-width:60cqw}
+.ac.d-riverstone .pnm,.ac.d-riverstone .pvn{font-size:6.8cqw;max-width:64cqw}.ac.d-riverstone .pmsg{font-size:5.2cqw;max-width:60cqw}.ac.d-riverstone .pl1{max-width:62cqw}
+
+/* 69 orchid branch */
+.d-orchid .oh{position:absolute;right:0;top:0;width:100%;z-index:3}
+.d-orchid .art{padding:64cqw 13cqw 10cqw;color:#3b2d3b}
+.d-orchid .bis{font-size:3.8cqw;color:#5a465a}
+.d-orchid .sd{font:400 12cqw/1.1 'Parisienne',cursive;color:#a05a96}
+.d-orchid .nm{font:400 9.4cqw/1.1 'Gilda Display',serif;display:flex;flex-direction:column;margin-top:3cqw!important}
+.d-orchid .nm span{font:400 7.6cqw/1.2 'Parisienne',cursive;color:#a05a96}
+.d-orchid .dt{font:500 2.9cqw/1.5 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:4cqw!important}
+.d-orchid .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#6a566a;margin-top:1.4cqw!important;max-width:66cqw}
+.d-orchid .nt{font:400 5.4cqw/1.2 'Parisienne',cursive;color:#a05a96;margin-top:1.4cqw!important}
+.ac.d-orchid .oh.s{position:absolute;right:0;top:0;width:70cqw;left:auto}
+.ac.d-orchid .art{padding:40cqw 13cqw 12cqw}
+.ac.d-orchid .pcal{max-width:68cqw}
+
+/* 70 damask silk */
+.d-damask .dm,.d-damask .md,.ac.d-damask .dm,.ac.d-damask .md{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-damask .art{padding:18cqw 16cqw;color:#f4e9d4}
+.d-damask .bis{font:400 4cqw/1.8 'Aref Ruqaa',serif;color:#ead9b8}
+.d-damask .sd{font:400 12cqw/1.1 'Pinyon Script',cursive}
+.d-damask .nm{font:400 7cqw/1.25 'Cinzel Decorative',serif;letter-spacing:.06em;display:flex;flex-direction:column;margin-top:3cqw!important}
+.d-damask .nm span{font:400 9cqw/1 'Pinyon Script',cursive;letter-spacing:0}
+.d-damask .dt{font:400 3cqw/1.5 'Cinzel',serif;letter-spacing:.2em;text-transform:uppercase;color:#dcbf7f;margin-top:4cqw!important}
+.d-damask .vn{font:300 2.4cqw/1.6 'Montserrat',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e3cfc6;margin-top:1.4cqw!important;max-width:60cqw}
+.d-damask .nt{font:400 5.2cqw/1.2 'Pinyon Script',cursive;color:#dcbf7f;margin-top:1.4cqw!important}
+.d-damask .mk{width:9cqw;margin-top:3cqw!important}
+.ac.d-damask .art{padding:18cqw 17cqw}
+.ac.d-damask .pcal{max-width:62cqw;font-size:3.2cqw}.ac.d-damask .pcal span{height:6cqw}
+.ac.d-damask .pbis.big{font-size:7cqw;white-space:normal;max-width:64cqw}.ac.d-damask .par{font-size:5.2cqw;max-width:62cqw}.ac.d-damask .par2{font-size:3.9cqw;max-width:62cqw}.ac.d-damask .ptr{font-size:3.4cqw;max-width:60cqw}
+.ac.d-damask .pnm,.ac.d-damask .pvn{font-size:6cqw;max-width:64cqw}.ac.d-damask .psig{font-size:5cqw;max-width:62cqw}.ac.d-damask .pmsg{font-size:5.4cqw;max-width:60cqw}.ac.d-damask .pl1{max-width:62cqw}
+
+/* 71 ink calligraphy splash */
+.d-calligraphyink .sp{position:absolute;left:3cqw;top:7cqw;width:94cqw;z-index:2}
+.d-calligraphyink .art{padding:56cqw 12cqw 14cqw;color:#151515}
+.d-calligraphyink .bis{font:400 4.2cqw/1.8 'Aref Ruqaa',serif;color:#2a2a2a}
+.d-calligraphyink .sd{font:400 13cqw/1.1 'Mrs Saint Delafield',cursive;color:#151515}
+.d-calligraphyink .nm{font:500 9.6cqw/1.05 'Cormorant Garamond',serif;display:flex;flex-direction:column;margin-top:2cqw!important}
+.d-calligraphyink .nm span{font:400 9cqw/1.1 'Mrs Saint Delafield',cursive}
+.d-calligraphyink .dt{font:600 2.9cqw/1.5 'Montserrat',sans-serif;letter-spacing:.22em;text-transform:uppercase;margin-top:3.6cqw!important}
+.d-calligraphyink .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#4a4540;margin-top:1.4cqw!important;max-width:62cqw}
+.d-calligraphyink .nt{font:400 6cqw/1.2 'Mrs Saint Delafield',cursive;margin-top:1.4cqw!important}
+.d-calligraphyink .seal{position:absolute;right:6cqw;bottom:5cqw;width:11.5cqw;height:11.5cqw;z-index:7;transform:rotate(4deg);background:#b0241d;border-radius:.8cqw;box-shadow:inset 0 0 0 .7cqw #b0241d,inset 0 0 0 1cqw #f3d9cc;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 3.6cqw/.95 'Cormorant Garamond',serif;color:#f7ebe2;mix-blend-mode:multiply;filter:url(#handmade-deckle)}
+.ac.d-calligraphyink .sp.s{position:absolute;left:20cqw;top:5cqw;width:60cqw;z-index:2}
+.ac.d-calligraphyink .art{padding:56cqw 12cqw 14cqw;color:#151515}
+.ac.d-calligraphyink .pcal{max-width:68cqw}
+
+/* 72 desert sunset */
+.d-sunset .ms{position:absolute;left:0;bottom:0;width:100%;height:58cqw;z-index:2}
+.d-sunset .art{justify-content:flex-start;padding:24cqw 13cqw 50cqw;color:#3b1f1a}
+.d-sunset .bis{font:400 4cqw/1.8 'Reem Kufi',sans-serif;color:#5a2e24}
+.d-sunset .sd{font:400 12cqw/1.1 'Great Vibes',cursive;color:#8a3a2c}
+.d-sunset .nm{font:400 8.4cqw/1.15 'Italiana',serif;letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;margin-top:2.4cqw!important;padding-left:.1em}
+.d-sunset .nm span{font:400 8cqw/1 'Great Vibes',cursive;letter-spacing:0;text-transform:none;color:#8a3a2c}
+.d-sunset .dt{font:400 3.2cqw/1.5 'Italiana',serif;letter-spacing:.22em;text-transform:uppercase;margin-top:3.4cqw!important}
+.d-sunset .vn{font:500 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#5a2e24;margin-top:1.2cqw!important;max-width:64cqw}
+.d-sunset .nt{font:400 5.2cqw/1.2 'Great Vibes',cursive;color:#8a3a2c;margin-top:1cqw!important}
+.ac.d-sunset .ms.s{height:30cqw}
+.ac.d-sunset .art{padding:24cqw 13cqw 30cqw}
+.ac.d-sunset .pcal{max-width:66cqw;font-size:3.2cqw}.ac.d-sunset .pcal span{height:6cqw}
+.ac.d-sunset .pbis.big{font-size:7.6cqw}.ac.d-sunset .par{font-size:5.4cqw;max-width:68cqw}.ac.d-sunset .par2{font-size:4cqw;max-width:66cqw}.ac.d-sunset .ptr{font-size:3.5cqw;max-width:64cqw}
+
+/* 73 mint & gold polka */
+.d-mintgold .mdots{position:absolute;left:0;top:0;width:100%;height:70cqw;z-index:2}
+.d-mintgold .art{justify-content:flex-end;padding:20cqw 13cqw 16cqw;color:#2b3b34}
+.d-mintgold .bis{font-size:3.8cqw;color:#3e5249}
+.d-mintgold .sd{font:400 13cqw/1.1 'Allura',cursive;color:#9a7a36}
+.d-mintgold .nm{font:700 9.6cqw/1.05 'Playfair Display',serif;display:flex;flex-direction:column;margin-top:2.4cqw!important}
+.d-mintgold .nm span{font:italic 400 7cqw/1.3 'Playfair Display',serif;color:#9a7a36}
+.d-mintgold .dt{font:500 3cqw/1.5 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:4cqw!important}
+.d-mintgold .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#4a5c54;margin-top:1.4cqw!important;max-width:66cqw}
+.d-mintgold .nt{font:400 5.6cqw/1.2 'Allura',cursive;color:#9a7a36;margin-top:1.4cqw!important}
+.ac.d-mintgold .mdots.s{height:40cqw}
+.ac.d-mintgold .art{padding:22cqw 12cqw 14cqw}
+.ac.d-mintgold .pcal{max-width:68cqw}
+
+/* 74 heritage gilt frame */
+.d-heritageframe .gf,.ac.d-heritageframe .gf{position:absolute;inset:0;width:100%;height:100%;z-index:2;filter:drop-shadow(0 .3cqw .3cqw rgba(60,40,10,.35))}
+.d-heritageframe .art{padding:22cqw 20cqw;color:#2d241a}
+.d-heritageframe .bis{font-size:3.6cqw;color:#4a3c2a}
+.d-heritageframe .sd{font:400 11cqw/1.1 'Pinyon Script',cursive;color:#8a6a2c}
+.d-heritageframe .nm{font:400 6.8cqw/1.25 'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;margin-top:2.4cqw!important;padding-left:.1em}
+.d-heritageframe .nm span{font:400 9cqw/1 'Pinyon Script',cursive;letter-spacing:0;text-transform:none}
+.d-heritageframe .dt{font:italic 500 4cqw/1.35 'Cormorant Garamond',serif;margin-top:3.4cqw!important;max-width:56cqw}
+.d-heritageframe .vn{font:500 2.2cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#5a4a36;margin-top:1.4cqw!important;max-width:56cqw}
+.d-heritageframe .nt{font:400 5cqw/1.2 'Pinyon Script',cursive;color:#8a6a2c;margin-top:1.2cqw!important}
+.d-heritageframe .mk{width:8.6cqw;margin-top:2.6cqw!important}
+.ac.d-heritageframe .art{padding:20cqw 20cqw}
+.ac.d-heritageframe .pcal{max-width:58cqw;font-size:3cqw}.ac.d-heritageframe .pcal span{height:5.6cqw}
+.ac.d-heritageframe .pbis.big{font-size:6.6cqw;white-space:normal;max-width:58cqw}.ac.d-heritageframe .par{font-size:5cqw;max-width:58cqw}.ac.d-heritageframe .par2{font-size:3.7cqw;max-width:58cqw}.ac.d-heritageframe .ptr{font-size:3.2cqw;max-width:56cqw}
+.ac.d-heritageframe .pnm,.ac.d-heritageframe .pvn{font-size:6cqw;max-width:58cqw}.ac.d-heritageframe .psig{font-size:5cqw;max-width:58cqw}.ac.d-heritageframe .pmsg{font-size:5.2cqw;max-width:56cqw}.ac.d-heritageframe .pl1,.ac.d-heritageframe .pwd,.ac.d-heritageframe .ppl{max-width:58cqw}
+
+/* 75 winter snow */
+.d-snow .sn{position:absolute;left:0;top:0;width:100%;height:70cqw;z-index:2}
+.d-snow .art{padding:30cqw 13cqw 14cqw;color:#24324a}
+.d-snow .bis{font:400 4cqw/1.8 'El Messiri',sans-serif;color:#3c4c66}
+.d-snow .sd{font:400 13cqw/1.1 'Allura',cursive;color:#5f7088}
+.d-snow .nm{font:500 9.6cqw/1.05 'Cormorant Garamond',serif;display:flex;flex-direction:column;margin-top:2.4cqw!important}
+.d-snow .nm span{font:400 8cqw/1.15 'Allura',cursive;color:#5f7088}
+.d-snow .dt{font:500 3cqw/1.5 'Montserrat',sans-serif;letter-spacing:.22em;text-transform:uppercase;margin-top:4cqw!important}
+.d-snow .vn{font:italic 500 4.2cqw/1.35 'Cormorant Garamond',serif;color:#46566e;margin-top:1.4cqw!important;max-width:64cqw}
+.d-snow .nt{font:400 5.6cqw/1.2 'Allura',cursive;color:#5f7088;margin-top:1.4cqw!important}
+.ac.d-snow .sn.s{height:50cqw}
+.ac.d-snow .art{padding:26cqw 13cqw 12cqw}
+.ac.d-snow .pcal{max-width:68cqw}
+
+/* cover text sits above the artwork */
+.d-cedar .art>p,.d-cedar .art>h1,.d-cedar .art>.mk,.d-champagne .art>p,.d-champagne .art>h1,.d-champagne .art>.mk,.d-riverstone .art>p,.d-riverstone .art>h1,.d-riverstone .art>.mk,.d-orchid .art>p,.d-orchid .art>h1,.d-orchid .art>.mk,.d-damask .art>p,.d-damask .art>h1,.d-damask .art>.mk,.d-calligraphyink .art>p,.d-calligraphyink .art>h1,.d-calligraphyink .art>.mk,.d-sunset .art>p,.d-sunset .art>h1,.d-sunset .art>.mk,.d-mintgold .art>p,.d-mintgold .art>h1,.d-mintgold .art>.mk,.d-heritageframe .art>p,.d-heritageframe .art>h1,.d-heritageframe .art>.mk,.d-snow .art>p,.d-snow .art>h1,.d-snow .art>.mk{position:relative;z-index:4}
