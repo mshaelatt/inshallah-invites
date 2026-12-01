@@ -1,7 +1,7 @@
 {
  "total_new": 100,
  "interval_minutes": 60,
- "next": "b09",
+ "next": "b10",
  "batches": {
   "b01": {
    "templates": "16-25",
@@ -61,10 +61,10 @@
   },
   "b09": {
    "templates": "96-105",
-   "status": "building",
-   "at": "2026-12-01T10:09Z",
-   "commit": null,
-   "note": ""
+   "status": "published",
+   "at": "2026-12-01T10:43Z",
+   "commit": "6e8ab7d",
+   "note": "scheduled run"
   },
   "b10": {
    "templates": "106-115",
