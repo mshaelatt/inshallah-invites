@@ -61,8 +61,8 @@
   },
   "b09": {
    "templates": "96-105",
-   "status": "pending",
-   "at": null,
+   "status": "building",
+   "at": "2026-12-01T10:09Z",
    "commit": null,
    "note": ""
   },
