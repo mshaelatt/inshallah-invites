@@ -1,0 +1,182 @@
+/* Save the Date · batch 7 (templates 76-85): papers, die-cuts and cover layouts. Sizes in cqw (100cqw = card width). */
+@import url('https://fonts.googleapis.com/css2?family=Allura&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=El+Messiri:wght@400;500&family=Gilda+Display&family=Great+Vibes&family=Italianno&family=Libre+Caslon+Display&family=Parisienne&family=Tenor+Sans&display=swap');
+
+/* papers */
+.paper-sky76{background-color:#d7e3ec;background-image:linear-gradient(180deg,#c9d9e6 0%,#d7e3ec 35%,#e4ecf1 100%),radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.4),transparent 60%);filter:url(#cotton-paper)}
+.paper-blush77{background-color:#f6e6e4;background-image:radial-gradient(ellipse at 50% 50%,rgba(255,250,249,.6),transparent 65%);filter:url(#cotton-paper)}
+.paper-oat78{background-color:#efe5d4;background-image:radial-gradient(circle at 20% 30%,rgba(140,110,70,.06) .25cqw,transparent .35cqw),radial-gradient(circle at 70% 60%,rgba(140,110,70,.05) .2cqw,transparent .3cqw),radial-gradient(ellipse at 50% 45%,rgba(255,250,240,.5),transparent 65%);background-size:6cqw 7cqw,9cqw 8cqw,100% 100%;filter:url(#cotton-paper)}
+.paper-white79{background-color:#fbfbfa;filter:url(#cotton-paper)}
+.paper-celadon80{background-color:#e8efe3;background-image:radial-gradient(ellipse at 60% 40%,rgba(255,255,255,.45),transparent 65%),repeating-linear-gradient(90deg,rgba(90,120,80,.025) 0 .2cqw,transparent .2cqw 1.6cqw);filter:url(#linen-weave)}
+.paper-indigo81{background-color:#1b1f3e;background-image:radial-gradient(ellipse at 30% 20%,rgba(90,100,170,.35),transparent 55%),radial-gradient(ellipse at 80% 70%,rgba(70,60,130,.25),transparent 55%),radial-gradient(ellipse at 50% 110%,rgba(5,6,20,.6),transparent 60%);filter:url(#cotton-paper)}
+.paper-ivory82{background-color:#f6f1e8;background-image:radial-gradient(ellipse at 50% 45%,rgba(255,253,248,.6),transparent 65%);filter:url(#cotton-paper)}
+.paper-black83{background-color:#141414;background-image:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.06),transparent 60%);filter:url(#linen-weave)}
+.paper-white84{background-color:#fbfcfd;filter:url(#handmade-deckle)}
+.paper-offwhite85{background-color:#f2f0eb;filter:url(#cotton-paper)}
+
+/* die-cuts */
+.cut-sky76{-webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'><path d='M0 30H5V15L7 9.6L9 15V30H14V27C11 21 19 19 20 13.4C21 19 29 21 26 27V30H33V25C29 16 47 13 49.6 6.2L50 2L50.4 6.2C53 13 71 16 67 25V30H74V27C71 21 79 19 80 13.4C81 19 89 21 86 27V30H91V15L93 9.6L95 15V30H100V140H0Z'/></svg>") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'><path d='M0 30H5V15L7 9.6L9 15V30H14V27C11 21 19 19 20 13.4C21 19 29 21 26 27V30H33V25C29 16 47 13 49.6 6.2L50 2L50.4 6.2C53 13 71 16 67 25V30H74V27C71 21 79 19 80 13.4C81 19 89 21 86 27V30H91V15L93 9.6L95 15V30H100V140H0Z'/></svg>") 0 0/100% 100% no-repeat}
+.cut-tall80{clip-path:inset(0 7% round 1cqw)}
+
+/* 76 golden dome skyline */
+.d-dome .sky,.ac.d-dome .sky{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-dome .art{padding:40cqw 13cqw 12cqw;color:#263042}
+.d-dome .bis{font:400 4cqw/1.8 'Aref Ruqaa',serif;color:#34405a}
+.d-dome .sd{font:400 12.6cqw/1.1 'Great Vibes',cursive;color:#8a6a2c}
+.d-dome .nm{font:400 7.6cqw/1.2 'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;margin-top:2.4cqw!important;padding-left:.1em}
+.d-dome .nm span{font:400 9cqw/1 'Great Vibes',cursive;letter-spacing:0;text-transform:none}
+.d-dome .dt{font:500 3cqw/1.5 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:3.6cqw!important}
+.d-dome .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#46526a;margin-top:1.2cqw!important;max-width:66cqw}
+.d-dome .nt{font:400 5.4cqw/1.2 'Great Vibes',cursive;color:#8a6a2c;margin-top:1cqw!important}
+.d-dome .mk{width:8.6cqw;margin-top:2.6cqw!important}
+.ac.d-dome .art{padding:40cqw 13cqw 10cqw}
+.ac.d-dome .pcal{max-width:66cqw;font-size:3.2cqw}.ac.d-dome .pcal span{height:6cqw}
+.ac.d-dome .pbis.big{font-size:7.4cqw;white-space:normal;max-width:72cqw}.ac.d-dome .par{font-size:5.2cqw;max-width:70cqw}.ac.d-dome .par2{font-size:3.9cqw;max-width:70cqw}.ac.d-dome .ptr{font-size:3.4cqw;max-width:68cqw}
+.ac.d-dome .pnm,.ac.d-dome .pvn{font-size:6.6cqw;max-width:72cqw}.ac.d-dome .psig{font-size:5.4cqw}.ac.d-dome .pmsg{font-size:5.6cqw;max-width:70cqw}.ac.d-dome .mk{width:11cqw;margin-top:3cqw!important}
+
+/* 77 peony bloom */
+.d-peony .po,.ac.d-peony .po{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-peony .art{padding:40cqw 15cqw 36cqw;color:#4a2f33}
+.d-peony .bis{font-size:3.8cqw;color:#5e4044}
+.d-peony .sd{font:400 12cqw/1.1 'Pinyon Script',cursive;color:#b45d74}
+.d-peony .nm{font:400 9.6cqw/1.08 'Playfair Display',serif;display:flex;flex-direction:column;margin-top:2.6cqw!important}
+.d-peony .nm span{font:italic 400 7cqw/1.3 'Playfair Display',serif;color:#b45d74}
+.d-peony .dt{font:500 2.9cqw/1.5 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:4cqw!important}
+.d-peony .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#6a4c50;margin-top:1.4cqw!important;max-width:64cqw}
+.d-peony .nt{font:400 5.4cqw/1.2 'Pinyon Script',cursive;color:#b45d74;margin-top:1.4cqw!important}
+.ac.d-peony .art{padding:36cqw 14cqw 26cqw}
+.ac.d-peony .pcal{max-width:66cqw}
+.ac.d-peony .pl1,.ac.d-peony .pmsg,.ac.d-peony .ppar{max-width:60cqw}
+.ac.d-peony .pbis.big{font-size:8.4cqw}.ac.d-peony .par{font-size:5.6cqw;max-width:68cqw}.ac.d-peony .par2{font-size:4.2cqw;max-width:68cqw}
+
+/* 78 copper autumn leaves */
+.d-copperleaf .cl,.ac.d-copperleaf .cl{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-copperleaf .art{padding:26cqw 16cqw 20cqw;color:#4a2f1c}
+.d-copperleaf .bis{font-size:3.8cqw;color:#5e402a}
+.d-copperleaf .sd{font:400 15cqw/1 'Italianno',cursive;color:#a5582c}
+.d-copperleaf .nm{font:400 10cqw/1.05 'EB Garamond',serif;display:flex;flex-direction:column;margin-top:2.4cqw!important}
+.d-copperleaf .nm span{font:400 10cqw/1.05 'Italianno',cursive;color:#a5582c}
+.d-copperleaf .dt{font:500 2.9cqw/1.5 'Montserrat',sans-serif;letter-spacing:.22em;text-transform:uppercase;margin-top:4cqw!important}
+.d-copperleaf .vn{font:italic 400 4.2cqw/1.35 'EB Garamond',serif;color:#6b4a30;margin-top:1.4cqw!important;max-width:62cqw}
+.d-copperleaf .nt{font:400 6.4cqw/1.1 'Italianno',cursive;color:#a5582c;margin-top:1.4cqw!important}
+.ac.d-copperleaf .art{padding:22cqw 15cqw 18cqw}
+.ac.d-copperleaf .pcal{max-width:66cqw}
+.ac.d-copperleaf .pbis.big{font-size:8.4cqw}.ac.d-copperleaf .par{font-size:5.6cqw;max-width:68cqw}.ac.d-copperleaf .par2{font-size:4.2cqw;max-width:68cqw}
+
+/* 79 moroccan tiles */
+.d-tiles .tl,.ac.d-tiles .tl{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-tiles .art{padding:24cqw 12cqw;color:#1c3552}
+.d-tiles .bis{font:400 4.2cqw/1.8 'Aref Ruqaa',serif;color:#1c4a7a}
+.d-tiles .sd{font:400 12cqw/1.1 'Great Vibes',cursive;color:#2a7a5a}
+.d-tiles .nm{font:400 10cqw/1.05 'Libre Caslon Display',serif;display:flex;flex-direction:column;margin-top:2.4cqw!important}
+.d-tiles .nm span{font:400 8cqw/1.2 'Great Vibes',cursive;color:#c08f22}
+.d-tiles .dt{font:600 2.9cqw/1.5 'Montserrat',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#1c4a7a;margin-top:4cqw!important}
+.d-tiles .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#3c5068;margin-top:1.4cqw!important;max-width:66cqw}
+.d-tiles .nt{font:400 5.4cqw/1.2 'Great Vibes',cursive;color:#2a7a5a;margin-top:1.2cqw!important}
+.ac.d-tiles .art{padding:20cqw 12cqw}
+.ac.d-tiles .pcal{max-width:68cqw}
+.ac.d-tiles .pbis.big{font-size:8.4cqw}.ac.d-tiles .par{font-size:5.6cqw;max-width:70cqw}.ac.d-tiles .par2{font-size:4.2cqw;max-width:70cqw}
+
+/* 80 bamboo calm */
+.d-bamboo .bm,.ac.d-bamboo .bm{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-bamboo .art{padding:20cqw 11cqw 18cqw 33cqw;color:#2a2a24}
+.d-bamboo .bis{font:400 3.6cqw/1.8 'El Messiri',sans-serif;color:#3e5a3a}
+.d-bamboo .sd{font:400 2.7cqw/1.6 'Tenor Sans',sans-serif;letter-spacing:.42em;text-transform:uppercase;padding-left:.42em;color:#3e5a3a;margin-top:2cqw!important}
+.d-bamboo .nm{font:400 7.4cqw/1.25 'Tenor Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;margin-top:3cqw!important;padding-left:.1em}
+.d-bamboo .nm span{font:400 9cqw/1 'Allura',cursive;letter-spacing:0;text-transform:none;color:#3e5a3a}
+.d-bamboo .rl{display:block;width:14cqw;height:.3cqw;background:#3e5a3a;margin:5cqw 0 4cqw!important}
+.d-bamboo .dt{font:400 2.8cqw/1.7 'Tenor Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.d-bamboo .vn{font:400 2.2cqw/1.6 'Montserrat',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#4e5a48;margin-top:1.6cqw!important;max-width:50cqw}
+.d-bamboo .nt{font:400 5.4cqw/1.2 'Allura',cursive;color:#3e5a3a;margin-top:1.4cqw!important}
+.ac.d-bamboo .art{padding:16cqw 11cqw 16cqw 31cqw}
+.ac.d-bamboo .pcal{max-width:56cqw;font-size:3cqw}.ac.d-bamboo .pcal span{height:5.6cqw}
+.ac.d-bamboo .pbis.big{font-size:6.4cqw;white-space:normal;max-width:56cqw}.ac.d-bamboo .par{font-size:4.8cqw;max-width:56cqw}.ac.d-bamboo .par2{font-size:3.6cqw;max-width:56cqw}.ac.d-bamboo .ptr{font-size:3.2cqw;max-width:56cqw}
+.ac.d-bamboo .pnm,.ac.d-bamboo .pvn{font-size:5.6cqw;max-width:56cqw}.ac.d-bamboo .psig{font-size:4.8cqw;max-width:56cqw}.ac.d-bamboo .pmsg{font-size:4.8cqw;max-width:56cqw}.ac.d-bamboo .pl1,.ac.d-bamboo .pwd,.ac.d-bamboo .ppl,.ac.d-bamboo .ppar,.ac.d-bamboo .pan{max-width:56cqw}
+
+/* 81 night sky constellation */
+.d-sapphirenight .cs,.ac.d-sapphirenight .cs{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-sapphirenight .art{padding:52cqw 14cqw 14cqw;color:#eef1f7}
+.d-sapphirenight .bis{font-size:3.8cqw;color:#d6dbe8}
+.d-sapphirenight .sd{font:400 12cqw/1.1 'Great Vibes',cursive;color:#e7cf92}
+.d-sapphirenight .nm{font:500 10cqw/1.05 'Cormorant Garamond',serif;display:flex;flex-direction:column;margin-top:2cqw!important}
+.d-sapphirenight .nm span{font:400 8cqw/1.2 'Great Vibes',cursive}
+.d-sapphirenight .dt{font:500 2.9cqw/1.5 'Montserrat',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e7cf92;margin-top:3.6cqw!important}
+.d-sapphirenight .vn{font:300 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#c9cfdc;margin-top:1.4cqw!important;max-width:64cqw}
+.d-sapphirenight .nt{font:400 5.4cqw/1.2 'Great Vibes',cursive;color:#e7cf92;margin-top:1.2cqw!important}
+.d-sapphirenight .mk{width:8.6cqw;margin-top:2.6cqw!important}
+.ac.d-sapphirenight .art{padding:30cqw 14cqw 14cqw}
+.ac.d-sapphirenight .pcal{max-width:66cqw}
+.ac.d-sapphirenight .pbis.big{font-size:8.4cqw}.ac.d-sapphirenight .par{font-size:5.6cqw;max-width:68cqw}.ac.d-sapphirenight .par2{font-size:4.2cqw;max-width:68cqw}
+
+/* 82 satin bow */
+.d-ribbonbow .rb{position:absolute;left:0;top:0;width:100%;z-index:3}
+.d-ribbonbow .art{padding:44cqw 13cqw 14cqw;color:#3b2f2a}
+.d-ribbonbow .bis{font-size:3.8cqw;color:#4e403a}
+.d-ribbonbow .sd{font:400 12cqw/1.1 'Parisienne',cursive;color:#6f8269}
+.d-ribbonbow .nm{font:400 10cqw/1.05 'Bodoni Moda',serif;display:flex;flex-direction:column;margin-top:2.6cqw!important}
+.d-ribbonbow .nm span{font:italic 400 7cqw/1.3 'Bodoni Moda',serif;color:#6f8269}
+.d-ribbonbow .dt{font:italic 400 4.2cqw/1.35 'Bodoni Moda',serif;margin-top:4cqw!important;max-width:66cqw}
+.d-ribbonbow .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#5e504a;margin-top:1.6cqw!important;max-width:66cqw}
+.d-ribbonbow .nt{font:400 5.4cqw/1.2 'Parisienne',cursive;color:#6f8269;margin-top:1.4cqw!important}
+.ac.d-ribbonbow .rb.s{position:absolute;left:0;top:0;width:100%;z-index:3}
+.ac.d-ribbonbow .art{padding:40cqw 13cqw 12cqw}
+.ac.d-ribbonbow .pcal{max-width:68cqw}
+.ac.d-ribbonbow .pbis.big{font-size:8.4cqw}.ac.d-ribbonbow .par{font-size:5.6cqw;max-width:70cqw}.ac.d-ribbonbow .par2{font-size:4.2cqw;max-width:70cqw}
+
+/* 83 gold arabic border */
+.d-goldarabic .ab,.ac.d-goldarabic .ab{position:absolute;inset:0;z-index:2;pointer-events:none}
+.d-goldarabic .ab p{position:absolute;margin:0;overflow:hidden;white-space:nowrap;font:400 3.3cqw/1 'Aref Ruqaa',serif;color:#d9b86c;direction:rtl;display:flex;align-items:center;justify-content:center}
+.d-goldarabic .ab .t,.d-goldarabic .ab .b{left:11cqw;right:11cqw;height:7cqw}
+.d-goldarabic .ab .t{top:2.4cqw}.d-goldarabic .ab .b{bottom:2.4cqw}
+.d-goldarabic .ab .l,.d-goldarabic .ab .r{top:11cqw;bottom:11cqw;width:7cqw;writing-mode:vertical-rl}
+.d-goldarabic .ab .r{right:2.4cqw}.d-goldarabic .ab .l{left:2.4cqw;transform:rotate(180deg)}
+.d-goldarabic .ab i{position:absolute;width:7cqw;height:7cqw}
+.d-goldarabic .ab i svg{width:100%;height:100%;display:block}
+.d-goldarabic .ab .c1{left:2.4cqw;top:2.4cqw}.d-goldarabic .ab .c2{right:2.4cqw;top:2.4cqw}.d-goldarabic .ab .c3{left:2.4cqw;bottom:2.4cqw}.d-goldarabic .ab .c4{right:2.4cqw;bottom:2.4cqw}
+.d-goldarabic .ab .fr{inset:10.4cqw;width:auto;height:auto;border:.25cqw solid #b8954c;box-shadow:inset 0 0 0 .7cqw #141414,inset 0 0 0 .85cqw rgba(217,184,108,.5)}
+.d-goldarabic .art{padding:18cqw 16cqw;color:#f3ead6}
+.d-goldarabic .bis{font:400 4.2cqw/1.8 'Aref Ruqaa',serif;color:#e8d9b4}
+.d-goldarabic .sd{font:400 12cqw/1.1 'Pinyon Script',cursive}
+.d-goldarabic .nm{font:400 7.6cqw/1.2 'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;margin-top:2.6cqw!important;padding-left:.1em}
+.d-goldarabic .nm span{font:400 9cqw/1 'Pinyon Script',cursive;letter-spacing:0;text-transform:none}
+.d-goldarabic .dt{font:400 3cqw/1.5 'Cinzel',serif;letter-spacing:.2em;text-transform:uppercase;color:#d9b86c;margin-top:4cqw!important}
+.d-goldarabic .vn{font:300 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#cfc6b4;margin-top:1.4cqw!important;max-width:60cqw}
+.d-goldarabic .nt{font:400 5.2cqw/1.2 'Pinyon Script',cursive;color:#d9b86c;margin-top:1.2cqw!important}
+.d-goldarabic .mk{width:9cqw;margin-top:3cqw!important}
+.ac.d-goldarabic .art{padding:17cqw 16cqw}
+.ac.d-goldarabic .pcal{max-width:62cqw;font-size:3.2cqw}.ac.d-goldarabic .pcal span{height:6cqw}
+.ac.d-goldarabic .pbis.big{font-size:7cqw;white-space:normal;max-width:64cqw}.ac.d-goldarabic .par{font-size:5.2cqw;max-width:62cqw}.ac.d-goldarabic .par2{font-size:3.9cqw;max-width:62cqw}.ac.d-goldarabic .ptr{font-size:3.4cqw;max-width:60cqw}
+.ac.d-goldarabic .pnm,.ac.d-goldarabic .pvn{font-size:6cqw;max-width:64cqw}.ac.d-goldarabic .psig{font-size:5cqw;max-width:62cqw}.ac.d-goldarabic .pmsg{font-size:5.4cqw;max-width:60cqw}.ac.d-goldarabic .pl1,.ac.d-goldarabic .pwd,.ac.d-goldarabic .ppl{max-width:62cqw}
+
+/* 84 hydrangea blue */
+.d-hydrangea .hy,.ac.d-hydrangea .hy{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-hydrangea .art{padding:34cqw 14cqw 28cqw;color:#26344a}
+.d-hydrangea .bis{font-size:3.8cqw;color:#3a4a64}
+.d-hydrangea .sd{font:400 12.6cqw/1.1 'Great Vibes',cursive;color:#5a77aa}
+.d-hydrangea .nm{font:400 9.6cqw/1.08 'Gilda Display',serif;display:flex;flex-direction:column;margin-top:2.6cqw!important}
+.d-hydrangea .nm span{font:400 8cqw/1.15 'Great Vibes',cursive;color:#5a77aa}
+.d-hydrangea .dt{font:500 2.9cqw/1.5 'Montserrat',sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:4cqw!important}
+.d-hydrangea .vn{font:400 2.3cqw/1.6 'Montserrat',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#4a5872;margin-top:1.4cqw!important;max-width:64cqw}
+.d-hydrangea .nt{font:400 5.4cqw/1.2 'Great Vibes',cursive;color:#5a77aa;margin-top:1.4cqw!important}
+.ac.d-hydrangea .art{padding:26cqw 14cqw 20cqw}
+.ac.d-hydrangea .pcal{max-width:66cqw}
+.ac.d-hydrangea .pbis.big{font-size:8.4cqw}.ac.d-hydrangea .par{font-size:5.6cqw;max-width:68cqw}.ac.d-hydrangea .par2{font-size:4.2cqw;max-width:68cqw}
+
+/* 85 modern grid */
+.d-brutalist .gd,.ac.d-brutalist .gd{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.d-brutalist .art{align-items:flex-start;justify-content:flex-start;text-align:left;padding:11cqw 10cqw 12cqw;color:#111}
+.d-brutalist .k{font:700 2.8cqw/1 'Syne',sans-serif;letter-spacing:.3em;text-transform:uppercase;height:7cqw;display:flex;align-items:center}
+.d-brutalist .bis{position:absolute;right:10cqw;top:14.4cqw;font:400 3.4cqw/1.6 'Reem Kufi',sans-serif;color:#111}
+.d-brutalist .num{font:800 46cqw/.8 'Syne',sans-serif;letter-spacing:-.04em;color:#c8322a;margin-top:10cqw!important;margin-left:-1.4cqw!important}
+.d-brutalist .yr{font:700 5cqw/1 'Syne',sans-serif;letter-spacing:.06em;margin-top:3cqw!important}
+.d-brutalist .nm{font:800 9.6cqw/.98 'Syne',sans-serif;text-transform:uppercase;letter-spacing:-.01em;display:flex;flex-direction:column;margin-top:8cqw!important;border-top:.3cqw solid #111;padding-top:3.4cqw;align-self:stretch}
+.d-brutalist .nm span{font:italic 500 9cqw/1.1 'Cormorant Garamond',serif;text-transform:none;color:#c8322a}
+.d-brutalist .dt{font:700 2.8cqw/1.5 'Syne',sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:5cqw!important}
+.d-brutalist .vn{font:italic 500 4.6cqw/1.3 'Cormorant Garamond',serif;margin-top:1.2cqw!important;max-width:74cqw}
+.d-brutalist .nt{font:italic 500 4.4cqw/1.3 'Cormorant Garamond',serif;color:#c8322a;margin-top:1.2cqw!important}
+.ac.d-brutalist .art{padding:16cqw 12cqw 14cqw}
+.ac.d-brutalist .pcal{max-width:72cqw}
+.ac.d-brutalist .pbis.big{font-size:8cqw}.ac.d-brutalist .par{font-size:5.6cqw;max-width:72cqw}.ac.d-brutalist .par2{font-size:4.2cqw;max-width:72cqw}
+
+/* cover text sits above the artwork */
+.d-dome .art>p,.d-dome .art>h1,.d-dome .art>.mk,.d-peony .art>p,.d-peony .art>h1,.d-copperleaf .art>p,.d-copperleaf .art>h1,.d-tiles .art>p,.d-tiles .art>h1,.d-bamboo .art>p,.d-bamboo .art>h1,.d-sapphirenight .art>p,.d-sapphirenight .art>h1,.d-sapphirenight .art>.mk,.d-ribbonbow .art>p,.d-ribbonbow .art>h1,.d-goldarabic .art>p,.d-goldarabic .art>h1,.d-goldarabic .art>.mk,.d-hydrangea .art>p,.d-hydrangea .art>h1,.d-brutalist .art>p,.d-brutalist .art>h1{position:relative;z-index:4}
+.d-brutalist .art>.bis{position:absolute}
