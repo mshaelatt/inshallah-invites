@@ -35,8 +35,11 @@ const one=(v,list,dflt)=>list.includes(v)?v:dflt;
 /* only the couple's uploaded photo (here in the designer, or stored with their order) or the painted default */
 const okPhoto=u=>typeof u==='string'&&/^(blob:|data:image\/(jpeg|png|webp);|https:\/\/[a-z0-9.-]+\.public\.blob\.vercel-storage\.com\/)/i.test(u);
 const T=(d,k)=>d.get('beach.'+k,'')||TXT[k];
+const srcOf=(d,n)=>{const u=d.get(`beach.c${n}.photo`,'');return okPhoto(u)?u:`/assets/tidal/${SLOT[n].img}.webp`};
+/* the frosted glass behind a card: its own photo, softened (baked once in prepare) and darkened so white writing reads */
+const glass=(d,n,cls='')=>`<div class="tg ${cls}" aria-hidden="true"><img class="gb" src="${esc(srcOf(d,n))}" alt="" decoding="async"></div>`;
 function shot(d,n,extra=''){const s=SLOT[n],g=k=>d.get(`beach.c${n}.${k}`,''),z=num(g('zoom'),s.zoom,1,2),x=num(g('x'),s.x,0,100),y=num(g('y'),s.y,0,100),
-  cam=one(g('cam'),CAMS,s.cam),mir=one(g('mir'),MIRS,s.mir),gr=one(g('grade'),GRADES,s.grade),u=g('photo'),src=okPhoto(u)?u:`/assets/tidal/${s.img}.webp`,
+  cam=one(g('cam'),CAMS,s.cam),mir=one(g('mir'),MIRS,s.mir),gr=one(g('grade'),GRADES,s.grade),src=srcOf(d,n),
   im=`<span class="zm" style="transform-origin:${x}% ${y}%;transform:scale(${z.toFixed(3)})"><img class="ph" src="${esc(src)}" alt="" decoding="async" style="object-position:${x}% ${y}%"></span>`;
  return `<div class="cv ${cam} ${mir} ${gr} ${extra}"><div class="cvp">${im}</div>${mir==='mirror-none'?'':`<div class="mir"><div class="mi">${im}</div><i class="tint"></i></div>`}<i class="fx"></i></div>`}
 const cap=(d,n)=>{const c=d.get(`beach.c${n}.cap`,'')||SLOT[n].cap;return c?`<p class="tcap tx">${esc(c)}</p>`:''};
@@ -70,21 +73,25 @@ function pages(d){const A=window.STD_AR,st=mins(d.get('event.start','16:00')),en
   `${head(9)}${shot(d,9)}${cap(d,9)}<div class="tb"><p class="thd tx">${esc(T(d,'heading'))}</p><ul class="tnt">${['n1','n2','n3'].map(k=>{const v=d.get('beach.'+k,'');return v==='-'?'':v||TXT[k]}).filter(Boolean).map(x=>`<li class="tx">${esc(x)}</li>`).join('')}</ul>${d.rsvp?`<p class="trs tx">${esc(d.rsvp)}</p>`:''}</div>`,
   /* 10 the conclusion */
   `${head(10)}${shot(d,10)}${cap(d,10)}<div class="tb"><p class="tmsg tx">${esc(T(d,'msg'))}</p><p class="tso tx">${esc(T(d,'sign'))}</p><p class="tsig tx">${esc(d.hosts)}</p>${mk('tx')}</div>`];
- return P.map((html,k)=>({html,cut:'',f:'tidal',ink:'#1d282c',acc:'#c8a35f',vars:`--ph:${SLOT[k+1].h}cqw;--pd:'Cormorant Garamond',Georgia,serif;--ps:'Cormorant Garamond',Georgia,serif;--pss:'Montserrat',sans-serif;--arf:'Amiri','Noto Naskh Arabic',serif`,cls:' tdl'}))}
+ return P.map((html,k)=>({html:glass(d,k+1)+html,cut:'',f:'tidal',ink:'#ffffff',acc:'#f3ddb0',vars:`--ph:${SLOT[k+1].h}cqw;--pd:'Cormorant Garamond',Georgia,serif;--ps:'Cormorant Garamond',Georgia,serif;--pss:'Montserrat',sans-serif;--arf:'Amiri','Noto Naskh Arabic',serif`,cls:' tdl'}))}
 
 /* the cover: the photograph fills the card, the save the date is printed over the water */
-D['std-tidal']={name:'Tidal Mirror',sub:'paper-tide',cut:'',sur:'#e4dccf',
- html:d=>`${shot(d,0,'full')}<div class="tcv"><p class="k">${esc(d.get('beach.badge','')||'Save the date')}</p><p class="sd">Save the Date</p><p class="nm">${esc(d.g)} <span>&amp;</span> ${esc(d.b)}</p><p class="dt">${esc(d.wd)} · ${d.D} ${esc(d.mon)} ${d.Y}</p><p class="vn">${esc([d.venue,d.town].filter(Boolean).join(' · '))}</p>${d.note?`<p class="nt">${esc(d.note)}</p>`:''}${mk('light')}</div>`,
+D['std-tidal']={name:'Tidal Mirror',sub:'paper-glass',cut:'',sur:'#e4dccf',
+ html:d=>`${shot(d,0,'full')}${glass(d,0,'tgc')}<div class="tcv"><p class="k">${esc(d.get('beach.badge','')||'Save the date')}</p><p class="sd">Save the Date</p><p class="nm">${esc(d.g)} <span>&amp;</span> ${esc(d.b)}</p><p class="dt">${esc(d.wd)} · ${d.D} ${esc(d.mon)} ${d.Y}</p><p class="vn">${esc([d.venue,d.town].filter(Boolean).join(' · '))}</p>${d.note?`<p class="nt">${esc(d.note)}</p>`:''}${mk('light')}</div>`,
  pages,
  /* the closing suite: ten cards round the cover, in three rows */
  suite:{cover:[0,0,0,.27],pages:[[-38,-25.5,-2,.22],[-12.7,-26.5,1.2,.22],[12.7,-25.5,-1,.22],[38,-26.5,2,.22],[-38,0,1.5,.22],[38,0,-1.5,.22],[-38,25.5,-1.2,.22],[-12.7,26.5,1.6,.22],[12.7,25.5,-1.8,.22],[38,26.5,1,.22]]},
  /* before the first scroll: each picture gets its film colour baked in once (a moving picture with a live colour filter is costly on phones) */
  prepare:async root=>{const G={'film-beach-golden':'contrast(1.04) saturate(1.14) sepia(.16) brightness(1.03)','film-sea-mist':'contrast(.96) saturate(.92) brightness(1.05)','film-dusk-horizon':'contrast(1.1) saturate(1.18) sepia(.22) brightness(.96)'};
-  const t=document.createElement('canvas').getContext('2d');if(!t||!('filter' in t))return;const C=window.__tdlBake||(window.__tdlBake=new Map()),jobs=[];
-  root.querySelectorAll('.cv').forEach(cv=>{const gr=[...cv.classList].find(c=>G[c]);if(!gr||cv.classList.contains('baked'))return;const ims=[...cv.querySelectorAll('img.ph')];if(!ims.length)return;const src=ims[0].getAttribute('src'),key=src+'|'+gr;
+  const t=document.createElement('canvas').getContext('2d'),CF=t&&('filter' in t);const C=window.__tdlBake||(window.__tdlBake=new Map()),jobs=[];
+  if(CF)root.querySelectorAll('.cv').forEach(cv=>{const gr=[...cv.classList].find(c=>G[c]);if(!gr||cv.classList.contains('baked'))return;const ims=[...cv.querySelectorAll('img.ph')];if(!ims.length)return;const src=ims[0].getAttribute('src'),key=src+'|'+gr;
    if(!C.has(key))C.set(key,new Promise(res=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
      const g=c.getContext('2d');g.filter=G[gr];g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b?URL.createObjectURL(b):null),'image/jpeg',.9)}catch(_){res(null)}};im.onerror=()=>res(null);im.src=src}));
    jobs.push(C.get(key).then(u=>{if(!u)return;return Promise.all(ims.map(i=>{i.src=u;return i.decode?i.decode().catch(()=>{}):0})).then(()=>cv.classList.add('baked'))}))});
+  root.querySelectorAll('.tg').forEach(tg=>{if(tg.classList.contains('baked'))return;const im=tg.querySelector('img');if(!im)return;const src=im.getAttribute('src');
+   if(!C.has('glass|'+src))C.set('glass|'+src,new Promise(res=>{const I=new Image();I.onload=()=>{try{const w=30,h=Math.max(1,Math.round(w*I.naturalHeight/I.naturalWidth)),a=document.createElement('canvas');a.width=w;a.height=h;const ga=a.getContext('2d');ga.imageSmoothingQuality='high';ga.drawImage(I,0,0,w,h);
+     const b=document.createElement('canvas');b.width=480;b.height=Math.round(480*h/w);const gb=b.getContext('2d');gb.imageSmoothingQuality='high';gb.drawImage(a,0,0,b.width,b.height);b.toBlob(x=>res(x?URL.createObjectURL(x):null),'image/jpeg',.9)}catch(_){res(null)}};I.onerror=()=>res(null);I.src=src}));
+   jobs.push(C.get('glass|'+src).then(u=>{if(!u)return;im.src=u;return(im.decode?im.decode().catch(()=>{}):0)}).then(()=>tg.classList.add('baked')))});
   await Promise.all(jobs)},
  suiteZoom:w=>Math.min(.98,innerWidth*.96/(w*1.0),innerHeight*.92/(w*1.04))};
 window.STD_DESIGNS=Object.assign(window.STD_DESIGNS||{},D);
