@@ -40,6 +40,7 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 #load i{width:34px;height:34px;border-radius:50%;border:2px solid rgba(40,30,20,.18);border-top-color:rgba(40,30,20,.7);animation:ld 1s linear infinite}
 @keyframes ld{to{transform:rotate(360deg)}}
 html.loading,html.loading body{overflow:hidden}
+html.vid #ui,html.vid #hint,html.vid #play,html.vid #load{display:none!important}
 /* phones: foil keeps its gradient and shine, without the micro-texture that is recomputed as the light moves */
 @media(pointer:coarse){#wrap .foil-gold,#wrap .foil-copper,#wrap .foil-silver{filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}}
 html.embed #load{background:transparent}html.embed #load p{display:none}
@@ -164,7 +165,7 @@ function build(){const id=DS[G('template')]?G('template'):pick,ds=DS[id],d=data(
  /* the pages, stacked over the cover card */
  const W=$('#wrap'),short=id.replace(/^std-/,'');W.querySelectorAll('.xl').forEach(e=>e.remove());
  (ds.pages?ds.pages(d):window.STD_EXTRA?STD_EXTRA(id,d):[]).forEach(c=>{const L=document.createElement('div');L.className='lift xl';L.innerHTML=`<div class="physical-card ac d-${short} ${c.cut} af-${c.f}${c.cls||''}" style="--ai:${c.ink};--aa:${c.acc};${c.vars||''}"><div class="sub ${ds.sub}"></div><div class="art">${c.html}</div><div class="gloss"></div></div>`;W.insertBefore(L,$('#lift'))});
- document.documentElement.classList.toggle('still',CAPTURE||String(G('beach.motion','on'))==='off');document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=`${d.g} & ${d.b} · Save the date`;links(d);dress()}
+ document.documentElement.classList.toggle('still',(CAPTURE&&!VIDEO)||String(G('beach.motion','on'))==='off');document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=`${d.g} & ${d.b} · Save the date`;links(d);dress()}
 /* each card gets a shadow drawn once (moved, never recomputed), a dimming layer for the stack, and its paper texture as a ready image */
 const $$=q=>[...document.querySelectorAll(q)];
 function dress(){$$('#wrap>.lift').forEach(L=>{const C=L.querySelector('.physical-card');if(!C)return;const cut=[...C.classList].filter(c=>/^cut-/.test(c)).join(' ');
@@ -197,7 +198,7 @@ const XEL='.tx,.pk,.pbis,.porn,.pl1,.pl2,.pnm,.ppar,.pamp,.pwd,.pday,.pmon,.ptm,
 const MAINSEL='.bis,.k,.sd,header,.mo,.mono,.crest,.seal,.stamp,.sun,.ribbon,.nm,.lede,.wr,.dt,.yr,.num,.cal,.stub,.perf,.pm,.cancel,.vn,.nt,.mk,footer';
 /* where each card lies in the closing suite: x, y (percent of a card), turn, scale; the cover sits in the middle */
 const SUITE_COVER=[0,0,0,.42],SUITE_PAGES=[[-39,-40,-3,.36],[0,-44,1.5,.36],[39,-40,3,.36],[-39,40,2,.36],[0,44,-1.5,.36],[39,40,-2.5,.36]];
-const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture'),PLAYNOW=HASH.includes('play');
+const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture'),VIDEO=CAPTURE&&FLAG('video'),PLAYNOW=HASH.includes('play');
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,track=$('#track');
 let SEGS=[],TOTAL=10,U=Math.max(120,innerHeight*.3);
@@ -288,7 +289,8 @@ else{document.documentElement.classList.add('loading');cur=tgt=0;render(0);
  document.documentElement.classList.remove('loading');LD.classList.add('done');setTimeout(()=>LD.remove(),600);start()}
 document.fonts&&document.fonts.ready.then(()=>{layout()});
 let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
-if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u)}}}
+if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u);if(VIDEO)document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=t*1000}catch(_){}})}}}
+if(VIDEO)document.documentElement.classList.add('vid');
 const sceneU=i=>{const order=SEGS.map(x=>x.k),want=order.slice(clamp(i|0,0,order.length-1));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8};
 
 /* links */

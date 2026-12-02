@@ -184,7 +184,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <div class="f"><label for="slug">Address</label><div class="slug"><input id="slug" autocomplete="off" spellcheck="false" placeholder="ayaan-mehreen" maxlength="40"><span>.<span data-site="domain">example.com</span></span></div><div class="status" id="slugStatus" role="status"></div></div>
    <div class="two"><div class="f"><label for="phone">Your WhatsApp number</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210"></div>
     <div class="f"><label for="email">Email<span class="opt">Optional</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div></div>
-   <p class="hint" style="margin-top:-6px">We send your link to this number<span id="andEmail"> and email, if you add one</span>.</p>
+   <p class="hint" style="margin-top:-6px">We send your link to this number<span id="andEmail"> and email, if you add one</span>, with a free 1080p video of your invitation for WhatsApp Status and Instagram Story.</p>
    <div class="code" id="codeRow" hidden><button class="lk" type="button" id="codeOpen">Have a discount or redeem code?</button>
     <div class="f" id="codeBox" hidden style="margin-top:10px"><label for="code">Discount or redeem code</label><div class="codein"><input id="code" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Enter your code"><button class="btn" type="button" id="codeApply">Apply</button></div><div class="status" id="codeStatus" role="status"></div></div></div>
    <div class="total"><span class="muted">Total</span><b><s id="wasPrice" hidden></s><span data-site="price">₹199</span></b></div>
@@ -448,7 +448,7 @@ async function autoPay(o){const btn=$('#payBtn'),err=$('#payErr'),label=btn.inne
  window.tidalCfg=o=>{if(o.template!=='std-tidal')return;o.beach=o.beach||{};for(let n=0;n<=10;n++){const v=Object.assign({},B['c'+n]||{});if(PH[n])v.photo=UP[n]||PH[n].url;if(Object.keys(v).length)o.beach['c'+n]=v}};
  window.tidalList=()=>Object.keys(PH).map(Number).sort((a,b)=>a-b).map(n=>NAMES[n]).join(', ');
  window.tidalUpload=async(slug,btn)=>{const ns=Object.keys(PH).map(Number).filter(n=>!UP[n]);if(!ns.length)return;const {upload}=await import('https://esm.sh/@vercel/blob@2.9.0/client');let i=0;
-  for(const n of ns){btn.textContent=`Uploading your photos… ${++i} of ${ns.length}`;const r=await upload(`photos/${slug}-${n}.jpg`,PH[n].blob,{access:'public',handleUploadUrl:'/api/photo',contentType:'image/jpeg'});UP[n]=r.url}};
+  for(const n of ns){btn.textContent=`Uploading your photos… ${++i} of ${ns.length}`;const r=await upload(`photos/${slug}-${n}.jpg`,PH[n].blob,{access:'public',handleUploadUrl:'/api/song',contentType:'image/jpeg'});UP[n]=r.url}};
  cards();show();
  $('#tpls').addEventListener('click',()=>{if(template==='std-tidal'){cards();show()}});
 }}

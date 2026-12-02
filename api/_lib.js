@@ -1,6 +1,7 @@
 // Shared helpers for the automatic-payment functions (Vercel). Settings come from Vercel environment variables.
 import crypto from 'node:crypto';
 import { put, list } from '@vercel/blob';
+import { waOn, waNumber, waText } from './_wa.js';
 
 export const ENV = {
   rzpId: process.env.RAZORPAY_KEY_ID || '',
@@ -15,6 +16,7 @@ export const ENV = {
   domain: process.env.SITE_DOMAIN || '',            // e.g. inshallahinvites.com
   price: +(process.env.PRICE || 199),                // rupees
   days: +(process.env.DAYS || 30),
+  videoSecret: process.env.VIDEO_SECRET || '',     // shared with the GitHub workflow that renders the Status video
 };
 
 export const RESERVED = ['www', 'admin', 'studio', 'mail', 'api', 'app', 'i', 't', 'invites', 'create', 'demo', 'help', 'support', 'shop', 'letter', 'typewriter', 'boarding', 'b', 'cafe', 'k', 'garden', 'g', 'moonlit', 'm', 'ivory', 'v', 'minimal', 'n', 'calligraphy', 'c', 'jaali', 'j', 'jasmine', 'r', 'velvet', 'w', 'ebru', 'e', 'sheesh', 'h'];
@@ -79,12 +81,12 @@ export function cleanConfig(c) {
   return out;
 }
 
-export async function mail(to, subject, html) {
+export async function mail(to, subject, html, attachments) {
   if (!ENV.resend || !ENV.mailFrom || !to) { console.error('mail skipped', { resend: !!ENV.resend, from: !!ENV.mailFrom, to: !!to }); return false; }
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${ENV.resend}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: ENV.mailFrom, to: [to], subject, html }),
+    body: JSON.stringify({ from: ENV.mailFrom, to: [to], subject, html, ...(attachments ? { attachments } : {}) }),
   });
   if (!r.ok) console.error('mail failed', r.status, (await r.text().catch(() => '')).slice(0, 300));
   return r.ok;
@@ -166,5 +168,45 @@ export async function finish({ ref, slug, phone, email, saved, note }) {
   const html = `<p>Assalamu alaikum,</p><p>Your invitation for <b>${names}</b> is ready. It goes live within a couple of minutes at:</p><p style="font-size:18px"><a href="${esc(link)}">${esc(link)}</a></p><p>It stays live until ${esc(d(until))}. Share it on WhatsApp with everyone you love.</p><p>Order: ${esc(orderId)}</p>`;
   const mailed = await mail(email, 'Your invitation is ready', html);
   if (ENV.ownerEmail) await mail(ENV.ownerEmail, `New order: ${slug}`, `<p>${names} · ${esc(link)}</p><p>WhatsApp: ${esc(phone)} · Email: ${esc(email || '-')}</p><p>${esc(note)}, live until ${esc(d(until))}</p>`);
+  if (waOn() && waNumber(phone)) await waText(waNumber(phone), `Alhamdulillah, your invitation is ready! 🎉\n\n${link}\n\nIt stays live until ${d(until)}. Your 1080p video for WhatsApp Status and Instagram Story will arrive here in about 20 minutes.`).catch(() => {});
+  await videoJob({ slug, phone, email }).catch(e => console.error('video job failed', String(e.message || e).slice(0, 200)));
   return { code: 200, link, until: d(until), mailed };
+}
+
+/* ---------- the Status / Story video ----------
+   A paid invitation is rendered by the GitHub workflow "Invitation video" (.github/workflows/video.yml). The couple's
+   contact details never go to GitHub (the repository is public): they wait in Blob under jobs/<job>.json, and the
+   workflow only gets the address and the job number. When the film is ready it calls /api/deliver, which sends it. */
+export async function videoJob({ slug, phone, email }) {
+  if (!ENV.ghToken || !ENV.ghRepo) return false;
+  const job = crypto.randomBytes(9).toString('hex');
+  await put(`jobs/${job}.json`, JSON.stringify({ slug, phone: String(phone || ''), email: String(email || ''), at: new Date().toISOString() }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
+  const r = await fetch(`https://api.github.com/repos/${ENV.ghRepo}/actions/workflows/video.yml/dispatches`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${ENV.ghToken}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: JSON.stringify({ ref: ENV.ghBranch, inputs: { slug, job } }),
+  });
+  if (!r.ok) console.error('video workflow not started', r.status, (await r.text().catch(() => '')).slice(0, 200));
+  return r.ok;
+}
+export async function readJob(job) {
+  if (!/^[a-f0-9]{18}$/.test(String(job))) return null;
+  const { blobs } = await list({ prefix: `jobs/${job}` });
+  if (!blobs.length) return null;
+  const r = await fetch(blobs[0].url, { cache: 'no-store' });
+  return r.ok ? r.json() : null;
+}
+export const videoSig = (slug, job, url) => crypto.createHmac('sha256', ENV.videoSecret).update(`${slug}|${job}|${url}`).digest('hex');
+
+/* ---------- an order started from WhatsApp: keep the design and open a Razorpay order for it (as order.js does) ---------- */
+export async function startOrder({ slug, phone, email, cfg, songUrl, via }) {
+  const q = await quote('', cfg.template);
+  const kept = await put(`pending/${slug}.json`, JSON.stringify({ slug, cfg, songUrl: blobUrlOk(songUrl) ? songUrl : '' }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
+  const r = await rzp('orders', {
+    method: 'POST',
+    body: JSON.stringify({ amount: Math.round(q.price * 100), currency: 'INR', receipt: `inv-${slug}`.slice(0, 40), notes: { vid: String(via || 'wa').slice(0, 24), tpl: String(cfg.template || 'letter').slice(0, 20), amt: Math.round(q.price * 100), code: '', slug, phone: String(phone).slice(0, 20), email: String(email || '').slice(0, 120), pending: kept.url } }),
+  });
+  const o = await r.json();
+  if (!r.ok) throw new Error('razorpay ' + r.status + ' ' + JSON.stringify(o.error || o).slice(0, 200));
+  return { orderId: o.id, amount: o.amount, price: q.price };
 }

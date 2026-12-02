@@ -19,6 +19,11 @@ open(os.path.join(ROOT, 's', 'batches.js'), 'w', encoding='utf-8').write(
     'window.STD_BATCH=' + _json.dumps(_REG, ensure_ascii=False, indent=0).replace('\n', '') + ';\n')
 for k, (n, e, d) in STD.items():
     PAGES[k] = (n, e); DESC[k] = d; PRICE[k] = 49
+# api/_tpl.js: the template list for the WhatsApp agent (the server cannot read templates.js, a browser file)
+_A = [{'id': t['id'], 'name': t['name'], 'sub': t.get('sub', ''), 'engine': t.get('engine', ''), 'price': t.get('price', 199), 'tags': t.get('tags', [])} for t in _T if t.get('enabled', True)]
+open(os.path.join(ROOT, 'api', '_tpl.js'), 'w', encoding='utf-8').write(
+    '// made by tools/build-pages.py from templates.js: the templates the WhatsApp agent offers\n'
+    'export const TPL = ' + _json.dumps(_A, ensure_ascii=False) + ';\n')
 
 
 def eng_url(e, q, h):

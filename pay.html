@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay for your invitation · Inshallah Invites</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
+<script src="site.js"></script>
+<style>
+:root{--gold:#e2c27c;--ink:#ece6da;--muted:#a59d8f;--line:rgba(226,194,124,.28)}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#070605;color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif;padding:24px}
+.box{width:100%;max-width:440px;border:1px solid var(--line);padding:34px 28px;text-align:center}
+.mk{display:block;width:44px;height:56px;margin:0 auto 18px;background:linear-gradient(160deg,#8e6a2a,#e2c47c 35%,#a67c34 60%,#d9b66a);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+h1{font-weight:400;font-size:30px;line-height:1.2;margin:0 0 6px}
+.amt{font-size:46px;color:var(--gold);margin:14px 0 4px}
+.sub{color:var(--muted);font-size:15px;margin:0 0 22px}
+.lbl{font:12px/1.4 'Courier New',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-block;width:100%;padding:15px 18px;border:1px solid var(--gold);background:var(--gold);color:#140f07;font:700 14px/1 'Courier New',monospace;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.5;cursor:default}
+.msg{margin-top:16px;font-size:15px;color:var(--muted);min-height:1.5em}
+.done a{color:var(--gold);word-break:break-all;font-size:19px}
+</style>
+</head>
+<body>
+<main class="box" id="box">
+ <span class="mk" aria-hidden="true"></span>
+ <h1>Your invitation</h1>
+ <p class="lbl" id="addr">&nbsp;</p>
+ <div class="amt" id="amt">&nbsp;</div>
+ <p class="sub">Pay securely with UPI, card or net banking. Your link goes live as soon as it is paid, and your Status video follows on WhatsApp.</p>
+ <button class="btn" id="pay" type="button" disabled>Pay now</button>
+ <p class="msg" id="msg" role="status">Loading…</p>
+</main>
+<script>
+/* opened from the WhatsApp agent's payment button: pay.html?o=<Razorpay order> */
+(async()=>{const $=q=>document.querySelector(q),S=window.SITE||{},o=new URLSearchParams(location.search).get('o')||'';
+ const say=t=>{$('#msg').textContent=t};
+ let j;try{const r=await fetch('/api/confirm?o='+encodeURIComponent(o));j=await r.json();if(!r.ok)throw new Error(j.error||'')}catch(e){say(e.message||'This payment link is not valid.');return}
+ $('#addr').textContent=j.slug?`${j.slug}.${S.domain||'inshallahinvites.com'}`:'';$('#amt').textContent=`${S.currency||'₹'}${Math.round(j.amount/100)}`;
+ const live=link=>{$('#box').innerHTML=`<span class="mk" aria-hidden="true"></span><h1>Alhamdulillah, it's paid!</h1><p class="sub">Your invitation goes live within a couple of minutes at:</p><p class="done"><a href="${link}">${link.replace('https://','')}</a></p><p class="sub">We've sent the link to your WhatsApp. Your 1080p Status video arrives there in about 20 minutes.</p>`};
+ if(j.status==='paid'){live(j.link);return}
+ const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+ try{await load('https://checkout.razorpay.com/v1/checkout.js')}catch(_){say('Payment could not load. Please check your connection and try again.');return}
+ $('#pay').disabled=false;say('');
+ $('#pay').addEventListener('click',()=>{const rz=new Razorpay({key:j.key,order_id:j.orderId,amount:j.amount,currency:j.currency,name:S.brand||'Inshallah Invites',description:`Invitation · ${$('#addr').textContent}`,theme:{color:'#1d1d1f'},
+  handler:async p=>{say('Confirming your payment…');$('#pay').disabled=true;try{const r=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}),x=await r.json();if(!r.ok)throw new Error(x.error||'');live(x.link)}catch(e){say((e.message||'We could not confirm the payment.')+' If money was taken, your invitation still goes live by itself in a few minutes.');$('#pay').disabled=false}},
+  modal:{ondismiss:()=>say('Payment was not completed. Tap Pay now to try again.')}});rz.open()});
+})();
+</script>
+</body>
+</html>

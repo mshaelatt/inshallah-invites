@@ -48,7 +48,7 @@ code{background:var(--bg2);padding:2px 7px;border-radius:7px;overflow-wrap:anywh
    <a class="btn light" id="pv" target="_blank" rel="noopener" href="#">Open preview</a>
   </div>
   <p class="err" id="note" role="status"></p>
-  <div id="tell" hidden style="margin-top:14px"><label>When it is live, send the link to the customer</label><div class="row"><a class="btn primary" id="tellWa" target="_blank" rel="noopener" href="#">Send on WhatsApp</a><a class="btn light" id="tellMail" href="#" hidden>Send by email</a></div><p id="paidLine" style="margin-top:8px"></p></div>
+  <div id="tell" hidden style="margin-top:14px"><label>When it is live, send the link to the customer</label><div class="row"><a class="btn primary" id="tellWa" target="_blank" rel="noopener" href="#">Send on WhatsApp</a><a class="btn light" id="tellMail" href="#" hidden>Send by email</a></div><p id="paidLine" style="margin-top:8px"></p><div class="row" style="margin-top:10px"><button class="btn light" type="button" id="vid">Send their Status video</button></div><p id="vidNote" style="margin-top:6px"></p></div>
   <details style="margin-top:10px"><summary>Show file contents</summary><pre id="json"></pre></details>
  </div>
 
@@ -90,6 +90,11 @@ function tell(){const slug=$('#slug').value.trim(),S=window.SITE||{},link=`https
  const msg=`Assalamu alaikum! Your invitation is live: ${link}\nIt stays live until ${$('#until').value}. Share it with everyone you love.`;
  $('#tellWa').hidden=!CONTACT.wa;$('#tellWa').href=`https://wa.me/${CONTACT.wa}?text=${encodeURIComponent(msg)}`;$('#tellMail').hidden=!CONTACT.em;$('#tellMail').href=`mailto:${CONTACT.em}?subject=${encodeURIComponent('Your invitation is live')}&body=${encodeURIComponent(msg)}`;
  $('#paidLine').textContent=CONTACT.paid?`Customer says: ${CONTACT.paid}. Check this reference in your UPI app before publishing.`:''}
+/* once the file is live: the 1080p Status / Story video is made on GitHub and sent to their WhatsApp and email (needs the insights sign-in) */
+$('#vid').addEventListener('click',async()=>{const slug=$('#slug').value.trim(),n=$('#vidNote');let key='';try{key=localStorage.getItem('insightsSession')||''}catch(_){}
+ if(!key){n.innerHTML='Sign in on <a href="insights.html" target="_blank">insights</a> first, then press this again.';return}
+ n.textContent='Starting…';try{const r=await fetch('/api/video',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key},body:JSON.stringify({slug,phone:CONTACT.wa,email:CONTACT.em})}),j=await r.json();
+  n.textContent=r.ok?'Started. The video reaches them in about 20 minutes.':(j.error||'Could not start.')}catch(_){n.textContent='Could not start. Check your connection.'}});
 $('#read').addEventListener('click',()=>{const t=$('#src').value,m=t.match(/Contact: WhatsApp \+?(\d{10,15})(?: · email (\S+))?/),p=t.match(/PAID [^\n]*/);CONTACT={wa:m?m[1]:'',em:m&&m[2]?m[2]:'',paid:p?p[0]:''};tell()});
 ['input','change'].forEach(ev=>['#slug','#song','#from','#until'].forEach(q=>$(q).addEventListener(ev,refresh)));
 $('#dl').addEventListener('click',()=>{const slug=$('#slug').value.trim();if(!/^[a-z0-9-]{3,40}$/.test(slug)){$('#note').textContent='Address must be 3-40 lowercase letters, numbers or hyphens.';return}

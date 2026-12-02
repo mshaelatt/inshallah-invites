@@ -156,5 +156,25 @@ Each paid order adds `invites/<address>.json` to GitHub, and Vercel redeploys (a
 100 deploys a day. The code is in `api/` (order.js, confirm.js, webhook.js, song.js). The design is kept in Blob under `pending/` until
 payment, and each published file records its Razorpay order ID so the same order is never published twice. Test with Razorpay Test keys first.
 
+## Status videos and the WhatsApp agent
+
+**Status / Story video.** Every paid invitation gets a free 1080×1920, 60 fps video (under 59 s and under 15.4 MB, with the couple's song) sent to their WhatsApp and email about 20 minutes after it goes live. It is made by the GitHub workflow *Invitation video* (`.github/workflows/video.yml`, using `tools/render_video.py`), started by the site after publishing. For orders you publish by hand, press **Send their Status video** on `admin.html` (sign in on `insights.html` first). To make one yourself without sending it: GitHub → Actions → Invitation video → Run workflow, enter the address and leave *job* empty; the video is kept on the run page for 7 days.
+
+One-time setup:
+1. Make a long random text (a password generator is fine). In Vercel → Settings → Environment Variables add it as `VIDEO_SECRET`. In GitHub → the repository → Settings → Secrets and variables → Actions add the same text as `VIDEO_SECRET`, and also `BLOB_READ_WRITE_TOKEN` (copy it from Vercel → Storage → your Blob store → `.env.local` tab).
+2. The `GITHUB_TOKEN` in Vercel must be allowed to start workflows: a fine-grained token for this repository with **Contents: Read and write** and **Actions: Read and write**.
+
+**WhatsApp agent** (`api/wa.js`). Couples order on WhatsApp with menus and buttons: choose a design, answer the questions, see a preview, choose their link, pay on `pay.html` (Razorpay), and receive the link and the video in the chat. It runs on its own number through the WhatsApp Business Platform (Cloud API), so 7012182827 stays in your normal WhatsApp.
+1. **Redis**: Vercel → Storage → Create → Upstash (Redis), free plan, connect it to this project. (This also switches on the visit counter.)
+2. **Meta**: on developers.facebook.com create an app (type *Business*), add *WhatsApp*, and add your new number (it must not be on the WhatsApp app). Verify your business in Meta Business Manager so you can message customers freely.
+3. **Token**: Business Settings → Users → System users → add one (Admin), give it the app and your WhatsApp account, and *Generate token* with `whatsapp_business_messaging` and `whatsapp_business_management`, never expiring.
+4. In Vercel add: `WA_TOKEN` (that token), `WA_PHONE_ID` (WhatsApp → API Setup → *Phone number ID*), `WA_APP_SECRET` (App settings → Basic → *App secret*), `WA_VERIFY_TOKEN` (any word you choose), and optionally `OWNER_WHATSAPP` (default 917012182827). Redeploy.
+5. **Webhook**: WhatsApp → Configuration → Webhook: Callback URL `https://inshallahinvites.com/api/wa`, Verify token = your `WA_VERIFY_TOKEN`; then subscribe to **messages**.
+6. **Video template** (so the video also reaches couples who ordered on the website): WhatsApp Manager → Message templates → Create: name `invitation_video`, category *Utility*, language *English*; header **Video**; body:
+   `Assalamu alaikum! The invitation for {{1}} is ready 🎉 Here is your video for WhatsApp Status and Instagram Story. Your invitation: {{2}}`
+   footer `Inshallah Invites`. Use another name with `WA_VIDEO_TEMPLATE` if you like.
+
+Vercel's free plan allows 12 functions; with `wa.js` and `video.js` the site uses all 12, so new server features must go into an existing file.
+
 ## Look
 `film.css` is the house style for every page (black screening room, gold hairlines, square corners, typewriter labels). It loads after each page's own styles; change colours and fonts there.
