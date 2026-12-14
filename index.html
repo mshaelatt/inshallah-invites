@@ -144,6 +144,7 @@ html body .whead .tsearch input{height:58px!important;font-size:17px!important;p
 .wrow{display:flex;gap:var(--wg,12px)}
 .wt{position:relative;display:block;flex:var(--a) 1 0;height:var(--h,240px);border-radius:10px;overflow:hidden;background:var(--bg2);text-decoration:none;color:#fff;box-shadow:0 0 0 1px rgba(30,25,15,.06);transition:box-shadow .2s,transform .2s}
 .wt[hidden]{display:none}
+.wmore{display:flex;justify-content:center;margin-top:22px}.wmore button[hidden]{display:none}
 .wt img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
 .wt:hover,.wt:focus-within{box-shadow:0 0 0 1px rgba(30,25,15,.08),0 12px 30px rgba(30,25,15,.18);transform:translateY(-2px);text-decoration:none}
 .wt:hover img{transform:scale(1.035)}
@@ -217,6 +218,7 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
  <div class="tinfo"><span id="tshow" aria-live="polite"></span><button id="treset" type="button" hidden>Clear filters</button></div>
  <div class="sh"><h3 class="wtitle">Templates</h3><span id="tcount"></span></div>
  <div class="wall" id="tgrid"></div>
+ <div class="wmore"><button class="btn light" id="tmore" type="button" hidden>Show all designs</button></div>
  <div class="tempty" id="tempty" hidden><b>No template matches</b>Try another word, clear the filters, or ask us for your own design.</div>
 </main>
 <dialog class="wprev" id="wprev" aria-label="Template preview"><div class="wpbox"><iframe id="wpframe" title="Template preview" allow="autoplay"></iframe></div><div class="wpbar"><b id="wpname"></b><span id="wpprice"></span><a class="btn primary" id="wpgo" href="#">Customize this design</a><button class="btn light" type="button" id="wpclose">Close</button></div></dialog>
@@ -308,14 +310,21 @@ $('#tgrid').innerHTML=MIX.map((t,i)=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.
  <span class="ov" aria-hidden="true"><b>${esc(t.name)}</b><span>${esc(PRICE(t))}</span></span></div>`}).join('')+
  `<a class="wt custom own" style="--a:1.1" data-a="1.1" data-hay="custom own design" href="${esc(waLink||('mailto:'+(SITE.email||'')))}" ${waLink?'target="_blank" rel="noopener"':''}><span><i class="mk" aria-hidden="true"></i><b>Your own design</b><small>Tell us your idea, colours or a card you have. We design it just for you.</small><em>${waLink?'Ask on WhatsApp':'Email us'}</em></span></a>`;
 /* lay the visible tiles out in rows of even height that fill the width */
-const wall=$('#tgrid');
+const wall=$('#tgrid');let wallAll=false;
 function layout(){const tiles=[...wall.querySelectorAll('.wt')].filter(t=>!t.hidden),W=wall.clientWidth;if(!W)return;
  const mob=W<640,g=mob?8:12,H=mob?Math.max(150,W/2.6):W<1000?220:250;wall.style.setProperty('--wg',g+'px');
  const frag=document.createDocumentFragment();let row=[],sum=0;
  const flush=last=>{if(!row.length)return;const r=document.createElement('div');r.className='wrow';let h=(W-g*(row.length-1))/sum;if(last&&h>H*1.25){h=H;r.style.width=Math.round(sum*h+g*(row.length-1))+'px'}r.style.setProperty('--h',h.toFixed(1)+'px');row.forEach(t=>r.appendChild(t));frag.appendChild(r);row=[];sum=0};
- tiles.forEach(t=>{row.push(t);sum+=+t.dataset.a;if(sum*H+g*(row.length-1)>=W)flush(false)});flush(true);
- const hid=document.createElement('div');hid.hidden=true;wall.querySelectorAll('.wt[hidden]').forEach(t=>hid.appendChild(t));frag.appendChild(hid);
+ /* until "Show all" is pressed only the first rows show (Your own design stays in them) */
+ const LIM=mob?4:3,own=tiles.find(t=>t.classList.contains('own')),rest=tiles.filter(t=>t!==own),cut=[];let put=tiles;
+ if(!wallAll){let n=0,k=0,w=0,end=rest.length;
+  for(let i=0;i<rest.length;i++){w+=+rest[i].dataset.a;k++;if(w*H+g*(k-1)>=W){n++;k=0;w=0;if(n===LIM){end=i;break}}}
+  if(end<rest.length-1){const shown=rest.slice(0,Math.max(1,end-(mob?1:0)));cut.push(...rest.slice(shown.length));put=own?[...shown,own]:shown}}
+ put.forEach(t=>{row.push(t);sum+=+t.dataset.a;if(sum*H+g*(row.length-1)>=W)flush(false)});flush(true);
+ const more=$('#tmore');more.hidden=!cut.length;more.textContent=`Show all designs (${cut.length} more)`;
+ const hid=document.createElement('div');hid.hidden=true;wall.querySelectorAll('.wt[hidden]').forEach(t=>hid.appendChild(t));cut.forEach(t=>hid.appendChild(t));frag.appendChild(hid);
  wall.innerHTML='';wall.appendChild(frag)}
+$('#tmore').addEventListener('click',()=>{wallAll=true;layout()});
 let lw=0;new ResizeObserver(()=>{if(wall.clientWidth!==lw){lw=wall.clientWidth;layout()}}).observe(wall);
 /* search, kind tabs and filter menus */
 {const cards=[...document.querySelectorAll('#tgrid .wt:not(.custom)')],own=$('#tgrid .wt.custom'),q=$('#tq'),qx=$('#tqx'),st={k:'all',s:'all',m:'',p:''};
@@ -340,7 +349,7 @@ let lw=0;new ResizeObserver(()=>{if(wall.clientWidth!==lw){lw=wall.clientWidth;l
   const any=terms.length||st.k!=='all'||st.s!=='all'||st.m||st.p,kind={all:'templates',inv:'animated invitations',std:'save the date cards'}[st.k];
   $('#tshow').innerHTML=q.value.trim()?`Showing <b>${shown}</b> results for ‘${esc(q.value.trim())}’`:any?`Showing <b>${shown}</b> ${kind}`:'';
   $('#treset').hidden=!any;qx.hidden=!q.value;$('#tempty').hidden=shown>0;own.hidden=false;
-  $('.wtitle').textContent={all:'Templates',inv:'Animated invitations',std:'Save the Date cards'}[st.k];layout()};
+  $('.wtitle').textContent={all:'Templates',inv:'Animated invitations',std:'Save the Date cards'}[st.k];wallAll=false;layout()};
  q.addEventListener('input',run);qx.addEventListener('click',()=>{q.value='';run();q.focus()});
  $('#treset').addEventListener('click',()=>{q.value='';st.k='all';st.s='all';st.m='';st.p='';run()});
  addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
