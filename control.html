@@ -2,15 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin panel · Inshallah Invites</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/admin.webmanifest"><link rel="apple-touch-icon" href="/assets/app/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Admin">
 <script src="push.js" defer></script>
+<link rel="stylesheet" href="appview.css"><script src="appview.js"></script><script>IIApp.early()</script>
 <script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}</script>
 <meta name="theme-color" content="#070605">
 <script src="site.js"></script>
+<script src="templates.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -118,13 +120,24 @@ html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
 .pushmenu button{border:0;background:none;color:var(--ink);text-align:left;font:600 13.5px var(--head);padding:10px 12px;border-radius:8px;cursor:pointer}.pushmenu button:hover{background:var(--card2)}
 #pushBtn[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
 @media(max-width:700px){#pushBtn{padding:0 10px}#pushBtn .pl{display:none}}
+/* Insights tab */
+.ins section{margin-top:16px}.ins .grid.k{margin-top:16px}
+.ins-bar{display:grid;gap:10px}.ins-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ins-row input[type=date]{width:auto;padding:7px 10px;font-size:14px}.ins-row .btn{margin-left:auto}
+.ins .chart{position:relative}.ins .chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ins .tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow2);padding:7px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:3}
+.ins .hb{height:8px;border-radius:9px;background:var(--acc);opacity:.85;min-width:2px}
+.ins .fun{display:grid;gap:10px}.ins .fun .row{display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center}.ins .fun .track{background:var(--card2);height:26px;position:relative;border-radius:8px;overflow:hidden}.ins .fun .fill{position:absolute;inset:0 auto 0 0;background:var(--acc);opacity:.85;border-radius:8px}
+.ins .fun .r{text-align:right;font-variant-numeric:tabular-nums}
+.ins .p-failed{color:#b3261e;background:#fbe9e7}.ins .p-pending{color:#8a5a00;background:#fdf0d5}.ins .p-left{color:var(--muted);background:var(--card2)}
+html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-theme=dark] .ins .p-pending{background:#2e2414;color:#f0c573}
+@media (max-width:700px){.ins .fun .row{grid-template-columns:96px 1fr 76px}}
 </style>
 </head>
 <body>
 <header id="hdr" hidden><div class="bar">
  <h1><i class="mk" aria-hidden="true"></i>Admin panel</h1>
- <nav class="tabs" id="tabs"><button data-t="overview" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Overview</button><button data-t="invites"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Subdomains</button><button data-t="partners"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg>Collaborators</button><button data-t="codes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Codes</button><button data-t="site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site</button><button data-t="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Activity</button></nav>
- <span class="hlinks"><button class="mode" type="button" id="modeBtn"></button><button class="mode" type="button" id="pushBtn"></button><a class="btn l" href="insights.html">Insights</a><a class="btn l" href="admin.html">Publish order</a><button class="btn l" id="out">Sign out</button></span>
+ <nav class="tabs" id="tabs"><button data-t="overview" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Overview</button><button data-t="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button><button data-t="invites"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Subdomains</button><button data-t="partners"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg>Collaborators</button><button data-t="codes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Codes</button><button data-t="site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site</button><button data-t="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Activity</button></nav>
+ <span class="hlinks"><button class="mode" type="button" id="modeBtn"></button><button class="mode" type="button" id="pushBtn"></button><a class="btn l" href="admin.html">Publish order</a><button class="btn l" id="out">Sign out</button></span>
 </div></header>
 
 <div id="login" class="card" hidden>
@@ -147,6 +160,38 @@ html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
    <div class="card"><h2>Collaborators</h2><div id="ovPartners"></div></div>
    <div class="card"><h2>Site switches</h2><div id="ovSite"></div></div>
   </section>
+ </div>
+
+ <!-- INSIGHTS -->
+ <div data-p="insights" hidden class="ins">
+  <div class="card ins-bar">
+   <div class="chips" id="inRanges"><button type="button" data-r="today">Today</button><button type="button" data-r="7">7 days</button><button type="button" data-r="30" class="on">30 days</button><button type="button" data-r="90">90 days</button><button type="button" data-r="365">12 months</button><button type="button" data-r="all">All time</button></div>
+   <div class="ins-row"><input type="date" id="inFrom" aria-label="From"><span class="muted">to</span><input type="date" id="inTo" aria-label="To"><span class="chips" id="inGroups"><button type="button" data-g="day" class="on">Day</button><button type="button" data-g="week">Week</button><button type="button" data-g="month">Month</button><button type="button" data-g="year">Year</button></span><button class="btn l s" type="button" id="inReload">Refresh</button></div>
+  </div>
+  <div id="inNotes"></div>
+  <div class="grid k" id="inKpis"></div>
+  <section class="grid two">
+   <div class="card"><h2>Sales</h2><div class="chart" id="inCSales"></div></div>
+   <div class="card"><h2>Visitors</h2><div class="chart" id="inCVisits"></div></div>
+  </section>
+  <section class="grid two">
+   <div class="card"><h2>From visit to purchase</h2><div class="fun" id="inFunnel"></div><p class="muted small" id="inLost" style="margin:12px 0 0"></p></div>
+   <div class="card"><h2>Payments</h2><div id="inPayres"></div></div>
+  </section>
+  <section class="card"><h2>Where visitors come from</h2><div class="scroll" id="inSources"></div></section>
+  <section class="card"><h2>Orders<span class="sp"><button class="btn l s" type="button" id="inCsv">Download CSV</button></span></h2>
+   <div class="tools"><input type="search" id="inOsearch" placeholder="Search address, phone, email, code" style="flex:1;min-width:220px"></div>
+   <div class="chips" id="inOfilt" style="margin-bottom:10px"></div>
+   <div class="scroll" id="inOrders"></div></section>
+  <section class="grid two">
+   <div class="card"><h2>Discount and redeem codes</h2><div class="scroll" id="inCodes"></div></div>
+   <div class="card"><h2>Templates sold</h2><div id="inTpls"></div></div>
+  </section>
+  <section class="grid two">
+   <div class="card"><h2>Pages</h2><div class="scroll" id="inPages"></div></div>
+   <div class="card"><h2>Devices and places</h2><div id="inPlaces"></div></div>
+  </section>
+  <section class="card"><h2>Invitation views by couple</h2><div class="scroll" id="inInvites"></div></section>
  </div>
 
  <!-- SUBDOMAINS -->
@@ -343,7 +388,7 @@ const S={requests:[],invites:[],stats:null,partners:[],codes:{},envCodes:[],site
 async function start(){
  if(!key()){signedOut();return}
  $('#login').hidden=true;$('#app').hidden=false;$('#hdr').hidden=false;PUSH.refresh();
- const h=(location.hash||'').slice(1);show(['overview','invites','partners','codes','site','activity'].includes(h)?h:'overview');
+ const h=(location.hash||'').slice(1);show(['overview','insights','invites','partners','codes','site','activity'].includes(h)?h:'overview');
  const jobs=[loadInvites(),loadPartnersCodes(),loadStats(),loadAct(true)];
  if(TAB!=='site')jobs.push(loadSite(true));
  await Promise.allSettled(jobs);renderOverview()}
@@ -597,6 +642,137 @@ start();
 {const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
  const b=document.getElementById('modeBtn'),d=document.documentElement,draw=()=>{const n=d.getAttribute('data-theme')==='dark';b.innerHTML=(n?SUN:MOON)+(n?'Morning':'Night');b.setAttribute('aria-pressed',String(n));b.title=n?'Switch to morning mode':'Switch to night mode'};
  if(b){draw();b.addEventListener('click',()=>{const v=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',v);try{localStorage.setItem('ii-mode',v)}catch(e){}draw()})}}
+</script>
+<script>
+/* Insights tab: sales, orders and visits (was insights.html) */
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='insightsSession',TN=Object.fromEntries((window.INVITE_TEMPLATES||[]).map(t=>[t.id,t.name]));
+const rs=n=>'₹'+Math.round(n).toLocaleString('en-IN'),pc=(a,b)=>b?(100*a/b).toFixed(a/b<.1?1:0)+'%':'–',num=n=>(+n||0).toLocaleString('en-IN');
+const ist=(t=Date.now())=>new Date(t+19800000).toISOString().slice(0,10);
+let D=null,range='30',group='day',ofilter='all';
+const STATUS={paid:'Paid',free:'Free (code)',failed:'Payment failed',pending:'Not finished',left:'Left at payment'};
+
+function setRange(r){range=r;const t=ist(),back=n=>ist(Date.now()-n*864e5);$('#inTo').value=t;$('#inFrom').value=r==='today'?t:r==='all'?'2026-11-01':back(+r-1);
+ document.querySelectorAll('#inRanges button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));if(r==='365'||r==='all')setGroup('month',true);else if(r==='90')setGroup('week',true);else setGroup('day',true)}
+function setGroup(g,quiet){group=g;document.querySelectorAll('#inGroups button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));if(!quiet)load()}
+document.querySelectorAll('#inRanges button').forEach(b=>b.onclick=()=>{setRange(b.dataset.r);load()});
+document.querySelectorAll('#inGroups button').forEach(b=>b.onclick=()=>setGroup(b.dataset.g));
+$('#inFrom').onchange=$('#inTo').onchange=()=>{document.querySelectorAll('#inRanges button').forEach(b=>b.classList.remove('on'));load()};
+$('#inReload').onclick=()=>load();
+const key=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+
+async function load(){
+ if(!key())return;
+ $('#inReload').textContent='Loading…';
+ try{const r=await fetch(`/api/stats?from=${$('#inFrom').value}&to=${$('#inTo').value}&g=${group}`,{headers:{'x-admin-key':key()},cache:'no-store'}),j=await r.json();
+  if(r.status===401){try{localStorage.removeItem(KEY)}catch(e){}location.reload();return}
+  if(!r.ok)throw new Error(j.error||'Could not load.');D=j;draw()}
+ catch(e){$('#inNotes').innerHTML=`<div class="note">${esc(e.message||e)}</div>`}
+ finally{$('#inReload').textContent='Refresh'}}
+
+/* every period in the range, so empty days still show */
+function periods(){const out=[],f=Date.parse($('#inFrom').value+'T00:00:00+05:30'),t=Date.parse($('#inTo').value+'T00:00:00+05:30');const seen=new Set();
+ for(let x=f;x<=t;x+=864e5){const d=ist(x);let k=d;if(group==='year')k=d.slice(0,4);else if(group==='month')k=d.slice(0,7);else if(group==='week'){const wd=(new Date(x+19800000).getUTCDay()+6)%7;k=ist(x-wd*864e5)}if(!seen.has(k)){seen.add(k);out.push(k)}}return out}
+function label(k){if(group==='year')return k;const d=new Date(k+(group==='month'?'-01':'')+'T12:00:00Z');return group==='month'?d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+
+function bars(el,rows,fmt,tipf){const W=560,H=210,pl=48,pb=26,pt=10,n=rows.length,max=Math.max(1,...rows.map(r=>r.v)),step=(W-pl)/Math.max(1,n),bw=Math.max(2,Math.min(38,step-2));
+ const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p},top=nice(max),y=v=>pt+(H-pt-pb)*(1-v/top);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;for(let i=0;i<=4;i++){const v=top*i/4;s+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" fill="var(--dim)" font-size="10" text-anchor="end">${fmt(v)}</text>`}
+ const every=Math.ceil(n/8);rows.forEach((r,i)=>{const x=pl+i*step+(step-bw)/2,h=Math.max(r.v?2:0,H-pb-y(r.v));
+  s+=`<rect x="${x}" y="${H-pb-h}" width="${bw}" height="${h}" rx="${Math.min(4,bw/2)}" fill="var(--acc)" opacity=".9"/><rect data-i="${i}" x="${pl+i*step}" y="${pt}" width="${step}" height="${H-pt-pb}" fill="transparent"/>`;
+  if(i%every===0)s+=`<text x="${x+bw/2}" y="${H-8}" fill="var(--dim)" font-size="10" text-anchor="middle">${esc(label(r.k))}</text>`});
+ el.innerHTML=s+'</svg><div class="tip"></div>';const svg=el.querySelector('svg'),tip=el.querySelector('.tip');
+ svg.addEventListener('pointermove',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null){tip.style.display='none';return}const r=rows[+i],b=svg.getBoundingClientRect(),eb=el.getBoundingClientRect();
+  tip.innerHTML=`<b>${esc(label(r.k))}</b><br>${tipf(r)}`;tip.style.display='block';tip.style.left=(e.clientX-eb.left)+'px';tip.style.top=(e.clientY-eb.top)+'px'});
+ svg.addEventListener('pointerleave',()=>tip.style.display='none')}
+
+function table(el,cols,rows,empty){if(!rows.length){el.innerHTML=`<div class="empty">${empty||'Nothing yet.'}</div>`;return}
+ el.innerHTML=`<table><thead><tr>${cols.map(c=>`<th class="${c.r?'r':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.r?'r':''}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+
+function draw(){const T=D.traffic,O=D.orders,paid=O.filter(o=>o.status==='paid'),free=O.filter(o=>o.status==='free');
+ $('#inNotes').innerHTML=D.notes.map(n=>`<div class="note">${esc(n)}</div>`).join('');
+ const rev=paid.reduce((a,o)=>a+o.paid,0),fees=paid.reduce((a,o)=>a+o.fee,0),disc=[...paid,...free].reduce((a,o)=>a+o.discount,0),vis=T?T.funnel.visitors:0,buyers=paid.length+free.length;
+ const tiles=[['Revenue',rs(rev),fees?`${rs(rev-fees)} after Razorpay fees`:'paid orders'],['Paid orders',num(paid.length),paid.length?`average ${rs(rev/paid.length)}`:''],['Free with a code',num(free.length),'redeemed invitations'],
+  ['Visitors',T?num(vis):'–',T?`${num(T.buckets.reduce((a,b)=>a+b.views,0))} page views`:'visit counting is off'],['Conversion',T?pc(buyers,vis):'–','visitors who bought'],
+  ['Visited, did not buy',T?num(Math.max(0,vis-buyers)):'–',''],['Discounts given',rs(disc),'from codes'],['Failed payments',num(O.filter(o=>o.status==='failed').length),`${num(O.filter(o=>o.status==='left'||o.status==='pending').length)} left at payment`]];
+ $('#inKpis').innerHTML=tiles.map(t=>`<div class="card tile"><div class="l">${t[0]}</div><div class="n">${t[1]}</div><div class="s">${esc(t[2])}</div></div>`).join('');
+ const P=periods(),SB=Object.fromEntries(D.sales.map(s=>[s.k,s])),TB=T?Object.fromEntries(T.buckets.map(b=>[b.k,b])):{};
+ bars($('#inCSales'),P.map(k=>({k,v:(SB[k]||{}).revenue||0,s:SB[k]||{}})),v=>v>=1000?'₹'+(v/1000).toFixed(v%1000?1:0)+'k':'₹'+Math.round(v),r=>`${rs(r.v)} · ${r.s.orders||0} paid${r.s.free?` · ${r.s.free} free`:''}`);
+ if(T)bars($('#inCVisits'),P.map(k=>({k,v:(TB[k]||{}).visitors||0,b:TB[k]||{}})),v=>num(Math.round(v)),r=>`${num(r.v)} visitors · ${num(r.b.views||0)} views${r.b.paid?` · ${r.b.paid} bought`:''}`);else $('#inCVisits').innerHTML='<div class="empty">Visit counting is off.</div>';
+ /* funnel */
+ if(T){const f=[['Visited',T.funnel.visitors],['Started designing',T.funnel.design],['Pressed pay',T.funnel.checkout],['Bought',Math.max(T.funnel.paid,0)]],m=Math.max(1,f[0][1]);
+  $('#inFunnel').innerHTML=f.map(([l,v])=>`<div class="row"><span class="muted">${l}</span><div class="track"><div class="fill" style="width:${(100*v/m).toFixed(1)}%"></div></div><span class="r">${num(v)} <span class="muted">${pc(v,m)}</span></span></div>`).join('');
+  $('#inLost').textContent=`${num(Math.max(0,T.funnel.visitors-T.funnel.paid))} visitors did not buy · ${num(Math.max(0,T.funnel.design-T.funnel.checkout))} started a design but never pressed pay · ${num(Math.max(0,T.funnel.checkout-T.funnel.paid))} pressed pay but did not finish.`}
+ else{$('#inFunnel').innerHTML='<div class="empty">Visit counting is off.</div>';$('#inLost').textContent=''}
+ /* payments */
+ const cnt=s=>O.filter(o=>o.status===s).length,reasons={};O.filter(o=>o.status==='failed').forEach(o=>{const k=o.reason||'No reason given';reasons[k]=(reasons[k]||0)+1});
+ const methods={};paid.forEach(o=>{methods[o.method||'other']=(methods[o.method||'other']||0)+1});
+ $('#inPayres').innerHTML=`<table><tbody>${Object.keys(STATUS).map(s=>`<tr><td><span class="pill p-${s}">${STATUS[s]}</span></td><td class="r">${num(cnt(s))}</td></tr>`).join('')}</tbody></table>
+  ${Object.keys(methods).length?`<p class="muted" style="margin:12px 0 4px;font-size:13px">Paid by: ${Object.entries(methods).map(([k,v])=>`${esc(k.toUpperCase())} ${v}`).join(' · ')}</p>`:''}
+  ${Object.keys(reasons).length?`<p class="muted" style="margin:10px 0 4px;font-size:13px">Why payments failed:</p>`+Object.entries(reasons).map(([k,v])=>`<div style="font-size:13px">${esc(k)} <span class="muted">× ${v}</span></div>`).join(''):''}`;
+ /* sources */
+ if(T){const m=Math.max(1,...T.sources.map(s=>s.visitors));const sold={};[...paid,...free].forEach(o=>{if(o.source)sold[o.source]=(sold[o.source]||0)+1});
+  table($('#inSources'),[{h:'Source',f:s=>esc(s.k)},{h:'Visitors',r:1,f:s=>num(s.visitors)},{h:'',f:s=>`<div class="hb" style="width:${(100*s.visitors/m).toFixed(1)}%"></div>`},{h:'Designed',r:1,f:s=>num(s.design)},{h:'Pressed pay',r:1,f:s=>num(s.checkout)},{h:'Bought',r:1,f:s=>num(Math.max(s.paid,sold[s.k]||0))},{h:'Conversion',r:1,f:s=>pc(Math.max(s.paid,sold[s.k]||0),s.visitors)}],T.sources,'No visits recorded in this range yet.')}
+ else $('#inSources').innerHTML='<div class="empty">Visit counting is off.</div>';
+ drawOrders();
+ /* codes */
+ const C={};[...paid,...free].filter(o=>o.code).forEach(o=>{const c=C[o.code]=C[o.code]||{k:o.code,used:0,revenue:0,disc:0,who:[]};c.used++;c.revenue+=o.paid;c.disc+=o.discount;c.who.push(o.slug)});
+ if(T)Object.entries(T.applied||{}).forEach(([k,v])=>{(C[k]=C[k]||{k,used:0,revenue:0,disc:0,who:[]}).applied=v});
+ table($('#inCodes'),[{h:'Code',f:c=>`<b>${esc(c.k)}</b>`},{h:'Tried',r:1,f:c=>num(c.applied||0)},{h:'Used',r:1,f:c=>num(c.used)},{h:'Revenue',r:1,f:c=>rs(c.revenue)},{h:'Discount',r:1,f:c=>rs(c.disc)},{h:'Claimed by',f:c=>c.who.map(s=>s?`<a href="https://${esc(s)}.inshallahinvites.com" target="_blank" rel="noopener">${esc(s)}</a>`:'').join(', ')}],Object.values(C).sort((a,b)=>b.used-a.used),'No codes used in this range.');
+ /* templates */
+ const TP={};[...paid,...free].forEach(o=>{const t=TP[o.tpl||'letter']=TP[o.tpl||'letter']||{k:o.tpl||'letter',n:0,rev:0};t.n++;t.rev+=o.paid});
+ table($('#inTpls'),[{h:'Template',f:t=>esc(TN[t.k]||t.k)},{h:'Sold',r:1,f:t=>num(t.n)},{h:'Revenue',r:1,f:t=>rs(t.rev)}],Object.values(TP).sort((a,b)=>b.n-a.n),'No sales in this range.');
+ /* pages, places, invitations */
+ if(T){table($('#inPages'),[{h:'Page',f:p=>esc(p.k)},{h:'Visitors',r:1,f:p=>num(p.n)},{h:'Views',r:1,f:p=>num(p.views)}],T.pages);
+  const dv=Object.entries(T.devices).sort((a,b)=>b[1]-a[1]),dt=dv.reduce((a,x)=>a+x[1],0);
+  $('#inPlaces').innerHTML=`<table><tbody>${dv.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${num(v)} <span class="muted">${pc(v,dt)}</span></td></tr>`).join('')}</tbody></table>
+   <p class="muted" style="margin:14px 0 6px;font-size:13px">Countries</p>${T.countries.map(c=>`<div style="font-size:13px">${esc(c.k)} <span class="muted">${num(c.n)}</span></div>`).join('')||'<div class="empty">–</div>'}
+   <p class="muted" style="margin:14px 0 6px;font-size:13px">Cities</p>${T.cities.map(c=>`<div style="font-size:13px">${esc(c.k)} <span class="muted">${num(c.n)}</span></div>`).join('')||'<div class="empty">–</div>'}`;
+  table($('#inInvites'),[{h:'Couple',f:i=>`<a href="https://${esc(i.k)}.inshallahinvites.com" target="_blank" rel="noopener">${esc(i.k)}</a>`},{h:'Guests',r:1,f:i=>num(i.n)},{h:'Opens',r:1,f:i=>num(i.views)}],T.invites,'No invitation opened in this range yet.')}
+ else['#inPages','#inPlaces','#inInvites'].forEach(s=>$(s).innerHTML='<div class="empty">Visit counting is off.</div>')}
+
+function drawOrders(){const O=D.orders,q=($('#inOsearch').value||'').toLowerCase();
+ const counts={all:O.length};Object.keys(STATUS).forEach(s=>counts[s]=O.filter(o=>o.status===s).length);
+ $('#inOfilt').innerHTML=['all',...Object.keys(STATUS)].map(s=>`<button type="button" data-f="${s}" class="${ofilter===s?'on':''}">${s==='all'?'All':STATUS[s]} ${counts[s]}</button>`).join('');
+ $('#inOfilt').querySelectorAll('button').forEach(b=>b.onclick=()=>{ofilter=b.dataset.f;drawOrders()});
+ const rows=O.filter(o=>(ofilter==='all'||o.status===ofilter)&&(!q||[o.slug,o.phone,o.email,o.code,o.id].join(' ').toLowerCase().includes(q)));
+ const when=t=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'2-digit',hour:'numeric',minute:'2-digit'});
+ table($('#inOrders'),[{h:'When',f:o=>esc(when(o.at))},{h:'Status',f:o=>`<span class="pill p-${o.status}">${STATUS[o.status]||o.status}</span>`},{h:'Address',f:o=>o.slug?`<a href="https://${esc(o.slug)}.inshallahinvites.com" target="_blank" rel="noopener">${esc(o.slug)}</a>`:'–'},
+  {h:'Template',f:o=>esc(TN[o.tpl]||o.tpl||'')},{h:'Amount',r:1,f:o=>o.status==='free'?'₹0':rs(o.amount)},{h:'Code',f:o=>esc(o.code||'')},{h:'Source',f:o=>esc(o.source||'')},
+  {h:'WhatsApp',f:o=>o.phone?`<a href="https://wa.me/${esc(String(o.phone).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(o.phone)}</a>`:''},{h:'Email',f:o=>o.email?`<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>`:''},
+  {h:'Paid by',f:o=>esc(o.method||'')},{h:'Note',f:o=>esc(o.reason||(o.status==='left'?'Opened Razorpay but did not pay':''))}],rows,'No orders in this range.')}
+$('#inOsearch').oninput=()=>D&&drawOrders();
+$('#inCsv').onclick=()=>{if(!D)return;const cols=['id','at','status','slug','tpl','amount','paid','fee','discount','code','source','phone','email','method','reason'];
+ const csv=[cols.join(','),...D.orders.map(o=>cols.map(c=>{let v=c==='at'?new Date(o.at).toISOString():o[c];v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(','))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`orders-${$('#inFrom').value}-to-${$('#inTo').value}.csv`;a.click()};
+
+setRange('30');
+const panel=document.querySelector('[data-p=insights]');let seen=false;
+const first=()=>{if(!panel.hidden&&!seen&&key()){seen=true;load()}};new MutationObserver(first).observe(panel,{attributes:true,attributeFilter:['hidden']});first();
+}
+</script>
+<script>
+/* App view: bottom bar, + button and More sheet (appview.js). They press the panel's own tab and add buttons. */
+addEventListener('DOMContentLoaded',()=>{
+ const q=s=>document.querySelector(s),tab=t=>{const b=q('#tabs [data-t="'+t+'"]');if(b)b.click()},cur=()=>{const b=q('#tabs button.on');return b?b.dataset.t:'overview'};
+ const then=(t,sel)=>()=>{tab(t);setTimeout(()=>{const b=q(sel);if(b)b.click()},80)},reqs=()=>{const b=q('#tabs [data-t=partners] .tbadge');return b?+b.textContent||0:0};
+ IIApp({kicker:'Admin panel',app:'#app',hide:'#hdr',watch:'#tabs',switchSlot:'.hlinks',current:cur,go:tab,
+  titles:{overview:'Overview',insights:'Insights',invites:'Subdomains',partners:'Collaborators',codes:'Codes',site:'Site',activity:'Activity'},
+  group:{partners:'more',codes:'more',site:'more',activity:'more'},badge:id=>id==='more'?reqs():0,
+  tabs:[{id:'overview',label:'Home',icon:'home'},{id:'insights',label:'Insights',icon:'chart'},{id:'invites',label:'Pages',icon:'globe'},
+   {id:'more',label:'More',icon:'more',sheet:{title:'More',items:()=>[
+    {label:'Collaborators',sub:reqs()?reqs()+(reqs()===1?' removal request':' removal requests')+' waiting':'Partners, payouts and requests',icon:'users',run:()=>tab('partners')},
+    {label:'Codes',sub:'Discount and redeem codes',icon:'tag',run:()=>tab('codes')},
+    {label:'Site',sub:'Settings, templates and password',icon:'gear',run:()=>tab('site')},
+    {label:'Activity',sub:'Recent changes',icon:'clock',run:()=>tab('activity')},
+    {label:'Publish an order',sub:'From a WhatsApp order',icon:'send',href:'admin.html'},'-','theme','web','out']}}],
+  fab:{label:'New',title:'Create',items:[
+   {label:'Add an invitation',sub:'Put a couple\'s page online',icon:'globe',run:then('invites','#addInv')},
+   {label:'Add a collaborator',sub:'A creator or partner account',icon:'users',run:then('partners','#addP')},
+   {label:'New code',sub:'Discount or redeem code',icon:'tag',run:then('codes','#addC')},
+   {label:'Publish an order',sub:'From a WhatsApp order',icon:'send',href:'admin.html'}]}});
+});
 </script>
 </body>
 </html>

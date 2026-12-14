@@ -92,7 +92,7 @@ function tell(){const slug=$('#slug').value.trim(),S=window.SITE||{},link=`https
  $('#paidLine').textContent=CONTACT.paid?`Customer says: ${CONTACT.paid}. Check this reference in your UPI app before publishing.`:''}
 /* once the file is live: the 1080p Status / Story video is made on GitHub and sent to their WhatsApp and email (needs the insights sign-in) */
 $('#vid').addEventListener('click',async()=>{const slug=$('#slug').value.trim(),n=$('#vidNote');let key='';try{key=localStorage.getItem('insightsSession')||''}catch(_){}
- if(!key){n.innerHTML='Sign in on <a href="insights.html" target="_blank">insights</a> first, then press this again.';return}
+ if(!key){n.innerHTML='Sign in on the <a href="control.html" target="_blank">admin panel</a> first, then press this again.';return}
  n.textContent='Starting…';try{const r=await fetch('/api/video',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key},body:JSON.stringify({slug,phone:CONTACT.wa,email:CONTACT.em})}),j=await r.json();
   n.textContent=r.ok?'Started. The video reaches them in about 20 minutes.':(j.error||'Could not start.')}catch(_){n.textContent='Could not start. Check your connection.'}});
 $('#read').addEventListener('click',()=>{const t=$('#src').value,m=t.match(/Contact: WhatsApp \+?(\d{10,15})(?: · email (\S+))?/),p=t.match(/PAID [^\n]*/);CONTACT={wa:m?m[1]:'',em:m&&m[2]?m[2]:'',paid:p?p[0]:''};tell()});

@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Collaborator account · Inshallah Invites</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/partner.webmanifest"><link rel="apple-touch-icon" href="/assets/app/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Collaborator">
 <script src="push.js" defer></script>
+<link rel="stylesheet" href="appview.css"><script src="appview.js"></script><script>IIApp.early()</script>
 <script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}</script>
 <meta name="theme-color" content="#f8f6f2">
 <script src="site.js"></script>
@@ -90,14 +91,14 @@ html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
 
 <dialog id="dReq"><form method="dialog"><h3>Ask to remove <span id="rqSlug"></span>?</h3><p class="muted small" style="margin:0 0 10px">We look at every request. When we approve it, the page goes offline and its address is freed.</p><label for="rqWhy" style="margin-top:0">Reason (optional)</label><textarea id="rqWhy" maxlength="300" placeholder="e.g. the couple asked for it to be taken down"></textarea><p class="err" id="rqErr"></p><div class="acts"><button class="btn l" value="cancel">Cancel</button><button class="btn" id="rqGo" value="ok">Send request</button></div></form></dialog>
 <main id="app" hidden>
- <section class="hero">
+ <section class="hero" data-ap="home">
   <div><h1 id="hi">Assalamu alaikum</h1><p id="deal"></p></div>
   <div class="acts"><a class="btn" href="/#templates">+ Create a new invitation</a><a class="btn l" href="/#templates" id="stdLink">Save the Date card</a></div>
  </section>
- <div class="grid k" id="tiles"></div>
- <p class="note" id="noCreate" hidden style="margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#fdf0d5;color:#7a5200">Your account cannot make new pages just now. Please contact us.</p>
- <section class="card" id="salesCard" style="margin-top:16px" hidden><h2>Your sales<span class="sp"><span class="seg" id="range"><button data-r="30" class="on">30 days</button><button data-r="12">12 months</button></span></span></h2><div class="chart" id="chart"></div></section>
- <section class="grid two">
+ <div class="grid k" id="tiles" data-ap="home"></div>
+ <p class="note" id="noCreate" data-ap="home" hidden style="margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#fdf0d5;color:#7a5200">Your account cannot make new pages just now. Please contact us.</p>
+ <section class="card" id="salesCard" data-ap="home earn" style="margin-top:16px" hidden><h2>Your sales<span class="sp"><span class="seg" id="range"><button data-r="30" class="on">30 days</button><button data-r="12">12 months</button></span></span></h2><div class="chart" id="chart"></div></section>
+ <section class="grid two" data-ap="earn">
   <div class="card"><h2>Your prices</h2><div id="prices"></div><p class="muted small" style="margin:12px 0 0">While you are signed in, the designer charges these prices on its own. No code needed.</p></div>
   <div class="card"><h2>Share and earn</h2>
    <label style="margin-top:0">Your referral link</label><div class="copy"><span id="ref"></span><button class="btn l s" data-copy="ref">Copy</button></div>
@@ -105,16 +106,17 @@ html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
    <form id="codeForm" hidden style="margin-top:12px"><div class="row"><div><label for="cName" style="margin-top:0">New code</label><input id="cName" maxlength="30" placeholder="e.g. AYESHA15" style="text-transform:uppercase"></div><div style="max-width:120px"><label for="cPct" style="margin-top:0" id="cPctL">% off</label><input id="cPct" type="number" min="1"></div><div style="flex:0"><button class="btn" id="cAdd">Add code</button></div></div><p class="err" id="cErr"></p></form>
    <p class="muted small" style="margin:12px 0 0" id="comm"></p></div>
  </section>
- <section class="card" style="margin-top:16px"><h2>Your pages<span class="sp muted small" id="pcount"></span></h2><div class="scroll" id="pages"></div></section>
- <section class="card" id="reqCard" style="margin-top:16px" hidden><h2>Removal requests</h2><div id="reqs"></div></section>
- <section class="grid two" id="acctRow">
+ <section class="card" data-ap="pages" style="margin-top:16px"><h2>Your pages<span class="sp muted small" id="pcount"></span></h2><div class="scroll" id="pages"></div></section>
+ <section class="card" id="reqCard" data-ap="pages" style="margin-top:16px" hidden><h2>Removal requests</h2><div id="reqs"></div></section>
+ <section class="grid two" id="acctRow" data-ap="account">
   <div class="card" id="pwCard" hidden><h2>Change your password</h2><form id="pwForm"><label for="pwOld" style="margin-top:0">Current password</label><input id="pwOld" type="password" autocomplete="current-password"><label for="pwNew">New password (8 or more characters)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8"><div style="margin-top:14px"><button class="btn" id="pwBtn">Save new password</button></div><p class="err" id="pwErr"></p></form></div>
   <div class="card" id="actCard" hidden><h2>Sign-in activity</h2><div class="scroll" id="acts" style="max-height:300px"></div></div>
  </section>
  <section class="grid two">
-  <div class="card"><h2>Track record</h2><ul class="tl" id="ledger"></ul></div>
-  <div class="card"><h2>Sales from your codes</h2><div class="scroll" id="uses"></div><h2 style="margin-top:18px">Payouts to you</h2><div id="payouts"></div></div>
+  <div class="card" data-ap="pages"><h2>Track record</h2><ul class="tl" id="ledger"></ul></div>
+  <div class="card" data-ap="earn"><h2>Sales from your codes</h2><div class="scroll" id="uses"></div><h2 style="margin-top:18px">Payouts to you</h2><div id="payouts"></div></div>
  </section>
+ <section class="card ap-only" data-ap="account" style="margin-top:16px"><h2>Settings</h2><div class="ap-list" id="apAcct"></div></section>
 </main>
 
 <script>
@@ -191,6 +193,23 @@ load();
 {const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
  const b=document.getElementById('modeBtn'),d=document.documentElement,draw=()=>{const n=d.getAttribute('data-theme')==='dark';b.innerHTML=(n?SUN:MOON)+(n?'Morning':'Night');b.setAttribute('aria-pressed',String(n));b.title=n?'Switch to morning mode':'Switch to night mode'};
  if(b){draw();b.addEventListener('click',()=>{const v=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',v);try{localStorage.setItem('ii-mode',v)}catch(e){}draw()})}}
+</script>
+<script>
+/* App view: Home, Pages, Earn and Account tabs, the + button for new pages, and the settings list (appview.js) */
+addEventListener('DOMContentLoaded',()=>{
+ const q=s=>document.querySelector(s);let cur='home';
+ const go=t=>{cur=t;document.querySelectorAll('[data-ap]').forEach(e=>e.classList.toggle('ap-show',e.dataset.ap.split(' ').includes(t)))};go('home');
+ const can=()=>!q('#noCreate')||q('#noCreate').hidden;
+ const A=IIApp({kicker:'Collaborator',app:'#app',hide:'body>header',switchSlot:'header .sp',current:()=>cur,go,
+  titles:{home:'Home',pages:'Your pages',earn:'Earnings',account:'Account'},
+  avatar:{letter:()=>((q('#who')||{}).textContent||'').trim().charAt(0).toUpperCase(),run:()=>{go('account');A.paint();scrollTo(0,0)}},
+  tabs:[{id:'home',label:'Home',icon:'home'},{id:'pages',label:'Pages',icon:'globe'},{id:'earn',label:'Earn',icon:'wallet'},{id:'account',label:'Account',icon:'user'}],
+  fab:{label:'Create',title:'Create',items:()=>can()?[
+   {label:'New invitation',sub:'Animated invitations at your price',icon:'globe',href:'/#templates'},
+   {label:'Save the Date card',sub:'More than 100 designs',icon:'card',href:(q('#stdLink')||{}).href||'/#templates'}]:
+   [{label:'Your account cannot make new pages just now',sub:'Please contact us',icon:'lock',run:()=>{}}]},
+  list:{el:'#apAcct',items:['theme','web','-','out']}});
+});
 </script>
 </body>
 </html>
