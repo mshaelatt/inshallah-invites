@@ -358,8 +358,11 @@ export async function control(req, res) {
       case 'partner.password': {
         const all = await readStore('partners', []), p = all.find(x => x.id === body.id);
         if (!p) return send(res, 404, { error: 'No such collaborator.' });
-        const words = 'amber cedar dune ember fable grove harbor ivory jasmine lantern meadow nectar orchid pearl quill river saffron tulip velvet willow'.split(' ');
-        const pw = [0, 1, 2].map(() => words[crypto.randomInt(words.length)]).join('-') + '-' + crypto.randomInt(1000, 9999);
+        /* 8 random characters with a capital, a small letter and a number; no look-alikes (0/O, 1/l/I) */
+        const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', a = 'abcdefghijkmnopqrstuvwxyz', n = '23456789', all8 = A + a + n, pick = s => s[crypto.randomInt(s.length)];
+        const ch = [pick(A), pick(a), pick(n), ...Array.from({ length: 5 }, () => pick(all8))];
+        for (let i = ch.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [ch[i], ch[j]] = [ch[j], ch[i]]; }
+        const pw = ch.join('');
         p.passHash = hashPass(pw); p.loginOn = true;
         await writeStore('partners', all);
         return send(res, 200, { ok: true, password: pw, partner: safePartner(p) });
