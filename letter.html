@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make your The Letter Nikah invitation online · Inshallah Invites</title>
-<meta name="description" content="Design your own animated The Letter Muslim wedding invitation: an envelope with a wax seal, cards, calendar, clock and venue. Add names, date, venue and song, then share your link on WhatsApp. ₹199.">
+<meta name="description" content="Design your own animated The Letter Muslim wedding invitation: an envelope with a wax seal, cards, calendar, clock and venue. Add names, date, venue and song, then share your link on WhatsApp. ₹249.">
 <link rel="canonical" href="https://inshallahinvites.com/letter.html">
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,7 +90,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 <script src="/theme.js"></script><link rel="stylesheet" href="/theme.css">
 </head>
 <body>
-<nav class="nav"><div class="wrap"><a class="brand" href="index.html" aria-label="Home"><span class="ar" lang="ar" data-site="brandAr">إن شاء الله</span><span class="en" data-site="brand">Inshallah Invites</span></a><span class="muted" style="margin-left:auto;font-size:14px"><b style="color:var(--ink)" data-site="price">₹199</b> · <span data-site="days">30</span> days</span></div></nav>
+<nav class="nav"><div class="wrap"><a class="brand" href="index.html" aria-label="Home"><span class="ar" lang="ar" data-site="brandAr">إن شاء الله</span><span class="en" data-site="brand">Inshallah Invites</span></a><span class="muted" style="margin-left:auto;font-size:14px"><b style="color:var(--ink)" data-site="price">₹249</b> · <span data-site="days">30</span> days</span></div></nav>
 
 <main>
  <div>
@@ -189,12 +189,12 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <div class="pbadge" id="pBadge" hidden></div>
    <div class="code" id="codeRow" hidden><button class="lk" type="button" id="codeOpen">Have a discount or redeem code?</button>
     <div class="f" id="codeBox" hidden style="margin-top:10px"><label for="code">Discount or redeem code</label><div class="codein"><input id="code" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Enter your code"><button class="btn" type="button" id="codeApply">Apply</button></div><div class="status" id="codeStatus" role="status"></div></div></div>
-   <div class="total"><span class="muted">Total</span><b><s id="wasPrice" hidden></s><span data-site="price">₹199</span></b></div>
-   <button class="btn primary" type="button" id="payBtn" style="width:100%">Pay <span data-site="price">₹199</span></button>
+   <div class="total"><span class="muted">Total</span><b><s id="wasPrice" hidden></s><span data-site="price">₹249</span></b></div>
+   <button class="btn primary" type="button" id="payBtn" style="width:100%">Pay <span data-site="price">₹249</span></button>
    <p class="hint" style="text-align:center">By paying you agree to our <a href="terms.html" target="_blank">terms</a> and <a href="refunds.html" target="_blank">refund policy</a>.</p>
    <p class="status bad" id="payErr" role="alert"></p>
    <div class="paybox" id="upiBox" hidden>
-    <h3>Pay <span data-site="price">₹199</span> by UPI</h3><p class="muted" style="font-size:15px">To <b id="upiTo"></b>. Any UPI app works: GPay, PhonePe, Paytm or your bank's.</p>
+    <h3>Pay <span data-site="price">₹249</span> by UPI</h3><p class="muted" style="font-size:15px">To <b id="upiTo"></b>. Any UPI app works: GPay, PhonePe, Paytm or your bank's.</p>
     <a class="btn primary" id="upiOpen" href="#" style="width:100%;margin-top:12px">Open my UPI app</a>
     <div class="qr" id="upiQr" aria-label="UPI QR code"></div><p class="hint" style="text-align:center;margin-top:-4px" id="qrHint">On a computer, scan this with your phone.</p>
     <div class="f" style="margin-top:14px"><label for="upiRef">UPI reference number (12 digits, from your payment receipt)</label><input id="upiRef" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="e.g. 431234567890"></div>
@@ -224,7 +224,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 const $=s=>document.querySelector(s),SITE=window.SITE||{},TH=window.INVITE_THEMES||{},LI=window.INVITE_LIGHTS||{},esc=uiEsc;
 const money=n=>(SITE.currency||'₹')+n;
 document.querySelectorAll('[data-site="brand"]').forEach(e=>e.textContent=SITE.brand||'Inshallah Invites');document.querySelectorAll('[data-site="brandAr"]').forEach(e=>e.textContent=SITE.brandAr||'إن شاء الله');
-const basePrice=()=>+((TPL.find(x=>x.id===template)||{}).price||SITE.price||199);
+const basePrice=()=>+((TPL.find(x=>x.id===template)||{}).price||SITE.price||249);
 let CODE=null;/* an applied discount or redeem code, as checked by the server: {code,price,off,label,tpl} */
 const priceNow=()=>CODE&&CODE.tpl===template?CODE.price:basePrice();
 /* a signed-in collaborator (partner.html) gets their own price from the server, in place of codes */

@@ -89,19 +89,19 @@ ORG = {'@context': 'https://schema.org', '@type': 'Organization', 'name': BRAND,
 
 # ---------------------------------------------------------------- templates
 TEMPLATES = [
-    dict(id='letter', name='The Letter', file='the-letter', price=199, engine='/i/', make='/letter.html', thumb='/assets/tpl-letter.webp',
+    dict(id='letter', name='The Letter', file='the-letter', price=249, engine='/i/', make='/letter.html', thumb='/assets/tpl-letter.webp',
          title='The Letter · Animated Nikah Invitation with Envelope and Wax Seal',
          desc='An animated Muslim wedding invitation that opens like a real letter: envelope, wax seal, cards with your names, calendar, clock and venue. Share it as a link on WhatsApp.',
          intro='A classic invitation that opens like a real letter. The envelope breaks its wax seal, the cards slide out one by one, and your names, date, time and venue appear in elegant calligraphy, ending with the words insha\'Allah.',
          scenes=['The envelope arrives and the wax seal breaks', 'Bismillah and your invitation line', 'The groom\'s name and his parents', 'The bride\'s name and her parents', 'A calendar with your date marked', 'A clock with the start time', 'The venue, with a button for directions', 'A Quran verse or blessing, and a calligraphy ending'],
          change=['Card and envelope styles (Mughal, Moroccan, Art Deco, botanical, minimal and more)', 'Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your song, starting from the part you choose']),
-    dict(id='typewriter', name='Typewriter', file='typewriter', price=199, engine='/t/', make='/typewriter.html', thumb='/assets/tpl-typewriter.webp',
+    dict(id='typewriter', name='Typewriter', file='typewriter', price=249, engine='/t/', make='/typewriter.html', thumb='/assets/tpl-typewriter.webp',
          title='Typewriter · Vintage Animated Wedding Invitation for Nikah and Walima',
          desc='A vintage Muslim wedding invitation typed out letter by letter on aged paper, with a wall calendar, clock and framed venue. Your names, your song, your own link.',
          intro='Your invitation is typed out letter by letter on aged paper, with the soft sound of the keys. A wall calendar, a clock and a framed venue card follow, ending in calligraphy.',
          scenes=['Paper rolls into the typewriter', 'Bismillah and your invitation typed line by line', 'Both names with your parents\' names', 'A wall calendar with the day circled', 'A clock showing the start time', 'The venue in a frame, with directions', 'A calligraphy ending'],
          change=['Paper and desk styles', 'Fonts', 'Your own wording', 'Your song']),
-    dict(id='boarding', name='Boarding Pass', file='boarding-pass', price=199, engine='/b/', make='/boarding.html', thumb='/assets/tpl-boarding.webp',
+    dict(id='boarding', name='Boarding Pass', file='boarding-pass', price=249, engine='/b/', make='/boarding.html', thumb='/assets/tpl-boarding.webp',
          title='Boarding Pass · Travel-Themed Animated Muslim Wedding Invitation',
          desc='A travel-themed Muslim wedding invitation: a glassy Bismillah, two boarding passes on marble, an airport departures board with your date and time, and Arabic cards.',
          intro='For couples who love to travel. A soft, blurred opening with a glassy Bismillah gives way to two boarding passes on marble, one for each of you, then a split-flap departures board announcing your date, time and venue.',
@@ -274,7 +274,7 @@ HUB_FAQ = [
     ('What is an online wedding invitation?', 'An invitation your guests open from a link instead of a printed card or a video. It plays an animated invitation with your names, date, venue and song, and keeps the map and Add to calendar one tap away.'),
     ('How do we send it?', 'You get your own address, such as zayd-amira.inshallahinvites.com, to send on WhatsApp, email or Instagram. Guests need nothing installed.'),
     ('Which events can it be used for?', 'Nikah, Walima, reception, engagement, Mehndi, Haldi and other wedding functions. Change the invitation line and event name to suit.'),
-    ('How much does it cost?', 'Save the date cards and the ten 2D animated invitations are ₹49. The Letter, Typewriter and Boarding Pass are ₹199, and the 3D Café is ₹299. Each link is live for 30 days.'),
+    ('How much does it cost?', 'Save the date cards and the ten 2D animated invitations are ₹49. The Letter, Typewriter and Boarding Pass are ₹249, and the 3D Café is ₹299. Each link is live for 30 days.'),
     ('Can we see it before we pay?', 'Yes. Watch every sample, design yours with a live preview, and pay only when you are happy with it.'),
 ]
 

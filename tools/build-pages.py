@@ -20,7 +20,7 @@ open(os.path.join(ROOT, 's', 'batches.js'), 'w', encoding='utf-8').write(
 for k, (n, e, d) in STD.items():
     PAGES[k] = (n, e); DESC[k] = d; PRICE[k] = 49
 # api/_tpl.js: the template list for the WhatsApp agent (the server cannot read templates.js, a browser file)
-_A = [{'id': t['id'], 'name': t['name'], 'sub': t.get('sub', ''), 'engine': t.get('engine', ''), 'price': t.get('price', 199), 'tags': t.get('tags', [])} for t in _T if t.get('enabled', True)]
+_A = [{'id': t['id'], 'name': t['name'], 'sub': t.get('sub', ''), 'engine': t.get('engine', ''), 'price': t.get('price', 249), 'tags': t.get('tags', [])} for t in _T if t.get('enabled', True)]
 open(os.path.join(ROOT, 'api', '_tpl.js'), 'w', encoding='utf-8').write(
     '// made by tools/build-pages.py from templates.js: the templates the WhatsApp agent offers\n'
     'export const TPL = ' + _json.dumps(_A, ensure_ascii=False) + ';\n')
@@ -38,7 +38,7 @@ for tid, (name, engine) in PAGES.items():
     title = f'Make your {name} save the date card online' if std else f'Make your {name} Nikah invitation online'
     lead = f'Design your own {name} save the date card' if std else f'Design your own animated {name} Muslim wedding invitation'
     s = re.sub(r'<title>[^<]*</title>', f'<title>{title} · Inshallah Invites</title>'
-               f'\n<meta name="description" content="{lead}: {DESC[tid]}. Add names, date, venue and song, then share your link on WhatsApp. ₹{PRICE.get(tid, 199)}.">'
+               f'\n<meta name="description" content="{lead}: {DESC[tid]}. Add names, date, venue and song, then share your link on WhatsApp. ₹{PRICE.get(tid, 249)}.">'
                f'\n<link rel="canonical" href="https://inshallahinvites.com/{tid}.html">', s, count=1)
     s = s.replace('<iframe id="frame" src="i/index.html?builder=1#builder"', f'<iframe id="frame" src="{eng_url(engine, "builder=1", "builder")}"', 1)
     note = '<!-- made by tools/build-pages.py from create.html: edit create.html, then run it again -->'

@@ -80,7 +80,7 @@ function previewUrl(s) {
 /* ---------- what the agent says ---------- */
 const menu = to => waButtons(to, 'Assalamu alaikum! 🌙 Welcome to Inshallah Invites.\n\nWe make animated wedding invitations you share as one link on WhatsApp, with a free 1080p video for your Status and Story.\n\nWhat would you like to make?',
   [['k:inv', 'Wedding invitation'], ['k:std', 'Save the Date'], ['k:faq', 'Questions']]);
-const invKinds = to => waButtons(to, 'Two kinds of invitation:\n\n• *Animated*: The Letter, Typewriter, Boarding Pass and the 3D Café (₹199–₹299)\n• *Simple*: ten 2D designs on velvet (₹49)', [['g:anim', 'Animated ₹199+'], ['g:2d', 'Simple ₹49']]);
+const invKinds = to => waButtons(to, 'Two kinds of invitation:\n\n• *Animated*: The Letter, Typewriter, Boarding Pass and the 3D Café (₹249–₹299)\n• *Simple*: ten 2D designs on velvet (₹49)', [['g:anim', 'Animated ₹249+'], ['g:2d', 'Simple ₹49']]);
 const stdMenu = to => waList(to, 'Save the Date cards are ₹49 each. Choose a style, or type the name of a design you saw on our website.', 'Choose a style', [
   ['t:std-tidal', 'Tidal Mirror', 'Ten beach cards with your own photos'],
   ['s:floral:0', 'Floral & botanical'], ['s:luxury:0', 'Luxury gold & velvet'], ['s:heritage:0', 'Islamic & heritage'],
@@ -94,7 +94,7 @@ function styleList(to, style, page) {
 const faq = to => waList(to, 'What would you like to know?', 'Questions', [
   ['q:price', 'Prices'], ['q:how', 'How it works'], ['q:live', 'How long it stays live'], ['q:video', 'The Status video'], ['q:person', 'Talk to a person']]);
 const ANSWER = {
-  'q:price': 'Save the Date cards and the ten simple 2D invitations are ₹49. The Letter, Typewriter and Boarding Pass are ₹199, and the 3D Café is ₹299. The Status video is included free.',
+  'q:price': 'Save the Date cards and the ten simple 2D invitations are ₹49. The Letter, Typewriter and Boarding Pass are ₹249, and the 3D Café is ₹299. The Status video is included free.',
   'q:how': 'Choose a design here, answer a few questions (names, date, venue), see a preview, pay securely with UPI or card, and your invitation goes live at your own link, like zayd-amira.inshallahinvites.com. Share that link with everyone.',
   'q:live': 'Your link stays live for 30 days from the day you pay.',
   'q:video': 'After you pay we make a 1080×1920, 60 fps video of your invitation with your song, ready for WhatsApp Status and Instagram Story. It arrives here and by email in about 20 minutes.',

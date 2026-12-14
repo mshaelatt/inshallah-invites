@@ -14,7 +14,7 @@ export const ENV = {
   mailFrom: process.env.MAIL_FROM || '',            // e.g. "Inshallah Invites <hello@yourdomain.com>"
   ownerEmail: process.env.OWNER_EMAIL || '',
   domain: process.env.SITE_DOMAIN || '',            // e.g. inshallahinvites.com
-  price: +(process.env.PRICE || 199),                // rupees
+  price: +(process.env.PRICE || 249),                // rupees (letter, typewriter and boarding are fixed in PRICES)
   days: +(process.env.DAYS || 30),
   videoSecret: process.env.VIDEO_SECRET || '',     // shared with the GitHub workflow that renders the Status video
 };
@@ -109,7 +109,7 @@ export const blobUrlOk = u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.
 /* Publish a paid order. Called by /api/confirm (the customer's browser) and by /api/webhook (Razorpay), whichever comes
    first; the second call finds the file already written for the same order and simply returns the link. */
 /* templates that cost more or less than the standard price (keep in step with templates.js) */
-export const PRICES = { cafe: 299, garden: 49, moonlit: 49, ivory: 49, minimal: 49, calligraphy: 49, jaali: 49, jasmine: 49, velvet: 49, ebru: 49, sheesh: 49 };
+export const PRICES = { letter: 249, typewriter: 249, boarding: 249, cafe: 299, garden: 49, moonlit: 49, ivory: 49, minimal: 49, calligraphy: 49, jaali: 49, jasmine: 49, velvet: 49, ebru: 49, sheesh: 49 };
 /* save the date cards (std-…) are 49 */
 export const priceFor = t => PRICES[t] || (/^std-[a-z0-9-]{2,30}$/.test(String(t)) ? 49 : ENV.price);
 

@@ -8,7 +8,7 @@ window.SITE = {
   instagram: "inshallahinvites",              // Instagram username, without @
   notice: "",                       // a short notice shown at the top of the homepage (empty = none). Set from the admin panel.
   ordersOpen: true,                 // false = the designer stops taking orders (admin panel switch)
-  price: 199,                       // one price for everything
+  price: 249,                       // the standard price (The Letter, Typewriter, Boarding Pass); others are set per template
   days: 30,                        // how long a published invitation stays live
   currency: "₹",
   /* PAYMENT. Simple: put your UPI ID below. Customers pay in their UPI app (or scan a QR on a computer), type the
