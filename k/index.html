@@ -214,7 +214,7 @@ function slatePrint(kind,names){return canvasOf(560,720,(x,w,h)=>{const g=x.crea
    fit(`${ev.weekday}, ${ev.long}`,440,30);y.fillText(`${ev.weekday}, ${ev.long}`,280,550);
    fit(`${ev.ap(ev.S)} – ${ev.ap(ev.E)}`,420,30);y.fillText(`${ev.ap(ev.S)} – ${ev.ap(ev.E)}`,280,592);
    y.font='700 22px Caveat, cursive';y.fillText('see you there, insha’Allah',280,650)}
-  if(kind==='details'){const ev=EV();ribbon('the nikah of',62);
+  if(kind==='details'){const ev=EV();ribbon(['wedding','nikah','walima'].includes(G('occ','wedding'))?'the nikah of':`the ${String(G('event.label','Nikah')).toLowerCase()} of`,62);
    const fit=(t,max,size,f='Caveat, cursive',wt=700)=>{let s=size;y.font=`${wt} ${s}px ${f}`;while(y.measureText(t).width>max&&s>18){s-=3;y.font=`${wt} ${s}px ${f}`}};
    const gn=String(G('groom.name','Groom')),bn=String(G('bride.name','Bride')),gp=String(G('groom.parents','')),bp=String(G('bride.parents',''));
    fit(gn,440,62);y.fillText(gn,280,150);if(gp){fit(gp,440,22,'Inter, sans-serif',600);y.fillText(gp,280,186)}
@@ -227,7 +227,7 @@ function slatePrint(kind,names){return canvasOf(560,720,(x,w,h)=>{const g=x.crea
    const vn=[G('venue.name',''),G('venue.place','')].filter(Boolean).join(', ');fit(vn,450,30);y.fillText(vn,280,560);
    y.lineWidth=3;const hx=280,hy=612;y.beginPath();y.moveTo(hx,hy+18);y.bezierCurveTo(hx-32,hy-6,hx-14,hy-30,hx,hy-12);y.bezierCurveTo(hx+14,hy-30,hx+32,hy-6,hx,hy+18);y.stroke();
    y.font='700 22px Caveat, cursive';y.fillText('your presence is our blessing',280,668)}
-  if(kind==='special'){ribbon("today's special",62);y.font='600 38px Fraunces, Georgia, serif';y.fillText('The Nikah Blend',280,130);
+  if(kind==='special'){ribbon("today's special",62);y.font='600 38px Fraunces, Georgia, serif';y.fillText(['wedding','nikah','walima'].includes(G('occ','wedding'))?'The Nikah Blend':`The ${String(G('event.label','Nikah'))} Blend`,280,130);
    y.lineWidth=2;y.beginPath();y.moveTo(170,150);y.lineTo(390,150);y.stroke();
    const [a,b]=names;const fit=(t,max,size)=>{let s=size;y.font=`700 ${s}px Caveat, cursive`;while(y.measureText(t).width>max&&s>30){s-=4;y.font=`700 ${s}px Caveat, cursive`}};
    fit(a,420,78);y.fillText(a,280,260);y.font='700 48px Caveat, cursive';y.fillText('&',280,320);fit(b,420,78);y.fillText(b,280,400);

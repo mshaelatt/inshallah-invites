@@ -194,12 +194,13 @@ const wrap=(s,w=W)=>{const out=[];String(s||'').split('\n').forEach(par=>{let li
 const up=s=>String(s||'').toUpperCase();
 function pages(){const gn=G('groom.name','Groom'),bn=G('bride.name','Bride');
  const L=(t,c='')=>({t,c}),ln=(v,c='')=>wrap(v).map(t=>L(t,c));
- const top=[L(''),L(''),...ln(G('tw.welcome','We are welcoming you to the wedding of')),L('')];
+ const occ=G('occ','wedding'),SOLO=!!G('solo',false);/* other occasions type their own invitation line */
+ const top=[L(''),L(''),...ln(G('tw.welcome',occ!=='wedding'?G('intro.line2','You are invited to'):'We are welcoming you to the wedding of')),L('')];
  const g=[...wrap(up(gn),24).map(t=>L(t,'nm')),...ln(G('groom.parents',''),'sm'),...ln(G('groom.home',''),'sm')];
  const b=[...wrap(up(bn),24).map(t=>L(t,'nm')),...ln(G('bride.parents',''),'sm'),...ln(G('bride.home',''),'sm')];
  const ev=[L(''),L(`~ ${up(G('event.label','Reception'))} ~`,'nm'),L(`${up(EV.weekday)}, ${up(EV.long)}`),L(`${EV.fmt(EV.S)} - ${EV.fmt(EV.E)}`),...wrap(up(G('venue.name','The venue')),24).map(t=>L(t,'nm')),...ln(G('venue.place',''),'sm')];
  const roomy=top.length+g.length+b.length+ev.length+3<=MAXR,and=roomy?[L(''),L(G('intro.and','and')),L('')]:[L(G('intro.and','and'))];
- const P=[...top,...g,...and,...b];P.bRow=P.length;P.push(...ev);return [P]}
+ const P=SOLO?[...top,...g]:[...top,...g,...and,...b];P.bRow=P.length;P.push(...ev);return [P]}
 let PAGES=pages();
 /* each page becomes a stream: characters, plus "return" tokens that take the time of 5 characters */
 const RET=5;
@@ -334,11 +335,11 @@ function apply(){const st=document.documentElement.style,de=document.documentEle
  if(FT.family){loadFontFamily(FT.family);st.setProperty('--ft',q(FT.family))}else st.setProperty('--ft',"'Special Elite','Courier New',monospace");
  st.setProperty('--nm-w',FN.bold||(V&&FN.bold!==false&&!FN.family)?'700':'400');st.setProperty('--nm-st',FN.italic?'italic':'normal');st.setProperty('--nm-ls',/script|hand/i.test(FN.cat||'')?'0em':'.12em');
  const s=twSVG();twBack.innerHTML=s.back;tw.innerHTML=s.front;
- const gs=G('groom.short',G('groom.name','').split(' ')[0]),bs=G('bride.short',G('bride.name','').split(' ')[0]);document.title=`${gs} & ${bs} · ${G('event.label','Wedding')}`;
+ const gs=G('groom.short',G('groom.name','').split(' ')[0]),bs=G('bride.short',G('bride.name','').split(' ')[0]);const SOLO=!!G('solo',false);document.title=SOLO?`${gs} · ${G('event.label','Invitation')}`:`${gs} & ${bs} · ${G('event.label','Wedding')}`;
  $('#tagDate').textContent=`${EV.long}`;
  const mapL=G('venue.mapLink','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([G('venue.name'),G('venue.place'),G('venue.landmark')].join(' '))}`;$('#aMap').href=mapL;
  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
- $('#aCal').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${G('event.label','Wedding')} of ${gs} & ${bs}`)}&dates=${z(EV.start)}/${z(EV.end)}&location=${encodeURIComponent([G('venue.name'),G('venue.place')].filter(Boolean).join(', '))}`;
+ $('#aCal').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(SOLO?`${G('event.label','Invitation')} · ${gs}`:`${G('event.label','Wedding')} of ${gs} & ${bs}`)}&dates=${z(EV.start)}/${z(EV.end)}&location=${encodeURIComponent([G('venue.name'),G('venue.place')].filter(Boolean).join(', '))}`;
  buildSheets();if(G('bismillah')===false){const sb=$('#stB');if(sb)sb.remove()}(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{measure();last=-1});measure()}
 let last=-1;apply();
 

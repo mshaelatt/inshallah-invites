@@ -113,12 +113,14 @@ export const PRICES = { letter: 199, typewriter: 199, boarding: 199, cafe: 199, 
 /* save the date cards (std-…) are 199 */
 const inrFor = t => PRICES[t] || (/^std-[a-z0-9-]{2,30}$/.test(String(t)) ? 199 : ENV.price);
 /* price by country: India pays in rupees, the UAE in dirhams, everyone else in US dollars. Keep in step with ZONES in site.js. */
-export const ZONES = { IN: { code: 'INR', sym: '₹', price: 199 }, AE: { code: 'AED', sym: 'AED ', price: 19 }, XX: { code: 'USD', sym: '$', price: 8 } };
+export const ZONES = { IN: { code: 'INR', sym: '₹', price: 199, biz: 499 }, AE: { code: 'AED', sym: 'AED ', price: 19, biz: 49 }, XX: { code: 'USD', sym: '$', price: 8, biz: 15 } };
+/* business events pay the biz price: the occasions with tier 'biz' in occasions.js (keep in step) */
+export const BIZ = new Set(['conference', 'meetup', 'hackathon', 'workshop', 'launch', 'opening', 'gala', 'expo']);
 export const zoneOf = cc => { cc = String(cc || '').toUpperCase(); return cc === 'IN' ? 'IN' : cc === 'AE' ? 'AE' : 'XX'; };
 /* the visitor's country from Vercel; without the header (local runs) it is India */
 export const zoneReq = req => req.headers['x-vercel-ip-country'] ? zoneOf(req.headers['x-vercel-ip-country']) : 'IN';
 export const zoneOfCurrency = c => ({ INR: 'IN', AED: 'AE', USD: 'XX' })[String(c || 'INR').toUpperCase()] || 'IN';
-export const priceFor = (t, zone = 'IN') => zone === 'IN' || !ZONES[zone] ? inrFor(t) : ZONES[zone].price;
+export const priceFor = (t, zone = 'IN', occ = '') => BIZ.has(String(occ)) ? (ZONES[zone] || ZONES.IN).biz : zone === 'IN' || !ZONES[zone] ? inrFor(t) : ZONES[zone].price;
 export const money = (n, zone = 'IN') => (ZONES[zone] || ZONES.IN).sym + n;
 
 /* ---------- small owner stores in Blob (admin/<name>.json, the newest copy wins) ---------- */
@@ -178,9 +180,9 @@ export async function loginsOf(id, n = 60) {
   const got = await Promise.all(blobs.slice(0, n).map(b => fetch(b.url).then(r => r.ok ? r.json() : null).catch(() => null)));
   return got.filter(Boolean);
 }
-export async function partnerQuote(p, tpl, zone = 'IN') {
+export async function partnerQuote(p, tpl, zone = 'IN', occ = '') {
   if (!permsOf(p).create) return { error: 'Your collaborator account cannot make pages just now. Please contact us.' };
-  const base = priceFor(tpl, zone), currency = (ZONES[zone] || ZONES.IN).code;
+  const base = priceFor(tpl, zone, occ), currency = (ZONES[zone] || ZONES.IN).code;
   const used = p.freePages > 0 ? (await ledgerOf(p.id)).filter(e => e.free).length : 0;
   if (p.freePages > 0 && used < p.freePages) return { price: 0, base, off: base, code: '', label: `Free page (${p.freePages - used} of ${p.freePages} left)`, partner: p.id, currency };
   const pct = Math.max(0, Math.min(100, +p.discountPct || 0)), price = Math.max(0, base - Math.round(base * pct / 100));
@@ -202,10 +204,10 @@ export const codeList = async () => {
   return out;
 };
 const usesOf = async code => (await list({ prefix: `codes/${code}/`, limit: 1000 })).blobs.length;
-export async function quote(raw, tpl, partner, zone = 'IN') {
+export async function quote(raw, tpl, partner, zone = 'IN', occ = '') {
   if (!ZONES[zone]) zone = 'IN';
-  if (partner) return partnerQuote(partner, tpl, zone);
-  const base = priceFor(tpl, zone), currency = ZONES[zone].code;
+  if (partner) return partnerQuote(partner, tpl, zone, occ);
+  const base = priceFor(tpl, zone, occ), currency = ZONES[zone].code;
   const code = String(raw || '').trim().toUpperCase().slice(0, 30);
   if (!code) return { price: base, base, off: 0, code: '', currency };
   const c = (await codeList())[code];
@@ -214,7 +216,7 @@ export async function quote(raw, tpl, partner, zone = 'IN') {
   if (Array.isArray(c.tpl) && c.tpl.length && !c.tpl.includes(tpl)) return { error: 'This code does not work for this template.' };
   if (c.max && await usesOf(code) >= c.max) return { error: 'This code has been fully used.' };
   /* a rupee amount off (off) is scaled to the visitor's currency */
-  const flat = zone === 'IN' ? +c.off || 0 : Math.round((+c.off || 0) * base / inrFor(tpl));
+  const flat = zone === 'IN' && !BIZ.has(String(occ)) ? +c.off || 0 : Math.round((+c.off || 0) * base / inrFor(tpl));
   let price = base - (c.pct ? Math.round(base * Math.min(100, +c.pct) / 100) : Math.min(base, flat));
   price = Math.max(0, Math.round(price));
   return { price, base, off: base - price, code, label: c.pct ? `${+c.pct}% off` : `${money(base - price, zone)} off`, currency };
@@ -234,7 +236,7 @@ async function pushCodeSale(code, slug, amount, cur) {
 export async function publish(orderId) {
   const r = await rzp(`orders/${encodeURIComponent(orderId)}`);
   const order = await r.json();
-  const nt = order.notes || {}, due = +nt.amt || Math.round(priceFor(nt.tpl, zoneOfCurrency(order.currency)) * 100);
+  const nt = order.notes || {}, due = +nt.amt || Math.round(priceFor(nt.tpl, zoneOfCurrency(order.currency), nt.occ) * 100);
   if (!r.ok || order.status !== 'paid' || order.amount < due) return { code: 402, error: 'Payment is not complete yet.' };
   const { slug, phone, email, pending } = nt;
   const have = await readInvite(slug);
@@ -308,11 +310,11 @@ export const videoSig = (slug, job, url) => crypto.createHmac('sha256', ENV.vide
 /* ---------- an order started from WhatsApp: keep the design and open a Razorpay order for it (as order.js does) ---------- */
 export async function startOrder({ slug, phone, email, cfg, songUrl, via, zone = 'IN' }) {
   if (!(await ordersOpen())) throw new Error(CLOSED);
-  const q = await quote('', cfg.template, null, zone);
+  const q = await quote('', cfg.template, null, zone, cfg.occ);
   const kept = await put(`pending/${slug}.json`, JSON.stringify({ slug, cfg, songUrl: blobUrlOk(songUrl) ? songUrl : '' }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
   const r = await rzp('orders', {
     method: 'POST',
-    body: JSON.stringify({ amount: Math.round(q.price * 100), currency: q.currency, receipt: `inv-${slug}`.slice(0, 40), notes: { vid: String(via || 'wa').slice(0, 24), tpl: String(cfg.template || 'letter').slice(0, 20), amt: Math.round(q.price * 100), code: '', slug, phone: String(phone).slice(0, 20), email: String(email || '').slice(0, 120), pending: kept.url } }),
+    body: JSON.stringify({ amount: Math.round(q.price * 100), currency: q.currency, receipt: `inv-${slug}`.slice(0, 40), notes: { vid: String(via || 'wa').slice(0, 24), tpl: String(cfg.template || 'letter').slice(0, 20), occ: String(cfg.occ || '').slice(0, 20), amt: Math.round(q.price * 100), code: '', slug, phone: String(phone).slice(0, 20), email: String(email || '').slice(0, 120), pending: kept.url } }),
   });
   const o = await r.json();
   if (!r.ok) throw new Error('razorpay ' + r.status + ' ' + JSON.stringify(o.error || o).slice(0, 200));

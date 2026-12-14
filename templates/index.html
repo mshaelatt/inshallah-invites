@@ -59,9 +59,9 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
 <h2>Save the date cards</h2><p>Announcing the date first? See all <a href="/save-the-date/">116 animated save the date cards</a>, from letterpress cotton and Carrara marble to watercolour florals, each at ₹199.</p>
 <p>Not sure what to write? Start with our <a href="/guides/">wording guides</a>.</p>
 </main>
-<nav class="foot" aria-label="More"><a href="/">Home</a><a href="/wedding-invitations/">Wedding invitations</a><a href="/templates/">Templates</a><a href="/save-the-date/">Save the date cards</a><a href="/guides/">Wording guides</a><a href="/about.html">About us</a><a href="/contact.html">Contact us</a><a href="/pricing.html">Pricing</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a></nav>
+<nav class="foot" aria-label="More"><a href="/">Home</a><a href="/wedding-invitations/">Wedding invitations</a><a href="/invitations/">All occasions</a><a href="/templates/">Templates</a><a href="/save-the-date/">Save the date cards</a><a href="/guides/">Wording guides</a><a href="/about.html">About us</a><a href="/contact.html">Contact us</a><a href="/pricing.html">Pricing</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a></nav>
 <script>/* show the visitor's own price outside India (site.js sets it by country) */
-(function(){var S=window.SITE;if(!S||S.zone==='IN')return;var p=S.currency+S.price,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())if(n.nodeValue.indexOf('₹199')>-1)n.nodeValue=n.nodeValue.split('₹199').join(p)})();</script>
+(function(){var S=window.SITE,Z=window.ZONES;if(!S||S.zone==='IN')return;var p=S.currency+S.price,q=S.currency+((Z&&Z[S.zone]&&Z[S.zone].biz)||S.price),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())if(/₹(199|499)/.test(n.nodeValue))n.nodeValue=n.nodeValue.split('₹199').join(p).split('₹499').join(q)})();</script>
 
 </body>
 </html>

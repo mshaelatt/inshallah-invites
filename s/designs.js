@@ -160,11 +160,14 @@ window.STD_EXTRA=(id,d)=>{const t=(window.STD_AT||{})[id],A=window.STD_AR,DS=win
  hj=A?A.dates(d.Y,d.M,d.D).hijri:'',place=[d.landmark,d.town].filter(Boolean).map(esc).join(', ');
  return [
   `${deco(0)}${d.bis?`<p class="pbis big" ${ar()}>بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><p class="ptl">Bismillah-ir-Rahman-ir-Rahim</p><p class="ptr">In the name of Allah, the Most Gracious, the Most Merciful</p>`:''}${ORN}<p class="pl1">${esc(d.opening)}</p>`,
-  `${deco(1)}<p class="pl1 pre">${esc(d.preface)}</p><p class="pnm ${fin}">${esc(d.G)}</p>${d.gp?`<p class="ppar">${esc(d.gp)}</p>`:''}<p class="pamp">&amp;</p><p class="pnm ${fin}">${esc(d.B)}</p>${d.bp?`<p class="ppar">${esc(d.bp)}</p>`:''}`,
+  `${deco(1)}<p class="pl1 pre">${esc(d.preface)}</p><p class="pnm ${fin}">${esc(d.G)}</p>${d.gp?`<p class="ppar">${esc(d.gp)}</p>`:''}${d.solo?(d.home?`<p class="ppar">${esc(d.home)}</p>`:''):`<p class="pamp">&amp;</p><p class="pnm ${fin}">${esc(d.B)}</p>${d.bp?`<p class="ppar">${esc(d.bp)}</p>`:''}`}`,
   `${deco(2)}<p class="pk">Save the date</p><p class="pmy ${fin}">${esc(d.mon)} ${d.Y}</p>${calCard(d,t.cal||'ring',fin)}${hj?`<p class="phj" ${ar()}>${hj}</p>`:''}<p class="pk">${esc(d.wd)} · ${esc(d.label)}</p>`,
   `${deco(3)}<p class="pk">The gathering</p><p class="pwd">${esc(d.wd)}, ${d.D} ${esc(d.mon)} ${d.Y}</p><p class="ptm">${esc(d.time)} · ${esc(d.label)}</p>${d.time2?`<p class="pt2">${esc(d.time2)}</p>`:''}${PIN}<p class="pvn ${fin}">${esc(d.venue||'The venue')}</p>${place?`<p class="ppl">${place}</p>`:''}${d.dress?`<p class="pdress">Dress code · ${esc(d.dress)}</p>`:''}`,
-  `${deco(4)}${d.gAr?`<p class="pan" ${ar()}>${esc(d.gAr)} و ${esc(d.bAr)}</p>`:''}${A?`<p class="par ${fin}" ${ar()}>${A.DUA}</p><p class="ptr">&ldquo;${A.DUA_EN}&rdquo;</p>`:''}${ORN}<p class="par2" ${ar()}>${VERSE_FULL}</p><p class="ptr">&ldquo;${VERSE_EN}&rdquo; <span>Qur&rsquo;an 30:21</span></p>`,
-  `${deco(5)}<p class="pmsg">${esc(d.closing)}</p>${ORN}<p class="pso">With love, gratitude &amp; du&rsquo;as</p><p class="psig ${fin}">${esc(d.hosts)}</p>${mk(t.mk||'')}${d.rsvp?`<p class="prsvp">${esc(d.rsvp)}</p>`:''}`
+  /* the occasion's verse and du'a (blessing), or none, or the marriage verse */
+  d.bl&&d.bl.show===false?`${deco(4)}<p class="pk">${esc(d.label)}</p>${ORN}<p class="pmsg">${esc(d.line1)}</p>`
+  :d.bl&&d.bl.ayah?`${deco(4)}${d.gAr?`<p class="pan" ${ar()}>${esc(d.gAr)}${d.bAr?` و ${esc(d.bAr)}`:''}</p>`:''}${d.bl.dua?`<p class="par ${fin}" ${ar()}>${esc(d.bl.dua)}</p><p class="ptr">&ldquo;${esc(d.bl.duaMeaning)}&rdquo;</p>`:''}${ORN}<p class="par2" ${ar()}>${esc(d.bl.ayah)}</p><p class="ptr">&ldquo;${esc(d.bl.ayahMeaning)}&rdquo; <span>${esc(String(d.bl.ayahRef||'').replace(/^Surah\s+/,'Qur’an, '))}</span></p>`
+  :`${deco(4)}${d.gAr?`<p class="pan" ${ar()}>${esc(d.gAr)} و ${esc(d.bAr)}</p>`:''}${A?`<p class="par ${fin}" ${ar()}>${A.DUA}</p><p class="ptr">&ldquo;${A.DUA_EN}&rdquo;</p>`:''}${ORN}<p class="par2" ${ar()}>${VERSE_FULL}</p><p class="ptr">&ldquo;${VERSE_EN}&rdquo; <span>Qur&rsquo;an 30:21</span></p>`,
+  `${deco(5)}<p class="pmsg">${esc(d.closing)}</p>${ORN}<p class="pso">${d.occ==='duamajlis'?'With du&rsquo;as':'With love, gratitude &amp; du&rsquo;as'}</p><p class="psig ${fin}">${esc(d.hosts)}</p>${mk(t.mk||'')}${d.rsvp?`<p class="prsvp">${esc(d.rsvp)}</p>`:''}`
  ].map(html=>Object.assign({html},base))};
 
 window.STD_DESIGNS=Object.assign(window.STD_DESIGNS||{},D);

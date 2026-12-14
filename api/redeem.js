@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     if (!(await ordersOpen())) return send(res, 403, { error: CLOSED });
     const partner = ptok ? await partnerFrom(ptok) : null;
     if (ptok && !partner) return send(res, 401, { error: 'Please sign in to your collaborator account again.' });
-    const q = await quote(partner ? '' : code, cfg.template, partner, zoneReq(req));
+    const q = await quote(partner ? '' : code, cfg.template, partner, zoneReq(req), cfg.occ);
     if (q.error) return send(res, 400, { error: q.error });
     if (q.price > 0) return send(res, 400, { error: partner ? 'Your free pages are used up. Please pay your collaborator price.' : 'This code does not cover the full price. Please pay the rest.' });
     if (await slugTaken(slug)) return send(res, 409, { error: 'That address was just taken. Please choose another.' });

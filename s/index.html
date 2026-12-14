@@ -150,14 +150,14 @@ const G=(p,d='')=>{let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=
 if(G('activeUntil')){const end=new Date(G('activeUntil')+'T23:59:59');if(Date.now()>end){page('This invitation has ended','Thank you for celebrating with us.');return}}
 
 const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twenty-first','twenty-second','twenty-third','twenty-fourth','twenty-fifth','twenty-sixth','twenty-seventh','twenty-eighth','twenty-ninth','thirtieth','thirty-first'];
-function data(){const date=G('event.date','2027-01-15'),[Y,M,D]=date.split('-').map(Number),dt=new Date(Y,M-1,D),gN=G('groom.name','Groom'),bN=G('bride.name','Bride'),g=G('groom.short','')||gN.split(' ')[0],b=G('bride.short','')||bN.split(' ')[0];
+function data(){const date=G('event.date','2027-01-15'),[Y,M,D]=date.split('-').map(Number),dt=new Date(Y,M-1,D),SOLO=!!G('solo',false),gN=G('groom.name','Groom'),bN=SOLO?'':G('bride.name','Bride'),g=G('groom.short','')||gN.split(' ')[0],b=SOLO?'':G('bride.short','')||bN.split(' ')[0];
  const mono=String(G('std.mono','')).replace(/[^A-Za-z؀-ۿ]/g,'').toUpperCase(),ini=s=>(String(s).trim()[0]||'').toUpperCase();
  return{G:gN,B:bN,g,b,m1:mono[0]||ini(g),m2:mono[1]||ini(b),Y,M,D,wd:dt.toLocaleDateString('en-GB',{weekday:'long'}),mon:dt.toLocaleDateString('en-GB',{month:'long'}),monS:dt.toLocaleDateString('en-GB',{month:'short'}),
   ord:ORD[D]||String(D),venue:G('venue.name',''),place:[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', '),note:G('std.note',''),bis:G('bismillah',true)!==false,label:G('event.label','Nikah'),
   gp:G('groom.parents',''),bp:G('bride.parents',''),opening:G('std.opening','')||G('intro.line1',DEMO.intro.line1),preface:G('std.preface','')||G('intro.line2',DEMO.intro.line2),
-  time2:G('std.time2',''),dress:G('std.dress',''),rsvp:G('std.rsvp',''),hosts:G('std.hosts','')||`${g}, ${b} & both families`,line1:G('intro.line1',DEMO.intro.line1),line2:G('intro.line2',DEMO.intro.line2),closing:G('closing.english',DEMO.closing.english),
+  time2:G('std.time2',''),dress:G('std.dress',''),rsvp:G('std.rsvp',''),hosts:G('std.hosts','')||(SOLO?g:`${g}, ${b} & both families`),solo:SOLO,occ:G('occ','wedding'),bl:G('blessing',null),home:G('groom.home',''),line1:G('intro.line1',DEMO.intro.line1),line2:G('intro.line2',DEMO.intro.line2),closing:G('closing.english',DEMO.closing.english),
   landmark:G('venue.landmark',''),town:G('venue.place',''),time:(()=>{const mn=x=>{const [h,m]=String(x).split(':').map(Number);return h*60+(m||0)},ap=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`},st=G('event.start','16:00'),en=G('event.end','');return ap(mn(st))+(en?' – '+ap(mn(en)):'')})(),
-  gAr:G('groom.ar','')||(window.STD_AR?STD_AR.toAr(g):''),bAr:G('bride.ar','')||(window.STD_AR?STD_AR.toAr(b):'')}}
+  gAr:G('groom.ar','')||(window.STD_AR&&!G('noArName',false)?STD_AR.toAr(g):''),bAr:SOLO?'':G('bride.ar','')||(window.STD_AR?STD_AR.toAr(b):'')}}
 let D0=null;
 let DSC=null;
 function build(){const id=DS[G('template')]?G('template'):pick,ds=DS[id],d=data();D0=d;DSC=ds;d.get=G;
@@ -165,7 +165,16 @@ function build(){const id=DS[G('template')]?G('template'):pick,ds=DS[id],d=data(
  /* the pages, stacked over the cover card */
  const W=$('#wrap'),short=id.replace(/^std-/,'');W.querySelectorAll('.xl').forEach(e=>e.remove());
  (ds.pages?ds.pages(d):window.STD_EXTRA?STD_EXTRA(id,d):[]).forEach(c=>{const L=document.createElement('div');L.className='lift xl';L.innerHTML=`<div class="physical-card ac d-${short} ${c.cut} af-${c.f}${c.cls||''}" style="--ai:${c.ink};--aa:${c.acc};${c.vars||''}"><div class="sub ${ds.sub}"></div><div class="art">${c.html}</div><div class="gloss"></div></div>`;W.insertBefore(L,$('#lift'))});
- document.documentElement.classList.toggle('still',(CAPTURE&&!VIDEO)||String(G('beach.motion','on'))==='off');document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=`${d.g} & ${d.b} · Save the date`;links(d);dress()}
+ document.documentElement.classList.toggle('still',(CAPTURE&&!VIDEO)||String(G('beach.motion','on'))==='off');document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=d.solo?`${d.g} · ${d.label}`:`${d.g} & ${d.b} · Save the date`;occFix(d);links(d);dress()}
+/* other occasions: one name leaves no "&" behind, and the few wedding words printed on some covers follow the occasion */
+function occFix(d){const wed=['wedding','nikah','walima'].includes(d.occ);if(wed&&!d.solo)return;
+ const roots=[$('#art'),...document.querySelectorAll('#wrap .xl .art')],AMP=/^(&|and|و|\+|×)$/i;
+ roots.forEach(r=>{if(!r)return;
+  if(d.solo)[...r.querySelectorAll('*')].reverse().forEach(e=>{if(!e.children.length&&AMP.test(e.textContent.trim()))e.remove()});
+  const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;const fix=[];while(n=w.nextNode())fix.push(n);
+  fix.forEach(t=>{let v=t.nodeValue;if(d.solo){if(AMP.test(v.trim())){v=''}else v=v.replace(/\s*&\s*$/,'').replace(/^\s*&\s*/,'').replace(/\s+&\s+(?=\s|$)/g,' ')}
+   v=v.replace(/are getting married/gi,d.solo?'invites you':'invite you').replace(/^The couple$/,d.solo?d.label:'Together');if(v!==t.nodeValue)t.nodeValue=v});
+  if(d.solo)r.querySelectorAll('.nm,h1').forEach(h=>{while(h.lastChild&&(h.lastChild.nodeName==='BR'||(h.lastChild.nodeType===3&&!h.lastChild.nodeValue.trim())))h.lastChild.remove();while(h.firstChild&&h.firstChild.nodeName==='BR')h.firstChild.remove()})})}
 /* each card gets a shadow drawn once (moved, never recomputed), a dimming layer for the stack, and its paper texture as a ready image */
 const $$=q=>[...document.querySelectorAll(q)];
 function dress(){$$('#wrap>.lift').forEach(L=>{const C=L.querySelector('.physical-card');if(!C)return;const cut=[...C.classList].filter(c=>/^cut-/.test(c)).join(' ');

@@ -209,7 +209,7 @@ function barcode(seed){sd=seed;let h='';for(let i=0;i<48;i++){const w=1+Math.flo
 function passHTML(who,ev,fl){const P=G(who+'.name',who==='groom'?'Groom':'Bride'),par=G(who+'.parents',''),home=G(who+'.home',''),[hA,hB,paper,hdInk]=THEME[G('bp.colours','navy')]||THEME.navy;
  const hd=who==='groom'?hA:hB,place=G('venue.place',''),vn=G('venue.name','The venue'),board=ev.ap(ev.S-30);
  return `<div class="pass" style="--hd:${hd};--paper:${paper};--hdInk:${hdInk}">
- <div class="main"><div class="hd">${plane}<b>WEDDING FLIGHT</b><span>BOARDING PASS</span></div>
+ <div class="main"><div class="hd">${plane}<b>${['wedding','nikah','walima'].includes(G('occ','wedding'))?'WEDDING':esc(String(G('event.label','Wedding')).toUpperCase())} FLIGHT</b><span>BOARDING PASS</span></div>
   <div class="body">
    <div class="top"><div class="who"><span class="lab">Passenger</span><div class="nm">${esc(P)}</div><small>${esc(par)}</small></div>
     <div class="route"><div class="c"><span class="lab">From</span><b>${home?code(home):'FAM'}</b><small>${esc(home||'Two families')}</small></div>

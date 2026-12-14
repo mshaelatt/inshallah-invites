@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
-<script src="fonts.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
+<script src="fonts.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="occasions.js"></script><script src="templates.js"></script><script src="ui.js"></script>
 <style>
 html{scroll-behavior:smooth}
 body{margin:0;background:#070605}
@@ -130,6 +130,15 @@ body{margin:0;background:#070605}
 html body .whead .tsearch input{height:58px!important;font-size:17px!important;padding:0 52px!important;border-radius:16px!important;border:1.5px solid var(--line2)!important;box-shadow:0 6px 26px rgba(140,94,22,.10)!important}
 .whead .tsearch svg{left:20px;width:21px;height:21px}
 .wfilters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* occasion picker: kinds of occasion, then the occasions of that kind */
+.wocc{margin:0 auto 16px;max-width:980px}
+.wog,.woo{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.wog button{height:34px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--muted);font:600 13.5px Montserrat,'Helvetica Neue',Arial,sans-serif;cursor:pointer}
+.wog button[aria-selected=true]{color:var(--ink);background:var(--card);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.woo{margin-top:10px}
+.woo button{height:32px;padding:0 13px;border-radius:999px;border:1px dashed var(--line2);background:transparent;color:var(--ink);font:500 13.5px 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer}
+.woo button[aria-pressed=true]{background:var(--acc);border:1px solid var(--acc);color:var(--on,#fff)}
+@media(max-width:640px){.wog,.woo{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:4px}.wog::-webkit-scrollbar,.woo::-webkit-scrollbar{display:none}.wog button,.woo button{flex:none}}
 .wdd{position:relative}
 .wdd>button{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer}
 .wdd>button:hover{border-color:var(--line2)}.wdd>button.set{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -209,6 +218,7 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
 <main class="tsec" id="templates">
  <div class="whead">
   <h2>What will you <span class="grad">invite them to</span> today?</h2>
+  <div class="wocc" id="wocc" aria-label="Occasion"><div class="wog" id="wog" role="tablist" aria-label="Kind of occasion"></div><div class="woo" id="woo" role="group" aria-label="Occasion"></div></div>
   <div class="wtabs" id="wtabs" role="tablist" aria-label="Kind of design"></div>
   <div class="tbar" role="search">
    <label class="tsearch"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search templates</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="tq" type="search" placeholder="Search Nikah, floral, gold, Mughal…" autocomplete="off" enterkeyhint="search"><button class="clr" id="tqx" type="button" aria-label="Clear search" hidden>×</button></label>
@@ -230,7 +240,7 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
   <a class="cbtn ig" id="cIg" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.3-3.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg><span><b>Instagram</b><small id="cIgName"></small></span></a>
  </div>
 </section>
-<div class="foot"><span>© <span id="yr"></span> <span data-site="brand">Inshallah Invites</span></span><span class="fl"><a id="fWa" href="#" target="_blank" rel="noopener">WhatsApp</a><a data-email href="#">Email us</a><a id="fIg" href="#" target="_blank" rel="noopener">Instagram</a><a href="wedding-invitations/">Wedding invitations</a><a href="templates/">Templates</a><a href="save-the-date/">Save the date cards</a><a href="guides/">Wording guides</a><a href="about.html">About</a><a href="pricing.html">Pricing</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="shipping.html">Delivery</a></span></div>
+<div class="foot"><span>© <span id="yr"></span> <span data-site="brand">Inshallah Invites</span></span><span class="fl"><a id="fWa" href="#" target="_blank" rel="noopener">WhatsApp</a><a data-email href="#">Email us</a><a id="fIg" href="#" target="_blank" rel="noopener">Instagram</a><a href="wedding-invitations/">Wedding invitations</a><a href="templates/">Templates</a><a href="save-the-date/">Save the date cards</a><a href="guides/">Wording guides</a><a href="about.html">About</a><a href="invitations/">All occasions</a><a href="pricing.html">Pricing</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="shipping.html">Delivery</a></span></div>
 
 <script>
 {
@@ -331,7 +341,7 @@ let lw=0;new ResizeObserver(()=>{if(wall.clientWidth!==lw){lw=wall.clientWidth;l
  const KINDS=[['all','All designs','<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],['inv','Animated invitations','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>'],['std','Save the Date','<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>']];
  $('#wtabs').innerHTML=KINDS.map(([k,l,ic])=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k==='all'}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('');
  const inKind=c=>st.k==='all'||c.dataset.kind===st.k;
- const ok=(c,skip)=>inKind(c)&&(skip==='s'||st.s==='all'||c.dataset.tags.split(' ').includes(st.s))&&(skip==='m'||!st.m||c.dataset.mood===st.m)&&(skip==='p'||!st.p||c.dataset.price===st.p);
+ const ok=(c,skip)=>!c.dataset.nofit&&inKind(c)&&(skip==='s'||st.s==='all'||c.dataset.tags.split(' ').includes(st.s))&&(skip==='m'||!st.m||c.dataset.mood===st.m)&&(skip==='p'||!st.p||c.dataset.price===st.p);
  const prices=[...new Set(cards.map(c=>c.dataset.price))].sort((a,b)=>a-b);
  const MENUS={s:['Style',()=>STY.filter(([k])=>k!=='savedate').map(([k,l])=>[k,l])],m:['Mood',()=>[['','Any mood'],...MOODS]],p:['Price',()=>[['','Any price'],...prices.map(p=>[p,(SITE.currency||'₹')+p])]]};
  const cnt=(key,v)=>cards.filter(c=>ok(c,key)&&(key==='s'?(v==='all'||c.dataset.tags.split(' ').includes(v)):key==='m'?(!v||c.dataset.mood===v):(!v||c.dataset.price===v))).length;
@@ -349,11 +359,25 @@ let lw=0;new ResizeObserver(()=>{if(wall.clientWidth!==lw){lw=wall.clientWidth;l
   const any=terms.length||st.k!=='all'||st.s!=='all'||st.m||st.p,kind={all:'templates',inv:'animated invitations',std:'save the date cards'}[st.k];
   $('#tshow').innerHTML=q.value.trim()?`Showing <b>${shown}</b> results for ‘${esc(q.value.trim())}’`:any?`Showing <b>${shown}</b> ${kind}`:'';
   $('#treset').hidden=!any;qx.hidden=!q.value;$('#tempty').hidden=shown>0;own.hidden=false;
-  $('.wtitle').textContent={all:'Templates',inv:'Animated invitations',std:'Save the Date cards'}[st.k];wallAll=false;layout()};
+  {const on=window.OCC&&typeof OCH!=='undefined'&&OCH!=='wedding'?OCC.byId(OCH):null;$('.wtitle').textContent=on?`${on.name} ${{all:'designs',inv:'invitations',std:'Save the Date cards'}[st.k]}`:{all:'Templates',inv:'Animated invitations',std:'Save the Date cards'}[st.k]}wallAll=false;layout()};
+ /* the occasion: designs that fit it, its price, and links that open the designer with it */
+ const OC=window.OCC;let OCH='wedding';
+ const setOcc=(id,keep)=>{if(!OC)return;const o=OC.byId(id)||OC.byId('wedding');OCH=o.id;
+  $('#wog').querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===o.group));
+  $('#woo').innerHTML=OC.list.filter(x=>x.group===o.group).map(x=>`<button type="button" data-o="${esc(x.id)}" aria-pressed="${x.id===o.id}">${esc(x.name)}</button>`).join('');
+  cards.forEach(c=>{const t=TP.find(x=>x.id===c.dataset.id);if(!t)return;const p=iiPrice(t,o.id),pz=(SITE.currency||'₹')+p;c.dataset.price=p;
+   c.querySelectorAll('.pz,.ov span').forEach(e=>e.textContent=pz);const a=c.querySelector('.cover');a.href=`${encodeURIComponent(t.id)}.html${o.id==='wedding'?'':'?occ='+encodeURIComponent(o.id)}`;
+   a.setAttribute('aria-label',`Customize ${t.name} for ${o.name}, ${pz}`);if(OC.fits(o,t.id))delete c.dataset.nofit;else c.dataset.nofit='1'});
+  if(!keep){st.p='';try{const u=new URL(location.href);if(o.id==='wedding')u.searchParams.delete('occ');else u.searchParams.set('occ',o.id);history.replaceState(null,'',u)}catch(_){}}
+  run()};
+ if(OC){$('#wog').innerHTML=OC.groups.map(([g,n])=>`<button type="button" role="tab" data-g="${esc(g)}">${esc(n)}</button>`).join('');
+  $('#wog').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const first=OC.list.find(x=>x.group===b.dataset.g);if(first)setOcc(first.id)});
+  $('#woo').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)setOcc(b.dataset.o)});}
+ else $('#wocc').hidden=true;
  q.addEventListener('input',run);qx.addEventListener('click',()=>{q.value='';run();q.focus()});
  $('#treset').addEventListener('click',()=>{q.value='';st.k='all';st.s='all';st.m='';st.p='';run()});
  addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
- run()}
+ if(OC)setOcc(new URLSearchParams(location.search).get('occ')||'wedding',true);else run()}
 /* ▶ on a tile: watch it in a pop-up, then customize */
 {const dlg=$('#wprev'),fr=$('#wpframe');
  wall.addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;e.preventDefault();e.stopPropagation();const t=b.closest('.wt'),[ep,eh]=b.dataset.eng.split('#');

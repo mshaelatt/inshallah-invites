@@ -53,9 +53,9 @@ export default async function handler(req, res) {
       orders = os.map(o => {
         const n = o.notes || {}, pays = byOrder[o.id] || [], ok = pays.find(p => p.status === 'captured' || p.status === 'authorized'), last = pays[pays.length - 1];
         const status = o.status === 'paid' || ok ? 'paid' : pays.some(p => p.status === 'failed') ? 'failed' : o.status === 'attempted' ? 'pending' : 'left';
-        const base = priceFor(n.tpl, zoneOfCurrency(o.currency));
+        const base = priceFor(n.tpl, zoneOfCurrency(o.currency), n.occ);
         return {
-          id: o.id, at: o.created_at * 1000, slug: n.slug || '', tpl: n.tpl || 'letter', code: n.code || '', vid: n.vid || '',
+          id: o.id, at: o.created_at * 1000, slug: n.slug || '', tpl: n.tpl || 'letter', occ: n.occ || '', code: n.code || '', vid: n.vid || '',
           phone: n.phone || (last && last.contact) || '', email: n.email || (last && last.email) || '',
           currency: o.currency || 'INR', amount: o.amount / 100, paid: status === 'paid' ? (o.amount_paid || o.amount) / 100 : 0, fee: ok && ok.fee ? ok.fee / 100 : 0,
           discount: status === 'paid' ? Math.max(0, base - o.amount / 100) : 0, status, attempts: pays.length,

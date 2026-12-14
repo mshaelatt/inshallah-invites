@@ -24,10 +24,10 @@ window.SITE = {
 };
 
 /* ============ PRICE BY COUNTRY ============
-   India pays in rupees, the UAE in dirhams, everyone else in US dollars. The server charges from ZONES in
+   India pays in rupees, the UAE in dirhams, everyone else in US dollars; business events (tier 'biz' in occasions.js) pay biz. The server charges from ZONES in
    api/_lib.js, so keep the two in step. The page first guesses from the visitor's time zone (remembered after
    that), then asks /api/quote once per visit; if the guess was wrong it reloads with the right price. */
-window.ZONES = { IN: { currency: "₹", price: 199 }, AE: { currency: "AED ", price: 19 }, XX: { currency: "$", price: 8 } };
+window.ZONES = { IN: { currency: "₹", price: 199, biz: 499 }, AE: { currency: "AED ", price: 19, biz: 49 }, XX: { currency: "$", price: 8, biz: 15 } };
 (function () {
   var S = window.SITE, Z = window.ZONES, z = "", tz = "";
   try { z = localStorage.getItem("ii-zone") || ""; } catch (e) {}
@@ -37,7 +37,11 @@ window.ZONES = { IN: { currency: "₹", price: 199 }, AE: { currency: "AED ", pr
   }
   S.zone = z; S.price = Z[z].price; S.currency = Z[z].currency;
   /* a template's price for this visitor (per-template prices in templates.js apply in India) */
-  window.iiPrice = function (t) { return S.zone === "IN" && t && t.price ? +t.price : S.price; };
+  window.iiPrice = function (t, occ) {
+    var o = occ && window.OCC ? OCC.byId(occ) : null;
+    if (o && o.tier === "biz") return Z[S.zone].biz;   /* business events (occasions.js tier) */
+    return S.zone === "IN" && t && t.price ? +t.price : S.price;
+  };
   if (!/(^|\.)inshallahinvites\.com$|\.vercel\.app$/.test(location.hostname)) return;
   try { if (sessionStorage.getItem("ii-zone-ok") === "1") return; } catch (e) {}
   fetch("/api/quote", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

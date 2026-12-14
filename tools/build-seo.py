@@ -40,7 +40,7 @@ details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointe
 @media (max-width:560px){.hdr nav{display:none}}
 """
 
-FOOT = ('<nav class="foot" aria-label="More"><a href="/">Home</a><a href="/wedding-invitations/">Wedding invitations</a><a href="/templates/">Templates</a><a href="/save-the-date/">Save the date cards</a><a href="/guides/">Wording guides</a>'
+FOOT = ('<nav class="foot" aria-label="More"><a href="/">Home</a><a href="/wedding-invitations/">Wedding invitations</a><a href="/invitations/">All occasions</a><a href="/templates/">Templates</a><a href="/save-the-date/">Save the date cards</a><a href="/guides/">Wording guides</a>'
         '<a href="/about.html">About us</a><a href="/contact.html">Contact us</a><a href="/pricing.html">Pricing</a><a href="/terms.html">Terms</a>'
         '<a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a></nav>')
 
@@ -80,7 +80,7 @@ def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg', extra_j
 </main>
 {FOOT}
 <script>/* show the visitor's own price outside India (site.js sets it by country) */
-(function(){{var S=window.SITE;if(!S||S.zone==='IN')return;var p=S.currency+S.price,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())if(n.nodeValue.indexOf('₹199')>-1)n.nodeValue=n.nodeValue.split('₹199').join(p)}})();</script>
+(function(){{var S=window.SITE,Z=window.ZONES;if(!S||S.zone==='IN')return;var p=S.currency+S.price,q=S.currency+((Z&&Z[S.zone]&&Z[S.zone].biz)||S.price),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())if(/₹(199|499)/.test(n.nodeValue))n.nodeValue=n.nodeValue.split('₹199').join(p).split('₹499').join(q)}})();</script>
 {extra_js}
 </body>
 </html>
@@ -295,7 +295,8 @@ def hub():
 <ul><li><b>Nikah invitation</b>: Bismillah, the invitation line, both families and Quran 30:21. See <a href="/guides/nikah-invitation-wording.html">Nikah invitation wording</a>.</li>
 <li><b>Walima invitation</b>: the dinner after the Nikah, hosted by the groom's family. See <a href="/guides/walima-invitation-wording.html">Walima invitation wording</a>.</li>
 <li><b>Save the date</b>: the date, the place and a short blessing. See <a href="/guides/save-the-date-wording.html">save the date wording</a>.</li>
-<li><b>Engagement, Mehndi, Haldi and reception</b>: change the event name and the invitation line in the designer.</li></ul>
+<li><b>Engagement, Mehndi, Haldi and reception</b>: change the event name and the invitation line in the designer.</li>
+<li><b>Other occasions</b>: Aqiqah, birthdays, housewarmings, school days, conferences and more. See <a href="/invitations/">all occasions</a>.</li></ul>
 <h2>Why a link and not a video or PDF</h2><p>A link opens instantly, plays your song, looks sharp on every phone, and keeps directions and Add to calendar one tap away. Guests never fill their phone with a large file, and you can share it in every family group at once. See <a href="/guides/digital-wedding-invitation-whatsapp.html">how to send it on WhatsApp</a>.</p>
 <h2>How it works</h2><ol><li>Pick an invitation or save the date and add your details. The preview updates as you type.</li><li>Add your song and choose your address, for example <i>yournames.inshallahinvites.com</i>.</li><li>Pay and your invitation is live in about two minutes.</li></ol>
 <h2>Questions</h2>{''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in HUB_FAQ)}"""
@@ -306,6 +307,88 @@ def hub():
     return page('/wedding-invitations/', f'Online Wedding Invitations · Digital Wedding Invitation Cards & E-Invites for Nikah | {BRAND}',
                 f'Animated online wedding invitations and e-invite cards for Muslim weddings: Nikah, Walima and reception invitations and {len(STD)} save the date cards with your names, venue and song, shared on WhatsApp. ₹199.',
                 body, ld, [('Home', '/'), ('Wedding invitations', '/wedding-invitations/')])
+
+
+# ---------------------------------------------------------------- one page per occasion (from occasions.js)
+def load_occ():
+    o = json.loads(subprocess.run(['node', '-e', "global.window={};require('./occasions.js');console.log(JSON.stringify({list:window.OCCASIONS,groups:window.OCC_GROUPS,verses:window.OCC_VERSES,couple:window.OCC_COUPLE_ONLY}))"],
+                                  cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    return o
+
+
+OCCD = load_occ()
+OCCS, OCC_GROUPS, OCC_VERSES, OCC_COUPLE = OCCD['list'], OCCD['groups'], OCCD['verses'], OCCD['couple']
+GROUP_NAME = dict(OCC_GROUPS)
+occ_price = lambda o: 499 if o.get('tier') == 'biz' else 199
+occ_fits = lambda o, tid: o['who'] == 'two' or tid not in OCC_COUPLE
+# names that read as common nouns are written in lower case inside sentences; Nikah, Aqiqah, Eid and the like keep their capitals
+COMMON = set('wedding engagement anniversary birthday firstbirthday babyshower housewarming graduation retirement farewell welcomehome reunion annualday sportsday artsfest convocation prizeday sciencefair ptm alumni conference meetup hackathon workshop launch opening gala expo inauguration mosqueopening lecture charity culturalfest concert tournament naming cradle'.split())
+low_of = lambda o: o['name'].lower() if o['id'] in COMMON else o['name']
+tag_of = lambda o: (o.get('tagline') or '')[:1].lower() + (o.get('tagline') or '')[1:]
+
+
+def occ_page(o):
+    pr, n, low = occ_price(o), o['name'], low_of(o)
+    url = f'/invitations/{o["id"]}/'
+    v = OCC_VERSES.get(o['verse'])
+    names = 'both names and both families' if o['who'] == 'two' else f'{o["p"][1].lower()}, {o["p"][3].lower()}'
+    make = f'/letter.html?occ={o["id"]}'
+    tcards = ''.join(f'<a href="{t["make"]}?occ={o["id"]}"><img src="{t["thumb"]}" alt="{E(t["name"])} {E(low)} invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>₹{pr}</small></a>'
+                     for t in TEMPLATES if occ_fits(o, t['id']))
+    scards = ''.join((f'<a href="/{t["id"]}.html?occ={o["id"]}"><img src="/{t["thumb"]}" alt="{E(t["name"])} {E(low)} card" loading="lazy" width="640" height="480">'
+                      f'<span>{E(t["name"])}</span><small>₹{pr}</small></a>') for t in [x for x in STD if occ_fits(o, x['id'])][:8])
+    sample = f"{o['l2']} {o['d'][0]}" + (f" and {o['d2'][0]}" if o['who'] == 'two' else '')
+    verse = ''
+    if v:
+        verse = (f'<h2>{E(v["label"])}</h2><p class="ar" lang="ar" dir="rtl" style="font:700 26px/1.9 Amiri,serif;text-align:center">{E(v["ayah"])}</p>'
+                 f'<p style="text-align:center"><i>&ldquo;{E(v["ayahMeaning"])}&rdquo;</i><br><small>{E(v["ayahRef"])}</small></p>'
+                 + (f'<p class="ar" lang="ar" dir="rtl" style="font:700 22px/1.9 Amiri,serif;text-align:center">{E(v["dua"])}</p><p style="text-align:center"><i>&ldquo;{E(v["duaMeaning"])}&rdquo;</i></p>' if v.get('dua') else '')
+                 + ('<p>The verse and du&rsquo;a are optional: switch them off in the Wording step if you prefer.</p>' if not o.get('versesOff') else '<p>The verse is off by default for this occasion. Switch it on in the Wording step if you would like it.</p>'))
+    elif o['verse'] == 'marriage':
+        verse = '<h2>A verse on marriage</h2><p>Every design can carry Qur&rsquo;an 30:21 and the du&rsquo;a for the couple, <i>Barakallahu lakuma</i>, in Arabic with its meaning.</p>'
+    faq = [
+        (f'How much is a {low} invitation?', f'₹{pr} for one invitation, live for 30 days, in any design. In the UAE and other countries you pay in your own currency.'),
+        ('How do guests open it?', 'You get your own link, for example yourname.inshallahinvites.com. Send it on WhatsApp, by email or on Instagram. It opens in any phone browser, with directions and Add to calendar one tap away.'),
+        ('Can I change the wording?', 'Yes. Every line is yours to edit: the opening line, the invitation line, the event name, the closing words and the final golden words.'),
+        ('Can I add a song?', 'Yes. Upload any song and choose where it starts. It plays when guests open the invitation.'),
+        ('Can I see it before I pay?', 'Yes. The preview updates as you type, and you pay only when you are happy with it.'),
+    ]
+    rel = ''.join(f'<li><a href="/invitations/{x["id"]}/">{E(x["name"])} invitations</a></li>' for x in OCCS if x['group'] == o['group'] and x['id'] != o['id'])
+    body = f"""<h1>{E(n)} invitations</h1>
+<p class="lead">Animated online {E(low)} invitations: {E(tag_of(o) or low)}. Add {E(names)}, the date, time and venue{', a Qur&rsquo;an verse' if (v and not o.get('versesOff')) or o['verse'] == 'marriage' else ''} and your song, then share your own link on WhatsApp.</p>
+<div class="cta"><a class="btn p" href="{make}">Make your {E(low)} invitation · ₹{pr}</a><a class="btn l" href="/?occ={o['id']}#templates">See every design</a></div>
+<h2>Wording to start from</h2><p>The designer fills these in for a {E(low)}. Change any line.</p>
+{wcard('Opening line', o['l1'])}{wcard('Invitation line', sample)}{wcard('Closing words', o['closing'])}
+<p>Event names you can pick: {E(', '.join(o['labels']))}.</p>
+{verse}
+<h2>Animated {E(low)} invitations</h2><div class="grid">{tcards}</div>
+<h2>Save the date cards</h2><p>A suite of printed-looking cards for your {E(low)}, from the first card to the last.</p><div class="grid">{scards}</div>
+<h2>How it works</h2><ol><li>Pick a design. The {E(low)} wording is filled in for you.</li><li>Add {E(names)}, the date, time and venue. The preview updates as you type.</li><li>Choose your address and pay ₹{pr}. Your invitation is live in about two minutes.</li></ol>
+<h2>Questions</h2>{''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in faq)}
+<h2>More {E(GROUP_NAME.get(o['group'], '').lower())}</h2><ul>{rel}</ul>
+<p><a href="/invitations/">All occasions</a></p>"""
+    ld = [ORG, {'@context': 'https://schema.org', '@type': 'Product', 'name': f'{n} invitation', 'description': f'Animated online {low} invitation shared as a link.',
+                'image': SITE + '/assets/share.jpg', 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital invitation',
+                'offers': {'@type': 'Offer', 'price': str(pr), 'priceCurrency': 'INR', 'availability': 'https://schema.org/InStock', 'url': SITE + make}},
+          {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}]
+    return page(url, f'{n} Invitation · Animated Online {n} Invitation Card | {BRAND}',
+                f'Animated online {low} invitation: {tag_of(o)}. Your wording, date, venue and song, shared as a link on WhatsApp. ₹{pr}.',
+                body, ld, [('Home', '/'), ('All occasions', '/invitations/'), (n, url)], extra_js=COPY_JS)
+
+
+def occ_index():
+    secs = ''.join(f'<h2>{E(gn)}</h2><div class="grid">' + ''.join(
+        f'<a href="/invitations/{o["id"]}/"><span>{E(o["name"])}</span><small>{E(o.get("tagline", ""))} · ₹{occ_price(o)}</small></a>' for o in OCCS if o['group'] == g) + '</div>'
+        for g, gn in OCC_GROUPS)
+    body = f"""<h1>Animated invitations for every occasion</h1>
+<p class="lead">Weddings, Aqiqah, birthdays, housewarmings, school days, conferences and community events: {len(OCCS)} occasions, each with its own wording, name fields and verse, in the same animated designs. Share your own link on WhatsApp.</p>
+<div class="cta"><a class="btn p" href="/">Start designing</a></div>
+{secs}
+<h2>How it works</h2><ol><li>Choose the occasion and a design. The wording is filled in for you.</li><li>Add the names, the date, time and venue, and your song.</li><li>Choose your address and pay. Your invitation is live in about two minutes.</li></ol>"""
+    ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/invitations/{o["id"]}/', 'name': f'{o["name"]} invitations'} for i, o in enumerate(OCCS)]}]
+    return page('/invitations/', f'Online Invitations for Every Occasion · Aqiqah, Birthday, Housewarming, Events | {BRAND}',
+                f'Animated online invitations for {len(OCCS)} occasions: Nikah, Aqiqah, birthday, housewarming, school events, conferences and more. Shared as a link on WhatsApp.',
+                body, ld, [('Home', '/'), ('All occasions', '/invitations/')])
 
 
 # ---------------------------------------------------------------- guides
@@ -576,10 +659,15 @@ def main():
     (ROOT / 'save-the-date').mkdir(exist_ok=True)
     (ROOT / 'wedding-invitations').mkdir(exist_ok=True)
     out = {'templates/index.html': templates_index(), 'guides/index.html': guides_index(), 'save-the-date/index.html': std_index(), 'wedding-invitations/index.html': hub()}
+    out['invitations/index.html'] = occ_index()
+    for o in OCCS:
+        (ROOT / 'invitations' / o['id']).mkdir(parents=True, exist_ok=True)
+        out[f'invitations/{o["id"]}/index.html'] = occ_page(o)
     for t in TEMPLATES: out[f'templates/{t["file"]}.html'] = template_page(t)
     for g in GUIDES: out[f'guides/{g["file"]}.html'] = guide_page(g)
     for p, s in out.items(): (ROOT / p).write_text(s, encoding='utf-8')
     urls = [('/', '1.0', 'weekly'), ('/wedding-invitations/', '0.9', 'weekly'), ('/templates/', '0.9', 'weekly'), ('/save-the-date/', '0.9', 'weekly'), ('/guides/', '0.8', 'monthly')]
+    urls += [('/invitations/', '0.9', 'weekly')] + [(f'/invitations/{o["id"]}/', '0.8', 'monthly') for o in OCCS]
     urls += [(f'/templates/{t["file"]}.html', '0.9', 'monthly') for t in TEMPLATES]
     urls += [(f'/guides/{g["file"]}.html', '0.8', 'monthly') for g in GUIDES]
     urls += [(t['make'], '0.7', 'monthly') for t in TEMPLATES]

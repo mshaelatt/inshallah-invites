@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
-<script src="s/arabic.js"></script><script src="s/b/tidal.js"></script><script>window.LOCK_TEMPLATE='std-cotton'</script><script src="site.js"></script><script src="fonts.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
+<script src="s/arabic.js"></script><script src="s/b/tidal.js"></script><script>window.LOCK_TEMPLATE='std-cotton'</script><script src="site.js"></script><script src="occasions.js"></script><script src="fonts.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
 <style>
 main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
 .head{margin-bottom:26px}.head h1{font-size:clamp(34px,4vw,48px);margin-bottom:8px}
@@ -97,6 +97,8 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
   <div class="head"><h1>Design your invitation.</h1><p class="lead">Customize the look, add your names and details, and pay. About four minutes; the preview updates as you go.</p></div>
   <nav class="stepsbar" id="stepsBar" aria-label="Steps"></nav>
 
+  <section class="panel" data-step="1" aria-labelledby="sO"><h2 id="sO">Occasion</h2><p class="sub">What are you inviting people to? The wording, the name fields and the verse change to suit it.</p>
+   <div class="f"><label for="occSel">Occasion</label><select id="occSel"></select><p class="hint" id="occHint"></p></div></section>
   <section class="panel" data-step="1" aria-labelledby="s0"><h2 id="s0">Template</h2><p class="sub">Four ways to open your invitation. More are coming.</p><div class="tpls" id="tpls" role="group" aria-label="Template"></div></section>
   <section class="panel" data-for="typewriter" data-step="1" aria-labelledby="sT" hidden><h2 id="sT">Typewriter</h2><p class="sub">The machine, the paper and the ink ribbon.</p>
    <div class="f"><label>Look</label><div class="chips" data-opt="look"></div><p class="hint">Vintage parchment: torn, burnt-edged paper on grey linen with a tilted close-up while it types. Classic desk: cream paper on honey oak.</p></div><div class="f"><label>Machine colour</label><div class="chips" data-opt="body"></div></div><div class="f"><label for="twWel">Opening line</label><input id="twWel" data-k="tw.welcome" value="We are welcoming you to the wedding of" data-go="2"></div></section>
@@ -171,6 +173,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
   </section>
   <section class="panel" data-step="1" aria-labelledby="s7"><h2 id="s7">Wording<span class="opt">Optional</span></h2>
    <label class="check f"><input type="checkbox" id="bism" checked data-go="0"> Bismillah on the envelope</label>
+   <label class="check f" id="verseRow" hidden><input type="checkbox" id="verseOn" checked data-go="0"> A Qur&rsquo;an verse and du&rsquo;a for <span id="verseFor">this occasion</span></label>
    <div class="f"><label for="i1">Opening line</label><input id="i1" data-k="intro.line1" data-go="1" value="With the blessings of Almighty Allah"></div>
    <div class="f"><label for="i2">Invitation line</label><input id="i2" data-k="intro.line2" data-go="1" value="We invite you to the wedding reception of"></div>
    <div class="f"><label for="cEn">Closing message</label><input id="cEn" data-k="closing.english" data-go="7" value="Your presence honours us, and with you our joy is complete."></div>
@@ -224,15 +227,15 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 const $=s=>document.querySelector(s),SITE=window.SITE||{},TH=window.INVITE_THEMES||{},LI=window.INVITE_LIGHTS||{},esc=uiEsc;
 const money=n=>(SITE.currency||'₹')+n;
 document.querySelectorAll('[data-site="brand"]').forEach(e=>e.textContent=SITE.brand||'Inshallah Invites');document.querySelectorAll('[data-site="brandAr"]').forEach(e=>e.textContent=SITE.brandAr||'إن شاء الله');
-const basePrice=()=>iiPrice(TPL.find(x=>x.id===template));
+const basePrice=()=>iiPrice(TPL.find(x=>x.id===template),typeof OCCID==='undefined'?'wedding':OCCID);
 let CODE=null;/* an applied discount or redeem code, as checked by the server: {code,price,off,label,tpl} */
-const priceNow=()=>CODE&&CODE.tpl===template?CODE.price:basePrice();
+const priceNow=()=>CODE&&CODE.tpl===template&&CODE.occ===OCCID?CODE.price:basePrice();
 /* a signed-in collaborator (partner.html) gets their own price from the server, in place of codes */
 let PTOK='';try{PTOK=localStorage.getItem('partnerSession')||''}catch(e){}
-async function partnerPrice(){if(!PTOK)return;try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({template,ptok:PTOK})}),j=await r.json();
+async function partnerPrice(){if(!PTOK)return;try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({template,ptok:PTOK,occ:typeof OCCID==='undefined'?'':OCCID})}),j=await r.json();
  if(r.status===401){PTOK='';try{localStorage.removeItem('partnerSession')}catch(e){}CODE=null;$('#pBadge').hidden=true;showPrice();return}
- if(!r.ok){const b=$('#pBadge');b.hidden=false;b.innerHTML=`<b>Collaborator account</b>${uiEsc(j.error||'Your account cannot make pages just now.')} <a href="/partner.html">Your dashboard</a>`;return}CODE={...j,tpl:template,partner:true};const b=$('#pBadge');b.hidden=false;b.innerHTML=`<b>Creating as ${uiEsc(j.partner&&j.partner.name||'collaborator')}</b>${uiEsc(j.label||'')}. This page is saved to your collaborator account. <a href="/partner.html">Your dashboard</a>`;const cr=$('#codeRow');if(cr)cr.hidden=true;showPrice()}catch(e){}}
-const showPrice=()=>{if(CODE&&CODE.tpl!==template){const was=CODE.partner;CODE=null;if(was)setTimeout(partnerPrice,0);const st=$('#codeStatus');if(st){st.textContent='';st.className='status'}}const p=priceNow();
+ if(!r.ok){const b=$('#pBadge');b.hidden=false;b.innerHTML=`<b>Collaborator account</b>${uiEsc(j.error||'Your account cannot make pages just now.')} <a href="/partner.html">Your dashboard</a>`;return}CODE={...j,occ:typeof OCCID==='undefined'?'':OCCID,tpl:template,partner:true};const b=$('#pBadge');b.hidden=false;b.innerHTML=`<b>Creating as ${uiEsc(j.partner&&j.partner.name||'collaborator')}</b>${uiEsc(j.label||'')}. This page is saved to your collaborator account. <a href="/partner.html">Your dashboard</a>`;const cr=$('#codeRow');if(cr)cr.hidden=true;showPrice()}catch(e){}}
+const showPrice=()=>{if(CODE&&(CODE.tpl!==template||CODE.occ!==OCCID)){const was=CODE.partner;CODE=null;if(was)setTimeout(partnerPrice,0);const st=$('#codeStatus');if(st){st.textContent='';st.className='status'}}const p=priceNow();
  document.querySelectorAll('[data-site="price"]').forEach(e=>e.textContent=p>0?money(p):'Free');const w=$('#wasPrice');if(w){w.hidden=!CODE;w.textContent=money(basePrice())}
  const pb=$('#payBtn');if(pb&&!pb.disabled)pb.innerHTML=p>0?`Pay <span data-site="price">${money(p)}</span>`:'Get my invitation';};
 document.querySelectorAll('[data-site="domain"]').forEach(e=>e.textContent=SITE.domain||'example.com');
@@ -240,6 +243,9 @@ $('#fcount').textContent=(window.FONT_LIBRARY||[]).length;
 $('#eDate').value=new Date(Date.now()+45*864e5).toISOString().slice(0,10);
 const enabled=Object.values(TH).filter(t=>t.enabled);
 const TPL=(window.INVITE_TEMPLATES||[]).filter(t=>t.enabled!==false);
+/* occasions (occasions.js): the select is filled before the saved draft is restored, so the draft can pick one */
+const OC=window.OCC||null,OCC_URL=new URLSearchParams(location.search).get('occ')||'';let OCCID='wedding';
+if(OC)$('#occSel').innerHTML=OC.groups.map(([g,n])=>`<optgroup label="${esc(n)}">${OC.list.filter(o=>o.group===g).map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</optgroup>`).join('');else $('#occSel').closest('.panel').hidden=true;
 /* chosen template: from ?t=, #name or the homepage click (the preview host may drop the query) */
 const T_URL=window.LOCK_TEMPLATE||(()=>{let v=new URLSearchParams(location.search).get('t')||location.hash.slice(1);try{const k=localStorage.getItem('invite-pick');if(k){localStorage.removeItem('invite-pick');if(!TPL.some(x=>x.id===v))v=k}}catch(_){}return v})();let template=TPL.some(x=>x.id===T_URL)?T_URL:'letter',tw={look:'vintage',body:'mint',paper:'parchment',edge:'torn',ink:'charcoal',names:'same',bg:'linen'},bo={colours:'navy',lounge:'golden',cards:'on'};
 const TW_LOOKS={classic:{paper:'cream',edge:'straight',ink:'black',names:'red',bg:'warm'},vintage:{paper:'parchment',edge:'torn',ink:'charcoal',names:'same',bg:'linen'}};
@@ -275,7 +281,11 @@ function arHints(){if(!window.STD_AR)return;const v=id=>(document.getElementById
 /* the beach template has ten cards: the usual Save the Date scenes map onto them */
 const TDM=i=>template==='std-tidal'?[0,1,3,4,6,9,10,11][i]:i;
 function cfg(){const o={template,style,lighting,tw:{...tw},bp:{...bo},music:song?{fileName:song.name,startAt:+$('#mStart').value||0}:{},fonts:JSON.parse(JSON.stringify(fonts))};document.querySelectorAll('[data-k]').forEach(el=>{const p=el.dataset.k.split('.');let t=o;p.slice(0,-1).forEach(k=>t=t[k]=t[k]||{});t[p.at(-1)]=el.value.trim()});
- if(!$('#bism').checked)o.bismillah=false;o.event.tz='+05:30';o.groom.parents=o.groom.parents||' ';o.bride.parents=o.bride.parents||' ';if(window.tidalCfg)tidalCfg(o);return o}
+ if(!$('#bism').checked)o.bismillah=false;o.event.tz='+05:30';o.groom.parents=o.groom.parents||' ';o.bride.parents=o.bride.parents||' ';
+ /* the occasion: one name, its verse and du'a */
+ const OO=window.OCC&&OCC.byId(typeof OCCID==='undefined'?'wedding':OCCID);if(OO){o.occ=OO.id;if(OO.who!=='two'){o.solo=true;o.bride={name:'',short:'',parents:'',home:''};if(['The hosts','The school','The event'].includes(OO.p[0]))o.noArName=true}
+  const bl=OCC.blessing(OO,$('#verseOn').checked);if(bl)o.blessing=bl;if(OO.ar2)o.closing=Object.assign(o.closing||{},{arabic2:OO.ar2})}
+ if(window.tidalCfg)tidalCfg(o);return o}
 
 const frame=$('#frame');let ready=false,tm=0;
 /* templates */
@@ -309,7 +319,7 @@ document.querySelectorAll('[data-k],#bism').forEach(el=>{el.addEventListener('in
 const SCN={letter:['Envelope','Groom','Bride','Date','Time','Venue','Blessing','Closing','Ending'],typewriter:['Desk','Bismillah','Couple','Calendar','Clock','Venue','Card','Ending'],boarding:['Opening','Passes','Groom','Bride','Departures','Ending'],cafe:['Opening','Machine','Cups','Calendar','Clock','Venue','Details','Ending']};
 const FLAT=['garden','moonlit','ivory','minimal','calligraphy','jaali','jasmine','velvet','ebru','sheesh'];FLAT.forEach(k=>SCN[k]=['Card','Bismillah','Invitation','Couple','Date','Time','Venue','Verse','Ending']);TPL.forEach(t=>{if(/^std-/.test(t.id))SCN[t.id]=['Bismillah','Bride &amp; groom','Calendar','Time &amp; venue','Arabic','Conclusion','Save the Date','Suite']});SCN['std-tidal']=['Bismillah','Bride &amp; groom','Our story','Calendar','Timeline','Venue','Du&rsquo;a','Verse','Notes','Conclusion','Save the Date','Suite'];
 {const z=document.getElementById('fSize'),zv=document.getElementById('fSizeV');if(z){const sh=()=>zv.textContent=z.value+'%';z.addEventListener('input',sh);sh()}}
-function scenes(){const SC=SCN[template]||SCN.letter;$('#scenes').innerHTML='<button type="button" class="play" data-play>▶ Play</button>'+SC.map((n,i)=>`<button type="button" data-i="${i}">${n}</button>`).join('')}
+function scenes(){const one=window.OCC&&(OCC.byId(typeof OCCID==='undefined'?'wedding':OCCID)||{}).who==='one',RN={'Groom':'Name','Bride':'Card','Couple':'Name','Bride &amp; groom':'Name'};const SC=(SCN[template]||SCN.letter).map(n=>one&&RN[n]?RN[n]:n);$('#scenes').innerHTML='<button type="button" class="play" data-play>▶ Play</button>'+SC.map((n,i)=>`<button type="button" data-i="${i}">${n}</button>`).join('')}
 scenes();$('#tpls').addEventListener('click',scenes);
 $('#scenes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.play!=null){post({type:'play'});if(song){au.currentTime=+$('#mStart').value;au.play().catch(()=>{})}}else post({type:'goto',i:+b.dataset.i})});
 $('#fab').addEventListener('click',e=>{e.preventDefault();frame.scrollIntoView({behavior:'smooth',block:'center'})});
@@ -324,13 +334,45 @@ $('#slug').addEventListener('input',()=>{const s=norm($('#slug').value),out=$('#
   slugOK=true;out.className='status ok';out.textContent=`✓ ${s}.${SITE.domain} is available`},350)});
 $('#slug').addEventListener('blur',()=>{$('#slug').value=norm($('#slug').value)});
 if(!$('#slug').value){$('#slug').value=norm(`${$('#gShort').value}-${$('#bShort').value}`);$('#slug').dispatchEvent(new Event('input'))}
+/* ---------- the occasion: wording, name fields, event names, verse and the designs that fit ----------
+   Fields still showing the previous occasion's sample text take the new occasion's; anything typed is kept. */
+const OF={name:'gName',short:'gShort',par:'gPar',home:'gHome'},OF2={name:'bName',short:'bShort',par:'bPar',home:'bHome'};
+const occDemo=o=>{if(!o)return {};const v={gName:o.d[0],gShort:o.d[1],gPar:o.d[2],gHome:o.d[3],i1:o.l1,i2:o.l2,cEn:o.closing,twWel:o.id==='wedding'?'We are welcoming you to the wedding of':o.l2,mono:o.who==='two'?`${(o.d[1]||'')[0]||''}&${((o.d2||[])[1]||'')[0]||''}`:((o.d[1]||'')[0]||'')};
+ if(o.who==='two'){v.bName=o.d2[0];v.bShort=o.d2[1];v.bPar=o.d2[2];v.bHome=o.d2[3]}return v};
+const setLab=(id,t)=>{const l=document.querySelector(`label[for="${id}"]`);if(l&&t)l.textContent=t};
+function applyOcc(id,user){if(!OC)return;const o=OC.byId(id)||OC.byId('wedding'),prev=OC.byId(OCCID),pv=occDemo(prev),nv=occDemo(o);
+ const autoSlug=norm(`${$('#gShort').value}-${prev&&prev.who==='two'?$('#bShort').value:(prev?prev.labels[0]:'')}`);
+ OCCID=o.id;$('#occSel').value=o.id;$('#occHint').textContent=o.tagline||'';
+ /* sample text follows the occasion; typed text stays */
+ for(const k in nv){const el=document.getElementById(k);if(!el)continue;if(el.value===''||el.value===pv[k])el.value=nv[k]}
+ if(o.who!=='two')['bName','bShort','bPar','bHome'].forEach(k=>{const el=document.getElementById(k);if(el&&el.value===pv[k])el.value=''});
+ /* labels and the second person */
+ $('#s4').textContent=o.p[0];setLab('gName',o.p[1]);setLab('gShort',o.p[2]);setLab('gPar',o.p[3]);setLab('gHome',o.p[4]);
+ const two=o.who==='two';if(two&&o.p2){setLab('bName',o.p2[1]);setLab('bShort',o.p2[2]);setLab('bPar',o.p2[3]);setLab('bHome',o.p2[4])}
+ $('#bName').closest('.g2').hidden=!two;$('#bPar').closest('.f').hidden=!two;$('#bHome').closest('.f').hidden=!two;
+ {const h=$('#stdHosts');if(h)h.placeholder=two?'Your names & both families':'Your name, family or organisation'}
+ $('#s4').nextElementSibling.textContent=two?'Full names split onto two lines automatically.':'Long names split onto two lines automatically.';
+ setLab('mono',two?'Wax seal letters':'Seal letter');{const ba=document.getElementById('bAr');if(ba)ba.closest('.f').hidden=!two;setLab('gAr',two?'Groom’s name in Arabic':'Name in Arabic');if(two&&o.id!=='wedding'&&o.p2){setLab('gAr','First name in Arabic');setLab('bAr','Second name in Arabic')}else if(two)setLab('bAr','Bride’s name in Arabic')}
+ /* event names */
+ const eL=$('#eLab'),cur=eL.value||(draft&&draft.f&&draft.f.eLab)||'';eL.innerHTML=o.labels.map(l=>`<option>${esc(l)}</option>`).join('');eL.value=!user&&o.labels.includes(cur)?cur:o.labels[0];
+ /* Bismillah and the verse */
+ if(user||!(draft&&draft.f&&draft.f.occSel===o.id)){$('#bism').checked=o.bis!==false;$('#verseOn').checked=!o.versesOff}
+ const hasV=o.verse&&o.verse!=='marriage';$('#verseRow').hidden=!hasV;if(hasV)$('#verseFor').textContent=o.name;
+ /* only designs that fit: a couple's story needs two names */
+ document.querySelectorAll('#tpls [data-t]').forEach(b=>b.hidden=!OC.fits(o,b.dataset.t));
+ if(!OC.fits(o,template)){template='letter';document.querySelectorAll('.tpl').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===template));try{history.replaceState(null,'',location.search+'#'+template)}catch(_){}showTemplate()}
+ /* the address follows the names while it is still the suggested one */
+ const sl=$('#slug');if(!sl.value||sl.value===autoSlug){sl.value=norm(`${$('#gShort').value}-${two?$('#bShort').value:o.labels[0]}`);sl.dispatchEvent(new Event('input'))}
+ scenes();showPrice();arHints();push(true);save()}
+$('#occSel').addEventListener('change',()=>applyOcc($('#occSel').value,true));
+{const had=OC&&draft&&draft.f&&OC.byId(draft.f.occSel)?draft.f.occSel:'wedding';OCCID=had;applyOcc(OC&&OC.byId(OCC_URL)?OCC_URL:had,false)}
 
 const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 /* ---------- the order message (used for UPI orders) ---------- */
 function orderText(o,extra){const s=o.s,c=cfg(),code=b64(c),eng=(TPL.find(x=>x.id===template)||TPL[0]).engine,link=new URL(engUrl(eng,'p='+code),location.href).href,t=template==='letter'?TH[style]:template==='boarding'?{name:`Boarding Pass · ${bo.colours} passes, ${bo.lounge} lounge, Arabic cards ${bo.cards}`}:/^std-/.test(template)?{name:`Save the Date · ${(TPL.find(x=>x.id===template)||{}).name}${c.std&&c.std.mono?' · monogram '+c.std.mono:''}`}:['garden','moonlit','ivory','minimal','calligraphy','jaali','jasmine','velvet','ebru','sheesh'].includes(template)?{name:(TPL.find(x=>x.id===template)||{}).name}:template==='cafe'?{name:`Café · cup badge "${(c.cafe&&c.cafe.name)||c.groom.short+' & '+c.bride.short}" / ${(c.cafe&&c.cafe.word)||'Café'}`}:{name:`Typewriter · ${tw.look==='vintage'?'Vintage parchment':'Classic desk'} (${tw.body} machine, ${tw.paper} paper, ${tw.edge} edges, ${tw.ink} ink, ${tw.bg} desk)`},l=template==='letter'?LI[lighting]:{name:'—'};
  const fn=c.fonts.names.family?`${c.fonts.names.family}${c.fonts.names.bold?' bold':''}${c.fonts.names.italic?' italic':''}`:'style default',ft=c.fonts.text.family||'style default';
  return [`Assalamu alaikum! New invitation order · ${money(priceNow())} for ${SITE.days||30} days`,'',...extra,`Address: ${s}.${SITE.domain}`,`Contact: WhatsApp +${o.wa}${o.em?' · email '+o.em:''}`,`Template: ${(TPL.find(x=>x.id===template)||{}).name}`,template==='letter'?`Style: ${t.name} · Mood: ${l.name}`:`Style: ${t.name}`,`Fonts: names ${fn}, text ${ft}`,
-  `Couple: ${c.groom.name} & ${c.bride.name}`,`${c.event.label}: ${c.event.date}, ${c.event.start}${c.event.end?' to '+c.event.end:''}`,`Venue: ${[c.venue.name,c.venue.place].filter(Boolean).join(', ')}`,
+  c.solo?`${(window.OCC&&OCC.byId(c.occ)||{name:'Occasion'}).name}: ${c.groom.name}`:`Couple: ${c.groom.name} & ${c.bride.name}`,`${c.event.label}: ${c.event.date}, ${c.event.start}${c.event.end?' to '+c.event.end:''}`,`Venue: ${[c.venue.name,c.venue.place].filter(Boolean).join(', ')}`,
   song?`Song: ${song.name}, starting at ${fmt(+$('#mStart').value)} (sending the file here)`:'',window.tidalList&&template==='std-tidal'&&tidalList()?`Photos: ${tidalList()} (sending them here)`:'','',`Preview: ${link}`,'',`ORDER:${s}:${code}`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
 
 /* ---------- steps: names, date & venue, look & music, pay & share ---------- */
@@ -366,8 +408,8 @@ document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.cl
  $('#codeOpen').addEventListener('click',()=>{$('#codeBox').hidden=false;$('#codeOpen').hidden=true;inp.focus()});
  const apply=async()=>{const c=inp.value.trim();st.className='status';if(!c){CODE=null;st.textContent='';showPrice();return}
   ap.disabled=true;st.textContent='Checking…';
-  try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c,template})}),j=await r.json();
-   if(!r.ok)throw new Error(j.error||'This code is not valid.');CODE={...j,tpl:template};st.className='status ok';window.countStep&&countStep('code',{code:j.code,tpl:template});
+  try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c,template,occ:OCCID})}),j=await r.json();
+   if(!r.ok)throw new Error(j.error||'This code is not valid.');CODE={...j,occ:typeof OCCID==='undefined'?'':OCCID,tpl:template};st.className='status ok';window.countStep&&countStep('code',{code:j.code,tpl:template});
    st.textContent=j.price>0?`${j.code} applied · ${j.label}. You pay ${money(j.price)}.`:`${j.code} applied · your invitation is free.`}
   catch(e){CODE=null;st.className='status bad';st.textContent=e.message||String(e)}
   ap.disabled=false;showPrice()};

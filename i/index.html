@@ -301,7 +301,9 @@ const mkEV=()=>{const d=G('event.date','2026-12-27'),st=G('event.start','16:00')
  return{Y,M,D,S,E,dt,fmt,start,end,weekday:dt.toLocaleDateString('en-GB',{weekday:'long'}),month:dt.toLocaleDateString('en-GB',{month:'long'})}};
 let EV=mkEV();
 function fill(){const gn=G('groom.name','Groom Name'),bn=G('bride.name','Bride Name'),gs=G('groom.short',gn.split(' ')[0]),bs=G('bride.short',bn.split(' ')[0]);
- document.title=`${gs} & ${bs} · ${G('event.label','Wedding')}`;
+ const SOLO=!!G('solo',false);/* one name (birthday, Aqiqah, a school, an event): no second person on the card */
+ document.title=SOLO?`${gs} · ${G('event.label','Invitation')}`:`${gs} & ${bs} · ${G('event.label','Wedding')}`;
+ ['tAnd','tBride','tBridePar','tBrideHome'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=SOLO?'none':''});$('#tGroom').style.marginTop=SOLO?'64px':'22px';
  setT('tBism',G('bismillah','بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'));if(G('bismillah')===false)$('#bism').hidden=true;
  setT('tIntro1',G('intro.line1','With the blessings of Almighty Allah'));setT('tIntro2',G('intro.line2','We invite you to the wedding of'));
  setL('tGroom',twoLines(gn));setL('tGroomPar',G('groom.parents',''));setT('tGroomHome',G('groom.home',''));
@@ -309,20 +311,20 @@ function fill(){const gn=G('groom.name','Groom Name'),bn=G('bride.name','Bride N
  setT('tSave',G('details.saveTheDate','Save the date'));setT('tWeekday',EV.weekday);setT('tDay',EV.D);setT('tMonth',`${EV.month} ${EV.Y}`);
  setT('tEvent',G('event.label','Reception'));setT('tTime',`${EV.fmt(EV.S)} – ${EV.fmt(EV.E)}`);
  setT('tVenLab',G('venue.label','The venue'));setL('tVenue',twoLines(G('venue.name','Venue Name')));setT('tPlace',G('venue.place',''));setT('tLandmark',G('venue.landmark',''));
- const B=G('blessing',{});if(B.show===false)$('#cFin').dataset.off='1';
+ const B=G('blessing',{});if(B.show===false)$('#cFin').dataset.off='1';else delete $('#cFin').dataset.off;
  setT('tBlessLab',G('blessing.label','A verse on marriage'));setT('tAyah',G('blessing.ayah','وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً'));
  setT('tAyahEn',G('blessing.ayahMeaning','And of His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them, and He placed between you love and mercy.'));
  setT('tAyahRef',G('blessing.ayahRef','Surah Ar-Rum · 30:21'));setT('tBlessAnd',G('blessing.and','and a prayer'));
  setT('tDua',G('blessing.dua','بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ'));setT('tDuaEn',G('blessing.duaMeaning','May Allah bless you both, shower His blessings upon you, and unite you in goodness.'));
  setT('tEndLab',G('closing.label','With love and duas'));setT('tEar',G('closing.arabic1','نَتَشَرَّفُ بِحُضُورِكُمْ'));setT('tEar2',G('closing.arabic2','وَبِحُضُورِكُمْ تَكْتَمِلُ فَرْحَتُنَا'));
- setT('tEndEn',G('closing.english','Your presence honours us, and with you our joy is complete.'));setT('tCouple',`${gs} & ${bs}`);
+ setT('tEndEn',G('closing.english','Your presence honours us, and with you our joy is complete.'));setT('tCouple',SOLO?gs:`${gs} & ${bs}`);
  setL('tEndDate',`${EV.weekday}, ${EV.D} ${EV.month} ${EV.Y}\n${EV.fmt(EV.S)} to ${EV.fmt(EV.E)} · ${G('venue.name','')}`);
  setT('tJazak',G('closing.arabic3','جَزَاكُمُ اللَّهُ خَيْرًا'));setT('tJazakEn',G('closing.english3','May Allah reward you with goodness.'));
  const end=G('ending','إن شاء الله'),cal=end.replace(/\s+/g,' ').trim()==='إن شاء الله';$('#g3').classList.toggle('cal',cal);document.querySelectorAll('#g3 span').forEach(sp=>sp.textContent=cal?'':end);$('#g3').setAttribute('aria-label',end);
  const mapL=G('venue.mapLink','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([G('venue.name',''),G('venue.place',''),G('venue.landmark','')].join(' '))}`;
  $('#aMap').href=mapL;
  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
- $('#aCal').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${G('event.label','Wedding')} of ${gs} & ${bs}`)}&dates=${z(EV.start)}/${z(EV.end)}&location=${encodeURIComponent([G('venue.name',''),G('venue.place','')].filter(Boolean).join(', '))}&details=${encodeURIComponent(`${gn} & ${bn}`)}`;
+ $('#aCal').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(SOLO?`${G('event.label','Invitation')} · ${gs}`:`${G('event.label','Wedding')} of ${gs} & ${bs}`)}&dates=${z(EV.start)}/${z(EV.end)}&location=${encodeURIComponent([G('venue.name',''),G('venue.place','')].filter(Boolean).join(', '))}&details=${encodeURIComponent(SOLO?gn:`${gn} & ${bn}`)}`;
  if(G('music.driveLink',''))$('#gd').href=G('music.driveLink');
  /* seller helper: ?p=...&seller=1 shows a button that copies the finished config */
  if(new URLSearchParams(location.search).get('seller')==='1'){const b=document.createElement('button');b.className='btn solid';b.textContent='Copy config.js';b.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60';
@@ -374,6 +376,8 @@ const BOX={env:{x:0,y:20,w:640,h:900},mid:{x:0,y:-330,w:640,h:1560},
  groom:{x:0,y:-150,w:450,h:370},bride:{x:0,y:165,w:450,h:330},
  date:{x:614,y:-120,w:450,h:420},time:{x:626,y:205,w:450,h:330},
  venue:{x:1240,y:-4,w:500,h:730},fin:{x:1860,y:26,w:500,h:730},end:{x:2480,y:10,w:500,h:730},fog:{x:2480,y:10,w:420,h:620}};
+/* one name: the camera stays on the name, then pulls back, in place of visiting the second name */
+const soloBox=()=>{const S=!!G('solo',false);Object.assign(BOX.groom,S?{y:-90,h:440}:{y:-150,h:370});Object.assign(BOX.bride,S?{y:-10,w:520,h:620}:{y:165,w:450,h:330})};soloBox();
 const KEYS=['groom','bride','date','time','venue','fin','end','fog'];
 const names=['Envelope','Groom','Bride','Date','Time','Venue','Blessing','Closing','Insha Allah'];
 const N=KEYS.length;
@@ -459,7 +463,7 @@ function applyTheme(){const t=(studioTheme&&studioTheme.id===G('style','normal')
  cam.style.setProperty('--fb-w',FT.bold?'700':'500');cam.style.setProperty('--fb-w2',FT.bold?'700':'400');cam.style.setProperty('--fb-st',FT.italic?'italic':'normal');
  const st=document.documentElement.style;st.setProperty('--desk',`url(${l.desk})`);st.setProperty('--lightbg',l.light);st.setProperty('--fogbg',l.fog);st.setProperty('--fogf',l.fogf);st.setProperty('--stage-bg',l.bg)}
 applyTheme();
-function applyAll(next){CFG=next;EV=mkEV();fill();buildSeal();buildCal();applyTheme();
+function applyAll(next){CFG=next;EV=mkEV();fill();soloBox();buildSeal();buildCal();applyTheme();
  $('#arc').setAttribute('transform',`rotate(${-90+(EV.S/60%12)*30} 100 100)`);tick();last=-1}
 const BUILDER=QS.get('builder')==='1'||/(^#|[#&,])builder\b/.test(location.hash);
 if(BUILDER){document.documentElement.classList.add('embed');
