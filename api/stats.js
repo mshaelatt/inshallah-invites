@@ -1,8 +1,9 @@
-// Private numbers for insights.html: sales from Razorpay, free redeems and code uses from Blob, visits from Redis.
+// Private numbers for insights.html (and, with ?a= or POST, the admin panel's actions in _control.js): sales from Razorpay, free redeems and code uses from Blob, visits from Redis.
 // Needs a signed-in owner: the page sends the token from api/login.js in the x-admin-key header.
 import { list } from '@vercel/blob';
 import { ENV, send, rzp, priceFor, redisOn, redis, istDay } from './_lib.js';
 import { tokenOk } from './_admin.js';
+import { control } from './_control.js';
 
 const IST = 19800000, DAY = 864e5;
 const dayStart = d => Date.parse(`${d}T00:00:00+05:30`);
@@ -26,9 +27,11 @@ async function rzpAll(kind, from, to) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'GET') return send(res, 405, { error: 'GET only' });
+  if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'GET or POST only' });
   if (!process.env.ADMIN_PASS_HASH) return send(res, 503, { error: 'Sign-in is not set up yet.' });
   if (!tokenOk(req.headers['x-admin-key'])) return send(res, 401, { error: 'Please sign in again.' });
+  /* the admin panel (control.html): invitations, site settings, templates, codes, collaborators */
+  if (req.method === 'POST' || (req.query && req.query.a)) return control(req, res);
   const q = req.query || {};
   const today = istDay(), re = /^\d{4}-\d{2}-\d{2}$/;
   const to = re.test(q.to) ? q.to : today, from = re.test(q.from) ? q.from : istDay(Date.now() - 29 * DAY);

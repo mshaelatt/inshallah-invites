@@ -1,6 +1,6 @@
 // Shared helpers for the automatic-payment functions (Vercel). Settings come from Vercel environment variables.
 import crypto from 'node:crypto';
-import { put, list } from '@vercel/blob';
+import { put, list, del } from '@vercel/blob';
 import { waOn, waNumber, waText } from './_wa.js';
 
 export const ENV = {
@@ -113,18 +113,45 @@ export const PRICES = { cafe: 299, garden: 49, moonlit: 49, ivory: 49, minimal: 
 /* save the date cards (std-…) are 49 */
 export const priceFor = t => PRICES[t] || (/^std-[a-z0-9-]{2,30}$/.test(String(t)) ? 49 : ENV.price);
 
+/* ---------- small owner stores in Blob (admin/<name>.json, the newest copy wins) ---------- */
+export async function readStore(name, def) {
+  try {
+    const { blobs } = await list({ prefix: `admin/${name}-` });
+    if (!blobs.length) return def;
+    blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+    const r = await fetch(blobs[0].url, { cache: 'no-store' });
+    return r.ok ? await r.json() : def;
+  } catch (e) { console.error('store read', name, String(e.message || e).slice(0, 200)); return def; }
+}
+export async function writeStore(name, data) {
+  const old = (await list({ prefix: `admin/${name}-` })).blobs.map(b => b.url);
+  await put(`admin/${name}.json`, JSON.stringify(data), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
+  if (old.length) await del(old).catch(() => {});
+}
+/* the "Take new orders" switch in the admin panel */
+export const ordersOpen = async () => (await readStore('flags', {})).ordersOpen !== false;
+export const CLOSED = 'We are not taking new orders just now. Please message us on WhatsApp.';
+
 /* ---------- discount and redeem codes ----------
    Kept in the Vercel environment variable DISCOUNT_CODES as JSON, so they never appear in the public pages. Example:
    {"EID20":{"pct":20,"max":50,"until":"2027-03-31"},"FRIENDS":{"off":50},"GIFT":{"pct":100,"max":5,"tpl":["cafe"]}}
    pct = percent off, off = rupees off, max = how many paid orders may use it, until = last day (IST), tpl = only these templates.
    Each use is recorded in Blob under codes/<CODE>/ once the invitation is published. */
-export const codeList = () => { try { const o = JSON.parse(process.env.DISCOUNT_CODES || '{}'); const out = {}; for (const k in o) out[k.trim().toUpperCase()] = o[k]; return out; } catch { return {}; } };
+/* Codes made in the admin panel (control.html) are kept in Blob (admin/codes.json) and override these; disabled ones are left out. */
+export const codeList = async () => {
+  const out = {};
+  try { const o = JSON.parse(process.env.DISCOUNT_CODES || '{}'); for (const k in o) out[k.trim().toUpperCase()] = o[k]; } catch {}
+  const saved = await readStore('codes', {});
+  for (const k in saved) out[k.trim().toUpperCase()] = saved[k];
+  for (const k in out) if (out[k] && out[k].disabled) delete out[k];
+  return out;
+};
 const usesOf = async code => (await list({ prefix: `codes/${code}/`, limit: 1000 })).blobs.length;
 export async function quote(raw, tpl) {
   const base = priceFor(tpl);
   const code = String(raw || '').trim().toUpperCase().slice(0, 30);
   if (!code) return { price: base, base, off: 0, code: '' };
-  const c = codeList()[code];
+  const c = (await codeList())[code];
   if (!c) return { error: 'This code is not valid.' };
   if (c.until && Date.now() > new Date(`${c.until}T23:59:59+05:30`).getTime()) return { error: 'This code has expired.' };
   if (Array.isArray(c.tpl) && c.tpl.length && !c.tpl.includes(tpl)) return { error: 'This code does not work for this template.' };
@@ -200,6 +227,7 @@ export const videoSig = (slug, job, url) => crypto.createHmac('sha256', ENV.vide
 
 /* ---------- an order started from WhatsApp: keep the design and open a Razorpay order for it (as order.js does) ---------- */
 export async function startOrder({ slug, phone, email, cfg, songUrl, via }) {
+  if (!(await ordersOpen())) throw new Error(CLOSED);
   const q = await quote('', cfg.template);
   const kept = await put(`pending/${slug}.json`, JSON.stringify({ slug, cfg, songUrl: blobUrlOk(songUrl) ? songUrl : '' }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
   const r = await rzp('orders', {

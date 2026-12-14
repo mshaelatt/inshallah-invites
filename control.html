@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin panel · Inshallah Invites</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="theme-color" content="#070605">
+<script src="site.js"></script>
+<style>
+:root{--bg:#0b0907;--card:#13100c;--card2:#1a1510;--line:rgba(226,194,124,.18);--line2:rgba(226,194,124,.32);--gold:#e2c27c;--ink:#f3eadb;--muted:#a89a85;--dim:#6f6555;--good:#7fc69a;--bad:#e5857a;--warn:#e6b45c;--mono:"Courier Prime","Courier New",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+a{color:var(--gold)}[hidden]{display:none!important}
+header{position:sticky;top:0;z-index:20;background:rgba(11,9,7,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font:400 24px/1.2 Georgia,serif;margin:0 10px 0 0;color:var(--gold)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line2)}
+nav.tabs button{background:none;border:0;border-right:1px solid var(--line);color:var(--muted);font:500 13px var(--mono);padding:8px 13px;cursor:pointer;letter-spacing:.04em}
+nav.tabs button:last-child{border-right:0}nav.tabs button.on{background:var(--gold);color:#1a130d}
+input,select,textarea{background:var(--card2);color:var(--ink);border:1px solid var(--line2);padding:8px 10px;font:inherit;font-size:14px;border-radius:0;max-width:100%}
+textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;min-height:340px}
+label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
+label.f+input,label.f+select{width:100%}
+.btn{background:var(--gold);color:#1a130d;border:1px solid var(--gold);padding:7px 13px;font:600 12.5px var(--mono);cursor:pointer;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;display:inline-block;white-space:nowrap}
+.btn.l{background:none;color:var(--gold);border-color:var(--line2)}.btn.d{background:none;color:var(--bad);border-color:rgba(229,133,122,.5)}.btn.s{padding:4px 8px;font-size:11px}
+.btn:disabled{opacity:.45;cursor:default}
+main{max-width:1280px;margin:0 auto;padding:20px 20px 90px}
+.grid{display:grid;gap:14px}.k{grid-template-columns:repeat(auto-fill,minmax(175px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:16px 18px;min-width:0}
+.card h2{font:500 12px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2 .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tile .n{font:400 30px/1.1 Georgia,serif;margin:2px 0 4px}.tile .l{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.tile .s{font-size:12px;color:var(--dim)}
+section{margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:rgba(226,194,124,.03)}
+.scroll{overflow:auto;max-height:640px}
+.pill{display:inline-block;padding:1px 8px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid;white-space:nowrap}
+.p-live,.p-active,.p-on{color:var(--good);border-color:rgba(127,198,154,.5)}.p-expired,.p-ended,.p-broken,.p-off{color:var(--bad);border-color:rgba(229,133,122,.5)}
+.p-paused,.p-contacted{color:var(--warn);border-color:rgba(230,180,92,.5)}.p-demo,.p-prospect{color:var(--muted);border-color:var(--line2)}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.small{font-size:13px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{background:none;border:1px solid var(--line2);color:var(--muted);font:500 12px var(--mono);padding:5px 10px;cursor:pointer}.chips button.on{background:var(--gold);color:#1a130d;border-color:var(--gold)}
+.acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.note{border:1px solid rgba(230,180,92,.45);color:var(--warn);padding:10px 14px;margin-bottom:12px;font-size:14px}
+.empty{color:var(--dim);font-size:14px;padding:10px 0}
+#login{max-width:420px;margin:12vh auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0b0907;border:1px solid var(--gold);color:var(--ink);padding:11px 18px;z-index:60;max-width:min(560px,92vw);font-size:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.toast.bad{border-color:var(--bad)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line2);padding:0;width:min(760px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog .dh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}dialog .dh h3{margin:0;font:400 20px Georgia,serif;color:var(--gold)}dialog .dh .x{margin-left:auto}
+dialog .db{padding:16px 18px;overflow:auto;max-height:calc(90vh - 130px)}dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+.sw{display:flex;align-items:center;gap:10px;margin:14px 0 4px;cursor:pointer}.sw input{width:18px;height:18px;accent-color:#e2c27c}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tp{border:1px solid var(--line);background:var(--card2);padding:8px;display:grid;gap:6px;cursor:pointer;position:relative}
+.tp img{width:100%;aspect-ratio:9/12;object-fit:cover;background:#000;display:block}.tp.off img{opacity:.3;filter:grayscale(1)}
+.tp b{font-weight:500;font-size:13px}.tp .m{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.tp input{position:absolute;top:12px;left:12px;width:18px;height:18px;accent-color:#e2c27c}
+.tp.sel{outline:2px solid var(--gold)}
+code{background:var(--card2);padding:1px 6px;font-size:12.5px;overflow-wrap:anywhere}
+.link{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+ul.act{list-style:none;padding:0;margin:0}ul.act li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}ul.act li span.t{color:var(--dim);font:12px var(--mono);white-space:nowrap;min-width:120px}
+@media (max-width:700px){main{padding:14px 10px 70px}.bar{padding:10px 12px}h1{width:100%}.k{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.g2,.g3{grid-template-columns:1fr}nav.tabs{width:100%}nav.tabs button{flex:1;padding:8px 6px;font-size:12px}td{padding:7px 5px}}
+@media (max-width:700px){table.cards thead{display:none}table.cards,table.cards tbody{display:block}table.cards tr{display:block;border-bottom:1px solid var(--line2);padding:10px 0}
+ table.cards td{display:flex;justify-content:space-between;align-items:center;gap:14px;border:0;padding:3px 2px;text-align:right}table.cards td::before{content:attr(data-l);color:var(--muted);font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;text-align:left;flex:none}
+ table.cards td[data-l=""]::before{display:none}table.cards td.ac{padding-top:8px}table.cards td.ac .acts{justify-content:flex-start;width:100%}table.cards td.r{justify-content:space-between}}
+</style>
+</head>
+<body>
+<header id="hdr" hidden><div class="bar">
+ <h1>Admin panel</h1>
+ <nav class="tabs" id="tabs"><button data-t="overview" class="on">Overview</button><button data-t="invites">Subdomains</button><button data-t="partners">Collaborators</button><button data-t="codes">Codes</button><button data-t="site">Site</button><button data-t="activity">Activity</button></nav>
+ <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="btn l" href="insights.html">Insights</a><a class="btn l" href="admin.html">Publish order</a><button class="btn l" id="out">Sign out</button></span>
+</div></header>
+
+<div id="login" class="card" hidden>
+ <h2>Inshallah Invites · Admin</h2><p class="muted" style="margin-top:0">Sign in to manage the site.</p>
+ <form id="lf"><label class="f" for="user">Username</label><input type="text" id="user" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label class="f" for="key">Password</label><input type="password" id="key" autocomplete="current-password">
+  <div style="margin-top:16px"><button class="btn" id="lbtn">Sign in</button></div><p id="lerr" style="color:var(--bad);font-size:14px"></p></form>
+</div>
+
+<main id="app" hidden>
+ <!-- OVERVIEW -->
+ <div data-p="overview">
+  <div id="ovNotes"></div>
+  <div class="grid k" id="kpis"></div>
+  <section class="grid two">
+   <div class="card"><h2>Ending in the next 7 days<span class="sp"><button class="btn l s" data-go="invites">All subdomains</button></span></h2><div id="soon"></div></div>
+   <div class="card"><h2>Recent changes<span class="sp"><button class="btn l s" data-go="activity">All</button></span></h2><ul class="act" id="ovAct"></ul></div>
+  </section>
+  <section class="grid two">
+   <div class="card"><h2>Collaborators</h2><div id="ovPartners"></div></div>
+   <div class="card"><h2>Site switches</h2><div id="ovSite"></div></div>
+  </section>
+ </div>
+
+ <!-- SUBDOMAINS -->
+ <div data-p="invites" hidden>
+  <div class="card">
+   <h2>Couple subdomains<span class="sp"><button class="btn s" id="addInv">+ Add invitation</button><button class="btn l s" id="relInv">Refresh</button></span></h2>
+   <div class="tools">
+    <input type="search" id="iq" placeholder="Search address, names, venue, order" style="flex:1;min-width:220px">
+    <div class="chips" id="ifilt"></div>
+   </div>
+   <div class="tools" id="bulk" hidden><span class="muted small" id="selN"></span><button class="btn d s" id="bulkDel">Remove selected</button><button class="btn l s" id="bulkClear">Clear selection</button></div>
+   <div class="scroll" id="itab"></div>
+   <p class="dim small" style="margin:12px 0 0">Every change is saved to GitHub and goes live when Vercel finishes redeploying, usually in about a minute. Removing an address makes it show "Invitation not found" and frees the name for a new couple. Views are from the last 30 days.</p>
+  </div>
+ </div>
+
+ <!-- COLLABORATORS -->
+ <div data-p="partners" hidden>
+  <div class="grid k" id="pk"></div>
+  <section class="card">
+   <h2>Collaborators<span class="sp"><button class="btn s" id="addP">+ Add collaborator</button></span></h2>
+   <div class="tools"><input type="search" id="pq" placeholder="Search name, handle, city" style="flex:1;min-width:220px"><div class="chips" id="pfilt"></div></div>
+   <div class="scroll" id="ptab"></div>
+   <p class="dim small" style="margin:12px 0 0">Sales count every paid or free order that used one of the collaborator's codes. Visitors come from their referral link (<code>?ref=</code>) and need visit counting (Upstash Redis) to be on. Commission is worked out from those sales minus payouts you have recorded.</p>
+  </section>
+ </div>
+
+ <!-- CODES -->
+ <div data-p="codes" hidden>
+  <section class="card">
+   <h2>Discount and redeem codes<span class="sp"><button class="btn s" id="addC">+ New code</button></span></h2>
+   <div id="cNote"></div>
+   <div class="scroll" id="ctab"></div>
+   <p class="dim small" style="margin:12px 0 0">Codes made here work straight away, with no redeploy. A code with the same name as one in the Vercel setting <code>DISCOUNT_CODES</code> replaces it; switch a code off to stop it at once.</p>
+  </section>
+ </div>
+
+ <!-- SITE -->
+ <div data-p="site" hidden>
+  <section class="grid two">
+   <div class="card"><h2>Switches and notice</h2>
+    <label class="sw"><input type="checkbox" id="sOpen"> <span><b>Take new orders</b><br><span class="muted small">Off: the designer and the WhatsApp agent stop taking payments and point customers to WhatsApp. Live invitations are not affected.</span></span></label>
+    <label class="sw"><input type="checkbox" id="sAuto"> <span><b>Automatic Razorpay payments</b><br><span class="muted small">Off: customers pay by UPI or the payment link and you publish orders by hand.</span></span></label>
+    <label class="f" for="sNotice">Homepage notice (leave empty for none)</label><input id="sNotice" maxlength="200" placeholder="e.g. Eid offer: 20% off with code EID20">
+   </div>
+   <div class="card"><h2>Contact and payment</h2>
+    <div class="g2"><div><label class="f" for="sWa">WhatsApp (with country code)</label><input id="sWa" inputmode="numeric"></div><div><label class="f" for="sEm">Email</label><input id="sEm" type="email"></div></div>
+    <div class="g2"><div><label class="f" for="sIg">Instagram username</label><input id="sIg"></div><div><label class="f" for="sUpi">UPI ID</label><input id="sUpi" placeholder="yourname@okhdfc"></div></div>
+    <div class="g2"><div><label class="f" for="sUpiN">Name shown in UPI apps</label><input id="sUpiN"></div><div><label class="f" for="sPl">Payment link (used if no UPI ID)</label><input id="sPl" placeholder="https://"></div></div>
+   </div>
+  </section>
+  <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="sSave">Save site settings</button><span class="muted small">Saved to <code>site.js</code>; the switch for new orders works at once, the rest after the redeploy.</span></div>
+  <section class="card">
+   <h2>Templates on the site<span class="sp"><button class="btn l s" id="tShow" disabled>Show selected</button><button class="btn l s" id="tHide" disabled>Hide selected</button></span></h2>
+   <div class="tools"><input type="search" id="tq" placeholder="Search templates" style="flex:1;min-width:200px"><div class="chips" id="tfilt"></div></div>
+   <div class="tpls" id="tgrid"></div>
+   <p class="dim small" style="margin:12px 0 0">Hidden templates leave the homepage list and the designer's template picker. Couples already using one keep their invitation.</p>
+  </section>
+ </div>
+
+ <!-- ACTIVITY -->
+ <div data-p="activity" hidden>
+  <section class="card"><h2>Site changes (GitHub, newest first)<span class="sp"><a class="btn l s" href="https://vercel.com/invites3/inshallah-invites/deployments" target="_blank" rel="noopener">Vercel deploys</a></span></h2><ul class="act" id="act"></ul></section>
+ </div>
+</main>
+
+<!-- invitation editor -->
+<dialog id="dInv"><form method="dialog" id="fInv">
+ <div class="dh"><h3 id="dInvT">Invitation</h3><button class="btn l s x" value="cancel">Close</button></div>
+ <div class="db">
+  <div class="g3">
+   <div><label class="f" for="eSlug">Address</label><input id="eSlug" placeholder="zayd-amira"></div>
+   <div><label class="f" for="eFrom">Live from</label><input id="eFrom" type="date"></div>
+   <div><label class="f" for="eUntil">Live until</label><input id="eUntil" type="date"></div>
+  </div>
+  <label class="f" for="eNote">Private note (only you see it)</label><input id="eNote" maxlength="300" placeholder="e.g. paid by UPI, ref 4123…">
+  <label class="f" for="eJson">Invitation file (JSON)</label>
+  <textarea id="eJson" spellcheck="false"></textarea>
+  <p class="dim small" id="eHelp">For a new hand-made order, paste the file from <a href="admin.html">Publish order</a> ("Copy file contents").</p>
+  <p id="eErr" style="color:var(--bad);font-size:14px;min-height:1.2em;margin:6px 0 0"></p>
+ </div>
+ <div class="df"><a class="btn l" id="ePrev" target="_blank" rel="noopener" href="#">Open</a><button class="btn l" value="cancel">Cancel</button><button class="btn" id="eSave" value="default">Save</button></div>
+</form></dialog>
+
+<!-- confirm -->
+<dialog id="dOk"><form method="dialog">
+ <div class="dh"><h3 id="okT">Are you sure?</h3></div>
+ <div class="db"><div id="okB"></div><div id="okTypeW" hidden><label class="f" for="okType" id="okTypeL"></label><input id="okType" autocomplete="off" style="width:100%"></div>
+  <label class="sw" id="okMediaW" hidden><input type="checkbox" id="okMedia" checked> <span class="small">Also delete their uploaded song and photos</span></label></div>
+ <div class="df"><button class="btn l" value="cancel">Cancel</button><button class="btn d" id="okGo" value="ok">Remove</button></div>
+</form></dialog>
+
+<!-- simple prompt -->
+<dialog id="dAsk"><form method="dialog">
+ <div class="dh"><h3 id="askT"></h3></div>
+ <div class="db"><label class="f" for="askI" id="askL"></label><input id="askI" style="width:100%"><p class="dim small" id="askH"></p></div>
+ <div class="df"><button class="btn l" value="cancel">Cancel</button><button class="btn" value="ok">Save</button></div>
+</form></dialog>
+
+<!-- collaborator -->
+<dialog id="dP"><form method="dialog" id="fP">
+ <div class="dh"><h3 id="pT">Collaborator</h3><button class="btn l s x" value="cancel">Close</button></div>
+ <div class="db">
+  <div class="g2"><div><label class="f" for="pName">Name</label><input id="pName" required></div><div><label class="f" for="pId">Referral id (for ?ref=)</label><input id="pId" placeholder="e.g. ayesha" pattern="[a-z0-9\-]{2,40}"></div></div>
+  <div class="g3"><div><label class="f" for="pPlat">Platform</label><select id="pPlat"><option>Instagram</option><option>YouTube</option><option>Facebook</option><option>WhatsApp</option><option>Wedding planner</option><option>Photographer</option><option>Venue</option><option>Mehndi artist</option><option>Other</option></select></div><div><label class="f" for="pHandle">Handle</label><input id="pHandle" placeholder="@username"></div><div><label class="f" for="pFol">Followers</label><input id="pFol" placeholder="e.g. 48K"></div></div>
+  <div class="g3"><div><label class="f" for="pPhone">WhatsApp</label><input id="pPhone"></div><div><label class="f" for="pEmail">Email</label><input id="pEmail" type="email"></div><div><label class="f" for="pCity">City</label><input id="pCity"></div></div>
+  <div class="g3"><div><label class="f" for="pStatus">Status</label><select id="pStatus"><option value="prospect">Prospect</option><option value="contacted">Contacted</option><option value="active">Active</option><option value="paused">Paused</option><option value="ended">Ended</option></select></div>
+   <div><label class="f" for="pCT">Commission</label><select id="pCT"><option value="pct">% of each sale</option><option value="flat">₹ per order</option></select></div><div><label class="f" for="pCV">Amount</label><input id="pCV" type="number" min="0" step="1"></div></div>
+  <div class="g2"><div><label class="f" for="pSince">Started</label><input id="pSince" type="date"></div><div><label class="f">Their codes</label><div id="pCodes" class="small muted" style="padding-top:6px"></div></div></div>
+  <label class="f" for="pNotes">Notes</label><textarea id="pNotes" style="min-height:80px;font-family:inherit"></textarea>
+  <div id="pPayW"><label class="f">Payouts</label><div id="pPays"></div>
+   <div class="tools" style="margin-top:8px"><input type="date" id="ppD"><input type="number" id="ppA" placeholder="₹ amount" min="0" style="width:120px"><input id="ppN" placeholder="note (UPI ref…)" style="flex:1;min-width:140px"><button class="btn l s" type="button" id="ppAdd">Add payout</button></div></div>
+  <p id="pErr" style="color:var(--bad);font-size:14px;min-height:1.2em;margin:6px 0 0"></p>
+ </div>
+ <div class="df"><button class="btn d" type="button" id="pDel">Delete</button><span style="flex:1"></span><button class="btn l" value="cancel">Cancel</button><button class="btn" id="pSave" value="default">Save</button></div>
+</form></dialog>
+
+<!-- code -->
+<dialog id="dC"><form method="dialog" id="fC">
+ <div class="dh"><h3 id="cT">Code</h3><button class="btn l s x" value="cancel">Close</button></div>
+ <div class="db">
+  <div class="g2"><div><label class="f" for="cCode">Code</label><input id="cCode" style="text-transform:uppercase" maxlength="30" required></div><div><label class="f" for="cPartner">Collaborator</label><select id="cPartner"></select></div></div>
+  <div class="g3"><div><label class="f" for="cKind">Discount</label><select id="cKind"><option value="pct">% off</option><option value="off">₹ off</option></select></div><div><label class="f" for="cVal">Amount</label><input id="cVal" type="number" min="1" required></div><div><label class="f" for="cMax">Uses allowed (empty = no limit)</label><input id="cMax" type="number" min="1"></div></div>
+  <div class="g2"><div><label class="f" for="cUntil">Last day (empty = no end)</label><input id="cUntil" type="date"></div><div><label class="f" for="cTpl">Only these templates (ids, comma separated)</label><input id="cTpl" placeholder="e.g. cafe, letter"></div></div>
+  <label class="f" for="cNoteI">Note</label><input id="cNoteI" maxlength="200" style="width:100%">
+  <label class="sw"><input type="checkbox" id="cOn" checked> <span>Code is on</span></label>
+  <p class="dim small">100% off makes a redeem code: the invitation is published with no payment.</p>
+  <p id="cErr" style="color:var(--bad);font-size:14px;min-height:1.2em;margin:6px 0 0"></p>
+ </div>
+ <div class="df"><button class="btn d" type="button" id="cDel">Delete</button><span style="flex:1"></span><button class="btn l" value="cancel">Cancel</button><button class="btn" value="default">Save</button></div>
+</form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],SITE=window.SITE||{},DOM=SITE.domain||'inshallahinvites.com';
+const KEY='insightsSession';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+Math.round(n||0).toLocaleString('en-IN'),num=n=>(n||0).toLocaleString('en-IN');
+const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const fmtD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'–';
+const key=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+let toastT;function toast(m,bad){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.toggle('bad',!!bad);t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,bad?7000:4500)}
+
+/* ---- server ---- */
+async function api(a,params,post){
+ const url=post?'/api/stats':`/api/stats?a=${encodeURIComponent(a)}${params?'&'+new URLSearchParams(params):''}`;
+ const r=await fetch(url,post?{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key()},body:JSON.stringify({a,...params})}:{headers:{'x-admin-key':key()},cache:'no-store'});
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401){signedOut(j.error);throw new Error(j.error||'Please sign in again.')}
+ if(!r.ok)throw new Error(j.error||'Something went wrong.');return j}
+const post=async(a,body)=>{const j=await api(a,body,true);if(/^(invite|site|templates)/.test(a))setTimeout(()=>loadAct(true),400);return j};
+async function busy(btn,fn){const b=btn,l=b&&b.innerHTML;if(b){b.disabled=true;b.textContent='Working…'}try{return await fn()}catch(e){toast(e.message,true)}finally{if(b){b.disabled=false;b.innerHTML=l}}}
+
+/* ---- sign-in ---- */
+function signedOut(msg){try{localStorage.removeItem(KEY)}catch(e){}$('#login').hidden=false;$('#app').hidden=true;$('#hdr').hidden=true;$('#lerr').textContent=msg||''}
+$('#out').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
+ try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('#user').value,pass:$('#key').value})}),j=await r.json();
+  if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(KEY,j.token)}catch(er){}$('#key').value='';start()}catch(er){$('#lerr').textContent=er.message}finally{$('#lbtn').disabled=false}});
+
+/* ---- tabs ---- */
+let TAB='overview';
+function show(t){TAB=t;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);try{history.replaceState(null,'','#'+t)}catch(e){}
+ if(t==='site'&&!S.site)loadSite();if(t==='activity')loadAct();window.scrollTo(0,0)}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+
+/* ---- state ---- */
+const S={invites:[],stats:null,partners:[],codes:{},envCodes:[],site:null,templates:[],commits:null,ifilt:'all',pfilt:'all',tfilt:'all',sel:new Set(),tsel:new Set()};
+
+async function start(){
+ if(!key()){signedOut();return}
+ $('#login').hidden=true;$('#app').hidden=false;$('#hdr').hidden=false;
+ const h=(location.hash||'').slice(1);show(['overview','invites','partners','codes','site','activity'].includes(h)?h:'overview');
+ const jobs=[loadInvites(),loadPartnersCodes(),loadStats(),loadAct(true)];
+ if(TAB!=='site')jobs.push(loadSite(true));
+ await Promise.allSettled(jobs);renderOverview()}
+
+async function loadInvites(){try{const j=await api('invites');S.invites=j.invites;renderInvites()}catch(e){$('#itab').innerHTML=`<p class="note">${esc(e.message)}</p>`}renderOverview()}
+async function loadPartnersCodes(){try{const[p,c]=await Promise.all([api('partners'),api('codes')]);S.partners=p.partners||[];S.codes=c.codes||{};S.envCodes=c.env||[]}catch(e){toast(e.message,true)}renderPartners();renderCodes();renderOverview()}
+async function loadStats(){/* all orders since launch, for codes and collaborators; views for the last 30 days */
+ try{const r=await fetch(`/api/stats?from=2026-11-01&to=${today()}&g=month`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok)S.stats=j;else if(r.status===401){signedOut(j.error);return}}catch(e){}
+ try{const r=await fetch(`/api/stats?from=${addDays(today(),-29)}&to=${today()}&g=day`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok)S.recent=j}catch(e){}
+ renderInvites();renderPartners();renderCodes();renderOverview()}
+async function loadSite(quiet){try{const j=await api('site');S.site=j.settings;S.templates=j.templates;fillSite();renderTemplates()}catch(e){if(!quiet)toast(e.message,true)}renderOverview()}
+async function loadAct(quiet){try{const j=await api('activity');S.commits=j.commits;renderAct()}catch(e){if(!quiet)toast(e.message,true)}}
+
+/* ---- overview ---- */
+function renderOverview(){
+ const I=S.invites.filter(i=>i.status!=='demo'),t=today(),wk=addDays(t,7);
+ const live=I.filter(i=>i.status==='live'),soon=live.filter(i=>i.until&&i.until<=wk).sort((a,b)=>a.until.localeCompare(b.until));
+ const O=(S.recent&&S.recent.orders)||[],paid=O.filter(o=>o.status==='paid'),rev=paid.reduce((s,o)=>s+o.paid,0);
+ const act=S.partners.filter(p=>p.status==='active').length;
+ const tiles=[['Live subdomains',num(live.length),`${num(I.length)} in total`],['Ending in 7 days',num(soon.length),'renew or let them end'],['Paused',num(I.filter(i=>i.status==='paused').length),'hidden from guests'],['Ended',num(I.filter(i=>i.status==='expired').length),'can be removed'],
+  ['Sales · 30 days',S.recent?rs(rev):'–',S.recent?`${num(paid.length)} paid · ${num(O.filter(o=>o.status==='free').length)} free`:'needs Razorpay'],['Collaborators',num(S.partners.length),`${num(act)} active`]];
+ $('#kpis').innerHTML=tiles.map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s)}</div></div>`).join('');
+ $('#soon').innerHTML=soon.length?`<table><tbody>${soon.slice(0,8).map(i=>`<tr><td><a href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a><div class="dim small">${esc(i.couple)}</div></td><td>${fmtD(i.until)}</td><td class="r"><button class="btn l s" data-ext="${esc(i.slug)}">+30 days</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No live invitation ends this week.</p>';
+ $('#ovAct').innerHTML=S.commits?S.commits.slice(0,6).map(actRow).join(''):'<li class="dim">Loading…</li>';
+ const P=partnerRows().filter(p=>p.status==='active').sort((a,b)=>b.revenue-a.revenue).slice(0,5);
+ $('#ovPartners').innerHTML=P.length?`<table><thead><tr><th>Name</th><th class="r">Sales</th><th class="r">Revenue</th><th class="r">Due</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(p.name)}</td><td class="r">${num(p.sales)}</td><td class="r">${rs(p.revenue)}</td><td class="r">${rs(p.due)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No active collaborators yet. <a href="#partners" data-go="partners">Add one</a>.</p>';
+ const st=S.site;$('#ovSite').innerHTML=st?`<table><tbody>
+  <tr><td>New orders</td><td class="r"><span class="pill p-${st.ordersOpen!==false?'on':'off'}">${st.ordersOpen!==false?'Open':'Paused'}</span></td></tr>
+  <tr><td>Razorpay automatic payments</td><td class="r"><span class="pill p-${st.autoPay?'on':'off'}">${st.autoPay?'On':'Off'}</span></td></tr>
+  <tr><td>Homepage notice</td><td class="r small">${st.notice?esc(st.notice):'<span class="dim">none</span>'}</td></tr>
+  <tr><td>Templates shown</td><td class="r">${num(S.templates.filter(t=>t.enabled).length)} of ${num(S.templates.length)}</td></tr></tbody></table><p style="margin:12px 0 0"><button class="btn l s" data-go="site">Change</button></p>`:'<p class="empty">Loading…</p>';
+ const n=[];if(S.stats&&S.stats.notes)n.push(...S.stats.notes);$('#ovNotes').innerHTML=n.map(x=>`<div class="note">${esc(x)}</div>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ext]');if(b)extend(b.dataset.ext,30,b)});
+
+/* ---- subdomains ---- */
+function views(slug){const v=S.recent&&S.recent.traffic&&S.recent.traffic.invites;const x=v&&v.find(i=>i.k===slug);return x?x.views:null}
+function renderInvites(){
+ const I=S.invites,cnt=k=>k==='all'?I.length:I.filter(i=>i.status===k).length;
+ $('#ifilt').innerHTML=['all','live','paused','expired','demo'].filter(k=>k==='all'||cnt(k)).map(k=>`<button data-f="${k}" class="${S.ifilt===k?'on':''}">${k==='all'?'All':k[0].toUpperCase()+k.slice(1)} · ${cnt(k)}</button>`).join('');
+ const q=$('#iq').value.trim().toLowerCase();
+ const L=I.filter(i=>(S.ifilt==='all'||i.status===S.ifilt)&&(!q||[i.slug,i.couple,i.groom,i.bride,i.venue,i.orderId,i.note,i.template].join(' ').toLowerCase().includes(q)));
+ if(!I.length){$('#itab').innerHTML='<p class="empty">No invitations yet.</p>';return}
+ $('#itab').innerHTML=`<table class="cards"><thead><tr><th><input type="checkbox" id="selAll" aria-label="Select all shown"></th><th>Address</th><th>Couple</th><th>Template</th><th>Event</th><th>Live until</th><th>Status</th><th class="r">Views</th><th class="r">Actions</th></tr></thead><tbody>${L.map(i=>{const v=views(i.slug),end=i.pausedUntil||i.until;
+  return `<tr><td data-l="Select"><input type="checkbox" data-sel="${esc(i.slug)}" ${S.sel.has(i.slug)?'checked':''} aria-label="Select ${esc(i.slug)}"></td>
+  <td data-l="Address"><a class="link" href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a>${i.note?`<div class="dim small">${esc(i.note)}</div>`:''}</td>
+  <td data-l="Couple">${esc(i.couple)||'<span class="dim">–</span>'}</td><td data-l="Template" class="small">${esc(i.template)}</td><td data-l="Event" class="small">${esc(i.event)} ${i.date?fmtD(i.date):''}</td>
+  <td data-l="Live until" class="small">${fmtD(end)}${i.status==='paused'?'<div class="dim">when resumed</div>':''}</td><td data-l="Status"><span class="pill p-${esc(i.status)}">${esc(i.status)}</span></td><td data-l="Views" class="r">${v==null?'<span class="dim">–</span>':num(v)}</td>
+  <td data-l="" class="ac"><div class="acts"><button class="btn l s" data-ia="edit" data-s="${esc(i.slug)}">Edit</button><button class="btn l s" data-ia="extend" data-s="${esc(i.slug)}">+30 d</button>${i.status==='paused'?`<button class="btn l s" data-ia="resume" data-s="${esc(i.slug)}">Resume</button>`:`<button class="btn l s" data-ia="pause" data-s="${esc(i.slug)}">Pause</button>`}<button class="btn l s" data-ia="rename" data-s="${esc(i.slug)}">Rename</button><button class="btn d s" data-ia="delete" data-s="${esc(i.slug)}">Remove</button></div></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Nothing matches.</td></tr>'}</tbody></table>`;
+ const sa=$('#selAll');if(sa){sa.checked=L.length&&L.every(i=>S.sel.has(i.slug));sa.onchange=()=>{L.forEach(i=>sa.checked?S.sel.add(i.slug):S.sel.delete(i.slug));renderInvites()}}
+ $('#bulk').hidden=!S.sel.size;$('#selN').textContent=`${S.sel.size} selected`}
+$('#ifilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.ifilt=b.dataset.f;renderInvites()}});
+$('#iq').addEventListener('input',renderInvites);$('#relInv').onclick=e=>busy(e.target,loadInvites);
+$('#itab').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if(!c)return;c.checked?S.sel.add(c.dataset.sel):S.sel.delete(c.dataset.sel);$('#bulk').hidden=!S.sel.size;$('#selN').textContent=`${S.sel.size} selected`});
+$('#bulkClear').onclick=()=>{S.sel.clear();renderInvites()};
+$('#itab').addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(!b)return;const s=b.dataset.s,a=b.dataset.ia;
+ if(a==='edit')editInvite(s);else if(a==='extend')extend(s,30,b);else if(a==='pause'||a==='resume')pause(s,a,b);else if(a==='rename')rename(s);else if(a==='delete')removeInv([s])});
+$('#bulkDel').onclick=()=>removeInv([...S.sel]);
+function upd(inv){const k=S.invites.findIndex(i=>i.slug===inv.slug);if(k>=0)S.invites[k]={...S.invites[k],...inv};else S.invites.unshift(inv);renderInvites();renderOverview()}
+async function extend(slug,days,btn){await busy(btn,async()=>{const j=await post('invite.extend',{slug,days});upd(j.invite);toast(`${slug} now stays live until ${fmtD(j.invite.pausedUntil||j.invite.until)}.`)})}
+async function pause(slug,a,btn){await busy(btn,async()=>{const j=await post('invite.'+a,{slug});upd(j.invite);toast(a==='pause'?`${slug} is paused: guests see "This invitation has ended" until you resume it.`:`${slug} is live again.`)})}
+
+function ask(title,label,val,help){return new Promise(res=>{$('#askT').textContent=title;$('#askL').textContent=label;$('#askI').value=val||'';$('#askH').textContent=help||'';const d=$('#dAsk');d.onclose=()=>res(d.returnValue==='ok'?$('#askI').value.trim():null);d.returnValue='';d.showModal();$('#askI').select()})}
+async function rename(slug){const to=await ask('Change the address',`New address for ${slug}`,slug,`The old link ${slug}.${DOM} stops working. Lowercase letters, numbers and hyphens.`);if(!to||to===slug)return;
+ await busy(null,async()=>{const j=await post('invite.rename',{slug,to:to.toLowerCase()});S.invites=S.invites.filter(i=>i.slug!==slug);S.sel.delete(slug);upd(j.invite);toast(`Moved to ${j.invite.slug}.${DOM}`)})}
+
+function confirmDel(slugs){return new Promise(res=>{const one=slugs.length===1,d=$('#dOk');
+ $('#okT').textContent=one?`Remove ${slugs[0]}?`:`Remove ${slugs.length} invitations?`;
+ $('#okB').innerHTML=`<p>This takes ${one?`<b>${esc(slugs[0])}.${DOM}</b>`:'these addresses'} offline for good${one?'':`: <span class="small">${slugs.map(esc).join(', ')}</span>`}. Guests will see "Invitation not found", and the address can be given to someone else.</p><p class="muted small">The file stays in the GitHub history, so it can be restored by hand if needed.</p>`;
+ const want=one?slugs[0]:'REMOVE';$('#okTypeW').hidden=false;$('#okTypeL').textContent=`Type ${want} to confirm`;$('#okType').value='';$('#okMediaW').hidden=false;$('#okMedia').checked=true;
+ const go=$('#okGo');go.disabled=true;$('#okType').oninput=()=>go.disabled=$('#okType').value.trim()!==want;
+ d.onclose=()=>res(d.returnValue==='ok'?{media:$('#okMedia').checked}:null);d.returnValue='';d.showModal();$('#okType').focus()})}
+async function removeInv(slugs){if(!slugs.length)return;const ok=await confirmDel(slugs);if(!ok)return;
+ await busy(null,async()=>{const j=await post('invite.delete',{slugs,media:ok.media});S.invites=S.invites.filter(i=>!j.removed.includes(i.slug));j.removed.forEach(s=>S.sel.delete(s));renderInvites();renderOverview();toast(`Removed ${j.removed.join(', ')}${j.removedMedia?` and ${j.removedMedia} uploaded file(s)`:''}. Offline in about a minute.`)})}
+
+let EDIT=null;
+async function editInvite(slug){EDIT=slug;$('#eErr').textContent='';$('#dInvT').textContent=slug?`Edit ${slug}`:'Add an invitation';$('#eSlug').value=slug||'';$('#eSlug').disabled=!!slug;$('#eHelp').hidden=!!slug;
+ $('#ePrev').hidden=!slug;if(slug)$('#ePrev').href=`https://${slug}.${DOM}`;
+ if(slug){$('#eJson').value='Loading…';$('#dInv').showModal();try{const j=await api('invite',{slug});const d=j.data;$('#eFrom').value=d.activeFrom||'';$('#eUntil').value=d.pausedUntil||d.activeUntil||'';$('#eNote').value=d.adminNote||'';
+   const c={...d};['activeFrom','activeUntil','pausedUntil','adminNote'].forEach(k=>delete c[k]);$('#eJson').value=JSON.stringify(c,null,2)}catch(e){$('#eErr').textContent=e.message}}
+ else{$('#eFrom').value=today();$('#eUntil').value=addDays(today(),SITE.days||30);$('#eNote').value='';$('#eJson').value='';$('#dInv').showModal();$('#eSlug').focus()}}
+$('#addInv').onclick=()=>editInvite(null);
+$('#fInv').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();$('#eErr').textContent='';
+ let data;try{data=JSON.parse($('#eJson').value)}catch(er){$('#eErr').textContent='The file is not valid JSON: '+er.message;return}
+ const inv=S.invites.find(i=>i.slug===EDIT),paused=inv&&inv.status==='paused';
+ data.activeFrom=$('#eFrom').value||undefined;if(paused)data.pausedUntil=$('#eUntil').value||undefined;else data.activeUntil=$('#eUntil').value||undefined;data.adminNote=$('#eNote').value.trim()||undefined;
+ const slug=(EDIT||$('#eSlug').value.trim().toLowerCase());
+ await busy($('#eSave'),async()=>{try{const j=await post('invite.save',{slug,data,isNew:!EDIT});upd({...j.invite,note:data.adminNote||''});$('#dInv').close();toast(EDIT?`Saved ${slug}. Live in about a minute.`:`${slug}.${DOM} is published. Live in about a minute.`)}catch(er){$('#eErr').textContent=er.message}})});
+
+/* ---- codes and collaborators ---- */
+function codeUses(){/* every order that used a code: paid and free (redeem) */
+ const U={};for(const o of (S.stats&&S.stats.orders)||[]){if(!o.code||(o.status!=='paid'&&o.status!=='free'))continue;const u=U[o.code]=U[o.code]||{n:0,paid:0,revenue:0,discount:0,orders:[]};u.n++;u.revenue+=o.paid||0;u.discount+=o.discount||0;if(o.status==='paid')u.paid++;u.orders.push(o)}return U}
+function partnerRows(){const U=codeUses(),src=(S.stats&&S.stats.traffic&&S.stats.traffic.sources)||[];
+ return S.partners.map(p=>{const codes=Object.entries(S.codes).filter(([,c])=>c.partner===p.id).map(([k])=>k);
+  let sales=0,paidN=0,revenue=0;codes.forEach(k=>{const u=U[k];if(u){sales+=u.n;paidN+=u.paid;revenue+=u.revenue}});
+  const earned=p.commType==='flat'?p.commValue*paidN:revenue*p.commValue/100,paid=(p.payouts||[]).reduce((s,x)=>s+(+x.amount||0),0);
+  const s=src.find(x=>x.k===p.id);return {...p,codes,sales,paidN,revenue,earned,paidOut:paid,due:Math.max(0,earned-paid),visitors:s?s.visitors:null}})}
+function renderPartners(){
+ const R=partnerRows(),cnt=k=>k==='all'?R.length:R.filter(p=>p.status===k).length;
+ const tot=R.reduce((a,p)=>({rev:a.rev+p.revenue,sales:a.sales+p.sales,earned:a.earned+p.earned,due:a.due+p.due}),{rev:0,sales:0,earned:0,due:0});
+ $('#pk').innerHTML=[['Collaborators',num(R.length),`${num(cnt('active'))} active`],['Sales through them',num(tot.sales),'orders with their codes'],['Revenue through them',rs(tot.rev),'paid by customers'],['Commission earned',rs(tot.earned),'all time'],['Still to pay',rs(tot.due),'after recorded payouts']].map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s)}</div></div>`).join('');
+ $('#pfilt').innerHTML=['all','prospect','contacted','active','paused','ended'].filter(k=>k==='all'||cnt(k)).map(k=>`<button data-f="${k}" class="${S.pfilt===k?'on':''}">${k[0].toUpperCase()+k.slice(1)} · ${cnt(k)}</button>`).join('');
+ const q=$('#pq').value.trim().toLowerCase(),L=R.filter(p=>(S.pfilt==='all'||p.status===S.pfilt)&&(!q||[p.name,p.handle,p.city,p.platform,p.id,p.codes.join(' ')].join(' ').toLowerCase().includes(q)));
+ if(!R.length){$('#ptab').innerHTML='<p class="empty">No collaborators yet. Add the creators, planners and photographers you work with, give each a code, and their sales and commission are counted here.</p>';return}
+ $('#ptab').innerHTML=`<table class="cards"><thead><tr><th>Name</th><th>Platform</th><th>Status</th><th>Codes</th><th>Referral link</th><th class="r">Visitors</th><th class="r">Sales</th><th class="r">Revenue</th><th class="r">Commission</th><th class="r">Due</th><th></th></tr></thead><tbody>${L.map(p=>{const link=`https://${DOM}/?ref=${p.id}`,wa=String(p.phone||'').replace(/\D/g,'');
+  return `<tr><td data-l=""><b>${esc(p.name)}</b>${p.handle?`<div class="dim small">@${esc(p.handle)}${p.followers?' · '+esc(p.followers):''}</div>`:''}</td><td data-l="Platform" class="small">${esc(p.platform)}${p.city?`<div class="dim">${esc(p.city)}</div>`:''}</td><td data-l="Status"><span class="pill p-${esc(p.status)}">${esc(p.status)}</span></td>
+  <td data-l="Codes" class="small">${p.codes.length?p.codes.map(k=>`<code>${esc(k)}</code>`).join(' '):`<button class="btn l s" data-newcode="${esc(p.id)}">+ code</button>`}</td>
+  <td data-l="Referral link"><button class="btn l s" data-copy="${esc(link)}" title="${esc(link)}">Copy link</button></td><td data-l="Visitors" class="r">${p.visitors==null?'<span class="dim">–</span>':num(p.visitors)}</td><td data-l="Sales" class="r">${num(p.sales)}</td><td data-l="Revenue" class="r">${rs(p.revenue)}</td>
+  <td data-l="Commission" class="r small">${p.commType==='flat'?rs(p.commValue)+'/order':p.commValue+'%'}<div>${rs(p.earned)}</div></td><td data-l="Due" class="r"><b style="color:${p.due>0?'var(--warn)':'inherit'}">${rs(p.due)}</b></td>
+  <td data-l="" class="ac"><div class="acts">${wa?`<a class="btn l s" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn l s" data-pe="${esc(p.id)}">Open</button></div></td></tr>`}).join('')||'<tr><td colspan="11" class="empty">Nothing matches.</td></tr>'}</tbody></table>`}
+$('#pfilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.pfilt=b.dataset.f;renderPartners()}});$('#pq').addEventListener('input',renderPartners);
+document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]');if(!c)return;try{await navigator.clipboard.writeText(c.dataset.copy);toast('Copied: '+c.dataset.copy)}catch(er){toast(c.dataset.copy)}});
+$('#ptab').addEventListener('click',e=>{const b=e.target.closest('[data-pe]');if(b)editPartner(b.dataset.pe);const n=e.target.closest('[data-newcode]');if(n)editCode(null,n.dataset.newcode)});
+
+let PE=null,PAYS=[];
+const slugify=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/[\s_]+/g,'-').replace(/-+/g,'-').slice(0,40);
+function editPartner(id){const p=S.partners.find(x=>x.id===id)||{status:'prospect',commType:'pct',commValue:10,platform:'Instagram',since:today()};PE=id;
+ $('#pT').textContent=id?p.name:'Add a collaborator';$('#pErr').textContent='';$('#pDel').hidden=!id;
+ [['pName','name'],['pId','id'],['pHandle','handle'],['pFol','followers'],['pPhone','phone'],['pEmail','email'],['pCity','city'],['pStatus','status'],['pCT','commType'],['pCV','commValue'],['pSince','since'],['pNotes','notes'],['pPlat','platform']].forEach(([el,k])=>$('#'+el).value=p[k]??'');
+ $('#pId').disabled=!!id;$('#pName').oninput=()=>{if(!PE)$('#pId').value=slugify($('#pName').value)};
+ const codes=id?Object.entries(S.codes).filter(([,c])=>c.partner===id).map(([k])=>k):[];$('#pCodes').innerHTML=codes.length?codes.map(k=>`<code>${esc(k)}</code>`).join(' '):'None yet. Save, then use "+ code".';
+ PAYS=(p.payouts||[]).slice();drawPays();$('#ppD').value=today();$('#ppA').value='';$('#ppN').value='';$('#dP').showModal()}
+function drawPays(){const t=PAYS.reduce((s,x)=>s+(+x.amount||0),0);$('#pPays').innerHTML=PAYS.length?`<table><tbody>${PAYS.map((x,i)=>`<tr><td>${fmtD(x.date)}</td><td class="r">${rs(x.amount)}</td><td class="small">${esc(x.note)}</td><td class="r"><button type="button" class="btn d s" data-rp="${i}">×</button></td></tr>`).join('')}<tr><td><b>Total paid</b></td><td class="r"><b>${rs(t)}</b></td><td colspan="2"></td></tr></tbody></table>`:'<p class="empty">No payouts recorded.</p>'}
+$('#pPays').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b){PAYS.splice(+b.dataset.rp,1);drawPays()}});
+$('#ppAdd').onclick=()=>{const a=+$('#ppA').value;if(!(a>0)){$('#ppA').focus();return}PAYS.push({date:$('#ppD').value||today(),amount:a,note:$('#ppN').value.trim()});$('#ppA').value='';$('#ppN').value='';drawPays()};
+async function savePartners(list,btn,msg){return busy(btn,async()=>{const j=await post('partners.save',{partners:list});S.partners=j.partners;renderPartners();renderCodes();renderOverview();toast(msg);return true})}
+$('#fP').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();
+ const id=PE||slugify($('#pId').value||$('#pName').value);if(!id){$('#pErr').textContent='Give a name.';return}
+ if(!PE&&S.partners.some(p=>p.id===id)){$('#pErr').textContent=`The referral id "${id}" is already used.`;return}
+ const p={id,name:$('#pName').value.trim(),handle:$('#pHandle').value,followers:$('#pFol').value,platform:$('#pPlat').value,phone:$('#pPhone').value,email:$('#pEmail').value,city:$('#pCity').value,status:$('#pStatus').value,commType:$('#pCT').value,commValue:+$('#pCV').value||0,since:$('#pSince').value,notes:$('#pNotes').value,payouts:PAYS};
+ const list=PE?S.partners.map(x=>x.id===PE?p:x):[...S.partners,p];
+ if(await savePartners(list,$('#pSave'),`Saved ${p.name}.`))$('#dP').close()});
+$('#pDel').onclick=async()=>{const p=S.partners.find(x=>x.id===PE);if(!p||!confirm(`Delete ${p.name}? Their codes keep working until you switch them off.`))return;if(await savePartners(S.partners.filter(x=>x.id!==PE),$('#pDel'),`Deleted ${p.name}.`))$('#dP').close()};
+$('#addP').onclick=()=>editPartner(null);
+
+function renderCodes(){const U=codeUses(),C=S.codes,env=S.envCodes.filter(k=>!C[k]);
+ const PN=Object.fromEntries(S.partners.map(p=>[p.id,p.name]));
+ $('#cNote').innerHTML=env.length?`<p class="muted small">Also active from the Vercel setting: ${env.map(k=>`<code>${esc(k)}</code>`).join(' ')}. Make a code here with the same name to change or switch one off.</p>`:'';
+ const rows=Object.entries(C).sort((a,b)=>a[0].localeCompare(b[0]));
+ if(!rows.length){$('#ctab').innerHTML='<p class="empty">No codes made here yet.</p>';return}
+ $('#ctab').innerHTML=`<table class="cards"><thead><tr><th>Code</th><th>Discount</th><th>Collaborator</th><th class="r">Used</th><th>Limit</th><th>Ends</th><th class="r">Revenue</th><th class="r">Discount given</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(([k,c])=>{const u=U[k]||{n:0,revenue:0,discount:0},exp=c.until&&c.until<today(),full=c.max&&u.n>=c.max,st=c.disabled?'off':exp?'expired':full?'used up':'on';
+  return `<tr><td data-l=""><b><code>${esc(k)}</code></b>${c.note?`<div class="dim small">${esc(c.note)}</div>`:''}</td><td data-l="Discount">${c.pct?c.pct+'%':rs(c.off)}${c.pct===100?' <span class="dim small">redeem</span>':''}${c.tpl?`<div class="dim small">${esc(c.tpl.join(', '))}</div>`:''}</td><td data-l="Collaborator" class="small">${esc(PN[c.partner]||'')||'<span class="dim">–</span>'}</td>
+  <td data-l="Used" class="r">${num(u.n)}</td><td data-l="Limit" class="small">${c.max?num(c.max):'<span class="dim">none</span>'}</td><td data-l="Ends" class="small">${c.until?fmtD(c.until):'<span class="dim">none</span>'}</td><td data-l="Revenue" class="r">${rs(u.revenue)}</td><td data-l="Discount given" class="r">${rs(u.discount)}</td>
+  <td data-l="Status"><span class="pill p-${st==='on'?'on':'off'}">${esc(st)}</span></td><td data-l="" class="ac"><div class="acts"><button class="btn l s" data-ct="${esc(k)}">${c.disabled?'Turn on':'Turn off'}</button><button class="btn l s" data-ce="${esc(k)}">Edit</button></div></td></tr>`}).join('')}</tbody></table>`}
+$('#ctab').addEventListener('click',async e=>{const b=e.target.closest('[data-ce]');if(b)editCode(b.dataset.ce);const t=e.target.closest('[data-ct]');if(t){const k=t.dataset.ct,c={...S.codes[k]};c.disabled=!c.disabled;if(!c.disabled)delete c.disabled;await saveCodes({...S.codes,[k]:c},t,`${k} is ${c.disabled?'off':'on'}.`)}});
+async function saveCodes(codes,btn,msg){return busy(btn,async()=>{const j=await post('codes.save',{codes});S.codes=j.codes;renderCodes();renderPartners();renderOverview();toast(msg);return true})}
+let CE=null;
+function editCode(k,partner){CE=k;const c=k?S.codes[k]:{pct:10};$('#cT').textContent=k?`Code ${k}`:'New code';$('#cErr').textContent='';$('#cDel').hidden=!k;
+ $('#cCode').value=k||'';$('#cCode').disabled=!!k;$('#cKind').value=c.off&&!c.pct?'off':'pct';$('#cVal').value=c.pct||c.off||'';$('#cMax').value=c.max||'';$('#cUntil').value=c.until||'';$('#cTpl').value=(c.tpl||[]).join(', ');$('#cNoteI').value=c.note||'';$('#cOn').checked=!c.disabled;
+ $('#cPartner').innerHTML='<option value="">No collaborator</option>'+S.partners.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('#cPartner').value=partner||c.partner||'';
+ if(!k&&partner){const p=S.partners.find(x=>x.id===partner);if(p)$('#cCode').value=(p.id.replace(/-/g,'').toUpperCase().slice(0,12)+'10')}
+ $('#dC').showModal()}
+$('#addC').onclick=()=>editCode(null);
+$('#fC').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();
+ const k=(CE||$('#cCode').value).trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');if(!k){$('#cErr').textContent='Give the code a name.';return}
+ if(!CE&&S.codes[k]){$('#cErr').textContent=`${k} already exists.`;return}
+ const v=+$('#cVal').value;if(!(v>0)){$('#cErr').textContent='Enter the discount.';return}if($('#cKind').value==='pct'&&v>100){$('#cErr').textContent='A percentage can be at most 100.';return}
+ const c={[$('#cKind').value]:v};if(+$('#cMax').value>0)c.max=+$('#cMax').value;if($('#cUntil').value)c.until=$('#cUntil').value;const tpl=$('#cTpl').value.split(',').map(s=>s.trim()).filter(Boolean);if(tpl.length)c.tpl=tpl;
+ if($('#cPartner').value)c.partner=$('#cPartner').value;if($('#cNoteI').value.trim())c.note=$('#cNoteI').value.trim();if(!$('#cOn').checked)c.disabled=true;
+ if(await saveCodes({...S.codes,[k]:c},e.submitter,`Saved ${k}. It works now.`))$('#dC').close()});
+$('#cDel').onclick=async()=>{if(!CE||!confirm(`Delete the code ${CE}? Customers can no longer use it.`))return;const n={...S.codes};delete n[CE];if(await saveCodes(n,$('#cDel'),`Deleted ${CE}.`))$('#dC').close()};
+
+/* ---- site ---- */
+function fillSite(){const s=S.site||{};$('#sOpen').checked=s.ordersOpen!==false;$('#sAuto').checked=!!s.autoPay;$('#sNotice').value=s.notice||'';$('#sWa').value=s.whatsapp||'';$('#sEm').value=s.email||'';$('#sIg').value=s.instagram||'';$('#sUpi').value=s.upiId||'';$('#sUpiN').value=s.upiName||'';$('#sPl').value=s.paymentLink||''}
+$('#sSave').onclick=e=>busy(e.target,async()=>{const settings={ordersOpen:$('#sOpen').checked,autoPay:$('#sAuto').checked,notice:$('#sNotice').value.trim(),whatsapp:$('#sWa').value,email:$('#sEm').value.trim(),instagram:$('#sIg').value.trim().replace(/^@/,''),upiId:$('#sUpi').value.trim(),upiName:$('#sUpiN').value.trim(),paymentLink:$('#sPl').value.trim()};
+ if(!settings.autoPay&&!settings.upiId&&!settings.paymentLink&&!confirm('With automatic payments off and no UPI ID or payment link, customers can only send their order on WhatsApp. Save anyway?'))return;
+ const j=await post('site.save',{settings});S.site=j.settings;fillSite();renderOverview();toast(j.changed?'Saved. The site updates in about a minute.':'Saved. Nothing else changed.')});
+function renderTemplates(){const T=S.templates,cnt=k=>T.filter(t=>k==='all'||(k==='inv'?!t.std:k==='std'?t.std:k==='hidden'?!t.enabled:true)).length;
+ $('#tfilt').innerHTML=[['all','All'],['inv','Invitations'],['std','Save the date'],['hidden','Hidden']].map(([k,l])=>`<button data-f="${k}" class="${S.tfilt===k?'on':''}">${l} · ${cnt(k)}</button>`).join('');
+ const q=$('#tq').value.trim().toLowerCase(),L=T.filter(t=>(S.tfilt==='all'||(S.tfilt==='inv'?!t.std:S.tfilt==='std'?t.std:!t.enabled))&&(!q||(t.name+' '+t.id).toLowerCase().includes(q)));
+ $('#tgrid').innerHTML=L.map(t=>`<label class="tp ${t.enabled?'':'off'} ${S.tsel.has(t.id)?'sel':''}"><input type="checkbox" data-ts="${esc(t.id)}" ${S.tsel.has(t.id)?'checked':''}><img src="${esc(t.thumb)}" alt="" loading="lazy"><b>${esc(t.name)}</b><span class="m"><span>₹${t.price}</span><span class="pill p-${t.enabled?'on':'off'}">${t.enabled?'shown':'hidden'}</span></span></label>`).join('')||'<p class="empty">Nothing matches.</p>';
+ $('#tShow').disabled=$('#tHide').disabled=!S.tsel.size}
+$('#tfilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.tfilt=b.dataset.f;renderTemplates()}});$('#tq').addEventListener('input',renderTemplates);
+$('#tgrid').addEventListener('change',e=>{const c=e.target.closest('[data-ts]');if(!c)return;c.checked?S.tsel.add(c.dataset.ts):S.tsel.delete(c.dataset.ts);c.closest('.tp').classList.toggle('sel',c.checked);$('#tShow').disabled=$('#tHide').disabled=!S.tsel.size});
+async function setTpl(on,btn){const ids=[...S.tsel];await busy(btn,async()=>{const j=await post('templates.set',{ids,enabled:on});S.templates=j.templates;S.tsel.clear();renderTemplates();renderOverview();toast(`${ids.length} template${ids.length>1?'s':''} ${on?'shown':'hidden'}. The site updates in about a minute.`)})}
+$('#tShow').onclick=e=>setTpl(true,e.target);$('#tHide').onclick=e=>setTpl(false,e.target);
+
+/* ---- activity ---- */
+const ago=t=>{const s=(Date.now()-Date.parse(t))/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+const actRow=c=>`<li><span class="t">${esc(ago(c.at))}</span><span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.msg)}</a></span></li>`;
+function renderAct(){$('#act').innerHTML=(S.commits||[]).map(actRow).join('')||'<li class="dim">No changes found.</li>';renderOverview()}
+
+start();
+}
+</script>
+</body>
+</html>

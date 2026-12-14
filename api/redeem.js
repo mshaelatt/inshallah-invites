@@ -1,6 +1,6 @@
 // A code that covers the whole price: keep the design and publish it straight away, with no payment step.
 import crypto from 'node:crypto';
-import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, cleanConfig, blobUrlOk, quote, finish, markUsed } from './_lib.js';
+import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, cleanConfig, blobUrlOk, quote, finish, markUsed, ordersOpen, CLOSED } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
@@ -11,6 +11,7 @@ export default async function handler(req, res) {
   if (!emailOk(email)) return send(res, 400, { error: 'Please check your email address.' });
   if (!cleanConfig(cfg)) return send(res, 400, { error: 'Your design could not be read. Please try again.' });
   try {
+    if (!(await ordersOpen())) return send(res, 403, { error: CLOSED });
     const q = await quote(code, cfg.template);
     if (q.error) return send(res, 400, { error: q.error });
     if (q.price > 0) return send(res, 400, { error: 'This code does not cover the full price. Please pay the rest.' });

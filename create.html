@@ -340,6 +340,7 @@ stepGo(1,true);
 const AUTO=!!(SITE.autoPay&&SITE.razorpayKey),digits=v=>String(v||'').replace(/\D/g,'');let liveLink='';
 const loadScript=src=>new Promise((res,rej)=>{if([...document.scripts].some(x=>x.src===src))return res();const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(el)});
 function contact(){const ph=$('#phone').value.trim(),em=$('#email').value.trim(),out=$('#payErr');out.textContent='';const s=norm($('#slug').value);
+ if(SITE.ordersOpen===false){out.textContent='We are not taking new orders just now. Please message us on WhatsApp.';return null}
  if(!slugOK){$('#slugStatus').className='status bad';$('#slugStatus').textContent='Choose an available address first.';$('#slug').focus();return null}
  const d=digits(ph);if(d.length<10||d.length>15){out.textContent='Please enter your WhatsApp number.';$('#phone').focus();return null}
  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){out.textContent='Please check your email address.';$('#email').focus();return null}

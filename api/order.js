@@ -1,6 +1,6 @@
 // Step 1 of automatic payment: check the address is free, keep the design, and create a Razorpay order for it.
 import { put } from '@vercel/blob';
-import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, rzp, cleanConfig, blobUrlOk, quote } from './_lib.js';
+import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, rzp, cleanConfig, blobUrlOk, quote, ordersOpen, CLOSED } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
@@ -11,6 +11,7 @@ export default async function handler(req, res) {
   if (!emailOk(email)) return send(res, 400, { error: 'Please check your email address.' });
   if (!cleanConfig(cfg)) return send(res, 400, { error: 'Your design could not be read. Please try again.' });
   try {
+    if (!(await ordersOpen())) return send(res, 403, { error: CLOSED });
     if (await slugTaken(slug)) return send(res, 409, { error: 'That address was just taken. Please choose another.' });
     const q = await quote(code, cfg.template);
     if (q.error) return send(res, 400, { error: q.error });

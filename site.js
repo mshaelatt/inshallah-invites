@@ -6,6 +6,8 @@ window.SITE = {
   whatsapp: "917012182827",                 // your WhatsApp number, digits only with country code, e.g. "919876543210"
   email: "hello@inshallahinvites.com",
   instagram: "inshallahinvites",              // Instagram username, without @
+  notice: "",                       // a short notice shown at the top of the homepage (empty = none). Set from the admin panel.
+  ordersOpen: true,                 // false = the designer stops taking orders (admin panel switch)
   price: 199,                       // one price for everything
   days: 30,                        // how long a published invitation stays live
   currency: "₹",
