@@ -117,6 +117,59 @@ body{margin:0;background:#070605}
 .tcard.custom .mk{width:52px;height:66px;background:linear-gradient(160deg,#8e6a2a,#e2c47c 35%,#a67c34 60%,#d9b66a);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
 .tempty{grid-column:1/-1;text-align:center;padding:34px 16px;border:1px dashed rgba(226,194,124,.25);color:var(--muted)}.tempty b{display:block;color:var(--ink);font:400 20px Georgia,serif;margin-bottom:6px}
 @media(max-width:640px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tcard .bd{padding:10px 10px 12px;gap:6px}.tcard h3{font-size:16px}.tcard .hd{flex-direction:column;gap:2px}.tcard p{font-size:12.5px}.tags span:nth-child(n+3){display:none}.tcard .acts{flex-direction:column;gap:6px}.tcard .acts .btn{min-height:36px;font-size:13px}.tcard .ph .play{right:6px;bottom:6px;padding:4px 10px;font-size:12px;min-height:28px}}
+/* the template wall: rows of even height, each design at its own shape */
+#templates.tsec{padding-top:0}
+.whead{position:relative;text-align:center;padding:clamp(44px,6vw,80px) max(18px,4vw) 26px;margin:0 calc(50% - 50vw) 10px;background:radial-gradient(40% 70% at 12% 10%,rgba(240,206,160,.45),transparent 70%),radial-gradient(40% 70% at 88% 0%,rgba(232,186,190,.38),transparent 70%),radial-gradient(60% 80% at 50% 100%,rgba(255,255,255,.9),transparent 70%)}
+.whead h2{font:800 clamp(30px,4.6vw,56px)/1.08 Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:-.03em;margin:0 auto 22px;max-width:16ch;color:#1d1c1a}
+.whead .grad{background:linear-gradient(90deg,#8c5e16,#c58a3a 45%,#b5576a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wtabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.wtabs button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:1px solid #e6e0d6;background:#fff;color:#1d1c1a;font:600 14.5px Montserrat,'Helvetica Neue',Arial,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(30,25,15,.05)}
+.wtabs button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wtabs button[aria-selected=true]{background:#f6ecd9;border-color:#d9b679;color:#734c10}
+.whead .tbar{position:static;max-width:860px;margin:0 auto;background:none!important;padding:0}
+html body .whead .tsearch input{height:58px!important;font-size:17px!important;padding:0 52px!important;border-radius:16px!important;border:1.5px solid #e2c99c!important;box-shadow:0 6px 26px rgba(140,94,22,.10)!important}
+.whead .tsearch svg{left:20px;width:21px;height:21px}
+.wfilters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.wdd{position:relative}
+.wdd>button{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 18px;border-radius:999px;border:1px solid #e0d9cd;background:#fff;color:#1d1c1a;font:500 15px 'Helvetica Neue',Helvetica,Arial,sans-serif;cursor:pointer}
+.wdd>button:hover{border-color:#c9bfae}.wdd>button.set{background:#1d1c1a;color:#fff;border-color:#1d1c1a}
+.wdd>button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.wdd .menu{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:30;min-width:210px;background:#fff;border:1px solid #e6e0d6;border-radius:14px;box-shadow:0 14px 40px rgba(30,25,15,.14);padding:6px;text-align:left}
+.wdd .menu button{display:flex;justify-content:space-between;width:100%;gap:14px;border:0;background:none;padding:9px 12px;border-radius:9px;font:500 14.5px 'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1d1c1a;cursor:pointer}
+.wdd .menu button:hover,.wdd .menu button:focus-visible{background:#f8f6f2}.wdd .menu button[aria-checked=true]{background:#f6ecd9;color:#734c10;font-weight:600}
+.wdd .menu small{color:#87817a}
+.tinfo{margin:18px 0 6px;font-size:15px!important;color:#1d1c1a!important}.tinfo b{font-weight:700}
+.tsec .sh{margin:18px 0 14px}.wtitle{font:700 24px Montserrat,'Helvetica Neue',Arial,sans-serif!important;margin:0;letter-spacing:-.01em}
+.wall{display:flex;flex-direction:column;gap:var(--wg,12px)}
+.wrow{display:flex;gap:var(--wg,12px)}
+.wt{position:relative;display:block;flex:var(--a) 1 0;height:var(--h,240px);border-radius:10px;overflow:hidden;background:#efe9df;text-decoration:none;color:#fff;box-shadow:0 0 0 1px rgba(30,25,15,.06);transition:box-shadow .2s,transform .2s}
+.wt[hidden]{display:none}
+.wt img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.wt:hover,.wt:focus-within{box-shadow:0 0 0 1px rgba(30,25,15,.08),0 12px 30px rgba(30,25,15,.18);transform:translateY(-2px);text-decoration:none}
+.wt:hover img{transform:scale(1.035)}
+.wt .cover{position:absolute;inset:0;z-index:1;border-radius:inherit}.wt .cover:focus-visible{outline:3px solid #8c5e16;outline-offset:-3px}
+.wt .ov{pointer-events:none;z-index:1;position:absolute;inset:auto 0 0 0;padding:34px 12px 11px;background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.78));opacity:0;transition:opacity .2s;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.wt:hover .ov,.wt:focus-within .ov{opacity:1}
+.wt.own:hover{text-decoration:none}
+.wt .ov b{font:700 14.5px/1.2 Montserrat,'Helvetica Neue',Arial,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.4);text-align:left}
+.wt .ov span{flex:none;font:600 12.5px 'Helvetica Neue',Arial,sans-serif;background:#fff;color:#1d1c1a;padding:5px 10px;border-radius:999px}
+.wt .bdg{position:absolute;z-index:2;display:grid;place-items:center;border:0;cursor:pointer;background:rgba(20,16,10,.62);color:#fff;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.wt .pl{left:10px;bottom:10px;width:30px;height:30px;border-radius:50%}
+.wt .pl svg{width:13px;height:13px;fill:#fff;margin-left:2px}
+.wt .pl:hover{background:#8c5e16}
+.wt .pz{right:10px;bottom:10px;height:24px;padding:0 9px;border-radius:999px;font:700 12px 'Helvetica Neue',Arial,sans-serif;background:#fff;color:#8c5e16;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.wt:hover .pz,.wt:focus-within .pz{opacity:0}
+.wt .ov b{padding-left:36px;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.wt.own{background:linear-gradient(135deg,#fbf2e1,#f3dcc4 55%,#eec9c9);color:#1d1c1a;display:grid;place-items:center;text-align:center;padding:14px}
+.wt.own .mk{display:block;width:46px;height:58px;margin:0 auto 10px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+.wt.own b{display:block;font:800 17px/1.2 Montserrat,'Helvetica Neue',Arial,sans-serif;margin-bottom:6px}.wt.own small{display:block;font-size:13px;color:#5f5a53;line-height:1.35;max-width:24ch;margin:0 auto 10px}.wt.own em{font-style:normal;display:inline-block;background:#1f8a4c;color:#fff;border-radius:999px;padding:6px 12px;font:600 13px 'Helvetica Neue',Arial,sans-serif}
+@media(max-width:640px){.wt .pl{width:26px;height:26px;left:7px;bottom:7px}.wt .pz{right:7px;bottom:7px;height:21px;padding:0 7px;font-size:11px}.wt{border-radius:8px}}
+@media (hover:none){.wt .ov{opacity:1;padding:26px 7px 7px}.wt .ov span{display:none}.wt .ov b{font-size:11.5px;padding-left:30px;line-height:1.15}.wt .pz{bottom:auto;top:8px;right:8px}}
+.wprev{border:0;padding:0;border-radius:18px;width:min(440px,94vw);background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
+.wprev::backdrop{background:rgba(29,28,26,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.wpbox{position:relative;aspect-ratio:9/16;max-height:72vh;width:100%;background:#000}.wpbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.wpbar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 12px;padding:14px 16px}.wpbar b{font:700 16px Montserrat,'Helvetica Neue',Arial,sans-serif;min-width:0}.wpbar span{color:#8c5e16;font-weight:700}.wpbar .btn{grid-column:1/-1;width:100%}
+@media(max-width:640px){.whead h2{margin-bottom:16px}.wtabs button{height:36px;padding:0 12px;font-size:13px}.wfilters{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:4px}.wfilters::-webkit-scrollbar{display:none}.wdd>button{height:38px;font-size:14px;padding:0 10px 0 14px;white-space:nowrap}.wdd .menu{position:fixed;left:12px;right:12px;transform:none;top:auto;bottom:12px;min-width:0}html body .whead .tsearch input{height:52px!important}}
 .soon{display:grid;place-items:center;text-align:center;border:1px dashed rgba(226,194,124,.25);padding:30px;color:var(--muted);min-height:220px}
 .soon b{display:block;color:var(--ink);font:400 20px Georgia,serif;margin-bottom:6px}
 .contact{max-width:1240px;margin:0 auto 56px;padding:28px max(18px,4vw);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
@@ -148,15 +201,20 @@ body{margin:0;background:#070605}
 </section>
 
 <main class="tsec" id="templates">
- <div class="sh"><h2>Templates</h2><span id="tcount"></span></div>
- <p class="tlede">Animated wedding invitations and save the date cards for your Nikah, Walima and reception, sent as one link on WhatsApp.</p>
- <div class="tbar" role="search">
-  <label class="tsearch"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search templates</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="tq" type="search" placeholder="Try: floral, gold, Mughal…" autocomplete="off" enterkeyhint="search"><button class="clr" id="tqx" type="button" aria-label="Clear search" hidden>×</button></label>
-  <div class="chips" id="tchips" aria-label="Filter templates"></div>
-  <div class="tinfo"><span id="tshow" aria-live="polite"></span><button id="treset" type="button" hidden>Clear filters</button></div>
+ <div class="whead">
+  <h2>What will you <span class="grad">invite them to</span> today?</h2>
+  <div class="wtabs" id="wtabs" role="tablist" aria-label="Kind of design"></div>
+  <div class="tbar" role="search">
+   <label class="tsearch"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search templates</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="tq" type="search" placeholder="Search Nikah, floral, gold, Mughal…" autocomplete="off" enterkeyhint="search"><button class="clr" id="tqx" type="button" aria-label="Clear search" hidden>×</button></label>
+   <div class="wfilters" id="wfilters"></div>
+  </div>
  </div>
- <div class="tgrid" id="tgrid"></div>
+ <div class="tinfo"><span id="tshow" aria-live="polite"></span><button id="treset" type="button" hidden>Clear filters</button></div>
+ <div class="sh"><h3 class="wtitle">Templates</h3><span id="tcount"></span></div>
+ <div class="wall" id="tgrid"></div>
+ <div class="tempty" id="tempty" hidden><b>No template matches</b>Try another word, clear the filters, or ask us for your own design.</div>
 </main>
+<dialog class="wprev" id="wprev" aria-label="Template preview"><div class="wpbox"><iframe id="wpframe" title="Template preview" allow="autoplay"></iframe></div><div class="wpbar"><b id="wpname"></b><span id="wpprice"></span><a class="btn primary" id="wpgo" href="#">Customize this design</a><button class="btn light" type="button" id="wpclose">Close</button></div></dialog>
 <section class="contact" id="contact" aria-labelledby="cH">
  <div><h2 id="cH">Questions? <i>Talk to us.</i></h2><p>About a template, your order, payment or a custom design. Write to us and a real person will answer.</p></div>
  <div class="cbtns">
@@ -233,25 +291,61 @@ const INFO={letter:['A kraft envelope with a wax seal opens to printed cards, th
 $('#tcount').textContent=`${TP.length} to choose from, or ask for your own`;
 const waLink=SITE.whatsapp?`https://wa.me/${String(SITE.whatsapp).replace(/\D/g,'')}?text=${encodeURIComponent('Assalamu alaikum! I would like a custom wedding invitation design.')}`:'';
 const STY=[['all','All'],['savedate','Save the Date'],['luxury','Luxury'],['classic','Classic'],['heritage','Heritage'],['floral','Floral'],['modern','Modern'],['night','Night'],['3d','3D'],['travel','Travel']],MOODS=[['light','Light'],['dark','Dark']],TAGN={savedate:'Save the Date',luxury:'Luxury',classic:'Classic',heritage:'Heritage',floral:'Floral',modern:'Modern',night:'Night','3d':'3D',travel:'Travel',vintage:'Vintage',dreamy:'Dreamy',colourful:'Colourful'};
-$('#tgrid').innerHTML=TP.map(t=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.tags||[],hay=[t.name,t.sub,d,...f,...tags.map(x=>TAGN[x]||x),t.mood||'',t.keys||''].join(' ').toLowerCase();
- return `<article class="tcard" data-id="${esc(t.id)}" data-tags="${esc(tags.join(' '))}" data-mood="${esc(t.mood||'')}" data-hay="${esc(hay)}"><div class="ph" data-eng="${esc(t.engine)}" title="Play ${esc(t.name)}"><img src="${esc(t.thumb||POSTER[t.id])}" alt="${esc(t.name)} template" loading="lazy" width="640" height="480"><button class="btn light small play" type="button">▶ Play</button></div>
- <div class="bd"><div class="hd"><h3>${esc(t.name)}</h3><span class="pr">${(SITE.currency||'₹')+(t.price||SITE.price||199)}</span></div><p title="${esc(d)}">${esc(d)}</p><div class="tags">${tags.map(x=>`<span>${esc(TAGN[x]||x)}</span>`).join('')}</div><div class="acts"><a class="btn primary" href="${encodeURIComponent(t.id)}.html">Customize</a><a class="btn light" href="${esc(t.engine)}">Preview</a></div></div></article>`}).join('')+
- `<div class="tempty" id="tempty" hidden><b>No template matches</b>Try another word, clear the filters, or ask us for your own design.</div><article class="tcard custom" data-hay="custom own design"><div class="cph" aria-hidden="true"><i class="mk"></i><span>Your design</span></div>
- <div class="bd"><div class="hd"><h3>Your own design</h3><span class="pr">Custom</span></div><p>Want something different from these? Tell us your idea, colours, photos or a card you already have, and we will design a template just for your wedding.</p><div class="tags"><span>Made for you</span></div><div class="acts">${waLink?`<a class="btn primary" href="${esc(waLink)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${SITE.email?`<a class="btn light" href="mailto:${esc(SITE.email)}?subject=${encodeURIComponent('Custom invitation design')}">Email</a>`:''}</div></div></article>`;
-/* search and filters */
-{const cards=[...document.querySelectorAll('#tgrid .tcard:not(.custom)')],q=$('#tq'),qx=$('#tqx'),chips=$('#tchips'),st={s:'all',m:''};
- const n=k=>cards.filter(c=>k==='all'||c.dataset.tags.split(' ').includes(k)).length;
- chips.innerHTML=STY.filter(([k])=>n(k)).map(([k,l])=>`<button class="chip" type="button" data-s="${k}" aria-pressed="${k==='all'}">${l}<span class="n">${n(k)}</span></button>`).join('')+'<i class="sep" aria-hidden="true"></i>'+MOODS.map(([k,l])=>`<button class="chip" type="button" data-m="${k}" aria-pressed="false">${l}</button>`).join('');
+/* the template wall */
+const PRICE=t=>(SITE.currency||'₹')+(t.price||SITE.price||199),ASP=[.72,.78,.7,.8,.75];
+const PLAY='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
+/* All designs mixes the wide animated invitations with the tall save the date cards, each kind in its own order */
+const MIX=(()=>{const inv=TP.filter(t=>!t.id.startsWith('std-')),sd=TP.filter(t=>t.id.startsWith('std-')),out=[];let j=0;inv.forEach(t=>{out.push(t);out.push(...sd.slice(j,j+2));j+=2});return out.concat(sd.slice(j))})();
+$('#tgrid').innerHTML=MIX.map((t,i)=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.tags||[],std=t.id.startsWith('std-'),hay=[t.name,t.sub,d,...f,...tags.map(x=>TAGN[x]||x),t.mood||'',t.keys||'',std?'save the date':'animated invitation nikah walima'].join(' ').toLowerCase();
+ const a=std?ASP[TP.indexOf(t)%ASP.length]:1.3333;
+ return `<div class="wt" style="--a:${a}" data-a="${a}" data-id="${esc(t.id)}" data-kind="${std?'std':'inv'}" data-price="${t.price||SITE.price||199}" data-tags="${esc(tags.join(' '))}" data-mood="${esc(t.mood||'')}" data-hay="${esc(hay)}"><img src="${esc(t.thumb||POSTER[t.id])}" alt="" loading="lazy" width="640" height="480"><a class="cover" href="${encodeURIComponent(t.id)}.html" aria-label="Customize ${esc(t.name)}, ${esc(PRICE(t))}"></a>
+ <button class="bdg pl" type="button" data-eng="${esc(t.engine)}" aria-label="Preview ${esc(t.name)}">${PLAY}</button><span class="bdg pz">${esc(PRICE(t))}</span>
+ <span class="ov" aria-hidden="true"><b>${esc(t.name)}</b><span>${esc(PRICE(t))}</span></span></div>`}).join('')+
+ `<a class="wt custom own" style="--a:1.1" data-a="1.1" data-hay="custom own design" href="${esc(waLink||('mailto:'+(SITE.email||'')))}" ${waLink?'target="_blank" rel="noopener"':''}><span><i class="mk" aria-hidden="true"></i><b>Your own design</b><small>Tell us your idea, colours or a card you have. We design it just for you.</small><em>${waLink?'Ask on WhatsApp':'Email us'}</em></span></a>`;
+/* lay the visible tiles out in rows of even height that fill the width */
+const wall=$('#tgrid');
+function layout(){const tiles=[...wall.querySelectorAll('.wt')].filter(t=>!t.hidden),W=wall.clientWidth;if(!W)return;
+ const mob=W<640,g=mob?8:12,H=mob?Math.max(150,W/2.6):W<1000?220:250;wall.style.setProperty('--wg',g+'px');
+ const frag=document.createDocumentFragment();let row=[],sum=0;
+ const flush=last=>{if(!row.length)return;const r=document.createElement('div');r.className='wrow';let h=(W-g*(row.length-1))/sum;if(last&&h>H*1.25){h=H;r.style.width=Math.round(sum*h+g*(row.length-1))+'px'}r.style.setProperty('--h',h.toFixed(1)+'px');row.forEach(t=>r.appendChild(t));frag.appendChild(r);row=[];sum=0};
+ tiles.forEach(t=>{row.push(t);sum+=+t.dataset.a;if(sum*H+g*(row.length-1)>=W)flush(false)});flush(true);
+ const hid=document.createElement('div');hid.hidden=true;wall.querySelectorAll('.wt[hidden]').forEach(t=>hid.appendChild(t));frag.appendChild(hid);
+ wall.innerHTML='';wall.appendChild(frag)}
+let lw=0;new ResizeObserver(()=>{if(wall.clientWidth!==lw){lw=wall.clientWidth;layout()}}).observe(wall);
+/* search, kind tabs and filter menus */
+{const cards=[...document.querySelectorAll('#tgrid .wt:not(.custom)')],own=$('#tgrid .wt.custom'),q=$('#tq'),qx=$('#tqx'),st={k:'all',s:'all',m:'',p:''};
+ const KINDS=[['all','All designs','<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],['inv','Animated invitations','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>'],['std','Save the Date','<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>']];
+ $('#wtabs').innerHTML=KINDS.map(([k,l,ic])=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k==='all'}"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('');
+ const inKind=c=>st.k==='all'||c.dataset.kind===st.k;
+ const ok=(c,skip)=>inKind(c)&&(skip==='s'||st.s==='all'||c.dataset.tags.split(' ').includes(st.s))&&(skip==='m'||!st.m||c.dataset.mood===st.m)&&(skip==='p'||!st.p||c.dataset.price===st.p);
+ const prices=[...new Set(cards.map(c=>c.dataset.price))].sort((a,b)=>a-b);
+ const MENUS={s:['Style',()=>STY.filter(([k])=>k!=='savedate').map(([k,l])=>[k,l])],m:['Mood',()=>[['','Any mood'],...MOODS]],p:['Price',()=>[['','Any price'],...prices.map(p=>[p,(SITE.currency||'₹')+p])]]};
+ const cnt=(key,v)=>cards.filter(c=>ok(c,key)&&(key==='s'?(v==='all'||c.dataset.tags.split(' ').includes(v)):key==='m'?(!v||c.dataset.mood===v):(!v||c.dataset.price===v))).length;
+ const DOWN='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>';
+ const drawF=()=>{$('#wfilters').innerHTML=Object.entries(MENUS).map(([key,[label,opts]])=>{const cur=st[key],o=opts().find(([v])=>v===cur),set=key==='s'?cur!=='all':!!cur;
+   return `<div class="wdd" data-key="${key}"><button type="button" aria-haspopup="true" aria-expanded="false" class="${set?'set':''}">${set&&o?esc(o[1]):label}${DOWN}</button><div class="menu" role="menu" hidden>${opts().map(([v,l])=>{const n=cnt(key,v);return n||v===cur||!v||v==='all'?`<button type="button" role="menuitemradio" aria-checked="${v===cur}" data-v="${esc(v)}">${esc(l)}<small>${n}</small></button>`:''}).join('')}</div></div>`}).join('')};
+ const close=()=>document.querySelectorAll('.wdd .menu').forEach(m=>{m.hidden=true;m.previousElementSibling.setAttribute('aria-expanded','false')});
+ $('#wfilters').addEventListener('click',e=>{const it=e.target.closest('.menu button');if(it){const key=it.closest('.wdd').dataset.key;st[key]=it.dataset.v;run();return}
+  const b=e.target.closest('.wdd>button');if(!b)return;const m=b.nextElementSibling,open=m.hidden;close();if(open){m.hidden=false;b.setAttribute('aria-expanded','true');(m.querySelector('[aria-checked=true]')||m.querySelector('button')).focus()}});
+ document.addEventListener('click',e=>{if(!e.target.closest('.wdd'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ $('#wtabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.k=b.dataset.k;if(st.k==='std')st.s='all';run()});
  const run=()=>{const terms=q.value.toLowerCase().split(/\s+/).filter(Boolean);let shown=0;
-  cards.forEach(c=>{const ok=(st.s==='all'||c.dataset.tags.split(' ').includes(st.s))&&(!st.m||c.dataset.mood===st.m)&&terms.every(w=>c.dataset.hay.includes(w));c.hidden=!ok;if(ok)shown++});
-  chips.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.s));chips.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.m));
-  const any=terms.length||st.s!=='all'||st.m;$('#tshow').textContent=any?`Showing ${shown} of ${cards.length}`:`All ${cards.length} templates`;$('#treset').hidden=!any;qx.hidden=!q.value;$('#tempty').hidden=shown>0};
- chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.s)st.s=b.dataset.s;else st.m=st.m===b.dataset.m?'':b.dataset.m;run()});
+  cards.forEach(c=>{const y=ok(c)&&terms.every(w=>c.dataset.hay.includes(w));c.hidden=!y;if(y)shown++});
+  $('#wtabs').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===st.k));drawF();
+  const any=terms.length||st.k!=='all'||st.s!=='all'||st.m||st.p,kind={all:'templates',inv:'animated invitations',std:'save the date cards'}[st.k];
+  $('#tshow').innerHTML=q.value.trim()?`Showing <b>${shown}</b> results for ‘${esc(q.value.trim())}’`:any?`Showing <b>${shown}</b> ${kind}`:'';
+  $('#treset').hidden=!any;qx.hidden=!q.value;$('#tempty').hidden=shown>0;own.hidden=false;
+  $('.wtitle').textContent={all:'Templates',inv:'Animated invitations',std:'Save the Date cards'}[st.k];layout()};
  q.addEventListener('input',run);qx.addEventListener('click',()=>{q.value='';run();q.focus()});
- $('#treset').addEventListener('click',()=>{q.value='';st.s='all';st.m='';run()});
+ $('#treset').addEventListener('click',()=>{q.value='';st.k='all';st.s='all';st.m='';st.p='';run()});
  addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();q.focus()}});
  run()}
-$('#tgrid').addEventListener('click',e=>{const ph=e.target.closest('.ph[data-eng]');if(!ph||ph.querySelector('iframe'))return;const [ep,eh]=ph.dataset.eng.split('#');ph.innerHTML=`<iframe src="${esc(ep)}?embed=1#${esc(eh?eh+',embed':'embed')}" title="Template film" allow="autoplay"></iframe>`});
+/* ▶ on a tile: watch it in a pop-up, then customize */
+{const dlg=$('#wprev'),fr=$('#wpframe');
+ wall.addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;e.preventDefault();e.stopPropagation();const t=b.closest('.wt'),[ep,eh]=b.dataset.eng.split('#');
+  fr.src=`${ep}?embed=1#${eh?eh+',embed':'embed'}`;$('#wpname').textContent=t.querySelector('.ov b').textContent;$('#wpprice').textContent=t.querySelector('.pz').textContent;$('#wpgo').href=t.querySelector('.cover').getAttribute('href');
+  if(dlg.showModal)dlg.showModal();else location.href=$('#wpgo').href});
+ const shut=()=>{dlg.close()};$('#wpclose').addEventListener('click',shut);dlg.addEventListener('click',e=>{if(e.target===dlg)shut()});dlg.addEventListener('close',()=>{fr.src='about:blank'})}
 }
 </script>
 </body>
