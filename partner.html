@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Collaborator account · Inshallah Invites</title>
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="manifest" href="/partner.webmanifest"><link rel="apple-touch-icon" href="/assets/app/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Collaborator">
+<script src="push.js" defer></script>
 <script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}</script>
 <meta name="theme-color" content="#f8f6f2">
 <script src="site.js"></script>
@@ -68,10 +70,15 @@ html[data-theme=dark] tr:hover td{background:rgba(255,255,255,.02)}
 html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
 .mode{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--head);cursor:pointer;white-space:nowrap}
 .mode svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pushmenu{position:fixed;z-index:60;width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow2,0 14px 34px rgba(30,25,15,.12));padding:6px;display:grid;gap:2px}
+.pushmenu button{border:0;background:none;color:var(--ink);text-align:left;font:600 13.5px var(--head);padding:10px 12px;border-radius:8px;cursor:pointer}.pushmenu button:hover{background:var(--card2)}
+#pushBtn[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+@media(max-width:700px){#pushBtn{padding:0 10px}#pushBtn .pl{display:none}}
+@media(max-width:700px){header .bar{flex-wrap:wrap;row-gap:8px}.bar .sp:not(#hdrR){margin-left:0}#hdrR{margin-left:auto!important}}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites <small>Collaborator</small></a><span class="sp"><button class="mode" type="button" id="modeBtn"></button></span><span class="sp" id="hdrR" hidden style="margin-left:0"><span class="muted small" id="who"></span><button class="btn l s" id="out">Sign out</button></span></div></header>
+<header><div class="bar"><a class="brand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites <small>Collaborator</small></a><span class="sp"><button class="mode" type="button" id="modeBtn"></button></span><span class="sp" id="hdrR" hidden style="margin-left:0"><button class="mode" type="button" id="pushBtn"></button><span class="muted small" id="who"></span><button class="btn l s" id="out">Sign out</button></span></div></header>
 
 <div id="login" class="card" hidden>
  <h1>Collaborator sign-in</h1><p class="muted" style="margin:0">Use the collaborator id and password we gave you.</p>
@@ -119,7 +126,8 @@ const tok=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}};
 const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3500)};
 const wa=String(SITE.whatsapp||'').replace(/\D/g,'');$('#askWa').href=wa?`https://wa.me/${wa}?text=${encodeURIComponent('Assalamu alaikum! I would like a collaborator account for Inshallah Invites.')}`:'mailto:'+(SITE.email||'');
 function out(msg){try{localStorage.removeItem(K);localStorage.removeItem('partnerName')}catch(e){}$('#app').hidden=true;$('#hdrR').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||''}
-$('#out').onclick=()=>out();
+let PUSH={refresh(){},off:async()=>{}};addEventListener('DOMContentLoaded',()=>{if(window.IIPush){PUSH=IIPush({btn:$('#pushBtn'),api:(a,b)=>post(a,b||{}),toast});if(tok()&&!$('#app').hidden)PUSH.refresh()}});
+$('#out').onclick=async()=>{await PUSH.off().catch(()=>{});out()};
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({partner:$('#pid').value.trim().toLowerCase(),pass:$('#pw').value})}),j=await r.json();
   if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(K,j.token);localStorage.setItem('partnerName',j.name||'')}catch(er){}$('#pw').value='';load()}
@@ -127,7 +135,7 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textC
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy==='ref'?$('#ref').textContent:b.dataset.copy;try{await navigator.clipboard.writeText(t);toast('Copied: '+t)}catch(er){toast(t)}});
 async function load(){if(!tok())return out();
  let j;try{const r=await fetch('/api/stats?a=me',{headers:{'x-partner-key':tok()},cache:'no-store'});j=await r.json();if(r.status===401)return out(j.error);if(!r.ok)throw new Error(j.error)}catch(e){out(e.message||'Could not load your account.');return}
- $('#login').hidden=true;$('#app').hidden=false;$('#hdrR').hidden=false;$('#who').textContent=j.me.name;try{localStorage.setItem('partnerName',j.me.name)}catch(e){}
+ $('#login').hidden=true;$('#app').hidden=false;$('#hdrR').hidden=false;$('#who').textContent=j.me.name;PUSH.refresh();try{localStorage.setItem('partnerName',j.me.name)}catch(e){}
  const D=j.deal,L=j.ledger||[],spent=L.reduce((s,x)=>s+(+x.amount||0),0);
  $('#hi').textContent=`Assalamu alaikum, ${j.me.name}`;
  $('#deal').textContent=[D.discountPct?`${D.discountPct}% off every design`:'',D.freePages?`${D.freeLeft} of ${D.freePages} free pages left`:''].filter(Boolean).join(' · ')||'Standard prices on every design.';

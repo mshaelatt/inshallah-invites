@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
+import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -229,9 +230,13 @@ export async function partnerControl(req, res, p) {
       if (all.some(r => r.slug === slug && r.status === 'pending')) return send(res, 409, { error: 'You have already asked for this page to be removed.' });
       const r = { rid: crypto.randomBytes(6).toString('hex'), pid: p.id, name: p.name, slug, kind: 'delete', reason: String(body.reason || '').slice(0, 300), at: new Date().toISOString(), status: 'pending' };
       all.unshift(r); await writeStore('requests', all.slice(0, 500));
+      await notifyAdmin({ title: 'Removal request', body: `${p.name} asks to remove ${slug}.${ENV.domain}${r.reason ? ' · ' + r.reason.slice(0, 80) : ''}`, url: '/control.html#partners', tag: `req-${r.rid}` });
       if (ENV.ownerEmail) await mail(ENV.ownerEmail, `Removal request: ${slug}`, `<p><b>${esc(p.name)}</b> asks to remove <b>${esc(slug)}.${esc(ENV.domain)}</b>.</p><p>Reason: ${esc(r.reason || '-')}</p><p>Approve or reject it in the admin panel: https://${esc(ENV.domain)}/control.html#partners</p>`).catch(() => {});
       return send(res, 200, { ok: true, request: r });
     }
+    if (a === 'push.key') return send(res, 200, { key: await publicKey() });
+    if (a === 'push.sub') { if (!(await subscribe(p.id, body.sub, body.on !== false))) return send(res, 400, { error: 'This browser did not give a usable subscription.' }); return send(res, 200, { ok: true }); }
+    if (a === 'push.test') { const n = await notifyPartner(p.id, { title: 'Notifications are on', body: 'You will hear from us here when your pages go live, your codes are used and your requests are answered.', tag: 'test' }); return send(res, 200, { ok: true, sent: n }); }
     if (a !== 'me') return send(res, 400, { error: 'Unknown action.' });
     const [ledger, invites, uses, codesAll] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id), readStore('codes', {})]);
     const usedFree = ledger.filter(e => e.free).length;
@@ -255,7 +260,7 @@ export async function partnerControl(req, res, p) {
 /* ---------- the dispatcher ---------- */
 export async function control(req, res) {
   const q = req.query || {}, body = req.method === 'POST' ? (req.body || {}) : {}, a = String(body.a || q.a || '');
-  const needGh = !a.startsWith('codes') && !a.startsWith('partner') && !a.startsWith('admin') && a !== 'flags';
+  const needGh = !a.startsWith('codes') && !a.startsWith('partner') && !a.startsWith('admin') && !a.startsWith('push') && a !== 'flags';
   if (needGh && (!ENV.ghToken || !ENV.ghRepo)) return send(res, 503, { error: 'GITHUB_TOKEN and GITHUB_REPO are not set in Vercel.' });
   try {
     switch (a) {
@@ -373,6 +378,9 @@ export async function control(req, res) {
         await setAdminPass(nw, !!body.signOut);
         return send(res, 200, { ok: true, token: makeToken() });
       }
+      case 'push.key': return send(res, 200, { key: await publicKey() });
+      case 'push.sub': if (!(await subscribe('admin', body.sub, body.on !== false))) return send(res, 400, { error: 'This browser did not give a usable subscription.' }); return send(res, 200, { ok: true });
+      case 'push.test': return send(res, 200, { ok: true, sent: await notifyAdmin({ title: 'Notifications are on', body: 'New orders and collaborator requests will show up here.', tag: 'test' }) });
       case 'requests': return send(res, 200, { requests: await readStore('requests', []) });
       case 'request.decide': {
         const all = await readStore('requests', []), r = all.find(x => x.rid === body.rid);
@@ -389,6 +397,7 @@ export async function control(req, res) {
         }
         r.status = body.approve ? 'approved' : 'rejected'; r.decidedAt = new Date().toISOString(); r.answer = String(body.answer || '').slice(0, 300);
         await writeStore('requests', all);
+        await notifyPartner(r.pid, { title: body.approve ? 'Removal approved' : 'Removal request answered', body: `${r.slug}.${ENV.domain}${body.approve ? ' has been taken down.' : ' stays live.'}${r.answer ? ' ' + r.answer.slice(0, 100) : ''}`, tag: `req-${r.rid}` });
         return send(res, 200, { ok: true, request: r, removed });
       }
 

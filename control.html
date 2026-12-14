@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Admin panel · Inshallah Invites</title>
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="manifest" href="/admin.webmanifest"><link rel="apple-touch-icon" href="/assets/app/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Admin">
+<script src="push.js" defer></script>
 <script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}</script>
 <meta name="theme-color" content="#070605">
 <script src="site.js"></script>
@@ -112,13 +114,17 @@ html[data-theme=dark] tr:hover td{background:rgba(255,255,255,.02)}
 html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
 .mode{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--head);cursor:pointer;white-space:nowrap}
 .mode svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pushmenu{position:fixed;z-index:60;width:220px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow2,0 14px 34px rgba(30,25,15,.12));padding:6px;display:grid;gap:2px}
+.pushmenu button{border:0;background:none;color:var(--ink);text-align:left;font:600 13.5px var(--head);padding:10px 12px;border-radius:8px;cursor:pointer}.pushmenu button:hover{background:var(--card2)}
+#pushBtn[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
+@media(max-width:700px){#pushBtn{padding:0 10px}#pushBtn .pl{display:none}}
 </style>
 </head>
 <body>
 <header id="hdr" hidden><div class="bar">
  <h1><i class="mk" aria-hidden="true"></i>Admin panel</h1>
  <nav class="tabs" id="tabs"><button data-t="overview" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Overview</button><button data-t="invites"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Subdomains</button><button data-t="partners"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg>Collaborators</button><button data-t="codes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Codes</button><button data-t="site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site</button><button data-t="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Activity</button></nav>
- <span class="hlinks"><button class="mode" type="button" id="modeBtn"></button><a class="btn l" href="insights.html">Insights</a><a class="btn l" href="admin.html">Publish order</a><button class="btn l" id="out">Sign out</button></span>
+ <span class="hlinks"><button class="mode" type="button" id="modeBtn"></button><button class="mode" type="button" id="pushBtn"></button><a class="btn l" href="insights.html">Insights</a><a class="btn l" href="admin.html">Publish order</a><button class="btn l" id="out">Sign out</button></span>
 </div></header>
 
 <div id="login" class="card" hidden>
@@ -318,7 +324,8 @@ async function busy(btn,fn){const b=btn,l=b&&b.innerHTML;if(b){b.disabled=true;b
 
 /* ---- sign-in ---- */
 function signedOut(msg){try{localStorage.removeItem(KEY)}catch(e){}$('#login').hidden=false;$('#app').hidden=true;$('#hdr').hidden=true;$('#lerr').textContent=msg||''}
-$('#out').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+let PUSH={refresh(){},off:async()=>{}};addEventListener('DOMContentLoaded',()=>{if(window.IIPush){PUSH=IIPush({btn:$('#pushBtn'),api:(a,b)=>api(a,b||{},true),toast});if(key())PUSH.refresh()}});
+$('#out').onclick=async()=>{await PUSH.off().catch(()=>{});try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('#user').value,pass:$('#key').value})}),j=await r.json();
   if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(KEY,j.token)}catch(er){}$('#key').value='';start()}catch(er){$('#lerr').textContent=er.message}finally{$('#lbtn').disabled=false}});
@@ -335,7 +342,7 @@ const S={requests:[],invites:[],stats:null,partners:[],codes:{},envCodes:[],site
 
 async function start(){
  if(!key()){signedOut();return}
- $('#login').hidden=true;$('#app').hidden=false;$('#hdr').hidden=false;
+ $('#login').hidden=true;$('#app').hidden=false;$('#hdr').hidden=false;PUSH.refresh();
  const h=(location.hash||'').slice(1);show(['overview','invites','partners','codes','site','activity'].includes(h)?h:'overview');
  const jobs=[loadInvites(),loadPartnersCodes(),loadStats(),loadAct(true)];
  if(TAB!=='site')jobs.push(loadSite(true));

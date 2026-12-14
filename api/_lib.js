@@ -208,7 +208,17 @@ export async function quote(raw, tpl, partner) {
   price = Math.max(0, Math.round(price));
   return { price, base, off: base - price, code, label: c.pct ? `${+c.pct}% off` : `₹${base - price} off` };
 }
-export const markUsed = (code, ref, slug, more = {}) => code ? put(`codes/${code}/${String(ref).replace(/[^\w-]/g, '')}.json`, JSON.stringify({ code, ref, slug, at: new Date().toISOString(), ...more }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('code use not recorded', code, String(e.message || e).slice(0, 200))) : null;
+export const markUsed = (code, ref, slug, more = {}) => code ? Promise.all([put(`codes/${code}/${String(ref).replace(/[^\w-]/g, '')}.json`, JSON.stringify({ code, ref, slug, at: new Date().toISOString(), ...more }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('code use not recorded', code, String(e.message || e).slice(0, 200))), pushCodeSale(code, slug, more.amount)]) : null;
+/* tell the collaborator who owns a code that it was just used (push notification on partner.html) */
+async function pushCodeSale(code, slug, amount) {
+  try {
+    let c = (await readStore('codes', {}))[code];
+    if (!c) { try { c = JSON.parse(process.env.DISCOUNT_CODES || '{}')[code] || Object.entries(JSON.parse(process.env.DISCOUNT_CODES || '{}')).find(([k]) => k.toUpperCase() === code)?.[1]; } catch {} }
+    if (!c || !c.partner) return;
+    const { notifyPartner } = await import('./_push.js');
+    await notifyPartner(c.partner, { title: `Your code ${code} was used`, body: `${slug}.${ENV.domain}${+amount > 0 ? ` · ₹${+amount} paid` : ' · free with the code'}`, tag: `code-${slug}` });
+  } catch (e) { console.error('code push', String(e.message || e).slice(0, 200)); }
+}
 
 export async function publish(orderId) {
   const r = await rzp(`orders/${encodeURIComponent(orderId)}`);
@@ -246,6 +256,14 @@ export async function finish({ ref, slug, phone, email, saved, note, partner = '
   const html = `<p>Assalamu alaikum,</p><p>Your invitation for <b>${names}</b> is ready. It goes live within a couple of minutes at:</p><p style="font-size:18px"><a href="${esc(link)}">${esc(link)}</a></p><p>It stays live until ${esc(d(until))}. Share it on WhatsApp with everyone you love.</p><p>Order: ${esc(orderId)}</p>`;
   const mailed = await mail(email, 'Your invitation is ready', html);
   if (ENV.ownerEmail) await mail(ENV.ownerEmail, `New order: ${slug}`, `<p>${names} · ${esc(link)}</p><p>WhatsApp: ${esc(phone)} · Email: ${esc(email || '-')}</p><p>${esc(note)}, live until ${esc(d(until))}</p>`);
+  try {
+    const { notifyAdmin, notifyPartner } = await import('./_push.js');
+    const who = [data.groom && (data.groom.short || data.groom.name), data.bride && (data.bride.short || data.bride.name)].filter(Boolean).join(' & ');
+    await Promise.all([
+      notifyAdmin({ title: +amount > 0 ? `New order · ₹${+amount}` : 'New page published', body: `${who ? who + ' · ' : ''}${slug}.${ENV.domain}${partner ? ' · by ' + partner : ''}`, tag: `order-${slug}` }),
+      partner ? notifyPartner(partner, { title: 'Your page is live', body: `${who ? who + ' · ' : ''}${slug}.${ENV.domain}`, tag: `page-${slug}` }) : 0,
+    ]);
+  } catch (e) { console.error('order push', String(e.message || e).slice(0, 200)); }
   if (waOn() && waNumber(phone)) await waText(waNumber(phone), `Alhamdulillah, your invitation is ready! 🎉\n\n${link}\n\nIt stays live until ${d(until)}. Your 1080p video for WhatsApp Status and Instagram Story will arrive here in about 20 minutes.`).catch(() => {});
   await videoJob({ slug, phone, email }).catch(e => console.error('video job failed', String(e.message || e).slice(0, 200)));
   return { code: 200, link, until: d(until), mailed };
