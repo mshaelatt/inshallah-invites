@@ -197,6 +197,14 @@ html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
    </div>
   </section>
   <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="sSave">Save site settings</button><span class="muted small">Saved to <code>site.js</code>; the switch for new orders works at once, the rest after the redeploy.</span></div>
+  <section class="card" id="apw">
+   <h2>Admin password</h2>
+   <p class="muted small" style="margin-top:0">Set a new password for this panel and Insights. The old one stops working. Your password is never shown, only replaced.</p>
+   <form id="apwForm"><div class="g3"><div><label class="f" for="apwCur">Current password</label><input id="apwCur" type="password" autocomplete="current-password" required></div><div><label class="f" for="apwNew">New password (10 or more characters)</label><input id="apwNew" type="password" autocomplete="new-password" minlength="10" required></div><div><label class="f" for="apwNew2">New password again</label><input id="apwNew2" type="password" autocomplete="new-password" minlength="10" required></div></div>
+    <label class="sw"><input type="checkbox" id="apwOut" checked> <span><b>Sign out every other device</b><br><span class="muted small">Anyone else signed in with the old password has to sign in again.</span></span></label>
+    <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" id="apwBtn">Change password</button><span class="small" id="apwMsg"></span></div></form>
+   <p class="dim small" style="margin:12px 0 0">Forgot it? Set a new <code>ADMIN_PASS_HASH</code> in Vercel and redeploy; that one works again until you change the password here.</p>
+  </section>
   <section class="card">
    <h2>Templates on the site<span class="sp"><button class="btn l s" id="tShow" disabled>Show selected</button><button class="btn l s" id="tHide" disabled>Hide selected</button></span></h2>
    <div class="tools"><input type="search" id="tq" placeholder="Search templates" style="flex:1;min-width:200px"><div class="chips" id="tfilt"></div></div>
@@ -563,6 +571,13 @@ $('#tfilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if
 $('#tgrid').addEventListener('change',e=>{const c=e.target.closest('[data-ts]');if(!c)return;c.checked?S.tsel.add(c.dataset.ts):S.tsel.delete(c.dataset.ts);c.closest('.tp').classList.toggle('sel',c.checked);$('#tShow').disabled=$('#tHide').disabled=!S.tsel.size});
 async function setTpl(on,btn){const ids=[...S.tsel];await busy(btn,async()=>{const j=await post('templates.set',{ids,enabled:on});S.templates=j.templates;S.tsel.clear();renderTemplates();renderOverview();toast(`${ids.length} template${ids.length>1?'s':''} ${on?'shown':'hidden'}. The site updates in about a minute.`)})}
 $('#tShow').onclick=e=>setTpl(true,e.target);$('#tHide').onclick=e=>setTpl(false,e.target);
+
+/* ---- admin password: replaced, never shown ---- */
+$('#apwForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#apwMsg');m.textContent='';m.style.color='';
+ if($('#apwNew').value!==$('#apwNew2').value){m.style.color='var(--bad)';m.textContent='The two new passwords are not the same.';return}
+ await busy($('#apwBtn'),async()=>{try{const j=await post('admin.password',{current:$('#apwCur').value,new:$('#apwNew').value,signOut:$('#apwOut').checked});
+  try{localStorage.setItem(KEY,j.token)}catch(er){}['#apwCur','#apwNew','#apwNew2'].forEach(x=>$(x).value='');m.style.color='var(--good)';m.textContent='Password changed. Use the new one next time you sign in.';toast('Admin password changed.')}
+ catch(er){m.style.color='var(--bad)';m.textContent=er.message}})});
 
 /* ---- activity ---- */
 const ago=t=>{const s=(Date.now()-Date.parse(t))/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})};

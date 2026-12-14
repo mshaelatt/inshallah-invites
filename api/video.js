@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   try {
     /* the owner asks for a video again (from admin.html) */
     if (req.headers['x-admin-key'] !== undefined) {
-      if (!tokenOk(req.headers['x-admin-key'])) return send(res, 401, { error: 'Please sign in again.' });
+      if (!(await tokenOk(req.headers['x-admin-key']))) return send(res, 401, { error: 'Please sign in again.' });
       const slug = String(b.slug || '').toLowerCase();
       if (!/^[a-z0-9-]{3,40}$/.test(slug) || !(await readInvite(slug))) return send(res, 404, { error: 'That address is not live yet.' });
       if (!waNumber(b.phone) && !b.email) return send(res, 400, { error: 'Add their WhatsApp number or email.' });

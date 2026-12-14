@@ -5,7 +5,7 @@ import { del } from '@vercel/blob';
 import crypto from 'node:crypto';
 import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
-import { hashPass, hashOk } from './_admin.js';
+import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -255,7 +255,7 @@ export async function partnerControl(req, res, p) {
 /* ---------- the dispatcher ---------- */
 export async function control(req, res) {
   const q = req.query || {}, body = req.method === 'POST' ? (req.body || {}) : {}, a = String(body.a || q.a || '');
-  const needGh = !a.startsWith('codes') && !a.startsWith('partner') && a !== 'flags';
+  const needGh = !a.startsWith('codes') && !a.startsWith('partner') && !a.startsWith('admin') && a !== 'flags';
   if (needGh && (!ENV.ghToken || !ENV.ghRepo)) return send(res, 503, { error: 'GITHUB_TOKEN and GITHUB_REPO are not set in Vercel.' });
   try {
     switch (a) {
@@ -364,6 +364,14 @@ export async function control(req, res) {
         if (!p) return send(res, 404, { error: 'No such collaborator.' });
         const [ledger, invites, uses, logins, reqs] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id), loginsOf(p.id), readStore('requests', [])]);
         return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses, logins, requests: reqs.filter(r => r.pid === p.id) });
+      }
+      case 'admin.password': {
+        if (!(await passOk(String(body.current || '')))) { await new Promise(r => setTimeout(r, 900)); return send(res, 400, { error: 'Your current password is not right.' }); }
+        const nw = String(body.new || '');
+        if (nw.length < 10) return send(res, 400, { error: 'Use at least 10 characters for the new password.' });
+        if (nw === String(body.current)) return send(res, 400, { error: 'The new password is the same as the old one.' });
+        await setAdminPass(nw, !!body.signOut);
+        return send(res, 200, { ok: true, token: makeToken() });
       }
       case 'requests': return send(res, 200, { requests: await readStore('requests', []) });
       case 'request.decide': {

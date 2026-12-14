@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     await loginLog(p.id, req, true);
     return send(res, 200, { token: makePartnerToken(p.id), name: p.name, id: p.id, days: 30 });
   }
-  const ok = typeof user === 'string' && typeof pass === 'string' && user.trim().toLowerCase() === ADMIN_USER && passOk(pass);
+  const ok = typeof user === 'string' && typeof pass === 'string' && user.trim().toLowerCase() === ADMIN_USER && await passOk(pass);
   if (!ok) { await new Promise(r => setTimeout(r, 900)); return send(res, 401, { error: 'Wrong username or password.' }); }
   send(res, 200, { token: makeToken(), days: 7 });
 }

@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   if (!process.env.ADMIN_PASS_HASH) return send(res, 503, { error: 'Sign-in is not set up yet.' });
   /* a collaborator's own dashboard (partner.html) */
   if (req.headers['x-partner-key']) { const p = await partnerFrom(req.headers['x-partner-key']); return p ? partnerControl(req, res, p) : send(res, 401, { error: 'Please sign in again.' }); }
-  if (!tokenOk(req.headers['x-admin-key'])) return send(res, 401, { error: 'Please sign in again.' });
+  if (!(await tokenOk(req.headers['x-admin-key']))) return send(res, 401, { error: 'Please sign in again.' });
   /* the admin panel (control.html): invitations, site settings, templates, codes, collaborators */
   if (req.method === 'POST' || (req.query && req.query.a)) return control(req, res);
   const q = req.query || {};
