@@ -6,30 +6,31 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Collaborator account · Inshallah Invites</title>
 <link rel="icon" type="image/png" href="/favicon.png">
+<script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}</script>
 <meta name="theme-color" content="#f8f6f2">
 <script src="site.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f8f6f2;--card:#fff;--card2:#f4f1ec;--line:#e6e0d6;--ink:#1d1c1a;--muted:#5f5a53;--dim:#8a847c;--acc:#8c5e16;--acc2:#734c10;--accsoft:#f6ecd9;
+:root{--on:#fff;--bar:rgba(255,255,255,.95);--field:#ddd6ca;--bg:#f8f6f2;--card:#fff;--card2:#f4f1ec;--line:#e6e0d6;--ink:#1d1c1a;--muted:#5f5a53;--dim:#8a847c;--acc:#8c5e16;--acc2:#734c10;--accsoft:#f6ecd9;
  --head:Montserrat,"Helvetica Neue",Helvetica,Arial,sans-serif;--ui:"Helvetica Neue",Helvetica,Arial,sans-serif;--shadow:0 1px 2px rgba(30,25,15,.05),0 6px 22px rgba(30,25,15,.06)}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
 a{color:var(--acc)}[hidden]{display:none!important}
 :focus-visible{outline:3px solid rgba(140,94,22,.4);outline-offset:2px;border-radius:8px}
-header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:10;background:var(--bar);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .bar{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;gap:12px;align-items:center}
 .brand{display:flex;align-items:center;gap:10px;font:800 17px var(--head);color:var(--ink);text-decoration:none}
 .brand .mk{width:26px;height:33px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
 .brand small{font:600 13px var(--head);color:var(--acc);background:var(--accsoft);padding:3px 9px;border-radius:999px}
 .bar .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
 main{max-width:1120px;margin:0 auto;padding:24px 20px 80px}
-.btn{background:var(--acc);color:#fff;border:1px solid var(--acc);padding:10px 18px;font:600 14.5px var(--head);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:10px;box-shadow:0 1px 2px rgba(30,25,15,.08),0 6px 16px -6px rgba(140,94,22,.5);white-space:nowrap}
-.btn:hover{background:var(--acc2);text-decoration:none}.btn.l{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 1px 2px rgba(30,25,15,.05)}.btn.l:hover{background:var(--bg)}
+.btn{background:var(--acc);color:var(--on);border:1px solid var(--acc);padding:10px 18px;font:600 14.5px var(--head);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:10px;box-shadow:0 1px 2px rgba(30,25,15,.08),0 6px 16px -6px rgba(140,94,22,.5);white-space:nowrap}
+.btn:hover{background:var(--acc2);text-decoration:none}.btn.l{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 1px 2px rgba(30,25,15,.05)}.btn.l:hover{background:var(--bg)}
 .btn.s{padding:6px 11px;font-size:12.5px;border-radius:8px}
-input{width:100%;background:#fff;color:var(--ink);border:1px solid #ddd6ca;padding:11px 12px;font:inherit;font-size:16px;border-radius:10px}
+input{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--field);padding:11px 12px;font:inherit;font-size:16px;border-radius:10px}
 input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(140,94,22,.15)}
 label{display:block;font:600 13px var(--head);color:var(--muted);margin:14px 0 6px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);min-width:0}
 .card h2{font:700 17px var(--head);margin:0 0 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.card h2 .sp{margin-left:auto}
 #login{max-width:420px;margin:10vh auto}#login h1{font:800 24px var(--head);margin:0 0 6px}
 .hero{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;padding:28px;border-radius:20px;background:radial-gradient(40% 90% at 10% 0%,rgba(240,206,160,.5),transparent 70%),radial-gradient(40% 90% at 95% 10%,rgba(232,186,190,.42),transparent 70%),#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -45,16 +46,26 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td
 .copy{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:10px;padding:6px 6px 6px 12px;font:600 13.5px var(--ui);overflow-wrap:anywhere}.copy span{flex:1;min-width:0}
 code{background:var(--card2);padding:2px 8px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .err{color:#b3261e;min-height:1.3em;margin:10px 0 0;font-size:14px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:50;font-size:14px;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--on);padding:12px 18px;border-radius:12px;z-index:50;font-size:14px;max-width:92vw}
 ul.tl{list-style:none;margin:0;padding:0}ul.tl li{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 ul.tl .d{color:var(--dim);font-size:13px}ul.tl b{font:600 14px var(--head)}
 @media(max-width:700px){main{padding:14px 12px 60px}.hero{padding:20px}.k{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
  table.cards thead{display:none}table.cards,table.cards tbody{display:block}table.cards tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}table.cards td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 2px;text-align:right}table.cards td::before{content:attr(data-l);color:var(--muted);font:600 12px var(--head)}
  ul.tl li{grid-template-columns:1fr auto}ul.tl .d{grid-column:1/-1}}
+html[data-theme=dark]{color-scheme:dark;--bg:#14120f;--card:#1c1915;--card2:#25211b;--line:#322d26;--line2:#463f35;--ink:#f3eee6;--muted:#b9b0a2;--dim:#8f877b;--acc:#e0b25e;--acc2:#f0c573;--accsoft:#2e2517;--gold:#e0b25e;--good:#7fd3a0;--bad:#ff9a8f;--warn:#f0c573;
+ --on:#17130e;--bar:rgba(22,20,17,.94);--field:#3b352d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.45),0 16px 40px rgba(0,0,0,.5)}
+html[data-theme=dark] .p-live,html[data-theme=dark] .p-active,html[data-theme=dark] .p-on,html[data-theme=dark] .p-paid{background:#16281d;color:#7fd3a0}
+html[data-theme=dark] .p-expired,html[data-theme=dark] .p-ended,html[data-theme=dark] .p-broken,html[data-theme=dark] .p-off{background:#2e1715;color:#ff9a8f}
+html[data-theme=dark] .p-paused,html[data-theme=dark] .p-contacted{background:#2e2414;color:#f0c573}
+html[data-theme=dark] .note{background:#2a2113;border-color:#4a3a1c;color:#f0c573}
+html[data-theme=dark] tr:hover td{background:rgba(255,255,255,.02)}
+html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
+.mode{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--head);cursor:pointer;white-space:nowrap}
+.mode svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites <small>Collaborator</small></a><span class="sp" id="hdrR" hidden><span class="muted small" id="who"></span><button class="btn l s" id="out">Sign out</button></span></div></header>
+<header><div class="bar"><a class="brand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites <small>Collaborator</small></a><span class="sp"><button class="mode" type="button" id="modeBtn"></button></span><span class="sp" id="hdrR" hidden style="margin-left:0"><span class="muted small" id="who"></span><button class="btn l s" id="out">Sign out</button></span></div></header>
 
 <div id="login" class="card" hidden>
  <h1>Collaborator sign-in</h1><p class="muted" style="margin:0">Use the collaborator id and password we gave you.</p>
@@ -119,6 +130,10 @@ async function load(){if(!tok())return out();
  const PO=j.money.payouts||[];$('#payouts').innerHTML=PO.length?`<table><tbody>${PO.map(x=>`<tr><td>${fmtD(x.date)}</td><td class="r"><b>${rs(x.amount)}</b></td><td class="small muted">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No payouts yet.</p>'}
 load();
 }
+/* Morning / Night, shared with the website (localStorage ii-mode) */
+{const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+ const b=document.getElementById('modeBtn'),d=document.documentElement,draw=()=>{const n=d.getAttribute('data-theme')==='dark';b.innerHTML=(n?SUN:MOON)+(n?'Morning':'Night');b.setAttribute('aria-pressed',String(n));b.title=n?'Switch to morning mode':'Switch to night mode'};
+ if(b){draw();b.addEventListener('click',()=>{const v=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',v);try{localStorage.setItem('ii-mode',v)}catch(e){}draw()})}}
 </script>
 </body>
 </html>
