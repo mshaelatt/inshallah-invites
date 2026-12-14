@@ -146,13 +146,16 @@ ul.act a{color:var(--ink);text-decoration:none}ul.act a:hover{color:var(--acc);t
 
  <!-- COLLABORATORS -->
  <div data-p="partners" hidden>
+  <div id="pdetail" hidden></div>
+  <div id="plist">
   <div class="grid k" id="pk"></div>
   <section class="card">
    <h2>Collaborators<span class="sp"><button class="btn s" id="addP">+ Add collaborator</button></span></h2>
    <div class="tools"><input type="search" id="pq" placeholder="Search name, handle, city" style="flex:1;min-width:220px"><div class="chips" id="pfilt"></div></div>
    <div class="scroll" id="ptab"></div>
-   <p class="dim small" style="margin:12px 0 0">Sales count every paid or free order that used one of the collaborator's codes. Visitors come from their referral link (<code>?ref=</code>) and need visit counting (Upstash Redis) to be on. Commission is worked out from those sales minus payouts you have recorded.</p>
+   <p class="dim small" style="margin:12px 0 0">Sales count every paid or free order that used one of the collaborator's codes. Visitors come from their referral link (<code>?ref=</code>) and need visit counting (Upstash Redis) to be on. Commission is worked out from those sales minus payouts you have recorded. Turn on an account to let a collaborator sign in at <a href="partner.html" target="_blank">partner.html</a> and make pages at their own price.</p>
   </section>
+  </div>
  </div>
 
  <!-- CODES -->
@@ -236,6 +239,7 @@ ul.act a{color:var(--ink);text-decoration:none}ul.act a:hover{color:var(--acc);t
   <div class="g3"><div><label class="f" for="pPhone">WhatsApp</label><input id="pPhone"></div><div><label class="f" for="pEmail">Email</label><input id="pEmail" type="email"></div><div><label class="f" for="pCity">City</label><input id="pCity"></div></div>
   <div class="g3"><div><label class="f" for="pStatus">Status</label><select id="pStatus"><option value="prospect">Prospect</option><option value="contacted">Contacted</option><option value="active">Active</option><option value="paused">Paused</option><option value="ended">Ended</option></select></div>
    <div><label class="f" for="pCT">Commission</label><select id="pCT"><option value="pct">% of each sale</option><option value="flat">₹ per order</option></select></div><div><label class="f" for="pCV">Amount</label><input id="pCV" type="number" min="0" step="1"></div></div>
+  <div class="g3"><div><label class="f" for="pDisc">Their discount (% off every design)</label><input id="pDisc" type="number" min="0" max="100" step="1" placeholder="0"></div><div><label class="f" for="pFree">Free pages for them</label><input id="pFree" type="number" min="0" step="1" placeholder="0"></div><div><label class="sw" style="margin-top:30px"><input type="checkbox" id="pLogin"> <span class="small"><b>Account sign-in on</b></span></label></div></div>
   <div class="g2"><div><label class="f" for="pSince">Started</label><input id="pSince" type="date"></div><div><label class="f">Their codes</label><div id="pCodes" class="small muted" style="padding-top:6px"></div></div></div>
   <label class="f" for="pNotes">Notes</label><textarea id="pNotes" style="min-height:80px;font-family:inherit"></textarea>
   <div id="pPayW"><label class="f">Payouts</label><div id="pPays"></div>
@@ -243,6 +247,14 @@ ul.act a{color:var(--ink);text-decoration:none}ul.act a:hover{color:var(--acc);t
   <p id="pErr" style="color:var(--bad);font-size:14px;min-height:1.2em;margin:6px 0 0"></p>
  </div>
  <div class="df"><button class="btn d" type="button" id="pDel">Delete</button><span style="flex:1"></span><button class="btn l" value="cancel">Cancel</button><button class="btn" id="pSave" value="default">Save</button></div>
+</form></dialog>
+
+<!-- collaborator password, shown once -->
+<dialog id="dPw"><form method="dialog">
+ <div class="dh"><h3>Collaborator sign-in</h3></div>
+ <div class="db"><p>Send these to <b id="pwName"></b>. The password is shown only now; you can make a new one any time.</p>
+  <table><tbody><tr><td class="muted">Sign-in page</td><td><b id="pwUrl"></b></td></tr><tr><td class="muted">Collaborator id</td><td><code id="pwId"></code></td></tr><tr><td class="muted">Password</td><td><code id="pwPw" style="font-size:15px"></code></td></tr></tbody></table></div>
+ <div class="df"><a class="btn l" id="pwWa" target="_blank" rel="noopener" href="#">Send on WhatsApp</a><button class="btn l" type="button" id="pwCopy">Copy all</button><button class="btn" value="ok">Done</button></div>
 </form></dialog>
 
 <!-- code -->
@@ -291,7 +303,7 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textC
 
 /* ---- tabs ---- */
 let TAB='overview';
-function show(t){TAB=t;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);try{history.replaceState(null,'','#'+t)}catch(e){}
+function show(t){if(t!=='partners'&&typeof closePartner==='function'&&PD)closePartner();TAB=t;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);try{history.replaceState(null,'','#'+t)}catch(e){}
  if(t==='site'&&!S.site)loadSite();if(t==='activity')loadAct();window.scrollTo(0,0)}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
@@ -347,7 +359,7 @@ function renderInvites(){
  if(!I.length){$('#itab').innerHTML='<p class="empty">No invitations yet.</p>';return}
  $('#itab').innerHTML=`<table class="cards"><thead><tr><th><input type="checkbox" id="selAll" aria-label="Select all shown"></th><th>Address</th><th>Couple</th><th>Template</th><th>Event</th><th>Live until</th><th>Status</th><th class="r">Views</th><th class="r">Actions</th></tr></thead><tbody>${L.map(i=>{const v=views(i.slug),end=i.pausedUntil||i.until;
   return `<tr><td data-l="Select"><input type="checkbox" data-sel="${esc(i.slug)}" ${S.sel.has(i.slug)?'checked':''} aria-label="Select ${esc(i.slug)}"></td>
-  <td data-l="Address"><a class="link" href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a>${i.note?`<div class="dim small">${esc(i.note)}</div>`:''}</td>
+  <td data-l="Address"><a class="link" href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a>${i.partner?`<div class="small" style="color:var(--acc)">by ${esc((S.partners.find(x=>x.id===i.partner)||{}).name||i.partner)}</div>`:''}${i.note?`<div class="dim small">${esc(i.note)}</div>`:''}</td>
   <td data-l="Couple">${esc(i.couple)||'<span class="dim">–</span>'}</td><td data-l="Template" class="small">${esc(i.template)}</td><td data-l="Event" class="small">${esc(i.event)} ${i.date?fmtD(i.date):''}</td>
   <td data-l="Live until" class="small">${fmtD(end)}${i.status==='paused'?'<div class="dim">when resumed</div>':''}</td><td data-l="Status"><span class="pill p-${esc(i.status)}">${esc(i.status)}</span></td><td data-l="Views" class="r">${v==null?'<span class="dim">–</span>':num(v)}</td>
   <td data-l="" class="ac"><div class="acts"><button class="btn l s" data-ia="edit" data-s="${esc(i.slug)}">Edit</button><button class="btn l s" data-ia="extend" data-s="${esc(i.slug)}">+30 d</button>${i.status==='paused'?`<button class="btn l s" data-ia="resume" data-s="${esc(i.slug)}">Resume</button>`:`<button class="btn l s" data-ia="pause" data-s="${esc(i.slug)}">Pause</button>`}<button class="btn l s" data-ia="rename" data-s="${esc(i.slug)}">Rename</button><button class="btn d s" data-ia="delete" data-s="${esc(i.slug)}">Remove</button></div></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Nothing matches.</td></tr>'}</tbody></table>`;
@@ -406,37 +418,81 @@ function renderPartners(){
  $('#pfilt').innerHTML=['all','prospect','contacted','active','paused','ended'].filter(k=>k==='all'||cnt(k)).map(k=>`<button data-f="${k}" class="${S.pfilt===k?'on':''}">${k[0].toUpperCase()+k.slice(1)} · ${cnt(k)}</button>`).join('');
  const q=$('#pq').value.trim().toLowerCase(),L=R.filter(p=>(S.pfilt==='all'||p.status===S.pfilt)&&(!q||[p.name,p.handle,p.city,p.platform,p.id,p.codes.join(' ')].join(' ').toLowerCase().includes(q)));
  if(!R.length){$('#ptab').innerHTML='<p class="empty">No collaborators yet. Add the creators, planners and photographers you work with, give each a code, and their sales and commission are counted here.</p>';return}
- $('#ptab').innerHTML=`<table class="cards"><thead><tr><th>Name</th><th>Platform</th><th>Status</th><th>Codes</th><th>Referral link</th><th class="r">Visitors</th><th class="r">Sales</th><th class="r">Revenue</th><th class="r">Commission</th><th class="r">Due</th><th></th></tr></thead><tbody>${L.map(p=>{const link=`https://${DOM}/?ref=${p.id}`,wa=String(p.phone||'').replace(/\D/g,'');
+ $('#ptab').innerHTML=`<table class="cards"><thead><tr><th>Name</th><th>Platform</th><th>Status</th><th>Account</th><th>Codes</th><th>Referral link</th><th class="r">Visitors</th><th class="r">Sales</th><th class="r">Revenue</th><th class="r">Commission</th><th class="r">Due</th><th></th></tr></thead><tbody>${L.map(p=>{const link=`https://${DOM}/?ref=${p.id}`,wa=String(p.phone||'').replace(/\D/g,'');
   return `<tr><td data-l=""><b>${esc(p.name)}</b>${p.handle?`<div class="dim small">@${esc(p.handle)}${p.followers?' · '+esc(p.followers):''}</div>`:''}</td><td data-l="Platform" class="small">${esc(p.platform)}${p.city?`<div class="dim">${esc(p.city)}</div>`:''}</td><td data-l="Status"><span class="pill p-${esc(p.status)}">${esc(p.status)}</span></td>
+  <td data-l="Account">${p.loginOn?'<span class="pill p-on">On</span>':p.hasLogin?'<span class="pill p-off">Off</span>':'<span class="dim small">none</span>'}${p.discountPct||p.freePages?`<div class="dim small">${p.discountPct?p.discountPct+'% off':''}${p.discountPct&&p.freePages?' · ':''}${p.freePages?p.freePages+' free':''}</div>`:''}</td>
   <td data-l="Codes" class="small">${p.codes.length?p.codes.map(k=>`<code>${esc(k)}</code>`).join(' '):`<button class="btn l s" data-newcode="${esc(p.id)}">+ code</button>`}</td>
   <td data-l="Referral link"><button class="btn l s" data-copy="${esc(link)}" title="${esc(link)}">Copy link</button></td><td data-l="Visitors" class="r">${p.visitors==null?'<span class="dim">–</span>':num(p.visitors)}</td><td data-l="Sales" class="r">${num(p.sales)}</td><td data-l="Revenue" class="r">${rs(p.revenue)}</td>
   <td data-l="Commission" class="r small">${p.commType==='flat'?rs(p.commValue)+'/order':p.commValue+'%'}<div>${rs(p.earned)}</div></td><td data-l="Due" class="r"><b style="color:${p.due>0?'var(--warn)':'inherit'}">${rs(p.due)}</b></td>
-  <td data-l="" class="ac"><div class="acts">${wa?`<a class="btn l s" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn l s" data-pe="${esc(p.id)}">Open</button></div></td></tr>`}).join('')||'<tr><td colspan="11" class="empty">Nothing matches.</td></tr>'}</tbody></table>`}
+  <td data-l="" class="ac"><div class="acts">${wa?`<a class="btn l s" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn l s" data-pe="${esc(p.id)}">Open</button></div></td></tr>`}).join('')||'<tr><td colspan="12" class="empty">Nothing matches.</td></tr>'}</tbody></table>`}
 $('#pfilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.pfilt=b.dataset.f;renderPartners()}});$('#pq').addEventListener('input',renderPartners);
 document.addEventListener('click',async e=>{const c=e.target.closest('[data-copy]');if(!c)return;try{await navigator.clipboard.writeText(c.dataset.copy);toast('Copied: '+c.dataset.copy)}catch(er){toast(c.dataset.copy)}});
-$('#ptab').addEventListener('click',e=>{const b=e.target.closest('[data-pe]');if(b)editPartner(b.dataset.pe);const n=e.target.closest('[data-newcode]');if(n)editCode(null,n.dataset.newcode)});
+$('#ptab').addEventListener('click',e=>{const b=e.target.closest('[data-pe]');if(b)openPartner(b.dataset.pe);const n=e.target.closest('[data-newcode]');if(n)editCode(null,n.dataset.newcode)});
 
 let PE=null,PAYS=[];
 const slugify=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/[\s_]+/g,'-').replace(/-+/g,'-').slice(0,40);
 function editPartner(id){const p=S.partners.find(x=>x.id===id)||{status:'prospect',commType:'pct',commValue:10,platform:'Instagram',since:today()};PE=id;
  $('#pT').textContent=id?p.name:'Add a collaborator';$('#pErr').textContent='';$('#pDel').hidden=!id;
- [['pName','name'],['pId','id'],['pHandle','handle'],['pFol','followers'],['pPhone','phone'],['pEmail','email'],['pCity','city'],['pStatus','status'],['pCT','commType'],['pCV','commValue'],['pSince','since'],['pNotes','notes'],['pPlat','platform']].forEach(([el,k])=>$('#'+el).value=p[k]??'');
+ [['pDisc','discountPct'],['pFree','freePages'],['pName','name'],['pId','id'],['pHandle','handle'],['pFol','followers'],['pPhone','phone'],['pEmail','email'],['pCity','city'],['pStatus','status'],['pCT','commType'],['pCV','commValue'],['pSince','since'],['pNotes','notes'],['pPlat','platform']].forEach(([el,k])=>$('#'+el).value=p[k]??'');
  $('#pId').disabled=!!id;$('#pName').oninput=()=>{if(!PE)$('#pId').value=slugify($('#pName').value)};
  const codes=id?Object.entries(S.codes).filter(([,c])=>c.partner===id).map(([k])=>k):[];$('#pCodes').innerHTML=codes.length?codes.map(k=>`<code>${esc(k)}</code>`).join(' '):'None yet. Save, then use "+ code".';
+ $('#pLogin').checked=!!p.loginOn;$('#pLogin').disabled=!p.hasLogin;$('#pLogin').title=p.hasLogin?'':'Create a password on their page first';
  PAYS=(p.payouts||[]).slice();drawPays();$('#ppD').value=today();$('#ppA').value='';$('#ppN').value='';$('#dP').showModal()}
 function drawPays(){const t=PAYS.reduce((s,x)=>s+(+x.amount||0),0);$('#pPays').innerHTML=PAYS.length?`<table><tbody>${PAYS.map((x,i)=>`<tr><td>${fmtD(x.date)}</td><td class="r">${rs(x.amount)}</td><td class="small">${esc(x.note)}</td><td class="r"><button type="button" class="btn d s" data-rp="${i}">×</button></td></tr>`).join('')}<tr><td><b>Total paid</b></td><td class="r"><b>${rs(t)}</b></td><td colspan="2"></td></tr></tbody></table>`:'<p class="empty">No payouts recorded.</p>'}
 $('#pPays').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b){PAYS.splice(+b.dataset.rp,1);drawPays()}});
 $('#ppAdd').onclick=()=>{const a=+$('#ppA').value;if(!(a>0)){$('#ppA').focus();return}PAYS.push({date:$('#ppD').value||today(),amount:a,note:$('#ppN').value.trim()});$('#ppA').value='';$('#ppN').value='';drawPays()};
-async function savePartners(list,btn,msg){return busy(btn,async()=>{const j=await post('partners.save',{partners:list});S.partners=j.partners;renderPartners();renderCodes();renderOverview();toast(msg);return true})}
+async function savePartners(list,btn,msg){return busy(btn,async()=>{const j=await post('partners.save',{partners:list});S.partners=j.partners;renderPartners();renderCodes();renderOverview();if(PD)openPartner(PD,true);toast(msg);return true})}
 $('#fP').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();
  const id=PE||slugify($('#pId').value||$('#pName').value);if(!id){$('#pErr').textContent='Give a name.';return}
  if(!PE&&S.partners.some(p=>p.id===id)){$('#pErr').textContent=`The referral id "${id}" is already used.`;return}
- const p={id,name:$('#pName').value.trim(),handle:$('#pHandle').value,followers:$('#pFol').value,platform:$('#pPlat').value,phone:$('#pPhone').value,email:$('#pEmail').value,city:$('#pCity').value,status:$('#pStatus').value,commType:$('#pCT').value,commValue:+$('#pCV').value||0,since:$('#pSince').value,notes:$('#pNotes').value,payouts:PAYS};
+ const p={id,name:$('#pName').value.trim(),handle:$('#pHandle').value,followers:$('#pFol').value,platform:$('#pPlat').value,phone:$('#pPhone').value,email:$('#pEmail').value,city:$('#pCity').value,status:$('#pStatus').value,commType:$('#pCT').value,commValue:+$('#pCV').value||0,since:$('#pSince').value,notes:$('#pNotes').value,payouts:PAYS,discountPct:+$('#pDisc').value||0,freePages:+$('#pFree').value||0,loginOn:$('#pLogin').checked};
  const list=PE?S.partners.map(x=>x.id===PE?p:x):[...S.partners,p];
  if(await savePartners(list,$('#pSave'),`Saved ${p.name}.`))$('#dP').close()});
 $('#pDel').onclick=async()=>{const p=S.partners.find(x=>x.id===PE);if(!p||!confirm(`Delete ${p.name}? Their codes keep working until you switch them off.`))return;if(await savePartners(S.partners.filter(x=>x.id!==PE),$('#pDel'),`Deleted ${p.name}.`))$('#dP').close()};
 $('#addP').onclick=()=>editPartner(null);
 
+/* ---- one collaborator's full page ---- */
+let PD=null;
+async function openPartner(id,quiet){PD=id;const p0=S.partners.find(x=>x.id===id);if(!p0)return closePartner();
+ $('#plist').hidden=true;$('#pdetail').hidden=false;if(!quiet){$('#pdetail').innerHTML='<p class="empty">Loading…</p>';window.scrollTo(0,0)}
+ let d;try{d=await api('partner.detail',{id})}catch(e){$('#pdetail').innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+ if(PD!==id)return;const p={...p0,...d.partner},row=partnerRows().find(x=>x.id===id)||{codes:[],sales:0,revenue:0,earned:0,due:0,paidOut:0};
+ const L=d.ledger||[],spent=L.reduce((a,x)=>a+(+x.amount||0),0),freeUsed=L.filter(x=>x.free).length,live=(d.pages||[]).filter(x=>x.status==='live').length,wa=String(p.phone||'').replace(/\D/g,'');
+ const tiles=[['Pages created',num(L.length),`${num(live)} live now`],['Paid by them',rs(spent),'for their own pages'],['Free pages',p.freePages?`${num(freeUsed)} / ${num(p.freePages)}`:'–',p.freePages?`${num(Math.max(0,p.freePages-freeUsed))} left`:'none allocated'],
+  ['Sales from codes',num(row.sales),rs(row.revenue)+' revenue'],['Commission',rs(row.earned),`${rs(row.paidOut)} paid`],['Due to them',rs(row.due),'after payouts']];
+ const U=d.uses||[];
+ $('#pdetail').innerHTML=`<div class="tools"><button class="btn l s" id="pdBack">← All collaborators</button></div>
+ <section class="card" style="margin-top:0"><h2 style="font-size:22px;margin-bottom:6px">${esc(p.name)} <span class="pill p-${esc(p.status)}">${esc(p.status)}</span>${p.loginOn?'<span class="pill p-on">Account on</span>':''}
+  <span class="sp"><button class="btn l s" id="pdEdit">Edit details</button>${wa?`<a class="btn l s" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn s" id="pdPw">${p.hasLogin?'Reset password':'Create account'}</button>${p.hasLogin?`<button class="btn l s" id="pdLogin">${p.loginOn?'Turn sign-in off':'Turn sign-in on'}</button>`:''}</span></h2>
+  <p class="muted small" style="margin:0">${[p.platform,p.handle?'@'+p.handle:'',p.followers?p.followers+' followers':'',p.city,p.since?'since '+fmtD(p.since):''].filter(Boolean).map(esc).join(' · ')} · id <code>${esc(p.id)}</code></p></section>
+ <div class="grid k" style="margin-top:16px">${tiles.map(([l,n,s2])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s2)}</div></div>`).join('')}</div>
+ <section class="grid two">
+  <div class="card"><h2>Their discount</h2><p class="muted small" style="margin-top:0">Applied on its own when they make a page while signed in to their account. Free pages are used first.</p>
+   <div class="g2"><div><label class="f" for="pdDisc">% off every design</label><input id="pdDisc" type="number" min="0" max="100" value="${+p.discountPct||0}"></div><div><label class="f" for="pdFree">Free pages</label><input id="pdFree" type="number" min="0" value="${+p.freePages||0}"></div></div>
+   <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="pdSaveDeal">Save discount</button><span class="muted small" id="pdDealNote"></span></div></div>
+  <div class="card"><h2>Their codes and link<span class="sp"><button class="btn l s" data-newcode="${esc(p.id)}">+ Code</button></span></h2>
+   <p class="small" style="margin-top:0">Referral link <button class="btn l s" data-copy="https://${DOM}/?ref=${esc(p.id)}">Copy</button></p>
+   ${row.codes.length?`<table><tbody>${row.codes.map(k=>{const c=S.codes[k]||{};return `<tr><td><code>${esc(k)}</code></td><td>${c.pct?c.pct+'%':rs(c.off)} off</td><td class="r small">${c.disabled?'<span class="pill p-off">off</span>':'<span class="pill p-on">on</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No codes yet.</p>'}
+   <p class="muted small" style="margin:10px 0 0">Commission: ${p.commType==='flat'?rs(p.commValue)+' per paid order':(+p.commValue||0)+'% of each sale'} with their codes.</p></div>
+ </section>
+ <section class="card"><h2>Pages on the site (${num((d.pages||[]).length)})</h2>${(d.pages||[]).length?`<div class="scroll"><table class="cards"><thead><tr><th>Address</th><th>Couple</th><th>Template</th><th>Live until</th><th>Status</th><th></th></tr></thead><tbody>${d.pages.map(i=>`<tr><td data-l="Address"><a class="link" href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a></td><td data-l="Couple">${esc(i.couple)}</td><td data-l="Template" class="small">${esc(i.template)}</td><td data-l="Live until" class="small">${fmtD(i.pausedUntil||i.until)}</td><td data-l="Status"><span class="pill p-${esc(i.status)}">${esc(i.status)}</span></td><td data-l="" class="ac"><div class="acts"><button class="btn l s" data-pgo="${esc(i.slug)}">Manage</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">None of their pages are on the site right now.</p>'}</section>
+ <section class="grid two">
+  <div class="card"><h2>Track record (${num(L.length)})</h2>${L.length?`<div class="scroll"><table class="cards"><thead><tr><th>Date</th><th>Address</th><th>Template</th><th class="r">Price</th></tr></thead><tbody>${L.map(e=>`<tr><td data-l="Date" class="small">${fmtD(String(e.at).slice(0,10))}</td><td data-l="Address"><b>${esc(e.slug)}</b><div class="dim small">${esc(e.couple||'')}</div></td><td data-l="Template" class="small">${esc(e.tpl)}</td><td data-l="Price" class="r">${e.free?'<span class="pill p-demo">Free</span>':rs(e.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Every page they make while signed in is recorded here, and stays here after it ends.</p>'}</div>
+  <div class="card"><h2>Sales from their codes (${num(U.length)})</h2>${U.length?`<div class="scroll"><table class="cards"><thead><tr><th>Date</th><th>Code</th><th>Address</th><th class="r">Sale</th></tr></thead><tbody>${U.map(u=>`<tr><td data-l="Date" class="small">${fmtD(String(u.at).slice(0,10))}</td><td data-l="Code"><code>${esc(u.code)}</code></td><td data-l="Address" class="small">${esc(u.slug)}</td><td data-l="Sale" class="r">${u.free?'Free':u.amount?rs(u.amount):'Paid'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No one has used their codes yet.</p>'}
+   <h2 style="margin-top:18px">Payouts<span class="sp"><button class="btn l s" id="pdPay">+ Record payout</button></span></h2>${(p.payouts||[]).length?`<table><tbody>${p.payouts.map(x=>`<tr><td>${fmtD(x.date)}</td><td class="r"><b>${rs(x.amount)}</b></td><td class="small muted">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No payouts recorded.</p>'}</div>
+ </section>
+ ${p.notes?`<section class="card"><h2>Notes</h2><p style="margin:0;white-space:pre-wrap">${esc(p.notes)}</p></section>`:''}`;
+ $('#pdBack').onclick=closePartner;$('#pdEdit').onclick=()=>editPartner(id);$('#pdPay').onclick=()=>editPartner(id);
+ $('#pdPw').onclick=e=>busy(e.target,async()=>{if(p.hasLogin&&!confirm(`Make a new password for ${p.name}? Their old one stops working.`))return;const j=await post('partner.password',{id});const k=S.partners.findIndex(x=>x.id===id);if(k>=0)S.partners[k]=j.partner;showPw(j.partner,j.password);renderPartners();openPartner(id,true)});
+ const lg=$('#pdLogin');if(lg)lg.onclick=e=>savePartners(S.partners.map(x=>x.id===id?{...x,loginOn:!x.loginOn}:x),e.target,`${p.name}: sign-in ${p.loginOn?'off':'on'}.`);
+ $('#pdSaveDeal').onclick=e=>{const v=Math.max(0,Math.min(100,+$('#pdDisc').value||0)),f=Math.max(0,+$('#pdFree').value||0);savePartners(S.partners.map(x=>x.id===id?{...x,discountPct:v,freePages:f}:x),e.target,`Saved: ${p.name} gets ${v}% off${f?` and ${f} free pages`:''}.`)};
+ $('#pdetail').querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{show('invites');$('#iq').value=b.dataset.pgo;renderInvites()});
+ $('#pdetail').querySelectorAll('[data-newcode]').forEach(b=>b.onclick=()=>editCode(null,b.dataset.newcode))}
+function closePartner(){PD=null;$('#pdetail').hidden=true;$('#plist').hidden=false}
+function showPw(p,pw){const url=`https://${DOM}/partner.html`;$('#pwName').textContent=p.name;$('#pwUrl').textContent=url;$('#pwId').textContent=p.id;$('#pwPw').textContent=pw;
+ const msg=`Assalamu alaikum ${p.name}! Your Inshallah Invites collaborator account is ready.\n\nSign in: ${url}\nCollaborator id: ${p.id}\nPassword: ${pw}\n\nInvitations you make while signed in get your own price and are saved to your account.`;
+ const w=String(p.phone||'').replace(/\D/g,'');$('#pwWa').href=w?`https://wa.me/${w}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`;
+ $('#pwCopy').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast('Copied.')}catch(e){toast('Copy was blocked; select the details by hand.',true)}};$('#dPw').showModal()}
 function renderCodes(){const U=codeUses(),C=S.codes,env=S.envCodes.filter(k=>!C[k]);
  const PN=Object.fromEntries(S.partners.map(p=>[p.id,p.name]));
  $('#cNote').innerHTML=env.length?`<p class="muted small">Also active from the Vercel setting: ${env.map(k=>`<code>${esc(k)}</code>`).join(' ')}. Make a code here with the same name to change or switch one off.</p>`:'';
@@ -447,7 +503,7 @@ function renderCodes(){const U=codeUses(),C=S.codes,env=S.envCodes.filter(k=>!C[
   <td data-l="Used" class="r">${num(u.n)}</td><td data-l="Limit" class="small">${c.max?num(c.max):'<span class="dim">none</span>'}</td><td data-l="Ends" class="small">${c.until?fmtD(c.until):'<span class="dim">none</span>'}</td><td data-l="Revenue" class="r">${rs(u.revenue)}</td><td data-l="Discount given" class="r">${rs(u.discount)}</td>
   <td data-l="Status"><span class="pill p-${st==='on'?'on':'off'}">${esc(st)}</span></td><td data-l="" class="ac"><div class="acts"><button class="btn l s" data-ct="${esc(k)}">${c.disabled?'Turn on':'Turn off'}</button><button class="btn l s" data-ce="${esc(k)}">Edit</button></div></td></tr>`}).join('')}</tbody></table>`}
 $('#ctab').addEventListener('click',async e=>{const b=e.target.closest('[data-ce]');if(b)editCode(b.dataset.ce);const t=e.target.closest('[data-ct]');if(t){const k=t.dataset.ct,c={...S.codes[k]};c.disabled=!c.disabled;if(!c.disabled)delete c.disabled;await saveCodes({...S.codes,[k]:c},t,`${k} is ${c.disabled?'off':'on'}.`)}});
-async function saveCodes(codes,btn,msg){return busy(btn,async()=>{const j=await post('codes.save',{codes});S.codes=j.codes;renderCodes();renderPartners();renderOverview();toast(msg);return true})}
+async function saveCodes(codes,btn,msg){return busy(btn,async()=>{const j=await post('codes.save',{codes});S.codes=j.codes;renderCodes();renderPartners();renderOverview();if(PD)openPartner(PD,true);toast(msg);return true})}
 let CE=null;
 function editCode(k,partner){CE=k;const c=k?S.codes[k]:{pct:10};$('#cT').textContent=k?`Code ${k}`:'New code';$('#cErr').textContent='';$('#cDel').hidden=!k;
  $('#cCode').value=k||'';$('#cCode').disabled=!!k;$('#cKind').value=c.off&&!c.pct?'off':'pct';$('#cVal').value=c.pct||c.off||'';$('#cMax').value=c.max||'';$('#cUntil').value=c.until||'';$('#cTpl').value=(c.tpl||[]).join(', ');$('#cNoteI').value=c.note||'';$('#cOn').checked=!c.disabled;

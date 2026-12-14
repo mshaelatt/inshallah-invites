@@ -206,6 +206,15 @@
           "value": "noindex"
         }
       ]
+    },
+    {
+      "source": "/partner.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }

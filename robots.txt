@@ -5,6 +5,7 @@ Disallow: /invites/
 Disallow: /insights.html
 Disallow: /admin.html
 Disallow: /control.html
+Disallow: /partner.html
 Disallow: /studio.html
 Disallow: /create.html
 

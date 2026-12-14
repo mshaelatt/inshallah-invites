@@ -74,7 +74,7 @@ export function cleanConfig(c) {
   const s = JSON.stringify(c);
   if (s.length > 20000) return null;
   const out = JSON.parse(s);
-  delete out.activeFrom; delete out.activeUntil; delete out.contact;
+  delete out.activeFrom; delete out.activeUntil; delete out.contact; delete out.partner; delete out.pausedUntil; delete out.adminNote;
   /* photos on the beach cards: only ones stored in our Blob store are published */
   if (out.beach && typeof out.beach === 'object') for (const v of Object.values(out.beach)) if (v && typeof v === 'object' && 'photo' in v && !blobUrlOk(v.photo)) delete v.photo;
   if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal', 'calligraphy', 'jaali', 'jasmine', 'velvet', 'ebru', 'sheesh'].includes(out.template) && !/^std-[a-z0-9-]{2,30}$/.test(String(out.template))) out.template = 'letter';
@@ -132,6 +132,38 @@ export async function writeStore(name, data) {
 export const ordersOpen = async () => (await readStore('flags', {})).ordersOpen !== false;
 export const CLOSED = 'We are not taking new orders just now. Please message us on WhatsApp.';
 
+/* ---------- collaborator accounts ----------
+   A signed-in collaborator (token from api/login.js) gets their own price: freePages free pages, then discountPct % off.
+   Every page they publish is written to their ledger in Blob (pledger/<id>/...), which keeps their full record
+   even after an invitation is removed. */
+export async function partnerFrom(tok) {
+  const { partnerOf } = await import('./_admin.js');
+  const id = partnerOf(tok);
+  if (!id) return null;
+  const p = (await readStore('partners', [])).find(x => x.id === id);
+  return p && p.loginOn && p.status !== 'ended' ? p : null;
+}
+export async function ledgerOf(id) {
+  if (!/^[a-z0-9-]{1,40}$/.test(String(id))) return [];
+  const out = [];
+  let cursor;
+  do {
+    const r = await list({ prefix: `pledger/${id}/`, limit: 1000, cursor });
+    out.push(...r.blobs);
+    cursor = r.hasMore ? r.cursor : undefined;
+  } while (cursor);
+  const got = await Promise.all(out.slice(0, 2000).map(b => fetch(b.url).then(r => r.ok ? r.json() : null).catch(() => null)));
+  return got.filter(Boolean).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+}
+export const ledgerAdd = (id, entry) => put(`pledger/${id}/${Date.now()}.json`, JSON.stringify({ ...entry, at: new Date().toISOString() }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('ledger not written', id, String(e.message || e).slice(0, 200)));
+export async function partnerQuote(p, tpl) {
+  const base = priceFor(tpl);
+  const used = p.freePages > 0 ? (await ledgerOf(p.id)).filter(e => e.free).length : 0;
+  if (p.freePages > 0 && used < p.freePages) return { price: 0, base, off: base, code: '', label: `Free page (${p.freePages - used} of ${p.freePages} left)`, partner: p.id };
+  const pct = Math.max(0, Math.min(100, +p.discountPct || 0)), price = Math.max(0, base - Math.round(base * pct / 100));
+  return { price, base, off: base - price, code: '', label: pct ? `Collaborator price, ${pct}% off` : 'Collaborator price', partner: p.id };
+}
+
 /* ---------- discount and redeem codes ----------
    Kept in the Vercel environment variable DISCOUNT_CODES as JSON, so they never appear in the public pages. Example:
    {"EID20":{"pct":20,"max":50,"until":"2027-03-31"},"FRIENDS":{"off":50},"GIFT":{"pct":100,"max":5,"tpl":["cafe"]}}
@@ -147,7 +179,8 @@ export const codeList = async () => {
   return out;
 };
 const usesOf = async code => (await list({ prefix: `codes/${code}/`, limit: 1000 })).blobs.length;
-export async function quote(raw, tpl) {
+export async function quote(raw, tpl, partner) {
+  if (partner) return partnerQuote(partner, tpl);
   const base = priceFor(tpl);
   const code = String(raw || '').trim().toUpperCase().slice(0, 30);
   if (!code) return { price: base, base, off: 0, code: '' };
@@ -174,24 +207,27 @@ export async function publish(orderId) {
   const pr = await fetch(pending);
   if (!pr.ok) return { code: 400, error: 'Your design could not be found. Contact us with your payment ID.' };
   const saved = await pr.json();
-  const out = await finish({ ref: orderId, slug, phone, email, saved, note: `order ${orderId}${nt.code ? ', code ' + nt.code : ''}` });
-  if (out.code === 200 && !out.already && nt.code) await markUsed(nt.code, orderId, slug);
+  const paid = (order.amount_paid || order.amount) / 100;
+  const out = await finish({ ref: orderId, slug, phone, email, saved, partner: nt.pid || '', amount: paid, note: `order ${orderId}${nt.code ? ', code ' + nt.code : ''}${nt.pid ? ', collaborator ' + nt.pid : ''}` });
+  if (out.code === 200 && !out.already && nt.code) await markUsed(nt.code, orderId, slug, { amount: paid, tpl: nt.tpl || '' });
   return out;
 }
 
 /* Write a paid (or fully redeemed) design as invitations/<slug>.json and email the link. */
-export async function finish({ ref, slug, phone, email, saved, note }) {
+export async function finish({ ref, slug, phone, email, saved, note, partner = '', amount = 0 }) {
   const link = `https://${slug}.${ENV.domain}`, orderId = ref;
   const data = cleanConfig(saved.cfg);
   if (!data) return { code: 400, error: 'Your design could not be read. Contact us with your payment ID.' };
   const from = new Date(), until = new Date(from.getTime() + ENV.days * 864e5), d = x => x.toISOString().slice(0, 10);
   data.activeFrom = d(from); data.activeUntil = d(until); data.orderId = orderId;
+  if (partner) data.partner = partner;
   data.music = data.music || {};
   if (blobUrlOk(saved.songUrl)) data.music.file = saved.songUrl;
   delete data.music.fileName;
   try { await writeInvite(slug, data, `Invitation ${slug} (${note})`); }
   catch (e) { const again = await readInvite(slug); if (again && again.orderId === orderId) return { code: 200, link, until: again.activeUntil, mailed: false, already: true }; throw e; }
   const names = `${esc(data.groom && (data.groom.short || data.groom.name))} & ${esc(data.bride && (data.bride.short || data.bride.name))}`;
+  if (partner) await ledgerAdd(partner, { slug, tpl: data.template || '', ref: orderId, amount: +amount || 0, free: !(+amount > 0), couple: [data.groom && (data.groom.short || data.groom.name), data.bride && (data.bride.short || data.bride.name)].filter(Boolean).join(' & '), until: d(until) });
   const html = `<p>Assalamu alaikum,</p><p>Your invitation for <b>${names}</b> is ready. It goes live within a couple of minutes at:</p><p style="font-size:18px"><a href="${esc(link)}">${esc(link)}</a></p><p>It stays live until ${esc(d(until))}. Share it on WhatsApp with everyone you love.</p><p>Order: ${esc(orderId)}</p>`;
   const mailed = await mail(email, 'Your invitation is ready', html);
   if (ENV.ownerEmail) await mail(ENV.ownerEmail, `New order: ${slug}`, `<p>${names} · ${esc(link)}</p><p>WhatsApp: ${esc(phone)} · Email: ${esc(email || '-')}</p><p>${esc(note)}, live until ${esc(d(until))}</p>`);

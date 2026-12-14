@@ -2,7 +2,10 @@
 // Invitations live in GitHub as invites/<slug>.json; every change here is one commit, and Vercel redeploys in about a minute.
 // Codes, collaborators and switches are kept in Blob under admin/ so they change at once, with no redeploy.
 import { del } from '@vercel/blob';
-import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore } from './_lib.js';
+import crypto from 'node:crypto';
+import { list } from '@vercel/blob';
+import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor } from './_lib.js';
+import { hashPass } from './_admin.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -56,7 +59,7 @@ function summary(slug, d, extra = {}) {
     couple: [g.short || g.name, b.short || b.name].filter(Boolean).join(' & '),
     groom: g.name || '', bride: b.name || '', event: e.label || '', date: e.date || '', venue: (d.venue || {}).name || '',
     from: d.activeFrom || '', until: d.activeUntil || '', pausedUntil: d.pausedUntil || '', orderId: d.orderId || '',
-    song: !!m.file, note: d.adminNote || '', ...extra,
+    song: !!m.file, note: d.adminNote || '', partner: d.partner || '', ...extra,
   };
 }
 async function listInvites() {
@@ -85,7 +88,7 @@ function adminClean(data, keep = {}) {
   if (!c) throw Object.assign(new Error('That invitation file could not be read (bad JSON or too large).'), { code: 400 });
   const re = /^\d{4}-\d{2}-\d{2}$/;
   for (const k of ['activeFrom', 'activeUntil', 'pausedUntil']) { const v = data[k] ?? keep[k]; if (re.test(String(v || ''))) c[k] = v; }
-  for (const k of ['orderId', 'adminNote']) { const v = data[k] ?? keep[k]; if (v) c[k] = String(v).slice(0, 300); }
+  for (const k of ['orderId', 'adminNote', 'partner']) { const v = data[k] ?? keep[k]; if (v) c[k] = String(v).slice(0, 300); }
   return c;
 }
 /* Blob files the invitation uses (song, photos), for removal with it */
@@ -165,15 +168,53 @@ function cleanPartners(raw) {
     status: ['prospect', 'contacted', 'active', 'paused', 'ended'].includes(p.status) ? p.status : 'prospect',
     commType: p.commType === 'flat' ? 'flat' : 'pct', commValue: Math.max(0, Math.min(100000, +p.commValue || 0)),
     since: /^\d{4}-\d{2}-\d{2}$/.test(p.since || '') ? p.since : '',
+    loginOn: !!p.loginOn, discountPct: Math.max(0, Math.min(100, Math.round(+p.discountPct || 0))), freePages: Math.max(0, Math.min(1000, Math.round(+p.freePages || 0))),
+    passHash: typeof p.passHash === 'string' && p.passHash.startsWith('scrypt$') ? p.passHash : '',
     notes: s(p.notes, 1000),
     payouts: (Array.isArray(p.payouts) ? p.payouts : []).slice(0, 300).map(x => ({ date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : istDay(), amount: Math.max(0, +x.amount || 0), note: s(x.note, 200) })),
   })).filter(p => p.name);
 }
 
+const safePartner = p => { const { passHash, ...rest } = p; return { ...rest, hasLogin: !!passHash }; };
+/* every recorded use of the collaborator's codes (codes/<CODE>/...), with the amount when it was recorded */
+async function codeUsesFor(id) {
+  const codes = Object.entries(await readStore('codes', {})).filter(([, c]) => c.partner === id).map(([k]) => k);
+  const out = [];
+  for (const code of codes) {
+    const { blobs } = await list({ prefix: `codes/${code}/`, limit: 1000 });
+    const got = await Promise.all(blobs.slice(0, 500).map(b => fetch(b.url).then(r => r.ok ? r.json() : {}).catch(() => ({}))));
+    blobs.slice(0, 500).forEach((b, i) => { const d = got[i] || {}; out.push({ code, at: d.at || b.uploadedAt, slug: d.slug || '', tpl: d.tpl || '', amount: +d.amount || 0, free: String(d.ref || '').startsWith('code-') }); });
+  }
+  return out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+
+/* ---------- a collaborator's own dashboard (partner.html), signed in with their own account ---------- */
+export async function partnerControl(req, res, p) {
+  const a = String((req.query || {}).a || (req.body || {}).a || 'me');
+  if (a !== 'me') return send(res, 400, { error: 'Unknown action.' });
+  try {
+    const [ledger, invites, uses, codesAll] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id), readStore('codes', {})]);
+    const usedFree = ledger.filter(e => e.free).length;
+    const commission = uses.reduce((s, u) => s + (p.commType === 'flat' ? (u.free ? 0 : p.commValue) : u.amount * p.commValue / 100), 0);
+    const paidOut = (p.payouts || []).reduce((s, x) => s + (+x.amount || 0), 0);
+    return send(res, 200, {
+      me: { id: p.id, name: p.name, handle: p.handle, status: p.status, since: p.since },
+      deal: { discountPct: p.discountPct || 0, freePages: p.freePages || 0, freeLeft: Math.max(0, (p.freePages || 0) - usedFree), commType: p.commType, commValue: p.commValue,
+        sample: [['letter', 'The Letter'], ['garden', 'Swaying Garden'], ['std-cotton', 'Save the Date']].map(([t, n]) => { const b = priceFor(t); return { name: n, base: b, price: Math.max(0, b - Math.round(b * (p.discountPct || 0) / 100)) }; }) },
+      codes: Object.entries(codesAll).filter(([, c]) => c.partner === p.id && !c.disabled).map(([k, c]) => ({ code: k, pct: c.pct || 0, off: c.off || 0, until: c.until || '' })),
+      referral: `https://${ENV.domain}/?ref=${p.id}`,
+      ledger, pages: invites.filter(i => i.partner === p.id).map(i => ({ slug: i.slug, couple: i.couple, template: i.template, until: i.until, status: i.status, date: i.date })),
+      uses: uses.map(u => ({ code: u.code, at: u.at, amount: u.amount, free: u.free })),
+      money: { commission: Math.round(commission), paidOut, due: Math.max(0, Math.round(commission - paidOut)), payouts: p.payouts || [] },
+      domain: ENV.domain,
+    });
+  } catch (e) { console.error('partner me', String(e.message || e).slice(0, 300)); return send(res, 500, { error: 'Could not load your account just now.' }); }
+}
+
 /* ---------- the dispatcher ---------- */
 export async function control(req, res) {
   const q = req.query || {}, body = req.method === 'POST' ? (req.body || {}) : {}, a = String(body.a || q.a || '');
-  const needGh = !a.startsWith('codes') && !a.startsWith('partners') && a !== 'flags';
+  const needGh = !a.startsWith('codes') && !a.startsWith('partner') && a !== 'flags';
   if (needGh && (!ENV.ghToken || !ENV.ghRepo)) return send(res, 503, { error: 'GITHUB_TOKEN and GITHUB_REPO are not set in Vercel.' });
   try {
     switch (a) {
@@ -260,8 +301,29 @@ export async function control(req, res) {
         return send(res, 200, { codes: await readStore('codes', {}), env: Object.keys(env).map(k => k.toUpperCase()) });
       }
       case 'codes.save': { const c = cleanCodes(body.codes); await writeStore('codes', c); return send(res, 200, { ok: true, codes: c }); }
-      case 'partners': return send(res, 200, { partners: await readStore('partners', []) });
-      case 'partners.save': { const p = cleanPartners(body.partners); await writeStore('partners', p); return send(res, 200, { ok: true, partners: p }); }
+      case 'partners': return send(res, 200, { partners: (await readStore('partners', [])).map(safePartner) });
+      case 'partners.save': {
+        /* the browser never sees password hashes: keep each collaborator's from the stored copy */
+        const old = Object.fromEntries((await readStore('partners', [])).map(p => [p.id, p]));
+        const p = cleanPartners((Array.isArray(body.partners) ? body.partners : []).map(x => ({ ...x, passHash: (old[x.id] || {}).passHash || '' })));
+        await writeStore('partners', p);
+        return send(res, 200, { ok: true, partners: p.map(safePartner) });
+      }
+      case 'partner.password': {
+        const all = await readStore('partners', []), p = all.find(x => x.id === body.id);
+        if (!p) return send(res, 404, { error: 'No such collaborator.' });
+        const words = 'amber cedar dune ember fable grove harbor ivory jasmine lantern meadow nectar orchid pearl quill river saffron tulip velvet willow'.split(' ');
+        const pw = [0, 1, 2].map(() => words[crypto.randomInt(words.length)]).join('-') + '-' + crypto.randomInt(1000, 9999);
+        p.passHash = hashPass(pw); p.loginOn = true;
+        await writeStore('partners', all);
+        return send(res, 200, { ok: true, password: pw, partner: safePartner(p) });
+      }
+      case 'partner.detail': {
+        const p = (await readStore('partners', [])).find(x => x.id === (q.id || body.id));
+        if (!p) return send(res, 404, { error: 'No such collaborator.' });
+        const [ledger, invites, uses] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id)]);
+        return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses });
+      }
 
       case 'activity': {
         const cs = await ghJson(`commits?sha=${encodeURIComponent(ENV.ghBranch)}&per_page=40`);

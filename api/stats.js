@@ -3,7 +3,8 @@
 import { list } from '@vercel/blob';
 import { ENV, send, rzp, priceFor, redisOn, redis, istDay } from './_lib.js';
 import { tokenOk } from './_admin.js';
-import { control } from './_control.js';
+import { control, partnerControl } from './_control.js';
+import { partnerFrom } from './_lib.js';
 
 const IST = 19800000, DAY = 864e5;
 const dayStart = d => Date.parse(`${d}T00:00:00+05:30`);
@@ -29,6 +30,8 @@ async function rzpAll(kind, from, to) {
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'GET or POST only' });
   if (!process.env.ADMIN_PASS_HASH) return send(res, 503, { error: 'Sign-in is not set up yet.' });
+  /* a collaborator's own dashboard (partner.html) */
+  if (req.headers['x-partner-key']) { const p = await partnerFrom(req.headers['x-partner-key']); return p ? partnerControl(req, res, p) : send(res, 401, { error: 'Please sign in again.' }); }
   if (!tokenOk(req.headers['x-admin-key'])) return send(res, 401, { error: 'Please sign in again.' });
   /* the admin panel (control.html): invitations, site settings, templates, codes, collaborators */
   if (req.method === 'POST' || (req.query && req.query.a)) return control(req, res);
