@@ -47,6 +47,8 @@ main{max-width:1280px;margin:0 auto;padding:24px 20px 90px}
 .card h2 .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .tile{position:relative;overflow:hidden}
 .tile::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:var(--accsoft)}
+.tbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--on);font:700 11.5px var(--head);margin-left:auto}
+.perm{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.perm input{width:19px;height:19px;accent-color:#8c5e16;margin-top:2px;flex:none}.perm b{font:600 14px var(--head);display:block}.perm span{font-size:13px;color:var(--muted)}
 .tile .n{font:800 30px/1.1 var(--head);margin:6px 0 4px;letter-spacing:-.02em;position:relative;z-index:1}.tile .l{font:600 13px var(--head);color:var(--muted);position:relative;z-index:1}.tile .s{font-size:12.5px;color:var(--dim);position:relative;z-index:1}
 section{margin-top:16px}
 table{width:100%;border-collapse:collapse;font-size:14px}th{font:600 12px var(--head);color:var(--muted);text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card2)}
@@ -159,6 +161,7 @@ html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
  <div data-p="partners" hidden>
   <div id="pdetail" hidden></div>
   <div id="plist">
+  <section class="card" id="reqBox" hidden style="margin-top:0;margin-bottom:16px;border-color:var(--acc)"><h2>Removal requests waiting<span class="sp muted small">Approving removes the page</span></h2><div id="reqList"></div></section>
   <div class="grid k" id="pk"></div>
   <section class="card">
    <h2>Collaborators<span class="sp"><button class="btn s" id="addP">+ Add collaborator</button></span></h2>
@@ -320,7 +323,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
 
 /* ---- state ---- */
-const S={invites:[],stats:null,partners:[],codes:{},envCodes:[],site:null,templates:[],commits:null,ifilt:'all',pfilt:'all',tfilt:'all',sel:new Set(),tsel:new Set()};
+const S={requests:[],invites:[],stats:null,partners:[],codes:{},envCodes:[],site:null,templates:[],commits:null,ifilt:'all',pfilt:'all',tfilt:'all',sel:new Set(),tsel:new Set()};
 
 async function start(){
  if(!key()){signedOut();return}
@@ -331,7 +334,7 @@ async function start(){
  await Promise.allSettled(jobs);renderOverview()}
 
 async function loadInvites(){try{const j=await api('invites');S.invites=j.invites;renderInvites()}catch(e){$('#itab').innerHTML=`<p class="note">${esc(e.message)}</p>`}renderOverview()}
-async function loadPartnersCodes(){try{const[p,c]=await Promise.all([api('partners'),api('codes')]);S.partners=p.partners||[];S.codes=c.codes||{};S.envCodes=c.env||[]}catch(e){toast(e.message,true)}renderPartners();renderCodes();renderOverview()}
+async function loadPartnersCodes(){try{const[p,c,r]=await Promise.all([api('partners'),api('codes'),api('requests')]);S.partners=p.partners||[];S.codes=c.codes||{};S.envCodes=c.env||[];S.requests=r.requests||[]}catch(e){toast(e.message,true)}renderPartners();renderCodes();renderRequests();renderOverview()}
 async function loadStats(){/* all orders since launch, for codes and collaborators; views for the last 30 days */
  try{const r=await fetch(`/api/stats?from=2026-11-01&to=${today()}&g=month`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok)S.stats=j;else if(r.status===401){signedOut(j.error);return}}catch(e){}
  try{const r=await fetch(`/api/stats?from=${addDays(today(),-29)}&to=${today()}&g=day`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok)S.recent=j}catch(e){}
@@ -346,7 +349,7 @@ function renderOverview(){
  const O=(S.recent&&S.recent.orders)||[],paid=O.filter(o=>o.status==='paid'),rev=paid.reduce((s,o)=>s+o.paid,0);
  const act=S.partners.filter(p=>p.status==='active').length;
  const tiles=[['Live subdomains',num(live.length),`${num(I.length)} in total`],['Ending in 7 days',num(soon.length),'renew or let them end'],['Paused',num(I.filter(i=>i.status==='paused').length),'hidden from guests'],['Ended',num(I.filter(i=>i.status==='expired').length),'can be removed'],
-  ['Sales · 30 days',S.recent?rs(rev):'–',S.recent?`${num(paid.length)} paid · ${num(O.filter(o=>o.status==='free').length)} free`:'needs Razorpay'],['Collaborators',num(S.partners.length),`${num(act)} active`]];
+  ['Requests waiting',num(S.requests.filter(r=>r.status==='pending').length),'from collaborators'],['Sales · 30 days',S.recent?rs(rev):'–',S.recent?`${num(paid.length)} paid · ${num(O.filter(o=>o.status==='free').length)} free`:'needs Razorpay'],['Collaborators',num(S.partners.length),`${num(act)} active`]];
  $('#kpis').innerHTML=tiles.map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s)}</div></div>`).join('');
  $('#soon').innerHTML=soon.length?`<table><tbody>${soon.slice(0,8).map(i=>`<tr><td><a href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a><div class="dim small">${esc(i.couple)}</div></td><td>${fmtD(i.until)}</td><td class="r"><button class="btn l s" data-ext="${esc(i.slug)}">+30 days</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No live invitation ends this week.</p>';
  $('#ovAct').innerHTML=S.commits?S.commits.slice(0,6).map(actRow).join(''):'<li class="dim">Loading…</li>';
@@ -462,6 +465,14 @@ $('#fP').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==
 $('#pDel').onclick=async()=>{const p=S.partners.find(x=>x.id===PE);if(!p||!confirm(`Delete ${p.name}? Their codes keep working until you switch them off.`))return;if(await savePartners(S.partners.filter(x=>x.id!==PE),$('#pDel'),`Deleted ${p.name}.`))$('#dP').close()};
 $('#addP').onclick=()=>editPartner(null);
 
+/* ---- removal requests from collaborators ---- */
+function reqRows(list,withName){return `<table class="cards"><thead><tr><th>Asked</th>${withName?'<th>Collaborator</th>':''}<th>Page</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td data-l="Asked" class="small">${fmtD(String(r.at).slice(0,10))}</td>${withName?`<td data-l="Collaborator">${esc(r.name||r.pid)}</td>`:''}<td data-l="Page"><a class="link" href="https://${esc(r.slug)}.${DOM}" target="_blank" rel="noopener">${esc(r.slug)}</a></td><td data-l="Reason" class="small">${esc(r.reason||'–')}</td><td data-l="Status"><span class="pill p-${r.status==='pending'?'paused':r.status==='approved'?'on':'off'}">${esc(r.status)}</span>${r.answer?`<div class="dim small">${esc(r.answer)}</div>`:''}</td><td data-l="" class="ac"><div class="acts">${r.status==='pending'?`<button class="btn d s" data-rqa="${esc(r.rid)}">Approve &amp; remove</button><button class="btn l s" data-rqr="${esc(r.rid)}">Reject</button>`:''}</div></td></tr>`).join('')}</tbody></table>`}
+function renderRequests(){const P=S.requests.filter(r=>r.status==='pending');$('#reqBox').hidden=!P.length;$('#reqList').innerHTML=P.length?reqRows(P,true):'';
+ const t=$('#tabs [data-t=partners]');let b=t.querySelector('.tbadge');if(P.length){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=P.length}else if(b)b.remove()}
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-rqa]'),r=e.target.closest('[data-rqr]');if(!a&&!r)return;const rid=(a||r).dataset[a?'rqa':'rqr'],q=S.requests.find(x=>x.rid===rid);if(!q)return;
+ let answer='';if(a){if(!confirm(`Remove ${q.slug}.${DOM} for ${q.name}? Guests will see "Invitation not found".`))return}else{answer=await ask('Reject this request','A short answer for '+(q.name||'the collaborator')+' (optional)','','They see this on their dashboard.');if(answer===null)return}
+ await busy(a||r,async()=>{const j=await post('request.decide',{rid,approve:!!a,answer,media:!!a});const k=S.requests.findIndex(x=>x.rid===rid);S.requests[k]=j.request;if(j.removed){S.invites=S.invites.filter(i=>i.slug!==q.slug);renderInvites()}renderRequests();renderOverview();if(PD)openPartner(PD,true);toast(a?(j.removed?`Removed ${q.slug}.`:`Approved; ${q.slug} was already gone.`):'Request rejected.')})});
+
 /* ---- one collaborator's full page ---- */
 let PD=null;
 async function openPartner(id,quiet){PD=id;const p0=S.partners.find(x=>x.id===id);if(!p0)return closePartner();
@@ -492,10 +503,17 @@ async function openPartner(id,quiet){PD=id;const p0=S.partners.find(x=>x.id===id
   <div class="card"><h2>Sales from their codes (${num(U.length)})</h2>${U.length?`<div class="scroll"><table class="cards"><thead><tr><th>Date</th><th>Code</th><th>Address</th><th class="r">Sale</th></tr></thead><tbody>${U.map(u=>`<tr><td data-l="Date" class="small">${fmtD(String(u.at).slice(0,10))}</td><td data-l="Code"><code>${esc(u.code)}</code></td><td data-l="Address" class="small">${esc(u.slug)}</td><td data-l="Sale" class="r">${u.free?'Free':u.amount?rs(u.amount):'Paid'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No one has used their codes yet.</p>'}
    <h2 style="margin-top:18px">Payouts<span class="sp"><button class="btn l s" id="pdPay">+ Record payout</button></span></h2>${(p.payouts||[]).length?`<table><tbody>${p.payouts.map(x=>`<tr><td>${fmtD(x.date)}</td><td class="r"><b>${rs(x.amount)}</b></td><td class="small muted">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No payouts recorded.</p>'}</div>
  </section>
+ <section class="grid two">
+  <div class="card"><h2>What they can do</h2>${[['create','Make pages','Design and publish invitations at their own price'],['sales','See their sales graph','Sales, commission and payouts on their dashboard'],['password','Change their password','From their own dashboard'],['activity','See their sign-in activity','Their recent sign-ins and wrong passwords'],['codes','Make their own discount codes','Up to the maximum below'],['domains','Ask to remove their pages','You approve or reject each request']].map(([k,l,d2])=>`<label class="perm"><input type="checkbox" data-perm="${k}" ${(p.perms||{})[k]!==false&&!(k==='codes'&&!(p.perms||{}).codes)?'checked':''}><span><b>${l}</b>${d2}</span></label>`).join('')}
+   <div class="g2" style="align-items:end"><div><label class="f" for="pdMax">Their codes: at most % off</label><input id="pdMax" type="number" min="1" max="100" value="${+p.codeMaxPct||10}"></div><div><button class="btn" id="pdSavePerm" style="margin-bottom:2px">Save what they can do</button></div></div></div>
+  <div class="card"><h2>Sign-in activity</h2>${(d.logins||[]).length?`<div class="scroll" style="max-height:330px"><table class="cards"><thead><tr><th>When</th><th>Result</th><th>Device</th><th>Place</th><th>IP</th></tr></thead><tbody>${d.logins.map(x=>`<tr><td data-l="When" class="small">${new Date(x.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td data-l="Result">${x.ok?'<span class="pill p-on">Signed in</span>':'<span class="pill p-off">Wrong password</span>'}</td><td data-l="Device" class="small">${esc(x.device||'')}</td><td data-l="Place" class="small">${esc([x.city,x.country].filter(Boolean).join(', ')||'–')}</td><td data-l="IP" class="small dim">${esc(x.ip||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No sign-ins yet.</p>'}</div>
+ </section>
+ ${(d.requests||[]).length?`<section class="card"><h2>Their removal requests</h2>${reqRows(d.requests,false)}</section>`:''}
  ${p.notes?`<section class="card"><h2>Notes</h2><p style="margin:0;white-space:pre-wrap">${esc(p.notes)}</p></section>`:''}`;
  $('#pdBack').onclick=closePartner;$('#pdEdit').onclick=()=>editPartner(id);$('#pdPay').onclick=()=>editPartner(id);
  $('#pdPw').onclick=e=>busy(e.target,async()=>{if(p.hasLogin&&!confirm(`Make a new password for ${p.name}? Their old one stops working.`))return;const j=await post('partner.password',{id});const k=S.partners.findIndex(x=>x.id===id);if(k>=0)S.partners[k]=j.partner;showPw(j.partner,j.password);renderPartners();openPartner(id,true)});
  const lg=$('#pdLogin');if(lg)lg.onclick=e=>savePartners(S.partners.map(x=>x.id===id?{...x,loginOn:!x.loginOn}:x),e.target,`${p.name}: sign-in ${p.loginOn?'off':'on'}.`);
+ $('#pdSavePerm').onclick=e=>{const perms={};$('#pdetail').querySelectorAll('[data-perm]').forEach(c=>perms[c.dataset.perm]=c.checked);const mx=Math.max(1,Math.min(100,+$('#pdMax').value||10));savePartners(S.partners.map(x=>x.id===id?{...x,perms,codeMaxPct:mx}:x),e.target,`Saved what ${p.name} can do.`)};
  $('#pdSaveDeal').onclick=e=>{const v=Math.max(0,Math.min(100,+$('#pdDisc').value||0)),f=Math.max(0,+$('#pdFree').value||0);savePartners(S.partners.map(x=>x.id===id?{...x,discountPct:v,freePages:f}:x),e.target,`Saved: ${p.name} gets ${v}% off${f?` and ${f} free pages`:''}.`)};
  $('#pdetail').querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{show('invites');$('#iq').value=b.dataset.pgo;renderInvites()});
  $('#pdetail').querySelectorAll('[data-newcode]').forEach(b=>b.onclick=()=>editCode(null,b.dataset.newcode))}

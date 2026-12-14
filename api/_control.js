@@ -4,8 +4,8 @@
 import { del } from '@vercel/blob';
 import crypto from 'node:crypto';
 import { list } from '@vercel/blob';
-import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor } from './_lib.js';
-import { hashPass } from './_admin.js';
+import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
+import { hashPass, hashOk } from './_admin.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -168,6 +168,7 @@ function cleanPartners(raw) {
     status: ['prospect', 'contacted', 'active', 'paused', 'ended'].includes(p.status) ? p.status : 'prospect',
     commType: p.commType === 'flat' ? 'flat' : 'pct', commValue: Math.max(0, Math.min(100000, +p.commValue || 0)),
     since: /^\d{4}-\d{2}-\d{2}$/.test(p.since || '') ? p.since : '',
+    perms: Object.fromEntries(Object.keys(PERMS).map(k => [k, p.perms && k in p.perms ? !!p.perms[k] : PERMS[k]])), codeMaxPct: Math.max(1, Math.min(100, Math.round(+p.codeMaxPct || 10))),
     loginOn: !!p.loginOn, discountPct: Math.max(0, Math.min(100, Math.round(+p.discountPct || 0))), freePages: Math.max(0, Math.min(1000, Math.round(+p.freePages || 0))),
     passHash: typeof p.passHash === 'string' && p.passHash.startsWith('scrypt$') ? p.passHash : '',
     notes: s(p.notes, 1000),
@@ -190,22 +191,62 @@ async function codeUsesFor(id) {
 
 /* ---------- a collaborator's own dashboard (partner.html), signed in with their own account ---------- */
 export async function partnerControl(req, res, p) {
-  const a = String((req.query || {}).a || (req.body || {}).a || 'me');
-  if (a !== 'me') return send(res, 400, { error: 'Unknown action.' });
+  const a = String((req.query || {}).a || (req.body || {}).a || 'me'), body = req.method === 'POST' ? (req.body || {}) : {}, perm = permsOf(p);
+  const no = () => send(res, 403, { error: 'Your account does not have this option. Please contact us.' });
   try {
+    if (a === 'activity') { if (!perm.activity) return no(); return send(res, 200, { logins: (await loginsOf(p.id)).map(({ ua, ...x }) => x) }); }
+    if (a === 'password') {
+      if (!perm.password) return no();
+      const all = await readStore('partners', []), me = all.find(x => x.id === p.id);
+      if (!hashOk(String(body.old || ''), me.passHash)) return send(res, 400, { error: 'Your current password is not right.' });
+      const nw = String(body.new || '');
+      if (nw.length < 8) return send(res, 400, { error: 'Use at least 8 characters for the new password.' });
+      me.passHash = hashPass(nw); await writeStore('partners', all);
+      return send(res, 200, { ok: true });
+    }
+    if (a === 'code.create' || a === 'code.toggle') {
+      if (!perm.codes) return no();
+      const all = await readStore('codes', {}), env = (() => { try { return Object.keys(JSON.parse(process.env.DISCOUNT_CODES || '{}')).map(k => k.toUpperCase()); } catch { return []; } })();
+      const k = String(body.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 30);
+      if (a === 'code.toggle') {
+        if (!all[k] || all[k].partner !== p.id) return send(res, 404, { error: 'That is not one of your codes.' });
+        if (all[k].disabled) delete all[k].disabled; else all[k].disabled = true;
+        await writeStore('codes', all); return send(res, 200, { ok: true });
+      }
+      const pct = Math.round(+body.pct || 0), max = p.codeMaxPct || 10, mine = Object.values(all).filter(c => c.partner === p.id).length;
+      if (k.length < 4) return send(res, 400, { error: 'Use at least 4 letters or numbers for the code.' });
+      if (all[k] || env.includes(k)) return send(res, 409, { error: 'That code is taken. Try another.' });
+      if (pct < 1 || pct > max) return send(res, 400, { error: `Choose a discount from 1% to ${max}%.` });
+      if (mine >= 20) return send(res, 400, { error: 'You have 20 codes already. Switch one off or ask us.' });
+      all[k] = { pct, partner: p.id, by: 'partner', note: `made by ${p.name}`, ...(+body.max > 0 ? { max: Math.round(+body.max) } : {}), ...(/^\d{4}-\d{2}-\d{2}$/.test(body.until || '') ? { until: body.until } : {}) };
+      await writeStore('codes', all); return send(res, 200, { ok: true, code: k });
+    }
+    if (a === 'domain.request') {
+      if (!perm.domains) return no();
+      const slug = String(body.slug || ''), d = await readInvite(slug).catch(() => null);
+      if (!d || d.partner !== p.id) return send(res, 404, { error: 'That page is not one of yours.' });
+      const all = await readStore('requests', []);
+      if (all.some(r => r.slug === slug && r.status === 'pending')) return send(res, 409, { error: 'You have already asked for this page to be removed.' });
+      const r = { rid: crypto.randomBytes(6).toString('hex'), pid: p.id, name: p.name, slug, kind: 'delete', reason: String(body.reason || '').slice(0, 300), at: new Date().toISOString(), status: 'pending' };
+      all.unshift(r); await writeStore('requests', all.slice(0, 500));
+      if (ENV.ownerEmail) await mail(ENV.ownerEmail, `Removal request: ${slug}`, `<p><b>${esc(p.name)}</b> asks to remove <b>${esc(slug)}.${esc(ENV.domain)}</b>.</p><p>Reason: ${esc(r.reason || '-')}</p><p>Approve or reject it in the admin panel: https://${esc(ENV.domain)}/control.html#partners</p>`).catch(() => {});
+      return send(res, 200, { ok: true, request: r });
+    }
+    if (a !== 'me') return send(res, 400, { error: 'Unknown action.' });
     const [ledger, invites, uses, codesAll] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id), readStore('codes', {})]);
     const usedFree = ledger.filter(e => e.free).length;
     const commission = uses.reduce((s, u) => s + (p.commType === 'flat' ? (u.free ? 0 : p.commValue) : u.amount * p.commValue / 100), 0);
     const paidOut = (p.payouts || []).reduce((s, x) => s + (+x.amount || 0), 0);
     return send(res, 200, {
-      me: { id: p.id, name: p.name, handle: p.handle, status: p.status, since: p.since },
+      me: { id: p.id, name: p.name, handle: p.handle, status: p.status, since: p.since }, perms: perm, codeMaxPct: p.codeMaxPct || 10,
+      requests: (await readStore('requests', [])).filter(r => r.pid === p.id).slice(0, 50),
       deal: { discountPct: p.discountPct || 0, freePages: p.freePages || 0, freeLeft: Math.max(0, (p.freePages || 0) - usedFree), commType: p.commType, commValue: p.commValue,
         sample: [['letter', 'The Letter'], ['garden', 'Swaying Garden'], ['std-cotton', 'Save the Date']].map(([t, n]) => { const b = priceFor(t); return { name: n, base: b, price: Math.max(0, b - Math.round(b * (p.discountPct || 0) / 100)) }; }) },
-      codes: Object.entries(codesAll).filter(([, c]) => c.partner === p.id && !c.disabled).map(([k, c]) => ({ code: k, pct: c.pct || 0, off: c.off || 0, until: c.until || '' })),
+      codes: Object.entries(codesAll).filter(([, c]) => c.partner === p.id && (!c.disabled || c.by === 'partner')).map(([k, c]) => ({ code: k, pct: c.pct || 0, off: c.off || 0, until: c.until || '', max: c.max || 0, on: !c.disabled, mine: c.by === 'partner', used: uses.filter(u => u.code === k).length })),
       referral: `https://${ENV.domain}/?ref=${p.id}`,
       ledger, pages: invites.filter(i => i.partner === p.id).map(i => ({ slug: i.slug, couple: i.couple, template: i.template, until: i.until, status: i.status, date: i.date })),
-      uses: uses.map(u => ({ code: u.code, at: u.at, amount: u.amount, free: u.free })),
-      money: { commission: Math.round(commission), paidOut, due: Math.max(0, Math.round(commission - paidOut)), payouts: p.payouts || [] },
+      uses: perm.sales ? uses.map(u => ({ code: u.code, at: u.at, amount: u.amount, free: u.free })) : [],
+      money: perm.sales ? { commission: Math.round(commission), paidOut, due: Math.max(0, Math.round(commission - paidOut)), payouts: p.payouts || [] } : null,
       domain: ENV.domain,
     });
   } catch (e) { console.error('partner me', String(e.message || e).slice(0, 300)); return send(res, 500, { error: 'Could not load your account just now.' }); }
@@ -321,8 +362,26 @@ export async function control(req, res) {
       case 'partner.detail': {
         const p = (await readStore('partners', [])).find(x => x.id === (q.id || body.id));
         if (!p) return send(res, 404, { error: 'No such collaborator.' });
-        const [ledger, invites, uses] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id)]);
-        return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses });
+        const [ledger, invites, uses, logins, reqs] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id), loginsOf(p.id), readStore('requests', [])]);
+        return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses, logins, requests: reqs.filter(r => r.pid === p.id) });
+      }
+      case 'requests': return send(res, 200, { requests: await readStore('requests', []) });
+      case 'request.decide': {
+        const all = await readStore('requests', []), r = all.find(x => x.rid === body.rid);
+        if (!r || r.status !== 'pending') return send(res, 404, { error: 'That request is no longer waiting.' });
+        let removed = false;
+        if (body.approve) {
+          const d = await readInvite(r.slug);
+          if (d) {
+            const changes = [{ path: `invites/${r.slug}.json`, content: null }, ...(await folderFiles(r.slug)).map(path => ({ path, content: null }))];
+            await commit(changes, `Remove invitation ${r.slug} (collaborator request approved)`);
+            if (body.media) { const m = mediaOf(d); if (m.length) await del(m).catch(() => {}); }
+            removed = true;
+          }
+        }
+        r.status = body.approve ? 'approved' : 'rejected'; r.decidedAt = new Date().toISOString(); r.answer = String(body.answer || '').slice(0, 300);
+        await writeStore('requests', all);
+        return send(res, 200, { ok: true, request: r, removed });
       }
 
       case 'activity': {

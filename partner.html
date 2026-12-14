@@ -49,6 +49,12 @@ code{background:var(--card2);padding:2px 8px;border-radius:6px;font-family:ui-mo
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--on);padding:12px 18px;border-radius:12px;z-index:50;font-size:14px;max-width:92vw}
 ul.tl{list-style:none;margin:0;padding:0}ul.tl li{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 ul.tl .d{color:var(--dim);font-size:13px}ul.tl b{font:600 14px var(--head)}
+.seg{display:inline-flex;background:var(--card2);border-radius:999px;padding:3px}.seg button{border:0;background:none;color:var(--muted);font:600 12.5px var(--head);padding:6px 12px;border-radius:999px;cursor:pointer}.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}.chart .lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}.chart .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:120px}.ok{color:#1f7a45}.pill.p-pending{color:#8a5a00;background:#fdf0d5}.pill.p-approved{color:#1f7a45;background:#e6f4ea}.pill.p-rejected{color:#b3261e;background:#fbe9e7}
+html[data-theme=dark] .pill.p-pending{background:#2e2414;color:#f0c573}html[data-theme=dark] .pill.p-approved{background:#16281d;color:#7fd3a0}html[data-theme=dark] .pill.p-rejected{background:#2e1715;color:#ff9a8f}
+dialog{border:0;border-radius:16px;padding:0;width:min(460px,92vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(29,28,26,.45)}dialog form{padding:20px 22px}dialog h3{font:700 18px var(--head);margin:0 0 8px}dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+textarea{width:100%;min-height:80px;background:var(--card);color:var(--ink);border:1px solid var(--field);border-radius:10px;padding:10px 12px;font:inherit}
 @media(max-width:700px){main{padding:14px 12px 60px}.hero{padding:20px}.k{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
  table.cards thead{display:none}table.cards,table.cards tbody{display:block}table.cards tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}table.cards td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 2px;text-align:right}table.cards td::before{content:attr(data-l);color:var(--muted);font:600 12px var(--head)}
  ul.tl li{grid-template-columns:1fr auto}ul.tl .d{grid-column:1/-1}}
@@ -75,20 +81,29 @@ html[data-theme=dark] .toast{background:#f3eee6;color:#17130e}
  <p class="muted small" style="margin:14px 0 0">No account yet? <a href="#" id="askWa">Ask us on WhatsApp</a>.</p>
 </div>
 
+<dialog id="dReq"><form method="dialog"><h3>Ask to remove <span id="rqSlug"></span>?</h3><p class="muted small" style="margin:0 0 10px">We look at every request. When we approve it, the page goes offline and its address is freed.</p><label for="rqWhy" style="margin-top:0">Reason (optional)</label><textarea id="rqWhy" maxlength="300" placeholder="e.g. the couple asked for it to be taken down"></textarea><p class="err" id="rqErr"></p><div class="acts"><button class="btn l" value="cancel">Cancel</button><button class="btn" id="rqGo" value="ok">Send request</button></div></form></dialog>
 <main id="app" hidden>
  <section class="hero">
   <div><h1 id="hi">Assalamu alaikum</h1><p id="deal"></p></div>
   <div class="acts"><a class="btn" href="/#templates">+ Create a new invitation</a><a class="btn l" href="/#templates" id="stdLink">Save the Date card</a></div>
  </section>
  <div class="grid k" id="tiles"></div>
+ <p class="note" id="noCreate" hidden style="margin:16px 0 0;padding:12px 16px;border-radius:12px;background:#fdf0d5;color:#7a5200">Your account cannot make new pages just now. Please contact us.</p>
+ <section class="card" id="salesCard" style="margin-top:16px" hidden><h2>Your sales<span class="sp"><span class="seg" id="range"><button data-r="30" class="on">30 days</button><button data-r="12">12 months</button></span></span></h2><div class="chart" id="chart"></div></section>
  <section class="grid two">
   <div class="card"><h2>Your prices</h2><div id="prices"></div><p class="muted small" style="margin:12px 0 0">While you are signed in, the designer charges these prices on its own. No code needed.</p></div>
   <div class="card"><h2>Share and earn</h2>
    <label style="margin-top:0">Your referral link</label><div class="copy"><span id="ref"></span><button class="btn l s" data-copy="ref">Copy</button></div>
    <label>Your codes for customers</label><div id="codes"></div>
+   <form id="codeForm" hidden style="margin-top:12px"><div class="row"><div><label for="cName" style="margin-top:0">New code</label><input id="cName" maxlength="30" placeholder="e.g. AYESHA15" style="text-transform:uppercase"></div><div style="max-width:120px"><label for="cPct" style="margin-top:0" id="cPctL">% off</label><input id="cPct" type="number" min="1"></div><div style="flex:0"><button class="btn" id="cAdd">Add code</button></div></div><p class="err" id="cErr"></p></form>
    <p class="muted small" style="margin:12px 0 0" id="comm"></p></div>
  </section>
  <section class="card" style="margin-top:16px"><h2>Your pages<span class="sp muted small" id="pcount"></span></h2><div class="scroll" id="pages"></div></section>
+ <section class="card" id="reqCard" style="margin-top:16px" hidden><h2>Removal requests</h2><div id="reqs"></div></section>
+ <section class="grid two" id="acctRow">
+  <div class="card" id="pwCard" hidden><h2>Change your password</h2><form id="pwForm"><label for="pwOld" style="margin-top:0">Current password</label><input id="pwOld" type="password" autocomplete="current-password"><label for="pwNew">New password (8 or more characters)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8"><div style="margin-top:14px"><button class="btn" id="pwBtn">Save new password</button></div><p class="err" id="pwErr"></p></form></div>
+  <div class="card" id="actCard" hidden><h2>Sign-in activity</h2><div class="scroll" id="acts" style="max-height:300px"></div></div>
+ </section>
  <section class="grid two">
   <div class="card"><h2>Track record</h2><ul class="tl" id="ledger"></ul></div>
   <div class="card"><h2>Sales from your codes</h2><div class="scroll" id="uses"></div><h2 style="margin-top:18px">Payouts to you</h2><div id="payouts"></div></div>
@@ -117,17 +132,51 @@ async function load(){if(!tok())return out();
  $('#hi').textContent=`Assalamu alaikum, ${j.me.name}`;
  $('#deal').textContent=[D.discountPct?`${D.discountPct}% off every design`:'',D.freePages?`${D.freeLeft} of ${D.freePages} free pages left`:''].filter(Boolean).join(' · ')||'Standard prices on every design.';
  const live=(j.pages||[]).filter(p=>p.status==='live').length;
- $('#tiles').innerHTML=[['Pages created',L.length,`${live} live now`],['Free pages left',D.freePages?D.freeLeft:'–',D.freePages?`of ${D.freePages}`:'none allocated'],['Your discount',D.discountPct?D.discountPct+'%':'–','on every design'],['Paid for pages',rs(spent),'all time'],['Commission earned',rs(j.money.commission),'from your codes'],['Due to you',rs(j.money.due),`${rs(j.money.paidOut)} paid so far`]]
+ $('#tiles').innerHTML=[['Pages created',L.length,`${live} live now`],['Free pages left',D.freePages?D.freeLeft:'–',D.freePages?`of ${D.freePages}`:'none allocated'],['Your discount',D.discountPct?D.discountPct+'%':'–','on every design'],['Paid for pages',rs(spent),'all time'],...(j.money?[['Commission earned',rs(j.money.commission),'from your codes'],['Due to you',rs(j.money.due),`${rs(j.money.paidOut)} paid so far`]]:[])]
   .map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${esc(n)}</div><div class="s">${esc(s)}</div></div>`).join('');
  $('#prices').innerHTML=`<table><thead><tr><th>Design</th><th class="r">Usual</th><th class="r">Your price</th></tr></thead><tbody>${D.sample.map(x=>`<tr><td>${esc(x.name)}${x.name==='Swaying Garden'?' <span class="muted small">and all 2D</span>':''}</td><td class="r muted"><s>${rs(x.base)}</s></td><td class="r"><b>${rs(x.price)}</b></td></tr>`).join('')}</tbody></table>${D.freeLeft?`<p class="small" style="margin:10px 0 0"><b>Your next ${D.freeLeft} page${D.freeLeft>1?'s are':' is'} free.</b></p>`:''}`;
  $('#ref').textContent=j.referral;
- $('#codes').innerHTML=j.codes.length?j.codes.map(c=>`<div class="copy" style="margin-bottom:6px"><span><code>${esc(c.code)}</code> ${c.pct?c.pct+'% off':rs(c.off)+' off'}${c.until?` · until ${fmtD(c.until)}`:''}</span><button class="btn l s" data-copy="${esc(c.code)}">Copy</button></div>`).join(''):'<p class="empty">No code yet. Ask us for one.</p>';
- $('#comm').textContent=D.commValue?`You earn ${D.commType==='flat'?rs(D.commValue)+' for each paid order':D.commValue+'% of each sale'} that uses your code.`:'';
+ $('#comm').textContent=D.commValue&&j.money?`You earn ${D.commType==='flat'?rs(D.commValue)+' for each paid order':D.commValue+'% of each sale'} that uses your code.`:'';
  const P=j.pages||[];$('#pcount').textContent=`${P.length} on the site now`;
  $('#pages').innerHTML=P.length?`<table class="cards"><thead><tr><th>Address</th><th>Couple</th><th>Template</th><th>Event</th><th>Live until</th><th>Status</th><th></th></tr></thead><tbody>${P.map(p=>{const link=`https://${p.slug}.${j.domain}`;return `<tr><td data-l="Address"><a href="${esc(link)}" target="_blank" rel="noopener"><b>${esc(p.slug)}</b></a></td><td data-l="Couple">${esc(p.couple)}</td><td data-l="Template">${esc(p.template)}</td><td data-l="Event">${fmtD(p.date)}</td><td data-l="Live until">${fmtD(p.until)}</td><td data-l="Status"><span class="pill p-${esc(p.status)}">${esc(p.status)}</span></td><td data-l=""><button class="btn l s" data-copy="${esc(link)}">Copy link</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No pages yet. Make your first invitation with the button above.</p>';
  $('#ledger').innerHTML=L.length?L.map(e=>`<li><span class="d">${fmtD(e.at)}</span><span><b>${esc(e.slug)}</b><br><span class="muted small">${esc(e.couple||'')} · ${esc(e.tpl)}</span></span><span class="pill p-${e.free?'free':'paid'}">${e.free?'Free':rs(e.amount)}</span></li>`).join(''):'<li class="empty">Every page you make is listed here, even after it ends.</li>';
  const U=j.uses||[];$('#uses').innerHTML=U.length?`<table class="cards"><thead><tr><th>Date</th><th>Code</th><th class="r">Sale</th></tr></thead><tbody>${U.map(u=>`<tr><td data-l="Date">${fmtD(u.at)}</td><td data-l="Code"><code>${esc(u.code)}</code></td><td data-l="Sale" class="r">${u.free?'Free':u.amount?rs(u.amount):'Paid'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No one has used your codes yet.</p>';
+ const PM=j.perms||{};
+ document.querySelectorAll('.hero .acts a').forEach(a=>a.hidden=!PM.create);$('#noCreate').hidden=!!PM.create;
+ $('#salesCard').hidden=!PM.sales;if(PM.sales){DATA={L,U:j.uses||[]};drawChart()}
+ $('#codeForm').hidden=!PM.codes;$('#cPctL').textContent=`% off (1 to ${j.codeMaxPct})`;$('#cPct').max=j.codeMaxPct;
+ $('#codes').innerHTML=j.codes.length?j.codes.map(c=>`<div class="copy" style="margin-bottom:6px"><span><code>${esc(c.code)}</code> ${c.pct?c.pct+'% off':rs(c.off)+' off'} · used ${c.used}${c.until?` · until ${fmtD(c.until)}`:''}${c.on?'':' · <b>off</b>'}</span>${c.on?`<button class="btn l s" data-copy="${esc(c.code)}">Copy</button>`:''}${c.mine&&PM.codes?`<button class="btn l s" data-ct="${esc(c.code)}">${c.on?'Switch off':'Switch on'}</button>`:''}</div>`).join(''):'<p class="empty">No code yet.</p>';
+ const RQ=j.requests||[],pend=new Set(RQ.filter(r=>r.status==='pending').map(r=>r.slug));
+ $('#reqCard').hidden=!RQ.length;$('#reqs').innerHTML=RQ.length?`<table class="cards"><thead><tr><th>Asked</th><th>Page</th><th>Reason</th><th>Status</th><th>Our answer</th></tr></thead><tbody>${RQ.map(r=>`<tr><td data-l="Asked">${fmtD(r.at)}</td><td data-l="Page"><b>${esc(r.slug)}</b></td><td data-l="Reason" class="small">${esc(r.reason||'–')}</td><td data-l="Status"><span class="pill p-${esc(r.status)}">${esc(r.status)}</span></td><td data-l="Our answer" class="small">${esc(r.answer||'')}</td></tr>`).join('')}</tbody></table>`:'';
+ if(PM.domains)document.querySelectorAll('#pages tr').forEach(tr=>{const a=tr.querySelector('a[href*="."]');if(!a)return;const slug=a.textContent.trim(),cell=tr.lastElementChild;cell.insertAdjacentHTML('beforeend',pend.has(slug)?' <span class="pill p-pending">Removal asked</span>':` <button class="btn l s" data-rq="${esc(slug)}">Request removal</button>`)});
+ $('#pwCard').hidden=!PM.password;$('#actCard').hidden=!PM.activity;$('#acctRow').hidden=!PM.password&&!PM.activity;if(PM.activity)loadActs();
+ if(!j.money){document.querySelectorAll('#tiles .tile').forEach(t=>{if(/Commission|Due/.test(t.textContent))t.remove()});$('#uses').closest('.card').hidden=true}
+ if(!j.money)return;
  const PO=j.money.payouts||[];$('#payouts').innerHTML=PO.length?`<table><tbody>${PO.map(x=>`<tr><td>${fmtD(x.date)}</td><td class="r"><b>${rs(x.amount)}</b></td><td class="small muted">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No payouts yet.</p>'}
+/* sales graph: pages you made and sales from your codes, by day or by month */
+let DATA=null,RANGE='30';
+function drawChart(){if(!DATA)return;const day=RANGE==='30',keys=[],now=new Date(Date.now()+19800000);
+ if(day){for(let i=29;i>=0;i--)keys.push(new Date(now-i*864e5).toISOString().slice(0,10))}else{for(let i=11;i>=0;i--){const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i,1));keys.push(d.toISOString().slice(0,7))}}
+ const k=t=>new Date(Date.parse(t)+19800000).toISOString().slice(0,day?10:7),B=Object.fromEntries(keys.map(x=>[x,{p:0,c:0,amt:0}]));
+ DATA.L.forEach(e=>{const b=B[k(e.at)];if(b){b.p++;b.amt+=+e.amount||0}});DATA.U.forEach(u=>{const b=B[k(u.at)];if(b){b.c++;b.amt+=+u.amount||0}});
+ const W=720,H=200,pad=26,bw=(W-pad)/keys.length,mx=Math.max(1,...keys.map(x=>B[x].p+B[x].c)),sy=v=>v/mx*(H-30);
+ const tot=keys.reduce((a,x)=>({p:a.p+B[x].p,c:a.c+B[x].c,amt:a.amt+B[x].amt}),{p:0,c:0,amt:0});
+ let g=`<svg viewBox="0 0 ${W} ${H+24}" role="img" aria-label="Sales chart"><line x1="${pad}" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/><text x="0" y="14" font-size="11" fill="var(--dim)">${mx}</text>`;
+ keys.forEach((x,i)=>{const b=B[x],x0=pad+i*bw+bw*.18,w=bw*.64,h1=sy(b.p),h2=sy(b.c);
+  g+=`<g><title>${day?fmtD(x):new Date(x+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}: ${b.p} page${b.p===1?'':'s'} made, ${b.c} sale${b.c===1?'':'s'} from your codes, ${rs(b.amt)}</title>${h1?`<rect x="${x0}" y="${H-h1}" width="${w}" height="${h1}" rx="3" fill="var(--acc)"/>`:''}${h2?`<rect x="${x0}" y="${H-h1-h2}" width="${w}" height="${h2}" rx="3" fill="#3fa46a"/>`:''}</g>`;
+  if(day?i%5===4||i===29:true)g+=`<text x="${x0+w/2}" y="${H+16}" font-size="10.5" text-anchor="middle" fill="var(--dim)">${day?x.slice(8)+'/'+x.slice(5,7):new Date(x+'-01T00:00:00').toLocaleDateString('en-IN',{month:'short'})}</text>`});
+ $('#chart').innerHTML=g+'</svg>'+`<div class="lg"><span><i style="background:var(--acc)"></i>Pages you made: <b>${tot.p}</b></span><span><i style="background:#3fa46a"></i>Sales from your codes: <b>${tot.c}</b></span><span>Total: <b>${rs(tot.amt)}</b></span></div>`}
+$('#range').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;RANGE=b.dataset.r;$('#range').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawChart()});
+const post=async(a,body)=>{const r=await fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json','x-partner-key':tok()},body:JSON.stringify({a,...body})}),j=await r.json().catch(()=>({}));if(r.status===401){out(j.error);throw new Error(j.error)}if(!r.ok)throw new Error(j.error||'Something went wrong.');return j};
+async function loadActs(){try{const r=await fetch('/api/stats?a=activity',{headers:{'x-partner-key':tok()},cache:'no-store'}),j=await r.json();if(!r.ok)throw new Error(j.error);
+ $('#acts').innerHTML=j.logins.length?`<table class="cards"><thead><tr><th>When</th><th>Result</th><th>Device</th><th>Place</th></tr></thead><tbody>${j.logins.map(x=>`<tr><td data-l="When">${new Date(x.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td data-l="Result">${x.ok?'<span class="pill p-paid">Signed in</span>':'<span class="pill p-expired">Wrong password</span>'}</td><td data-l="Device">${esc(x.device||'')}</td><td data-l="Place" class="small">${esc([x.city,x.country].filter(Boolean).join(', ')||'–')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No sign-ins yet.</p>'}catch(e){$('#acts').innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+$('#pwForm').addEventListener('submit',async e=>{e.preventDefault();$('#pwErr').textContent='';$('#pwErr').className='err';$('#pwBtn').disabled=true;
+ try{await post('password',{old:$('#pwOld').value,new:$('#pwNew').value});$('#pwOld').value='';$('#pwNew').value='';$('#pwErr').className='ok';$('#pwErr').textContent='Your password is changed.'}catch(er){$('#pwErr').textContent=er.message}finally{$('#pwBtn').disabled=false}});
+$('#codeForm').addEventListener('submit',async e=>{e.preventDefault();$('#cErr').textContent='';$('#cAdd').disabled=true;
+ try{const j=await post('code.create',{code:$('#cName').value,pct:+$('#cPct').value});$('#cName').value='';$('#cPct').value='';toast(`${j.code} is ready to share.`);load()}catch(er){$('#cErr').textContent=er.message}finally{$('#cAdd').disabled=false}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-ct]');if(t){try{await post('code.toggle',{code:t.dataset.ct});load()}catch(er){toast(er.message)}}
+ const q=e.target.closest('[data-rq]');if(q){const d=$('#dReq');$('#rqSlug').textContent=q.dataset.rq;$('#rqWhy').value='';$('#rqErr').textContent='';d.dataset.slug=q.dataset.rq;d.returnValue='';d.showModal()}});
+$('#dReq').addEventListener('close',async()=>{const d=$('#dReq');if(d.returnValue!=='ok')return;try{await post('domain.request',{slug:d.dataset.slug,reason:$('#rqWhy').value.trim()});toast('Request sent. We will look at it soon.');load()}catch(er){toast(er.message)}});
 load();
 }
 /* Morning / Night, shared with the website (localStorage ii-mode) */

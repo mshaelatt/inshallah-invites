@@ -1,6 +1,6 @@
 // Sign-in for insights.html. The password itself is never stored: ADMIN_PASS_HASH holds "scrypt$<salt>$<hash>".
 // A correct username and password returns a signed token that lasts 7 days.
-import { send, readStore } from './_lib.js';
+import { send, readStore, loginLog } from './_lib.js';
 import { passOk, makeToken, ADMIN_USER, hashOk, makePartnerToken } from './_admin.js';
 
 export default async function handler(req, res) {
@@ -11,7 +11,8 @@ export default async function handler(req, res) {
   if (partner !== undefined) {
     const id = String(partner || '').trim().toLowerCase();
     const p = (await readStore('partners', [])).find(x => x.id === id);
-    if (!p || !p.loginOn || p.status === 'ended' || !hashOk(String(pass || ''), p.passHash)) { await new Promise(r => setTimeout(r, 900)); return send(res, 401, { error: 'Wrong collaborator id or password.' }); }
+    if (!p || !p.loginOn || p.status === 'ended' || !hashOk(String(pass || ''), p.passHash)) { if (p) await loginLog(p.id, req, false); await new Promise(r => setTimeout(r, 900)); return send(res, 401, { error: 'Wrong collaborator id or password.' }); }
+    await loginLog(p.id, req, true);
     return send(res, 200, { token: makePartnerToken(p.id), name: p.name, id: p.id, days: 30 });
   }
   const ok = typeof user === 'string' && typeof pass === 'string' && user.trim().toLowerCase() === ADMIN_USER && passOk(pass);

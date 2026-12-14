@@ -156,7 +156,22 @@ export async function ledgerOf(id) {
   return got.filter(Boolean).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
 }
 export const ledgerAdd = (id, entry) => put(`pledger/${id}/${Date.now()}.json`, JSON.stringify({ ...entry, at: new Date().toISOString() }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('ledger not written', id, String(e.message || e).slice(0, 200)));
+/* what a collaborator may do; the admin switches each one on or off on their page */
+export const PERMS = { create: true, sales: true, password: true, activity: true, codes: false, domains: true };
+export const permsOf = p => ({ ...PERMS, ...((p && p.perms) || {}) });
+export const loginLog = (id, req, ok) => put(`plogins/${String(id).replace(/[^a-z0-9-]/g, '').slice(0, 40) || 'unknown'}/${Date.now()}.json`, JSON.stringify({
+  at: new Date().toISOString(), ok: !!ok, ip: String((req.headers['x-forwarded-for'] || '').split(',')[0]).trim().slice(0, 45),
+  city: decodeURIComponent(String(req.headers['x-vercel-ip-city'] || '')).slice(0, 60), country: String(req.headers['x-vercel-ip-country'] || '').slice(0, 4),
+  device: /mobile|android|iphone|ipad/i.test(req.headers['user-agent'] || '') ? 'Phone' : 'Computer', ua: String(req.headers['user-agent'] || '').slice(0, 160),
+}), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(() => {});
+export async function loginsOf(id, n = 60) {
+  const { blobs } = await list({ prefix: `plogins/${id}/`, limit: 1000 });
+  blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+  const got = await Promise.all(blobs.slice(0, n).map(b => fetch(b.url).then(r => r.ok ? r.json() : null).catch(() => null)));
+  return got.filter(Boolean);
+}
 export async function partnerQuote(p, tpl) {
+  if (!permsOf(p).create) return { error: 'Your collaborator account cannot make pages just now. Please contact us.' };
   const base = priceFor(tpl);
   const used = p.freePages > 0 ? (await ledgerOf(p.id)).filter(e => e.free).length : 0;
   if (p.freePages > 0 && used < p.freePages) return { price: 0, base, off: base, code: '', label: `Free page (${p.freePages - used} of ${p.freePages} left)`, partner: p.id };
