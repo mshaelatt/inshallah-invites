@@ -131,7 +131,7 @@ function readTemplates(txt) {
   let m;
   while ((m = re.exec(txt))) {
     const body = m[2], pick = k => (body.match(new RegExp(`\\b${k}:"([^"]*)"`)) || [])[1] || '';
-    const price = +(body.match(/\bprice:(\d+)/) || [])[1] || (m[1].startsWith('std-') ? 49 : 199);
+    const price = +(body.match(/\bprice:\s*(\d+)/) || [])[1] || 199;
     out.push({ id: m[1], name: pick('name'), mood: pick('mood'), thumb: pick('thumb'), price, std: m[1].startsWith('std-'), enabled: m[3] === 'true' });
   }
   return out;

@@ -1,7 +1,7 @@
 // Private numbers for insights.html (and, with ?a= or POST, the admin panel's actions in _control.js): sales from Razorpay, free redeems and code uses from Blob, visits from Redis.
 // Needs a signed-in owner: the page sends the token from api/login.js in the x-admin-key header.
 import { list } from '@vercel/blob';
-import { ENV, send, rzp, priceFor, redisOn, redis, istDay } from './_lib.js';
+import { ENV, send, rzp, priceFor, redisOn, redis, istDay, zoneOfCurrency } from './_lib.js';
 import { tokenOk } from './_admin.js';
 import { control, partnerControl } from './_control.js';
 import { partnerFrom } from './_lib.js';
@@ -53,11 +53,11 @@ export default async function handler(req, res) {
       orders = os.map(o => {
         const n = o.notes || {}, pays = byOrder[o.id] || [], ok = pays.find(p => p.status === 'captured' || p.status === 'authorized'), last = pays[pays.length - 1];
         const status = o.status === 'paid' || ok ? 'paid' : pays.some(p => p.status === 'failed') ? 'failed' : o.status === 'attempted' ? 'pending' : 'left';
-        const base = priceFor(n.tpl);
+        const base = priceFor(n.tpl, zoneOfCurrency(o.currency));
         return {
           id: o.id, at: o.created_at * 1000, slug: n.slug || '', tpl: n.tpl || 'letter', code: n.code || '', vid: n.vid || '',
           phone: n.phone || (last && last.contact) || '', email: n.email || (last && last.email) || '',
-          amount: o.amount / 100, paid: status === 'paid' ? (o.amount_paid || o.amount) / 100 : 0, fee: ok && ok.fee ? ok.fee / 100 : 0,
+          currency: o.currency || 'INR', amount: o.amount / 100, paid: status === 'paid' ? (o.amount_paid || o.amount) / 100 : 0, fee: ok && ok.fee ? ok.fee / 100 : 0,
           discount: status === 'paid' ? Math.max(0, base - o.amount / 100) : 0, status, attempts: pays.length,
           method: (ok || last || {}).method || '', reason: status === 'failed' ? ((pays.filter(p => p.status === 'failed').pop() || {}).error_description || '') : '',
         };

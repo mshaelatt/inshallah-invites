@@ -1,6 +1,6 @@
 // A code that covers the whole price: keep the design and publish it straight away, with no payment step.
 import crypto from 'node:crypto';
-import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, cleanConfig, blobUrlOk, quote, finish, markUsed, ordersOpen, CLOSED, partnerFrom } from './_lib.js';
+import { ENV, needs, send, slugOk, phoneOk, emailOk, slugTaken, cleanConfig, blobUrlOk, quote, finish, markUsed, ordersOpen, CLOSED, partnerFrom, zoneReq } from './_lib.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     if (!(await ordersOpen())) return send(res, 403, { error: CLOSED });
     const partner = ptok ? await partnerFrom(ptok) : null;
     if (ptok && !partner) return send(res, 401, { error: 'Please sign in to your collaborator account again.' });
-    const q = await quote(partner ? '' : code, cfg.template, partner);
+    const q = await quote(partner ? '' : code, cfg.template, partner, zoneReq(req));
     if (q.error) return send(res, 400, { error: q.error });
     if (q.price > 0) return send(res, 400, { error: partner ? 'Your free pages are used up. Please pay your collaborator price.' : 'This code does not cover the full price. Please pay the rest.' });
     if (await slugTaken(slug)) return send(res, 409, { error: 'That address was just taken. Please choose another.' });

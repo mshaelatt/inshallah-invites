@@ -3,7 +3,7 @@
 // Each chat's progress is kept in Redis (Upstash) for 7 days under wa:<number>.
 import crypto from 'node:crypto';
 import { put } from '@vercel/blob';
-import { ENV, redis, redisOn, slugOk, slugTaken, startOrder, priceFor, emailOk } from './_lib.js';
+import { ENV, redis, redisOn, slugOk, slugTaken, startOrder, priceFor, emailOk, money, ZONES } from './_lib.js';
 import { WA, waOn, signatureOk, waText, waButtons, waList, waLink, waMedia } from './_wa.js';
 import { TPL } from './_tpl.js';
 
@@ -20,7 +20,9 @@ async function firstTime(id) { const [r] = await redis([['SET', `wa:m:${id}`, '1
 const SITE = () => `https://${ENV.domain}`;
 const tpl = id => TPL.find(t => t.id === id);
 const isStd = id => /^std-/.test(id || '');
-const rupees = n => `₹${n}`;
+/* price by the chat's number: +91 India (₹), +971 UAE (AED), anywhere else US dollars */
+const Z = n => /^91/.test(String(n)) ? 'IN' : /^971/.test(String(n)) ? 'AE' : 'XX';
+const zp = to => money(ZONES[Z(to)].price, Z(to));
 const first = s => String(s || '').trim().split(/\s+/)[0] || '';
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -80,8 +82,9 @@ function previewUrl(s) {
 /* ---------- what the agent says ---------- */
 const menu = to => waButtons(to, 'Assalamu alaikum! 🌙 Welcome to Inshallah Invites.\n\nWe make animated wedding invitations you share as one link on WhatsApp, with a free 1080p video for your Status and Story.\n\nWhat would you like to make?',
   [['k:inv', 'Wedding invitation'], ['k:std', 'Save the Date'], ['k:faq', 'Questions']]);
-const invKinds = to => waButtons(to, 'Two kinds of invitation:\n\n• *Animated*: The Letter, Typewriter, Boarding Pass and the 3D Café (₹249–₹299)\n• *Simple*: ten 2D designs on velvet (₹49)', [['g:anim', 'Animated ₹249+'], ['g:2d', 'Simple ₹49']]);
-const stdMenu = to => waList(to, 'Save the Date cards are ₹49 each. Choose a style, or type the name of a design you saw on our website.', 'Choose a style', [
+const ANIM = new Set(['letter', 'typewriter', 'boarding', 'cafe']);
+const invKinds = to => waButtons(to, 'Two kinds of invitation:\n\n• *Animated*: The Letter, Typewriter, Boarding Pass and the 3D Café\n• *Simple*: ten 2D designs on velvet', [['g:anim', `Animated ${zp(to)}`], ['g:2d', `Simple 2D ${zp(to)}`]]);
+const stdMenu = to => waList(to, `Save the Date cards are ${zp(to)} each. Choose a style, or type the name of a design you saw on our website.`, 'Choose a style', [
   ['t:std-tidal', 'Tidal Mirror', 'Ten beach cards with your own photos'],
   ['s:floral:0', 'Floral & botanical'], ['s:luxury:0', 'Luxury gold & velvet'], ['s:heritage:0', 'Islamic & heritage'],
   ['s:classic:0', 'Classic letterpress'], ['s:modern:0', 'Modern & minimal']], 'Save the Date');
@@ -94,7 +97,7 @@ function styleList(to, style, page) {
 const faq = to => waList(to, 'What would you like to know?', 'Questions', [
   ['q:price', 'Prices'], ['q:how', 'How it works'], ['q:live', 'How long it stays live'], ['q:video', 'The Status video'], ['q:person', 'Talk to a person']]);
 const ANSWER = {
-  'q:price': 'Save the Date cards and the ten simple 2D invitations are ₹49. The Letter, Typewriter and Boarding Pass are ₹249, and the 3D Café is ₹299. The Status video is included free.',
+  'q:price': 'Every design is {P}: Save the Date cards, the ten simple 2D invitations, The Letter, Typewriter, Boarding Pass and the 3D Café. The Status video is included free.',
   'q:how': 'Choose a design here, answer a few questions (names, date, venue), see a preview, pay securely with UPI or card, and your invitation goes live at your own link, like zayd-amira.inshallahinvites.com. Share that link with everyone.',
   'q:live': 'Your link stays live for 30 days from the day you pay.',
   'q:video': 'After you pay we make a 1080×1920, 60 fps video of your invitation with your song, ready for WhatsApp Status and Instagram Story. It arrives here and by email in about 20 minutes.',
@@ -105,7 +108,7 @@ async function chose(to, s, id) {
   if (!t) return menu(to);
   s.tpl = id; s.step = 'confirmTpl';
   const [path, hash] = String(t.engine).split('#');
-  await waLink(to, `*${t.name}* · ${rupees(priceFor(id))}\n${t.sub}`, 'Watch the sample', `${SITE()}/${path}${hash ? '#' + hash : ''}`);
+  await waLink(to, `*${t.name}* · ${money(priceFor(id, Z(to)), Z(to))}\n${t.sub}`, 'Watch the sample', `${SITE()}/${path}${hash ? '#' + hash : ''}`);
   return waButtons(to, 'Would you like this design?', [['y:tpl', 'Use this design'], ['n:tpl', 'See others']]);
 }
 
@@ -138,12 +141,12 @@ async function ask(to, s, step) {
 
 async function summary(to, s) {
   s.step = 'summary'; s.back = 'summary';
-  const f = s.f, t = tpl(s.tpl), price = priceFor(s.tpl);
-  const lines = [`*${t.name}* · ${rupees(price)}`, '', `Groom: ${f.g}${f.gp ? ` (${parentsLine(f.gp, 'son')})` : ''}`, `Bride: ${f.b}${f.bp ? ` (${parentsLine(f.bp, 'daughter')})` : ''}`,
+  const f = s.f, t = tpl(s.tpl), price = priceFor(s.tpl, Z(to));
+  const lines = [`*${t.name}* · ${money(price, Z(to))}`, '', `Groom: ${f.g}${f.gp ? ` (${parentsLine(f.gp, 'son')})` : ''}`, `Bride: ${f.b}${f.bp ? ` (${parentsLine(f.bp, 'daughter')})` : ''}`,
     `${f.label}: ${pretty(f.date)}, ${ampm(f.start)}${f.end ? ' – ' + ampm(f.end) : ''}`, `Venue: ${f.venue}${f.town ? ', ' + f.town : ''}`,
     `Song: ${f.song ? 'yes' : 'none'}`, ...(s.tpl === 'std-tidal' ? [`Photos: ${(f.photos || []).length || 'our beach pictures'}`] : []), `Email: ${f.email || '-'}`, `Link: ${f.slug}.${ENV.domain}`];
   await waLink(to, lines.join('\n'), 'See your preview', previewUrl(s));
-  return waButtons(to, 'Is everything right?', [['pay', `Pay ${rupees(price)}`], ['edit', 'Change something'], ['restart', 'Start over']]);
+  return waButtons(to, 'Is everything right?', [['pay', `Pay ${money(price, Z(to))}`], ['edit', 'Change something'], ['restart', 'Start over']]);
 }
 
 const editList = to => waList(to, 'What would you like to change?', 'Choose', Object.entries(LABEL).map(([k, v]) => [`f:${k}`, v]));
@@ -180,9 +183,9 @@ async function handle(to, msg, name) {
   if (reply === 'k:inv') { await invKinds(to); return save(to, s); }
   if (reply === 'k:std') { s.step = 'pickStd'; await stdMenu(to); return save(to, s); }
   if (reply === 'k:faq') { await faq(to); return save(to, s); }
-  if (ANSWER[reply]) { await waText(to, ANSWER[reply]); await waButtons(to, 'Shall we make yours?', [['k:inv', 'Wedding invitation'], ['k:std', 'Save the Date']]); return save(to, s); }
+  if (ANSWER[reply]) { await waText(to, ANSWER[reply].replace('{P}', zp(to))); await waButtons(to, 'Shall we make yours?', [['k:inv', 'Wedding invitation'], ['k:std', 'Save the Date']]); return save(to, s); }
   if (reply === 'g:anim' || reply === 'g:2d') {
-    const rows = TPL.filter(t => !isStd(t.id) && (reply === 'g:anim' ? priceFor(t.id) > 49 : priceFor(t.id) === 49)).slice(0, 10).map(t => [`t:${t.id}`, t.name, `${rupees(priceFor(t.id))} · ${t.sub}`]);
+    const rows = TPL.filter(t => !isStd(t.id) && (reply === 'g:anim') === ANIM.has(t.id)).slice(0, 10).map(t => [`t:${t.id}`, t.name, `${money(priceFor(t.id, Z(to)), Z(to))} · ${t.sub}`]);
     s.step = 'pickInv'; await waList(to, 'Tap a design to see it.', 'See designs', rows, reply === 'g:anim' ? 'Animated' : 'Simple 2D'); return save(to, s);
   }
   if (reply.startsWith('s:')) { const [, st, pg] = reply.split(':'); await styleList(to, st, +pg || 0); return save(to, s); }
@@ -203,9 +206,9 @@ async function handle(to, msg, name) {
   if (reply === 'pay' && s.step === 'summary') {
     if (await slugTaken(s.f.slug)) { await waText(to, 'Sorry, that link was just taken by someone else.'); await ask(to, s, 'slug'); return save(to, s); }
     try {
-      const o = await startOrder({ slug: s.f.slug, phone: to, email: s.f.email || '', cfg: cfgOf(s), songUrl: s.f.song || '', via: 'whatsapp' });
+      const o = await startOrder({ slug: s.f.slug, phone: to, email: s.f.email || '', cfg: cfgOf(s), songUrl: s.f.song || '', via: 'whatsapp', zone: Z(to) });
       s.order = o.orderId; s.step = 'paying';
-      await waLink(to, `Tap below to pay ${rupees(o.price)} securely with UPI, card or net banking.\n\nAs soon as it's paid, your invitation goes live at *${s.f.slug}.${ENV.domain}* and I'll send you the link here. Your Status video follows in about 20 minutes.`, `Pay ${rupees(o.price)}`, `${SITE()}/pay.html?o=${o.orderId}`);
+      await waLink(to, `Tap below to pay ${money(o.price, Z(to))} securely with ${Z(to) === 'IN' ? 'UPI, card or net banking' : 'your card'}.\n\nAs soon as it's paid, your invitation goes live at *${s.f.slug}.${ENV.domain}* and I'll send you the link here. Your Status video follows in about 20 minutes.`, `Pay ${rupees(o.price)}`, `${SITE()}/pay.html?o=${o.orderId}`);
     } catch (e) {
       console.error('wa order failed', String(e.message || e).slice(0, 200));
       await waText(to, `Sorry, payment could not start just now. Please try again in a minute, or write to us at https://wa.me/${WA.owner}.`);
