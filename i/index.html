@@ -19,7 +19,7 @@
 <style>
 /* VOICE (engine): a printed invitation suite on a desk; 10 card styles x 3 lighting moods from themes.js; quiet, warm, tactile.
    IDEA: the guest opens a kraft envelope on a linen table and a camera glides across the printed cards.
-   PICTURE: envelope with wax seal, ivory cards with watercolour peonies and eucalyptus, pampas, ring dish, dip pen.
+   PICTURE: envelope with wax seal, ivory cards with watercolour peonies and eucalyptus, ring dish, dip pen.
    COLOUR and TYPE: linen beige, ivory paper, kraft, blush ink #c27d70, sage, gold foil. Cormorant Garamond spaced capitals, Amiri for Arabic.
    LAYOUT: fixed stage; scroll or auto-play moves the camera from card to card; it ends in mist with a gold Insha Allah. */
 :root{color-scheme:light;--linen:#1a0f08;--ink:#2f2925;--muted:#5d524a;--blush:#bf7568;--sage:#7d8f78;--paper:#fcf9f3}
@@ -336,7 +336,6 @@ fill();
 /* ---------- props: pre-rendered images (fast to move and zoom) ---------- */
 const P=[];
 const prop=(x,y,r,w,h,src,cls='')=>P.push(`<img class="abs prop ${cls}" src="img/${src}.webp" alt="" decoding="async" style="width:${w+80}px;height:${h+80}px;z-index:1;transform:translate(${x-(w+80)/2}px,${y-(h+80)/2}px) rotate(${r}deg)">`);
-prop(250,-520,-6,620,620,'pampasA','sway');prop(2840,-430,30,520,520,'pampasB','sway');
 prop(-560,-640,-35,380,170,'dish');prop(-930,85,8,70,760,'pen');
 prop(940,470,-30,120,420,'eucA','sway2');prop(1560,-460,120,120,420,'eucB','sway2');prop(-300,520,60,120,420,'eucA','sway2');
 
