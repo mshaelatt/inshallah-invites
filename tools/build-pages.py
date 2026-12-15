@@ -19,6 +19,10 @@ open(os.path.join(ROOT, 's', 'batches.js'), 'w', encoding='utf-8').write(
     'window.STD_BATCH=' + _json.dumps(_REG, ensure_ascii=False, indent=0).replace('\n', '') + ';\n')
 for k, (n, e, d) in STD.items():
     PAGES[k] = (n, e); DESC[k] = d; PRICE[k] = 199
+# the x/ animated designs (ids x-...): one shared engine, the design after #, also listed in templates.js
+for t in _T:
+    if t['id'].startswith('x-'):
+        PAGES[t['id']] = (t['name'], t['engine']); DESC[t['id']] = t['sub'][0].lower() + t['sub'][1:]; PRICE[t['id']] = t.get('price', 199)
 # api/_tpl.js: the template list for the WhatsApp agent (the server cannot read templates.js, a browser file)
 _A = [{'id': t['id'], 'name': t['name'], 'sub': t.get('sub', ''), 'engine': t.get('engine', ''), 'price': t.get('price', 199), 'tags': t.get('tags', [])} for t in _T if t.get('enabled', True)]
 open(os.path.join(ROOT, 'api', '_tpl.js'), 'w', encoding='utf-8').write(
@@ -35,8 +39,9 @@ def eng_url(e, q, h):
 for tid, (name, engine) in PAGES.items():
     std = tid.startswith('std-')
     s = src.replace('<script src="site.js">', f"<script>window.LOCK_TEMPLATE='{tid}'</script><script src=\"site.js\">", 1)
-    title = f'Make your {name} save the date card online' if std else f'Make your {name} Nikah invitation online'
-    lead = f'Design your own {name} save the date card' if std else f'Design your own animated {name} Muslim wedding invitation'
+    xd = tid.startswith('x-')
+    title = f'Make your {name} save the date card online' if std else f'Make your {name} animated invitation online' if xd else f'Make your {name} Nikah invitation online'
+    lead = f'Design your own {name} save the date card' if std else f'Design your own animated {name} invitation' if xd else f'Design your own animated {name} Muslim wedding invitation'
     s = re.sub(r'<title>[^<]*</title>', f'<title>{title} · Inshallah Invites</title>'
                f'\n<meta name="description" content="{lead}: {DESC[tid]}. Add names, date, venue and song, then share your link on WhatsApp. ₹{PRICE.get(tid, 199)}.">'
                f'\n<link rel="canonical" href="https://inshallahinvites.com/{tid}.html">', s, count=1)

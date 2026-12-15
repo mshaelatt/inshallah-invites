@@ -1,0 +1,1002 @@
+[
+ {
+  "n": 1,
+  "id": "x-mihrab",
+  "name": "Mihrab Moonrise",
+  "event": "Nikkah",
+  "batch": "x01",
+  "occ": "nikah",
+  "lane": "heritage",
+  "brief": "Indigo & pearl; laser-cut mihrab on vellum; Thuluth names"
+ },
+ {
+  "n": 2,
+  "id": "x-covenant",
+  "name": "Marbled Covenant",
+  "event": "Nikkah",
+  "batch": "x01",
+  "occ": "nikah",
+  "lane": "heritage",
+  "brief": "Rose & ivory cotton; ebru edge; copperplate script"
+ },
+ {
+  "n": 3,
+  "id": "x-inkpour",
+  "name": "Ink Pour Calligraphy",
+  "event": "Nikkah (motion)",
+  "batch": "x01",
+  "occ": "nikah",
+  "lane": "motion",
+  "brief": "3D ink on Carrara marble forms the names in Naskh"
+ },
+ {
+  "n": 4,
+  "id": "x-mandap",
+  "name": "Mandap Canopy",
+  "event": "Hindu Wedding",
+  "batch": "x01",
+  "occ": "hinduwedding",
+  "lane": "heritage",
+  "brief": "Saffron & vermilion die-cut mandap; Devanagari + Didone"
+ },
+ {
+  "n": 5,
+  "id": "x-rosewindow",
+  "name": "Rose Window",
+  "event": "Christian Wedding",
+  "batch": "x01",
+  "occ": "christianwedding",
+  "lane": "heritage",
+  "brief": "Stained-glass jewel tones on acetate; blackletter initials"
+ },
+ {
+  "n": 6,
+  "id": "x-kasavu",
+  "name": "Kasavu & Nilavilakku",
+  "event": "Kerala Wedding",
+  "batch": "x01",
+  "occ": "wedding",
+  "lane": "heritage",
+  "brief": "Handloom off-white, kasavu stripe, brass lamp line art"
+ },
+ {
+  "n": 7,
+  "id": "x-polaroid",
+  "name": "Polaroid Develop",
+  "event": "Save-the-Date Video",
+  "batch": "x01",
+  "occ": "wedding",
+  "lane": "motion",
+  "brief": "3D Polaroids drop and develop; film grain; marker script"
+ },
+ {
+  "n": 8,
+  "id": "x-flapboard",
+  "name": "Split-Flap Departures",
+  "event": "Save-the-Date Video",
+  "batch": "x01",
+  "occ": "wedding",
+  "lane": "motion",
+  "brief": "Navy & coral flap board clatters to the date; DIN mono"
+ },
+ {
+  "n": 9,
+  "id": "x-mithai",
+  "name": "Sweet Box Reveal",
+  "event": "Muttayi Kodukkal",
+  "batch": "x01",
+  "occ": "engagement",
+  "lane": "motion",
+  "brief": "Pistachio & pink mithai box unties and opens; rounded sans"
+ },
+ {
+  "n": 10,
+  "id": "x-henna",
+  "name": "Henna Stain",
+  "event": "Mehndi",
+  "batch": "x01",
+  "occ": "mehndi",
+  "lane": "heritage",
+  "brief": "Kraft paper; mandala stains orange to brown; brush script"
+ },
+ {
+  "n": 11,
+  "id": "x-turmeric-burst",
+  "name": "Turmeric Burst",
+  "event": "Haldi",
+  "batch": "x02",
+  "occ": "haldi",
+  "lane": "editorial",
+  "brief": "Marigold risograph, powder burst, paper sunflowers"
+ },
+ {
+  "n": 12,
+  "id": "x-dholak-soundwave",
+  "name": "Dholak Soundwave",
+  "event": "Sangeet",
+  "batch": "x02",
+  "occ": "sangeet",
+  "lane": "heritage",
+  "brief": "Magenta & teal mirror-work; dholak soundwave; Bollywood type"
+ },
+ {
+  "n": 13,
+  "id": "x-long-table-linen",
+  "name": "Long Table Linen",
+  "event": "Walima",
+  "batch": "x02",
+  "occ": "walima",
+  "lane": "editorial",
+  "brief": "Sage & cream linen; top-down banquet table; small caps"
+ },
+ {
+  "n": 14,
+  "id": "x-deco-noir",
+  "name": "Deco Noir",
+  "event": "Reception",
+  "batch": "x02",
+  "occ": "wedding",
+  "lane": "editorial",
+  "brief": "Onyx board, mirror-chrome Deco sunburst; tall Deco caps"
+ },
+ {
+  "n": 15,
+  "id": "x-passport-visa-stamps",
+  "name": "Passport & Visa Stamps",
+  "event": "Destination Wedding",
+  "batch": "x02",
+  "occ": "destinationwedding",
+  "lane": "editorial",
+  "brief": "Sea-glass passport, a stamp per event day; typewriter"
+ },
+ {
+  "n": 16,
+  "id": "x-pewter-etch",
+  "name": "Pewter Etch",
+  "event": "Silver Anniversary",
+  "batch": "x02",
+  "occ": "anniversary",
+  "lane": "editorial",
+  "brief": "Brushed pewter, etched vellum over XXV; Roman caps"
+ },
+ {
+  "n": 17,
+  "id": "x-fifty-year-scrapbook",
+  "name": "Fifty-Year Scrapbook",
+  "event": "Golden Anniversary",
+  "batch": "x02",
+  "occ": "anniversary",
+  "lane": "heritage",
+  "brief": "Sepia & honey photo corners, washi tape, pressed flowers"
+ },
+ {
+  "n": 18,
+  "id": "x-threshold-kolam",
+  "name": "Threshold Kolam",
+  "event": "Grihapravesh",
+  "batch": "x02",
+  "occ": "housewarming",
+  "lane": "motion",
+  "brief": "Rice-flour kolam draws itself round a terracotta doorway"
+ },
+ {
+  "n": 19,
+  "id": "x-blueprint-to-home",
+  "name": "Blueprint to Home",
+  "event": "Kuthiyirikkal",
+  "batch": "x02",
+  "occ": "housewarming",
+  "lane": "editorial",
+  "brief": "Cyanotype grid washes into a Kerala-roof watercolour"
+ },
+ {
+  "n": 20,
+  "id": "x-felt-cloud-mobile",
+  "name": "Felt Cloud Mobile",
+  "event": "Baby Shower",
+  "batch": "x02",
+  "occ": "babyshower",
+  "lane": "motion",
+  "brief": "Pastel 3D felt clouds, moon & stars sway gently"
+ },
+ {
+  "n": 21,
+  "id": "x-scratch-guess",
+  "name": "Scratch & Guess",
+  "event": "Gender Reveal",
+  "batch": "x03",
+  "occ": "genderreveal",
+  "lane": "editorial",
+  "brief": "Silver scratch-off hides a pink or blue confetti burst"
+ },
+ {
+  "n": 22,
+  "id": "x-olive-cradle",
+  "name": "Olive Cradle",
+  "event": "Aqiqah",
+  "batch": "x03",
+  "occ": "aqiqah",
+  "lane": "heritage",
+  "brief": "Olive & oat deckle paper, pressed sprig, Kufic name tile"
+ },
+ {
+  "n": 23,
+  "id": "x-cradle-moon",
+  "name": "Cradle & Moon",
+  "event": "Namakaran",
+  "batch": "x03",
+  "occ": "namakaran",
+  "lane": "motion",
+  "brief": "Lotus-pink cut-paper cradle swings under a crescent"
+ },
+ {
+  "n": 24,
+  "id": "x-wooden-blocks",
+  "name": "Wooden Blocks",
+  "event": "1st Birthday",
+  "batch": "x03",
+  "occ": "firstbirthday",
+  "lane": "motion",
+  "brief": "Primary-colour 3D blocks tumble to spell the name"
+ },
+ {
+  "n": 25,
+  "id": "x-disco-mirror-ball",
+  "name": "Disco Mirror Ball",
+  "event": "Sweet 16",
+  "batch": "x03",
+  "occ": "birthday",
+  "lane": "editorial",
+  "brief": "Lilac holographic foil, mirror ball flecks; bubble type"
+ },
+ {
+  "n": 26,
+  "id": "x-official-adult-id",
+  "name": "Official Adult ID",
+  "event": "18th Milestone",
+  "batch": "x03",
+  "occ": "birthday",
+  "lane": "editorial",
+  "brief": "Mint & slate ID card, hologram, 'Licensed to Adult'"
+ },
+ {
+  "n": 27,
+  "id": "x-supper-club-matchbook",
+  "name": "Supper Club Matchbook",
+  "event": "30th Birthday Dinner",
+  "batch": "x03",
+  "occ": "birthday",
+  "lane": "editorial",
+  "brief": "Oxblood matchbook folds open to the menu"
+ },
+ {
+  "n": 28,
+  "id": "x-vintage-wine-label",
+  "name": "Vintage Wine Label",
+  "event": "50th Birthday",
+  "batch": "x03",
+  "occ": "birthday",
+  "lane": "heritage",
+  "brief": "Bordeaux label, vineyard engraving, 'Est.' vintage year"
+ },
+ {
+  "n": 29,
+  "id": "x-porcelain-tea-party",
+  "name": "Porcelain Tea Party",
+  "event": "Bridal Shower",
+  "batch": "x03",
+  "occ": "bridalshower",
+  "lane": "heritage",
+  "brief": "Blue-and-white chinoiserie on glossy porcelain card"
+ },
+ {
+  "n": 30,
+  "id": "x-neon-motel",
+  "name": "Neon Motel",
+  "event": "Bachelor/ette Weekend",
+  "batch": "x03",
+  "occ": "bachelor",
+  "lane": "motion",
+  "brief": "Pink & blue 'Vacancy' sign flickers on at dusk"
+ },
+ {
+  "n": 31,
+  "id": "x-embroidered-family-tree",
+  "name": "Embroidered Family Tree",
+  "event": "Family Reunion",
+  "batch": "x04",
+  "occ": "reunion",
+  "lane": "heritage",
+  "brief": "Cross-stitch tree on linen, a thread colour per branch"
+ },
+ {
+  "n": 32,
+  "id": "x-out-of-office-postcard",
+  "name": "Out-of-Office Postcard",
+  "event": "Retirement",
+  "batch": "x04",
+  "occ": "retirement",
+  "lane": "editorial",
+  "brief": "Faded beach postcard stamped 'Auto-reply: gone fishing'"
+ },
+ {
+  "n": 33,
+  "id": "x-terminal-boot",
+  "name": "Terminal Boot",
+  "event": "Hackathon",
+  "batch": "x04",
+  "occ": "hackathon",
+  "lane": "tech",
+  "brief": "Phosphor-green boot sequence with scanline glow"
+ },
+ {
+  "n": 34,
+  "id": "x-glitch-flag",
+  "name": "Glitch Flag",
+  "event": "Cybersecurity CTF",
+  "batch": "x04",
+  "occ": "ctf",
+  "lane": "tech",
+  "brief": "Magenta & cyan glitch resolves to a pixel flag + hex clue"
+ },
+ {
+  "n": 35,
+  "id": "x-vault-door",
+  "name": "Vault Door",
+  "event": "Cybersecurity Summit",
+  "batch": "x04",
+  "occ": "conference",
+  "lane": "motion",
+  "brief": "Gunmetal 3D vault dial spins to unlock the date"
+ },
+ {
+  "n": 36,
+  "id": "x-neural-mesh",
+  "name": "Neural Mesh",
+  "event": "AI & ML Conference",
+  "batch": "x04",
+  "occ": "conference",
+  "lane": "tech",
+  "brief": "Violet node mesh pulses; variable-weight sans"
+ },
+ {
+  "n": 37,
+  "id": "x-exploded-schematic",
+  "name": "Exploded Schematic",
+  "event": "Robotics & IoT Expo",
+  "batch": "x04",
+  "occ": "expo",
+  "lane": "tech",
+  "brief": "Robot arm exploded into parts with callouts"
+ },
+ {
+  "n": 38,
+  "id": "x-sticker-bombed-laptop",
+  "name": "Sticker-Bombed Laptop",
+  "event": "Developer Meetup",
+  "batch": "x04",
+  "occ": "meetup",
+  "lane": "editorial",
+  "brief": "Laptop lid of vinyl stickers; details on one sticker"
+ },
+ {
+  "n": 39,
+  "id": "x-pipeline-flow",
+  "name": "Pipeline Flow",
+  "event": "Cloud & DevOps Summit",
+  "batch": "x04",
+  "occ": "conference",
+  "lane": "tech",
+  "brief": "Isometric build-test-deploy pipeline with packets"
+ },
+ {
+  "n": 40,
+  "id": "x-single-spotlight",
+  "name": "Single Spotlight",
+  "event": "Product Launch Keynote",
+  "batch": "x04",
+  "occ": "launch",
+  "lane": "editorial",
+  "brief": "Black stage, one cone of light on a silhouette"
+ },
+ {
+  "n": 41,
+  "id": "x-pitch-deck-slide",
+  "name": "Pitch Deck Slide",
+  "event": "Startup Demo Day",
+  "batch": "x05",
+  "occ": "demoday",
+  "lane": "editorial",
+  "brief": "16:9 slide, hockey-stick chart, sticky-note notes"
+ },
+ {
+  "n": 42,
+  "id": "x-holographic-token",
+  "name": "Holographic Token",
+  "event": "Web3 Forum",
+  "batch": "x05",
+  "occ": "conference",
+  "lane": "motion",
+  "brief": "Iridescent 3D coin, edge milled with block hashes"
+ },
+ {
+  "n": 43,
+  "id": "x-data-constellation",
+  "name": "Data Constellation",
+  "event": "Data Science Symposium",
+  "batch": "x05",
+  "occ": "conference",
+  "lane": "tech",
+  "brief": "Scatter points join into a constellation logo"
+ },
+ {
+  "n": 44,
+  "id": "x-arena-hud",
+  "name": "Arena HUD",
+  "event": "Esports Tournament",
+  "batch": "x05",
+  "occ": "tournament",
+  "lane": "tech",
+  "brief": "Neon-green HUD, health bars, minimap, countdown"
+ },
+ {
+  "n": 45,
+  "id": "x-graph-paper-solder",
+  "name": "Graph Paper & Solder",
+  "event": "Maker Workshop",
+  "batch": "x05",
+  "occ": "workshop",
+  "lane": "editorial",
+  "brief": "Graph paper with a taped-on circuit sketch"
+ },
+ {
+  "n": 46,
+  "id": "x-emerald-ballroom",
+  "name": "Emerald Ballroom",
+  "event": "Annual Gala",
+  "batch": "x05",
+  "occ": "gala",
+  "lane": "editorial",
+  "brief": "Emerald velvet card, white-embossed chandelier"
+ },
+ {
+  "n": 47,
+  "id": "x-seal-ribbon",
+  "name": "Seal & Ribbon",
+  "event": "Govt Inauguration",
+  "batch": "x05",
+  "occ": "inauguration",
+  "lane": "heritage",
+  "brief": "Ivory board, embossed seal, national-colour ribbon"
+ },
+ {
+  "n": 48,
+  "id": "x-round-table-topography",
+  "name": "Round Table Topography",
+  "event": "Diplomatic Summit",
+  "batch": "x05",
+  "occ": "summit",
+  "lane": "editorial",
+  "brief": "Host-city contour map under a round table"
+ },
+ {
+  "n": 49,
+  "id": "x-ledger-minimal",
+  "name": "Ledger Minimal",
+  "event": "Board Meeting",
+  "batch": "x05",
+  "occ": "boardmeeting",
+  "lane": "editorial",
+  "brief": "Agenda set like a financial statement; Swiss grotesk"
+ },
+ {
+  "n": 50,
+  "id": "x-seed-paper",
+  "name": "Seed Paper",
+  "event": "CSR Drive",
+  "batch": "x05",
+  "occ": "csr",
+  "lane": "editorial",
+  "brief": "Plantable wildflower paper in soy-ink forest green"
+ },
+ {
+  "n": 51,
+  "id": "x-prism-trophy",
+  "name": "Prism Trophy",
+  "event": "Award Ceremony",
+  "batch": "x06",
+  "occ": "awards",
+  "lane": "motion",
+  "brief": "3D crystal prism splits light across black"
+ },
+ {
+  "n": 52,
+  "id": "x-newswire-ticker",
+  "name": "Newswire Ticker",
+  "event": "Press Conference",
+  "batch": "x06",
+  "occ": "pressconference",
+  "lane": "editorial",
+  "brief": "Newsprint grey, red ticker, halftone dots"
+ },
+ {
+  "n": 53,
+  "id": "x-business-card-shuffle",
+  "name": "Business Card Shuffle",
+  "event": "Networking Mixer",
+  "batch": "x06",
+  "occ": "networking",
+  "lane": "motion",
+  "brief": "Mixed business cards fan out, one style each"
+ },
+ {
+  "n": 54,
+  "id": "x-satin-scissors",
+  "name": "Satin & Scissors",
+  "event": "Ribbon-Cutting",
+  "batch": "x06",
+  "occ": "opening",
+  "lane": "editorial",
+  "brief": "Scarlet satin through a die-cut slot, big scissors"
+ },
+ {
+  "n": 55,
+  "id": "x-isometric-floor-plan",
+  "name": "Isometric Floor Plan",
+  "event": "B2B Trade Expo",
+  "batch": "x06",
+  "occ": "expo",
+  "lane": "tech",
+  "brief": "Teal & orange booth map, 'You are here' pin"
+ },
+ {
+  "n": 56,
+  "id": "x-paper-crane",
+  "name": "Paper Crane",
+  "event": "Charity Fundraiser",
+  "batch": "x06",
+  "occ": "charity",
+  "lane": "heritage",
+  "brief": "Recycled origami crane unfolds to the appeal"
+ },
+ {
+  "n": 57,
+  "id": "x-synthwave-grid",
+  "name": "Synthwave Grid",
+  "event": "College Tech Fest",
+  "batch": "x06",
+  "occ": "techfest",
+  "lane": "motion",
+  "brief": "Sunset over a racing neon grid; chrome title"
+ },
+ {
+  "n": 58,
+  "id": "x-street-poster-collage",
+  "name": "Street Poster Collage",
+  "event": "Cultural Fest",
+  "batch": "x06",
+  "occ": "culturalfest",
+  "lane": "editorial",
+  "brief": "Torn wheat-pasted posters, fluorescent inks"
+ },
+ {
+  "n": 59,
+  "id": "x-mortarboard-tassel",
+  "name": "Mortarboard & Tassel",
+  "event": "Convocation",
+  "batch": "x06",
+  "occ": "convocation",
+  "lane": "heritage",
+  "brief": "Navy & crimson with a real tassel cord"
+ },
+ {
+  "n": 60,
+  "id": "x-hello-my-name-is",
+  "name": "Hello My Name Is",
+  "event": "Freshers' Party",
+  "batch": "x06",
+  "occ": "freshers",
+  "lane": "editorial",
+  "brief": "Crooked name-tag stickers on tangerine"
+ },
+ {
+  "n": 61,
+  "id": "x-yearbook-signatures",
+  "name": "Yearbook Signatures",
+  "event": "Farewell",
+  "batch": "x07",
+  "occ": "farewell",
+  "lane": "editorial",
+  "brief": "Glossy page of ballpoint signatures & doodles"
+ },
+ {
+  "n": 62,
+  "id": "x-varsity-jersey",
+  "name": "Varsity Jersey",
+  "event": "Sports Meet",
+  "batch": "x07",
+  "occ": "sportsday",
+  "lane": "editorial",
+  "brief": "Mesh texture, chenille letters & numbers"
+ },
+ {
+  "n": 63,
+  "id": "x-delegate-placard",
+  "name": "Delegate Placard",
+  "event": "Model UN",
+  "batch": "x07",
+  "occ": "mun",
+  "lane": "editorial",
+  "brief": "Diplomatic-blue placard over latitude-line map"
+ },
+ {
+  "n": 64,
+  "id": "x-red-circle-stage",
+  "name": "Red Circle Stage",
+  "event": "TEDx",
+  "batch": "x07",
+  "occ": "talks",
+  "lane": "editorial",
+  "brief": "One red round rug under a spotlight"
+ },
+ {
+  "n": 65,
+  "id": "x-periodic-table-tiles",
+  "name": "Periodic Table Tiles",
+  "event": "Science Exhibition",
+  "batch": "x07",
+  "occ": "sciencefair",
+  "lane": "tech",
+  "brief": "Element tiles spell the fest name"
+ },
+ {
+  "n": 66,
+  "id": "x-film-strip-clapper",
+  "name": "Film Strip & Clapper",
+  "event": "Film Festival",
+  "batch": "x07",
+  "occ": "filmfest",
+  "lane": "editorial",
+  "brief": "35mm strip and clapperboard; screenplay Courier"
+ },
+ {
+  "n": 67,
+  "id": "x-margins-ink",
+  "name": "Margins & Ink",
+  "event": "Literature Fest",
+  "batch": "x07",
+  "occ": "litfest",
+  "lane": "heritage",
+  "brief": "Laid paper, marginalia, fountain-pen blot"
+ },
+ {
+  "n": 68,
+  "id": "x-campus-postcard",
+  "name": "Campus Postcard",
+  "event": "Alumni Homecoming",
+  "batch": "x07",
+  "occ": "alumni",
+  "lane": "heritage",
+  "brief": "Linen postcard of the clock tower, 'Greetings from'"
+ },
+ {
+  "n": 69,
+  "id": "x-white-cube",
+  "name": "White Cube",
+  "event": "Art Gallery Opening",
+  "batch": "x07",
+  "occ": "artopening",
+  "lane": "editorial",
+  "brief": "Gallery white, one swatch and a wall label"
+ },
+ {
+  "n": 70,
+  "id": "x-contact-sheet",
+  "name": "Contact Sheet",
+  "event": "Photo Exhibition",
+  "batch": "x07",
+  "occ": "photoexhibition",
+  "lane": "editorial",
+  "brief": "B&W contact sheet, red grease-pencil picks"
+ },
+ {
+  "n": 71,
+  "id": "x-engraved-score",
+  "name": "Engraved Score",
+  "event": "Classical Concert",
+  "batch": "x08",
+  "occ": "concert",
+  "lane": "heritage",
+  "brief": "Details written into engraved staves; Bodoni"
+ },
+ {
+  "n": 72,
+  "id": "x-velvet-curtain-rise",
+  "name": "Velvet Curtain Rise",
+  "event": "Theater Premiere",
+  "batch": "x08",
+  "occ": "theatre",
+  "lane": "motion",
+  "brief": "3D crimson curtain parts to footlight glow"
+ },
+ {
+  "n": 73,
+  "id": "x-tailor-s-pattern",
+  "name": "Tailor's Pattern",
+  "event": "Fashion Trunk Show",
+  "batch": "x08",
+  "occ": "trunkshow",
+  "lane": "editorial",
+  "brief": "Tissue pattern paper, darts & tracing dots"
+ },
+ {
+  "n": 74,
+  "id": "x-chalkboard-menu",
+  "name": "Chalkboard Menu",
+  "event": "Culinary Festival",
+  "batch": "x08",
+  "occ": "foodfest",
+  "lane": "heritage",
+  "brief": "Slate with chalk-dust spice drawings"
+ },
+ {
+  "n": 75,
+  "id": "x-coffee-ring-receipt",
+  "name": "Coffee Ring Receipt",
+  "event": "Cafe Launch",
+  "batch": "x08",
+  "occ": "opening",
+  "lane": "editorial",
+  "brief": "Thermal receipt with a coffee-ring stain"
+ },
+ {
+  "n": 76,
+  "id": "x-dust-jacket",
+  "name": "Dust Jacket",
+  "event": "Book Launch",
+  "batch": "x08",
+  "occ": "booklaunch",
+  "lane": "editorial",
+  "brief": "Folds like a book jacket: spine & flaps"
+ },
+ {
+  "n": 77,
+  "id": "x-on-air",
+  "name": "On Air",
+  "event": "Live Podcast Taping",
+  "batch": "x08",
+  "occ": "podcast",
+  "lane": "editorial",
+  "brief": "Ribbon mic, glowing 'On Air' light, waveform"
+ },
+ {
+  "n": 78,
+  "id": "x-brick-wall-spotlight",
+  "name": "Brick Wall Spotlight",
+  "event": "Comedy Night",
+  "batch": "x08",
+  "occ": "comedy",
+  "lane": "editorial",
+  "brief": "Brick, mic stand, hard spotlight; marquee type"
+ },
+ {
+  "n": 79,
+  "id": "x-lantern-glow",
+  "name": "Lantern Glow",
+  "event": "Eid Dinner",
+  "batch": "x08",
+  "occ": "eid",
+  "lane": "heritage",
+  "brief": "Pierced fanous casts pattern shadows on teal"
+ },
+ {
+  "n": 80,
+  "id": "x-date-palm-dusk",
+  "name": "Date Palm Dusk",
+  "event": "Iftar Gathering",
+  "batch": "x08",
+  "occ": "iftar",
+  "lane": "heritage",
+  "brief": "Apricot-to-plum dusk, palms and a crescent"
+ },
+ {
+  "n": 81,
+  "id": "x-banana-leaf-feast",
+  "name": "Banana Leaf Feast",
+  "event": "Onam Sadhya",
+  "batch": "x09",
+  "occ": "onam",
+  "lane": "heritage",
+  "brief": "Top-down sadhya on a real banana leaf"
+ },
+ {
+  "n": 82,
+  "id": "x-pookalam-bloom",
+  "name": "Pookalam Bloom",
+  "event": "Onam (motion)",
+  "batch": "x09",
+  "occ": "onam",
+  "lane": "motion",
+  "brief": "Petals fly in and settle into a pookalam"
+ },
+ {
+  "n": 83,
+  "id": "x-diya-constellation",
+  "name": "Diya Constellation",
+  "event": "Diwali Soirée",
+  "batch": "x09",
+  "occ": "diwali",
+  "lane": "motion",
+  "brief": "Hundreds of 3D diyas light in a particle wave"
+ },
+ {
+  "n": 84,
+  "id": "x-snow-globe",
+  "name": "Snow Globe",
+  "event": "Christmas Gala",
+  "batch": "x09",
+  "occ": "christmas",
+  "lane": "motion",
+  "brief": "3D snow globe shakes, snow settles on a village"
+ },
+ {
+  "n": 85,
+  "id": "x-countdown-confetti",
+  "name": "Countdown Confetti",
+  "event": "New Year's Eve",
+  "batch": "x09",
+  "occ": "newyear",
+  "lane": "motion",
+  "brief": "Iridescent flip clock bursts into confetti"
+ },
+ {
+  "n": 86,
+  "id": "x-stone-sand",
+  "name": "Stone & Sand",
+  "event": "Wellness Retreat",
+  "batch": "x09",
+  "occ": "retreat",
+  "lane": "editorial",
+  "brief": "Raked sand and river stones in clay & sage"
+ },
+ {
+  "n": 87,
+  "id": "x-race-bib",
+  "name": "Race Bib",
+  "event": "Marathon",
+  "batch": "x09",
+  "occ": "marathon",
+  "lane": "editorial",
+  "brief": "Tyvek bib, safety pins, timing chip"
+ },
+ {
+  "n": 88,
+  "id": "x-craft-kit-flat-lay",
+  "name": "Craft Kit Flat Lay",
+  "event": "Workshop",
+  "batch": "x09",
+  "occ": "workshop",
+  "lane": "editorial",
+  "brief": "Kraft envelope, supplies-list details"
+ },
+ {
+  "n": 89,
+  "id": "x-canvas-tote-stamp",
+  "name": "Canvas Tote Stamp",
+  "event": "Pop-Up Market",
+  "batch": "x09",
+  "occ": "popup",
+  "lane": "heritage",
+  "brief": "Block-printed vendor stamps on canvas"
+ },
+ {
+  "n": 90,
+  "id": "x-architectural-model",
+  "name": "Architectural Model",
+  "event": "Real Estate Launch",
+  "batch": "x09",
+  "occ": "realestate",
+  "lane": "motion",
+  "brief": "White massing model, sun-study shadows sweep"
+ },
+ {
+  "n": 91,
+  "id": "x-silk-cover-pull",
+  "name": "Silk Cover Pull",
+  "event": "Supercar Reveal",
+  "batch": "x10",
+  "occ": "carreveal",
+  "lane": "motion",
+  "brief": "Black silk slides off the car; date on the plate"
+ },
+ {
+  "n": 92,
+  "id": "x-velvet-box-macro",
+  "name": "Velvet Box Macro",
+  "event": "Jewelry Launch",
+  "batch": "x10",
+  "occ": "jewellery",
+  "lane": "motion",
+  "brief": "Midnight velvet box opens; gem refractions"
+ },
+ {
+  "n": 93,
+  "id": "x-glass-mist",
+  "name": "Glass & Mist",
+  "event": "Perfume Launch",
+  "batch": "x10",
+  "occ": "perfume",
+  "lane": "editorial",
+  "brief": "Frosted bottle, mist fading to pale lilac"
+ },
+ {
+  "n": 94,
+  "id": "x-vintage-planisphere",
+  "name": "Vintage Planisphere",
+  "event": "Stargazing Night",
+  "batch": "x10",
+  "occ": "stargazing",
+  "lane": "heritage",
+  "brief": "Star wheel set to the night of the event"
+ },
+ {
+  "n": 95,
+  "id": "x-origami-unfold",
+  "name": "Origami Unfold",
+  "event": "Universal 3D",
+  "batch": "x10",
+  "occ": "any",
+  "lane": "motion",
+  "brief": "One sheet folds through shapes to the message"
+ },
+ {
+  "n": 96,
+  "id": "x-liquid-chrome",
+  "name": "Liquid Chrome",
+  "event": "Universal 3D",
+  "batch": "x10",
+  "occ": "any",
+  "lane": "motion",
+  "brief": "Mercury pools and rises into the headline"
+ },
+ {
+  "n": 97,
+  "id": "x-particle-assembly",
+  "name": "Particle Assembly",
+  "event": "Universal 3D",
+  "batch": "x10",
+  "occ": "any",
+  "lane": "motion",
+  "brief": "Light particles swarm into names, then scatter"
+ },
+ {
+  "n": 98,
+  "id": "x-frosted-glass-panels",
+  "name": "Frosted Glass Panels",
+  "event": "Universal 3D",
+  "batch": "x10",
+  "occ": "any",
+  "lane": "motion",
+  "brief": "Glass panes slide, refracting each detail"
+ },
+ {
+  "n": 99,
+  "id": "x-claymation",
+  "name": "Claymation",
+  "event": "Universal 3D",
+  "batch": "x10",
+  "occ": "any",
+  "lane": "motion",
+  "brief": "Plasticine letters in jittery stop-motion"
+ },
+ {
+  "n": 100,
+  "id": "x-light-painting",
+  "name": "Light Painting",
+  "event": "Universal 3D",
+  "batch": "x10",
+  "occ": "any",
+  "lane": "motion",
+  "brief": "Neon long-exposure trails write the invite"
+ }
+]

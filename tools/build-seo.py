@@ -222,6 +222,13 @@ def templates_index():
 
 
 # ---------------------------------------------------------------- save the date cards and the wedding invitations hub
+def load_x():
+    """The x/ animated designs (ids x-...) from templates.js, for the sitemap."""
+    js = "global.window={};require('./templates.js');console.log(JSON.stringify(window.INVITE_TEMPLATES))"
+    T = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    return [t for t in T if t['id'].startswith('x-') and t.get('enabled', True)]
+
+
 def load_std():
     T = json.loads(subprocess.run(['node', '-e', "global.window={};require('./templates.js');console.log(JSON.stringify(window.INVITE_TEMPLATES))"],
                                   cwd=ROOT, capture_output=True, text=True, check=True).stdout)
@@ -672,6 +679,7 @@ def main():
     urls += [(f'/guides/{g["file"]}.html', '0.8', 'monthly') for g in GUIDES]
     urls += [(t['make'], '0.7', 'monthly') for t in TEMPLATES]
     urls += [(f'/{t["id"]}.html', '0.6', 'monthly') for t in STD]
+    urls += [(f'/{t["id"]}.html', '0.6', 'monthly') for t in load_x()]
     urls += [(f'/{p}.html', '0.3', 'yearly') for p in ['about', 'contact', 'pricing', 'terms', 'privacy', 'refunds', 'shipping']]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(
         f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{c}</changefreq><priority>{pr}</priority></url>\n' for u, pr, c in urls) + '</urlset>\n'

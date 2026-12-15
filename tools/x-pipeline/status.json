@@ -1,0 +1,36 @@
+{
+ "next": "x02",
+ "batches": {
+  "x01": {
+   "state": "published",
+   "at": "2026-12-15T15:26Z"
+  },
+  "x02": {
+   "state": "pending"
+  },
+  "x03": {
+   "state": "pending"
+  },
+  "x04": {
+   "state": "pending"
+  },
+  "x05": {
+   "state": "pending"
+  },
+  "x06": {
+   "state": "pending"
+  },
+  "x07": {
+   "state": "pending"
+  },
+  "x08": {
+   "state": "pending"
+  },
+  "x09": {
+   "state": "pending"
+  },
+  "x10": {
+   "state": "pending"
+  }
+ }
+}

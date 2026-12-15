@@ -15,6 +15,7 @@ def pages():
     P = ['index.html'] + [f"{t['id']}.html" for t in T]
     P += [f'{d}/index.html' for d in 'itbkgmvncjrweh']
     P += [f"s/index.html?d={t['id']}" for t in T if t['id'].startswith('std-')]
+    P += [f"x/index.html#{t['id']}" for t in T if t['id'].startswith('x-')]
     return P
 
 
