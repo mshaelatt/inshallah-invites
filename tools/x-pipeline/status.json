@@ -14,7 +14,8 @@
    "at": "2026-12-15T18:20Z"
   },
   "x04": {
-   "state": "pending"
+   "state": "building",
+   "at": "2026-12-15T18:30Z"
   },
   "x05": {
    "state": "pending"
