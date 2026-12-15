@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#0b1820">
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue.">
 <script src="../site.js"></script>
+<script src="../faith.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Pinyon+Script&family=Inter:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +56,7 @@ body{font:16px/1.5 var(--sans);color:var(--ink)}
 .pl{font:italic 400 calc(clamp(13px,4.0cqw,21px)*var(--fs,1))/1.35 var(--ft);color:var(--soft)}
 .ay{font:500 calc(clamp(17px,5.7cqw,31px)*var(--fs,1))/2 var(--ar);direction:rtl;color:var(--ink)}
 .en{font:italic 400 calc(clamp(14px,4.3cqw,22px)*var(--fs,1))/1.4 var(--ft);color:var(--ink);max-width:18em}
+.mkt{font:500 calc(clamp(30px,10cqw,58px)*var(--fs,1))/1.3 var(--ar);color:var(--ink);margin:.1em 0 .2em}
 .msg{font:italic 400 calc(clamp(15px,4.6cqw,24px)*var(--fs,1))/1.4 var(--ft);color:var(--ink);max-width:16em}
 .mk{display:block;width:calc(clamp(95px,29.2cqw,163px)*var(--fs,1));aspect-ratio:170/214;background:var(--mk);-webkit-mask:url(../assets/inshaallah.svg) center/contain no-repeat;mask:url(../assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%)}
 .rule{width:calc(clamp(34px,13.8cqw,77px)*var(--fs,1));height:1px;background:var(--acc);transform-origin:50% 50%}
@@ -187,27 +189,32 @@ let SEGS=[],TOTAL=0;
 /* the card's frame: double rule with an eight-point star in each corner */
 const FRAME={calligraphy:['#a8782f','#8a2f22'],jasmine:['#d9b872','#f6f1e6'],velvet:['#b8924c','#7a1d1a'],ebru:['#b8893f','#1d3a6e']};
 const frameSVG=(c,c2)=>`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='${c}'><rect x='12.5' y='12.5' width='71' height='71' stroke-width='1.2'/><rect x='17.5' y='17.5' width='61' height='61' stroke-width='.6' stroke-opacity='.7'/></g>${[[12.5,12.5],[83.5,12.5],[12.5,83.5],[83.5,83.5]].map(([x,y])=>`<g transform='translate(${x} ${y})' fill='${c}'><rect x='-4.4' y='-4.4' width='8.8' height='8.8'/><rect x='-4.4' y='-4.4' width='8.8' height='8.8' transform='rotate(45)'/><circle r='2' fill='${c2}'/></g>`).join('')}</svg>`;
-function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('card',3.6);add('open',6.5);add('invite',5.5);add('couple',9);add('date',5.5);add('time',5.5);add('venue',6.5);add('verse',7);add('end',8);TOTAL=c}
+/* the couple's pages (faith.js): date, time, venue and verse can be switched off or reordered; the ending stays last */
+const PGN={date:5.5,time:5.5,venue:6.5,verse:7};
+function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('card',3.6);if(window.FAITH?FAITH.top(CFG):true)add('open',6.5);add('invite',5.5);add('couple',9);
+ (window.FAITH?FAITH.order(CFG,['date','time','venue','verse']):['date','time','venue','verse']).forEach(k=>add(k,PGN[k]));add('end',8);TOTAL=c}
 timeline();
 const SEG=k=>SEGS.find(s=>s.k===k);
 let WORDS=[];
-function build(){const ev=EV(),showBis=G('bismillah',true)!==false;
+function build(){const T0=TOTAL;timeline();if(T0&&TOTAL!==T0&&typeof size==='function')size();
+ const ev=EV(),FX=window.FAITH,TOP=FX?FX.top(CFG):(G('bismillah',true)!==false?'cal':''),showBis=!!TOP,AT=t=>FX?FX.attrs(t):'lang="ar"',HT=(t,k)=>FX?FX.html(t,k):esc(t),TT=(id,d)=>FX?FX.title(CFG,id,d):d,EW=FX?FX.ending(CFG):'cal',AR=FX?FX.arabic(CFG):true;
  const gN=G('groom.name','Groom'),bN=G('bride.name','Bride'),label=G('event.label','Nikah'),SOLO=!!G('solo',false),BL=G('blessing',{})||{};
  const l2=G('intro.line2','We invite you to the wedding of'),place=[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', ');
  const H={
-  open:showBis?`<p class="bis r" lang="ar" data-d=".6">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><div class="rule r" data-d="1.6"></div><p class="k r" data-d="2.2">In the name of Allah, the Most Gracious, the Most Merciful</p>`
+  open:TOP==='cal'?`<p class="bis r" lang="ar" data-d=".6">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><div class="rule r" data-d="1.6"></div><p class="k r" data-d="2.2">In the name of Allah, the Most Gracious, the Most Merciful</p>`
+   :showBis?`<p class="bis r" ${AT(TOP)} data-d=".6">${HT(TOP,1.25)}</p><div class="rule r" data-d="1.6"></div>${G('topMeaning','')?`<p class="k r" data-d="2.2">${esc(G('topMeaning',''))}</p>`:''}`
    :`${ORN}<p class="l1 r" data-d="1">${esc(G('intro.line1','With the blessings of Almighty Allah'))}</p>`,
   invite:`${wrap('l1',esc(G('intro.line1','With the blessings of Almighty Allah')),.4)}<p class="l2 r w" data-d="1.4">${l2.split(/\s+/).filter(Boolean).map(w=>`<span>${esc(w)}</span>`).join(' ')}</p>`,
   couple:SOLO?`${wrap('nm',esc(gN),.6)}${wrap('par',esc(G('groom.parents','')),1.8)}${G('groom.home','')?wrap('par',esc(G('groom.home','')),2.6):''}`
    :`${wrap('nm',esc(gN),.4)}${wrap('par',esc(G('groom.parents','')),1.3)}<p class="amp r" data-d="2.3">&amp;</p>${wrap('nm',esc(bN),3)}${wrap('par',esc(G('bride.parents','')),3.9)}`,
-  date:`<p class="k r" data-d=".3">Save the date</p>${wrap('wd',esc(ev.weekday),.9)}${wrap('day',String(ev.D),1.3)}${wrap('mon',`${esc(ev.month)} ${ev.Y}`,1.9)}`,
-  time:`<p class="k r" data-d=".3">${esc(label)}</p>${ORN}${wrap('tm',`${esc(ev.ap(ev.S))}${ev.hasEnd?`<small>until</small>${esc(ev.ap(ev.E))}`:''}`,1)}`,
-  venue:`<p class="k r" data-d=".3">Venue</p>${wrap('vn',esc(G('venue.name','The venue')),.9)}${place?wrap('pl',esc(place),1.7):''}<div class="rule r" data-d="2.3"></div>`,
+  date:`<p class="k r" data-d=".3">${esc(TT('date','Save the date'))}</p>${wrap('wd',esc(ev.weekday),.9)}${wrap('day',String(ev.D),1.3)}${wrap('mon',`${esc(ev.month)} ${ev.Y}`,1.9)}`,
+  time:`<p class="k r" data-d=".3">${esc(TT('time',label))}</p>${ORN}${wrap('tm',`${esc(ev.ap(ev.S))}${ev.hasEnd?`<small>until</small>${esc(ev.ap(ev.E))}`:''}`,1)}`,
+  venue:`<p class="k r" data-d=".3">${esc(TT('venue','Venue'))}</p>${wrap('vn',esc(G('venue.name','The venue')),.9)}${place?wrap('pl',esc(place),1.7):''}<div class="rule r" data-d="2.3"></div>`,
   /* the occasion's own verse (blessing), none, or the marriage verse */
   verse:BL.show===false?`<p class="k r" data-d=".3">${esc(label)}</p>${ORN}${wrap('msg',esc(G('intro.line1','')),1)}`
-   :BL.short||BL.ayah?`<p class="ay r" lang="ar" data-d=".5">${esc(BL.short||BL.ayah)}</p><p class="en r" data-d="1.8">“${esc(BL.shortMeaning||BL.ayahMeaning||'')}”</p><p class="k r" data-d="2.8">${esc(String(BL.ayahRef||'').replace(/^Surah\s+/,'Qur’an, '))}</p>`
+   :BL.short||BL.ayah?`${FX&&FX.title(CFG,'verse','')?`<p class="k r" data-d=".2">${esc(FX.title(CFG,'verse',''))}</p>`:''}<p class="ay r" ${AT(BL.short||BL.ayah)} data-d=".5">${HT(BL.short||BL.ayah,1.05)}</p>${BL.shortMeaning||BL.ayahMeaning?`<p class="en r" data-d="1.8">“${esc(BL.shortMeaning||BL.ayahMeaning||'')}”</p>`:''}<p class="k r" data-d="2.8">${esc(String(BL.ayahRef||'').replace(/^Surah\s+/,'Qur’an, '))}</p>`
    :`<p class="ay r" lang="ar" data-d=".5">وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p><p class="en r" data-d="1.8">“And He placed between you love and mercy.”</p><p class="k r" data-d="2.8">Qur’an 30:21</p>`,
-  end:`${wrap('msg',esc(G('closing.english',DEMO.closing.english)),.4)}<i class="mk r" role="img" aria-label="إن شاء الله" data-d="1.4"></i>${wrap('par',SOLO?esc(G('groom.short','')||gN.split(' ')[0]):`${esc(G('groom.short','')||gN.split(' ')[0])} &amp; ${esc(G('bride.short','')||bN.split(' ')[0])}`,2.6)}`};
+  end:`${FX&&!FX.on(CFG,'closing')?'':wrap('msg',esc(G('closing.english',DEMO.closing.english)),.4)}${EW==='cal'?'<i class="mk r" role="img" aria-label="إن شاء الله" data-d="1.4"></i>':EW?`<p class="mkt r" ${AT(EW)} data-d="1.4">${HT(EW,1.3)}</p>`:''}${wrap('par',SOLO?esc(G('groom.short','')||gN.split(' ')[0]):`${esc(G('groom.short','')||gN.split(' ')[0])} &amp; ${esc(G('bride.short','')||bN.split(' ')[0])}`,2.6)}`};
  const ini=n=>(String(n).trim()[0]||'').toUpperCase(),gi=ini(G('groom.short','')||gN),bi=ini(G('bride.short','')||bN);
  $('#card').innerHTML=SEGS.filter(s=>s.k!=='card').map(s=>`<section class="sc" data-k="${s.k}">${H[s.k]}</section>`).join('')+
   `<div id="doors"><div class="door l"><i class="dk"></i></div><div class="door r"><i class="dk"></i></div><div id="seal"><div>${SOLO?esc(gi):`${esc(gi)}<span style="opacity:.7">&amp;</span>${esc(bi)}`}</div></div><div id="cardHint">You are invited</div></div>`;
@@ -503,7 +510,9 @@ document.fonts&&document.fonts.ready.then(()=>{sizeAmb();last=-1});
 if(CAPTURE){window.__capOn=true;window.__cap={dur:TOTAL,frame:t=>{const u=Math.min(TOTAL,t);auto=false;cur=tgt=u;render(u);last=u}}}
 
 /* ---------- designer preview messages ---------- */
-const sceneU=i=>{const s=SEGS[clamp(i|0,0,SEGS.length-1)];return s.k==='end'?s.a+5:s.a+Math.min(s.n-1,4)};
+/* the designer's scene buttons count the usual nine scenes; find the same one in the couple's order */
+const CANON=['card','open','invite','couple','date','time','venue','verse','end'];
+const sceneU=i=>{let q=clamp(i|0,0,8),s=SEG(CANON[q]);while(!s&&q<8)s=SEG(CANON[++q]);s=s||SEGS[SEGS.length-1];return s.k==='end'?s.a+5:s.a+Math.min(s.n-1,4)};
 if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
   if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);build();render(cur)}
   if(m.type==='goto'){setAuto(false);scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}

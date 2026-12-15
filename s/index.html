@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#1b1714">
 <meta property="og:type" content="website"><meta property="og:title" content="Save the date"><meta property="og:description" content="Open to see our save the date, with the date and venue.">
 <script src="../site.js"></script>
+<script src="../faith.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Italiana&family=Montserrat:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Syne:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="designs.css">
@@ -58,6 +59,7 @@ html.embed #load{background:transparent}html.embed #load p{display:none}
 #top{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:41;display:flex;gap:8px}#top [hidden]{display:none}
 @media(max-width:600px){#ui{padding:0 12px 0 112px;justify-content:flex-end}}
 @media(pointer:coarse){.btn{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,252,246,.96)}}
+.physical-card .pmk{display:block;margin:1.4cqw auto;font:600 7cqw/1.3 var(--arf,Amiri),serif;color:var(--aa,var(--ai,currentColor));text-align:center}
 </style>
 <script src="/count.js" defer></script>
 </head>
@@ -157,15 +159,28 @@ function data(){const date=G('event.date','2027-01-15'),[Y,M,D]=date.split('-').
   gp:G('groom.parents',''),bp:G('bride.parents',''),opening:G('std.opening','')||G('intro.line1',DEMO.intro.line1),preface:G('std.preface','')||G('intro.line2',DEMO.intro.line2),
   time2:G('std.time2',''),dress:G('std.dress',''),rsvp:G('std.rsvp',''),hosts:G('std.hosts','')||(SOLO?g:`${g}, ${b} & both families`),solo:SOLO,occ:G('occ','wedding'),bl:G('blessing',null),home:G('groom.home',''),line1:G('intro.line1',DEMO.intro.line1),line2:G('intro.line2',DEMO.intro.line2),closing:G('closing.english',DEMO.closing.english),
   landmark:G('venue.landmark',''),town:G('venue.place',''),time:(()=>{const mn=x=>{const [h,m]=String(x).split(':').map(Number);return h*60+(m||0)},ap=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`},st=G('event.start','16:00'),en=G('event.end','');return ap(mn(st))+(en?' – '+ap(mn(en)):'')})(),
-  gAr:G('groom.ar','')||(window.STD_AR&&!G('noArName',false)?STD_AR.toAr(g):''),bAr:SOLO?'':G('bride.ar','')||(window.STD_AR?STD_AR.toAr(b):'')}}
+  gAr:AROK()?G('groom.ar','')||(window.STD_AR&&!G('noArName',false)?STD_AR.toAr(g):''):'',bAr:SOLO||!AROK()?'':G('bride.ar','')||(window.STD_AR?STD_AR.toAr(b):'')}}
+const AROK=()=>window.FAITH?FAITH.arabic(CFG):true;
 let D0=null;
 let DSC=null;
 function build(){const id=DS[G('template')]?G('template'):pick,ds=DS[id],d=data();D0=d;DSC=ds;d.get=G;
  const card=$('#card');card.className=`physical-card d-${id.replace(/^std-/,'')} ${ds.cut||''}`;$('#sub').className='sub '+ds.sub;$('#art').innerHTML=ds.html(d);
  /* the pages, stacked over the cover card */
  const W=$('#wrap'),short=id.replace(/^std-/,'');W.querySelectorAll('.xl').forEach(e=>e.remove());
- (ds.pages?ds.pages(d):window.STD_EXTRA?STD_EXTRA(id,d):[]).forEach(c=>{const L=document.createElement('div');L.className='lift xl';L.innerHTML=`<div class="physical-card ac d-${short} ${c.cut} af-${c.f}${c.cls||''}" style="--ai:${c.ink};--aa:${c.acc};${c.vars||''}"><div class="sub ${ds.sub}"></div><div class="art">${c.html}</div><div class="gloss"></div></div>`;W.insertBefore(L,$('#lift'))});
- document.documentElement.classList.toggle('still',(CAPTURE&&!VIDEO)||String(G('beach.motion','on'))==='off');document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=d.solo?`${d.g} · ${d.label}`:`${d.g} & ${d.b} · Save the date`;occFix(d);links(d);dress()}
+ let PGS=(ds.pages?ds.pages(d):window.STD_EXTRA?STD_EXTRA(id,d):[]);
+ /* the couple's pages (faith.js): the calendar, time & venue, verse and closing cards can be switched off or reordered */
+ if(!ds.pages&&PGS.length===6){PGS.forEach((c,i)=>c.pg=i);if(window.FAITH){const M={date:2,time:3,venue:3,verse:4,closing:5},ix=[0,1];FAITH.order(CFG,['date','time','venue','verse','closing']).forEach(k=>{if(!ix.includes(M[k]))ix.push(M[k])});PGS=ix.map(i=>PGS[i])}}
+ PGS.forEach(c=>{const L=document.createElement('div');L.className='lift xl';if(c.pg!=null)L.dataset.pg=c.pg;L.innerHTML=`<div class="physical-card ac d-${short} ${c.cut} af-${c.f}${c.cls||''}" style="--ai:${c.ink};--aa:${c.acc};${c.vars||''}"><div class="sub ${ds.sub}"></div><div class="art">${c.html}</div><div class="gloss"></div></div>`;W.insertBefore(L,$('#lift'))});
+ document.documentElement.classList.toggle('still',(CAPTURE&&!VIDEO)||String(G('beach.motion','on'))==='off');document.documentElement.style.setProperty('--sur',ds.sur||'#d9d0c3');document.title=d.solo?`${d.g} · ${d.label}`:`${d.g} & ${d.b} · Save the date`;occFix(d);faithFix(d);links(d);dress()}
+/* faith.js: another faith's top line, verse and ending, no Arabic when it is switched off, and the couple's card headings */
+function faithFix(d){const FX=window.FAITH;if(!FX)return;const AR=FX.arabic(CFG),TP=FX.top(CFG),EW=FX.ending(CFG),W=$('#wrap');
+ if(TP&&TP!=='cal'){W.querySelectorAll('.bis,.pbis').forEach(e=>FX.set(e,TP,{scale:1.05,italic:false}));W.querySelectorAll('.xl[data-pg="0"] .ptl').forEach(e=>e.remove());
+  W.querySelectorAll('.xl[data-pg="0"] .ptr').forEach(e=>{const m=G('topMeaning','');if(m)e.textContent=m;else e.remove()})}
+ W.querySelectorAll('.par,.par2,.pan').forEach(e=>{const t=e.textContent;if(FX.script(t)==='ar')return;FX.set(e,t,{italic:true});const n=e.nextElementSibling;if(n&&n.classList.contains('ptr')){n.childNodes.forEach(x=>{if(x.nodeType===3)x.nodeValue=x.nodeValue.replace(/[“”]/g,'')});if(!n.textContent.trim())n.remove()}});
+ W.querySelectorAll('.mk').forEach(m=>{if(EW==='cal')return;if(!EW){m.remove();return}const p=document.createElement('p');p.className='pmk';p.innerHTML=`<span ${FX.attrs(EW)}>${FX.html(EW,1.2)}</span>`;m.replaceWith(p)});
+ const T=(pg,sel,id)=>{const e=W.querySelector(`.xl[data-pg="${pg}"] ${sel}`),t=FX.title(CFG,id,'');if(e&&t)e.textContent=t};T(2,'.pk','date');T(3,'.pk','venue');T(5,'.pso','closing');
+ if(!AR){W.querySelectorAll('.phj').forEach(e=>e.remove());W.querySelectorAll('.pso').forEach(e=>{if(/du/.test(e.textContent))e.textContent=e.textContent.replace(/,? (gratitude )?&? ?du[’']?as/i,' & gratitude').replace('With du’as','With love').replace(/& & /,'& ')});
+  W.querySelectorAll('[lang="ar"]').forEach(e=>{if(!e.closest('.pbis,.bis'))e.remove()})}}
 /* other occasions: one name leaves no "&" behind, and the few wedding words printed on some covers follow the occasion */
 function occFix(d){const wed=['wedding','nikah','walima'].includes(d.occ);if(wed&&!d.solo)return;
  const roots=[$('#art'),...document.querySelectorAll('#wrap .xl .art')],AMP=/^(&|and|و|\+|×)$/i;
@@ -203,8 +218,8 @@ function paper(){if(!TEX.ready)return;const re=/url\(["']?[^)"']*#(cotton-paper|
 /* ---------- timeline: the invitation page settles first, the other pages slide in over it one by one,
    the Save the Date cover comes last and is printed part by part, then all seven cards are laid out ---------- */
 /* the designer's scene buttons, in this order: each card, then the cover, then the suite */
-const XEL='.tx,.pk,.pbis,.porn,.pl1,.pl2,.pnm,.ppar,.pamp,.pwd,.pday,.pmon,.ptm,.phj,.ppin,.pvn,.ppl,.pan,.par,.ptr,.pdu,.pmsg,.mk,.psig,.sprig';
-const MAINSEL='.bis,.k,.sd,header,.mo,.mono,.crest,.seal,.stamp,.sun,.ribbon,.nm,.lede,.wr,.dt,.yr,.num,.cal,.stub,.perf,.pm,.cancel,.vn,.nt,.mk,footer';
+const XEL='.tx,.pk,.pbis,.porn,.pl1,.pl2,.pnm,.ppar,.pamp,.pwd,.pday,.pmon,.ptm,.phj,.ppin,.pvn,.ppl,.pan,.par,.ptr,.pdu,.pmsg,.mk,.pmk,.psig,.sprig';
+const MAINSEL='.bis,.k,.sd,header,.mo,.mono,.crest,.seal,.stamp,.sun,.ribbon,.nm,.lede,.wr,.dt,.yr,.num,.cal,.stub,.perf,.pm,.cancel,.vn,.nt,.mk,.pmk,footer';
 /* where each card lies in the closing suite: x, y (percent of a card), turn, scale; the cover sits in the middle */
 const SUITE_COVER=[0,0,0,.42],SUITE_PAGES=[[-39,-40,-3,.36],[0,-44,1.5,.36],[39,-40,3,.36],[-39,40,2,.36],[0,44,-1.5,.36],[39,40,-2.5,.36]];
 const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture'),VIDEO=CAPTURE&&FLAG('video'),PLAYNOW=HASH.includes('play');
@@ -300,7 +315,7 @@ document.fonts&&document.fonts.ready.then(()=>{layout()});
 let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
 if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u);if(VIDEO)document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=t*1000}catch(_){}})}}}
 if(VIDEO)document.documentElement.classList.add('vid');
-const sceneU=i=>{const order=SEGS.map(x=>x.k),want=order.slice(clamp(i|0,0,order.length-1));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8};
+const sceneU=i=>{{const q=i|0,xl=[...document.querySelectorAll('#wrap .xl')];if(xl.length&&xl[0].dataset.pg!=null&&q<6){let s=null;for(let j=q;j<6&&!s;j++){const L=document.querySelector(`#wrap .xl[data-pg="${j}"]`);s=L&&SEGS.find(x=>x.card===L)}s=s||SEGS.find(x=>x.k==='cover');return s.a+s.n-.8}if(xl.length&&xl[0].dataset.pg!=null&&q>=6){const s=SEGS.find(x=>x.k===(q===6?'cover':'suite'))||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8}}const order=SEGS.map(x=>x.k),want=order.slice(clamp(i|0,0,order.length-1));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8};
 
 /* links */
 function links(d){const v=[d.venue,d.place].filter(Boolean).join(', ');$('#aMap').href=G('venue.map','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}`;

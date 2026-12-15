@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue."><meta property="og:image" content="https://inshallahinvites.com/assets/icon-180.png">
 <script src="../site.js"></script>
+<script src="../faith.js"></script>
 <script src="../fonts.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
@@ -211,10 +212,13 @@ const cost=s=>s.reduce((a,t)=>a+(t.ret?RET:1),0);
 /* ---------- timeline (units; auto-play = 1 unit per second; 14 characters per unit) ---------- */
 const CPS=14;let SEGS=[],TOTAL=0;
 let COSTA=0,COSTB=0;/* typed on camera / typed while the camera visits the wall */
+let WK=['cal','clock','frame'];
 function timeline(){const st=STREAMS[0],bR=PAGES[0].bRow;COSTA=0;COSTB=0;st.forEach(t=>{const c=t.ret?RET:1;if(t.r<bR)COSTA+=c;else COSTB+=c});
  SEGS=[];let c=0;const add=(k,n,x={})=>{SEGS.push(Object.assign({k,a:c,n},x));c+=n};
  add('intro',3.6);add('stampB',2.4);add('type',COSTA/CPS,{page:0});add('hold',.8);
- add('up',1.8);add('cal',3.6);add('clock',3.8);add('frame',3.8);add('down',1.8);
+ /* the wall (calendar, clock, venue frame): each can be switched off or moved (faith.js) */
+ WK=(window.FAITH?FAITH.order(CFG,['date','time','venue']):['date','time','venue']).map(k=>({date:'cal',time:'clock',venue:'frame'})[k]);
+ add('up',1.8);WK.forEach(k=>add(k,{cal:3.6,clock:3.8,frame:3.8}[k]));add('down',WK.length?1.8:3);
  add('fly',3);add('read',3.8);add('fin',4.2);add('end',2.4);TOTAL=c}
 timeline();
 let U=Math.max(120,innerHeight*.3);const track=$('#track');
@@ -329,7 +333,8 @@ function apply(){const st=document.documentElement.style,de=document.documentEle
  $('#desk').style.setProperty('--desk',`url(${LIGHT[TWO('bg')]||LIGHT[G('lighting','warm')]||LIGHT.warm})`);
  loadFontFamily('Times New Roman');st.setProperty('--fcal',fontStack('Times New Roman'));
  st.setProperty('--desk',`url(${LIGHT[TWO('bg')]||LIGHT[G('lighting','warm')]||LIGHT.warm})`);st.setProperty('--wall',`url(img/${/linen|stone|light/.test(TWO('bg')||G('lighting',''))?'wall-grey':'wall-warm'}.jpg)`);buildWall();
- {const end=G('ending','إن شاء الله'),cal=end.replace(/\s+/g,' ').trim()==='إن شاء الله';$('#ical').hidden=!cal;$('#finTxt').hidden=cal;$('#finTxt').textContent=cal?'':end}
+ {const EW=window.FAITH?FAITH.ending(CFG):'cal',cal=EW==='cal';$('#ical').hidden=!cal;$('#finTxt').hidden=cal||!EW;if(window.FAITH)FAITH.set($('#finTxt'),cal?'':EW,{scale:1.2,italic:false});else $('#finTxt').textContent=cal?'':EW;
+  const vis=(id,on)=>$(id).style.visibility=on?'':'hidden';vis('#wcal',WK.includes('cal'));vis('#wclock',WK.includes('clock'));vis('#wnote',WK.includes('clock'));vis('#wframe',WK.includes('frame'))}
  const FN=G('fonts.names',{}),FT=G('fonts.text',{}),q=f=>fontStack(f,"'Special Elite',monospace");
  if(FN.family){loadFontFamily(FN.family);st.setProperty('--fn',q(FN.family))}else st.setProperty('--fn',"'Special Elite','Courier New',monospace");
  if(FT.family){loadFontFamily(FT.family);st.setProperty('--ft',q(FT.family))}else st.setProperty('--ft',"'Special Elite','Courier New',monospace");
@@ -340,7 +345,7 @@ function apply(){const st=document.documentElement.style,de=document.documentEle
  const mapL=G('venue.mapLink','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([G('venue.name'),G('venue.place'),G('venue.landmark')].join(' '))}`;$('#aMap').href=mapL;
  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
  $('#aCal').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(SOLO?`${G('event.label','Invitation')} · ${gs}`:`${G('event.label','Wedding')} of ${gs} & ${bs}`)}&dates=${z(EV.start)}/${z(EV.end)}&location=${encodeURIComponent([G('venue.name'),G('venue.place')].filter(Boolean).join(', '))}`;
- buildSheets();if(G('bismillah')===false){const sb=$('#stB');if(sb)sb.remove()}(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{measure();last=-1});measure()}
+ buildSheets();{const TP=window.FAITH?FAITH.top(CFG):(G('bismillah')===false?'':'cal'),sb=$('#stB');if(sb){if(!TP)sb.remove();else if(TP!=='cal'&&window.FAITH)FAITH.set(sb,TP,{scale:1.1,italic:false})}}(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{measure();last=-1});measure()}
 let last=-1;apply();
 
 /* ---------- camera ---------- */
@@ -391,12 +396,12 @@ function render(u){const seg=segAt(u),k=seg.k,f=clamp((u-seg.a)/seg.n),TB=VINTAG
  cam.style.transform=camCss(C,reduce?0:Math.sin(performance.now()/2600)*4);
  veil.style.opacity=(ease(clamp((u-fs.a-fs.n*.15)/(fs.n*.6)))).toFixed(3);
  /* tilt up to the wall and back down */
- const a=SEG('up'),d=SEG('down');const tU=u<a.a?0:u<a.a+a.n?ease((u-a.a)/a.n):u<d.a?1:u<d.a+d.n?1-ease((u-d.a)/d.n):0;
- const H=innerHeight,bl=reduce?0:Math.sin(Math.PI*tU)*8;
+ const a=SEG('up'),d=SEG('down');let tU=u<a.a?0:u<a.a+a.n?ease((u-a.a)/a.n):u<d.a?1:u<d.a+d.n?1-ease((u-d.a)/d.n):0;
+ if(!WK.length)tU=0;const H=innerHeight,bl=reduce?0:Math.sin(Math.PI*tU)*8;
  deskW.style.transform=tU>0?`perspective(1100px) translateY(${(tU*H*.85).toFixed(1)}px) rotateX(${(tU*36).toFixed(2)}deg)`:'';deskW.style.opacity=(1-clamp((tU-.3)/.4)).toFixed(3);deskW.style.filter=bl>.3?`blur(${bl.toFixed(1)}px)`:'';deskW.style.visibility=tU>=1?'hidden':'visible';
  wallW.style.transform=tU<1?`perspective(1100px) translateY(${(-(1-tU)*H*.85).toFixed(1)}px) rotateX(${(-(1-tU)*30).toFixed(2)}deg)`:'';wallW.style.opacity=clamp((tU-.3)/.4).toFixed(3);wallW.style.filter=bl>.3?`blur(${bl.toFixed(1)}px)`:'';wallW.style.visibility=tU>0?'visible':'hidden';
- if(tU>0){let Wc;const pan=(p,q,ff)=>camAt(p,q,ease(clamp(ff/.55)));const cs=SEG('cal'),ks=SEG('clock'),frs=SEG('frame');
-  if(u<cs.a)Wc=camAt(WB.cal0,WB.cal0,0);else if(u<cs.a+cs.n)Wc=camAt(WB.cal0,WB.cal,ease(clamp((u-cs.a)/cs.n)));else if(u<ks.a+ks.n)Wc=pan(WB.cal,WB.clock,(u-ks.a)/ks.n);else if(u<frs.a+frs.n)Wc=pan(WB.clock,WB.frame,(u-frs.a)/frs.n);else Wc=camAt(WB.frame,WB.frame,0);
+ if(tU>0){let Wc;const pan=(p,q,ff)=>camAt(p,q,ease(clamp(ff/.55)));const DN={a:-99,n:1},cs=SEG('cal')||DN,ks=SEG('clock')||DN,frs=SEG('frame')||DN;
+  Wc=camAt(WB.cal0,WB.cal0,0);for(let i=0;i<WK.length;i++){const g=SEG(WK[i]);if(u<g.a)break;if(u<g.a+g.n){Wc=i?pan(WB[WK[i-1]],WB[WK[i]],(u-g.a)/g.n):camAt(WB.cal0,WB[WK[0]],ease(clamp((u-g.a)/g.n)));break}Wc=camAt(WB[WK[i]],WB[WK[i]],0)}
   wcam.style.transform=camCss(Wc,reduce?0:Math.sin(performance.now()/3100)*3);
   const pth=$('#wcal .d path');if(pth)pth.style.strokeDashoffset=(190*(1-clamp((u-cs.a-cs.n*.3)/(cs.n*.45)))).toFixed(1);
   const hg=ease(clamp((u-ks.a-ks.n*.32)/(ks.n*.45))),tm=lerp(CLK.t0,CLK.t1,hg);
@@ -413,7 +418,7 @@ function render(u){const seg=segAt(u),k=seg.k,f=clamp((u-seg.a)/seg.n),TB=VINTAG
  if(prevU>=0&&u>prevU&&u-prevU<3){const typing=['type','hold','up','cal','clock','frame','down'].includes(k),vol=k==='type'||k==='hold'?1:.3;
   if(typing&&st.tok>prevTok[0]){const s=STREAMS[0];let played=0;for(let j=Math.max(0,prevTok[0]);j<st.tok&&played<2;j++){const t=s[j];if(!t)continue;
    if(t.ret){if(t.len>20)sfx('ding',.6*vol);sfx('ret',.8*vol);played++}else if(t.ch===' '){sfx('space',.55*vol);played++}else{sfx(['tak1','tak2','tak3'][j%3],.9*vol);if(vol===1)strike();played++}}}
-  const at=(x,fn)=>{if(prevU<x&&x<=u)fn()};const ks=SEG('clock');
+  const at=(x,fn)=>{if(prevU<x&&x<=u)fn()};const ks=SEG('clock')||{a:-99,n:1};
   if(k==='stampB'){const pn=Math.floor(clamp((prevU-sb.a-.2)/(sb.n*.8))*BK);for(let j=pn;j<bn&&j<pn+2;j++){sfx(['tak1','tak2','tak3'][j%3],.9);strike()}if(pn<BK&&bn>=BK)sfx('ret',.8)}at(fs.a+.05,()=>sfx('pull',.9));at(fs.a+fs.n*.5,()=>sfx('feed',.6));at(ks.a+ks.n*.78,()=>sfx('ding',.45));at(a.a+.05,()=>sfx('feed',.35));at(d.a+.05,()=>sfx('feed',.35))}
  prevTok[0]=st.tok;
  $('#ui').classList.toggle('off',!(k==='fin'&&f>.7||k==='end'));$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none';
@@ -459,7 +464,7 @@ if(CAPTURE){document.documentElement.classList.add('embed');window.__capOn=true;
 
 
 /* ---------- designer preview messages ---------- */
-const sceneU=i=>{const m=[()=>0,()=>SEG('stampB').a+1,()=>SEG('hold').a+.4,()=>SEG('cal').a+SEG('cal').n*.85,()=>SEG('clock').a+SEG('clock').n*.9,()=>SEG('frame').a+SEG('frame').n*.9,()=>SEG('read').a+1,()=>SEG('end').a+.5];return (m[i]||m[0])()};
+const SG=k=>SEG(k)||SEG('down'),sceneU=i=>{const m=[()=>0,()=>SEG('stampB').a+1,()=>SEG('hold').a+.4,()=>SG('cal').a+SG('cal').n*.85,()=>SG('clock').a+SG('clock').n*.9,()=>SG('frame').a+SG('frame').n*.9,()=>SEG('read').a+1,()=>SEG('end').a+.5];return (m[i]||m[0])()};
 if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
   if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);PAGES=pages();STREAMS=PAGES.map(stream);timeline();size();apply();prevU=-1;prevTok=[-1];last=-1}
   if(m.type==='goto'){setAuto(false);prevU=-1;scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}

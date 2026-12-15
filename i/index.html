@@ -8,6 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue."><meta property="og:image" content="https://inshallahinvites.com/assets/icon-180.png">
 <meta name="robots" content="noindex">
 <script src="../site.js"></script>
+<script src="../faith.js"></script>
 <script src="../fonts.js"></script>
 <script src="ornaments.js"></script>
 <script src="themes-data.js"></script>
@@ -304,23 +305,24 @@ function fill(){const gn=G('groom.name','Groom Name'),bn=G('bride.name','Bride N
  const SOLO=!!G('solo',false);/* one name (birthday, Aqiqah, a school, an event): no second person on the card */
  document.title=SOLO?`${gs} · ${G('event.label','Invitation')}`:`${gs} & ${bs} · ${G('event.label','Wedding')}`;
  ['tAnd','tBride','tBridePar','tBrideHome'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=SOLO?'none':''});$('#tGroom').style.marginTop=SOLO?'64px':'22px';
- setT('tBism',G('bismillah','بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'));if(G('bismillah')===false)$('#bism').hidden=true;
+ const FX=window.FAITH,TOP=FX?FX.top(CFG):'cal',AR=FX?FX.arabic(CFG):true,fx=(id,v,o)=>{const el=document.getElementById(id);if(!el)return;if(v===false||v==null)v='';if(FX)FX.set(el,v,o);else el.textContent=v;el.hidden=!v};
+ fx('tBism',TOP==='cal'?'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ':TOP);$('#bism').hidden=!TOP;
  setT('tIntro1',G('intro.line1','With the blessings of Almighty Allah'));setT('tIntro2',G('intro.line2','We invite you to the wedding of'));
  setL('tGroom',twoLines(gn));setL('tGroomPar',G('groom.parents',''));setT('tGroomHome',G('groom.home',''));
  setT('tAnd',G('intro.and','and'));setL('tBride',twoLines(bn));setL('tBridePar',G('bride.parents',''));setT('tBrideHome',G('bride.home',''));
- setT('tSave',G('details.saveTheDate','Save the date'));setT('tWeekday',EV.weekday);setT('tDay',EV.D);setT('tMonth',`${EV.month} ${EV.Y}`);
+ setT('tSave',FX?FX.title(CFG,'date',G('details.saveTheDate','Save the date')):G('details.saveTheDate','Save the date'));setT('tWeekday',EV.weekday);setT('tDay',EV.D);setT('tMonth',`${EV.month} ${EV.Y}`);
  setT('tEvent',G('event.label','Reception'));setT('tTime',`${EV.fmt(EV.S)} – ${EV.fmt(EV.E)}`);
- setT('tVenLab',G('venue.label','The venue'));setL('tVenue',twoLines(G('venue.name','Venue Name')));setT('tPlace',G('venue.place',''));setT('tLandmark',G('venue.landmark',''));
- const B=G('blessing',{});if(B.show===false)$('#cFin').dataset.off='1';else delete $('#cFin').dataset.off;
- setT('tBlessLab',G('blessing.label','A verse on marriage'));setT('tAyah',G('blessing.ayah','وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً'));
- setT('tAyahEn',G('blessing.ayahMeaning','And of His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them, and He placed between you love and mercy.'));
- setT('tAyahRef',G('blessing.ayahRef','Surah Ar-Rum · 30:21'));setT('tBlessAnd',G('blessing.and','and a prayer'));
- setT('tDua',G('blessing.dua','بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ'));setT('tDuaEn',G('blessing.duaMeaning','May Allah bless you both, shower His blessings upon you, and unite you in goodness.'));
- setT('tEndLab',G('closing.label','With love and duas'));setT('tEar',G('closing.arabic1','نَتَشَرَّفُ بِحُضُورِكُمْ'));setT('tEar2',G('closing.arabic2','وَبِحُضُورِكُمْ تَكْتَمِلُ فَرْحَتُنَا'));
+ setT('tVenLab',FX?FX.title(CFG,'venue',G('venue.label','The venue')):G('venue.label','The venue'));setL('tVenue',twoLines(G('venue.name','Venue Name')));setT('tPlace',G('venue.place',''));setT('tLandmark',G('venue.landmark',''));
+ const B=G('blessing',{}),OWN=!!(B.ayah&&!/[\u0600-\u06FF]/.test(B.ayah)),BG=(k,d)=>OWN?(B[k]||''):G('blessing.'+k,d);if(B.show===false)$('#cFin').dataset.off='1';else delete $('#cFin').dataset.off;
+ setT('tBlessLab',FX?FX.title(CFG,'verse',G('blessing.label','A verse on marriage')):G('blessing.label','A verse on marriage'));fx('tAyah',BG('ayah','وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً'),{scale:1.1});
+ fx('tAyahEn',BG('ayahMeaning','And of His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them, and He placed between you love and mercy.'));
+ setT('tAyahRef',BG('ayahRef','Surah Ar-Rum · 30:21'));setT('tBlessAnd',G('blessing.and','and a prayer'));
+ fx('tDua',BG('dua','بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ'),{scale:1.1});setT('tDuaEn',BG('duaMeaning','May Allah bless you both, shower His blessings upon you, and unite you in goodness.'));$('#tBlessAnd').hidden=!!(CFG.blessing&&CFG.blessing.dua===false);if($('#tBlessAnd').hidden){$('#tDua').hidden=$('#tDuaEn').hidden=true}
+ setT('tEndLab',FX?FX.title(CFG,'closing',G('closing.label',AR?'With love and duas':'With love')):G('closing.label','With love and duas'));fx('tEar',AR?G('closing.arabic1','نَتَشَرَّفُ بِحُضُورِكُمْ'):'');fx('tEar2',AR?G('closing.arabic2','وَبِحُضُورِكُمْ تَكْتَمِلُ فَرْحَتُنَا'):'');
  setT('tEndEn',G('closing.english','Your presence honours us, and with you our joy is complete.'));setT('tCouple',SOLO?gs:`${gs} & ${bs}`);
  setL('tEndDate',`${EV.weekday}, ${EV.D} ${EV.month} ${EV.Y}\n${EV.fmt(EV.S)} to ${EV.fmt(EV.E)} · ${G('venue.name','')}`);
- setT('tJazak',G('closing.arabic3','جَزَاكُمُ اللَّهُ خَيْرًا'));setT('tJazakEn',G('closing.english3','May Allah reward you with goodness.'));
- const end=G('ending','إن شاء الله'),cal=end.replace(/\s+/g,' ').trim()==='إن شاء الله';$('#g3').classList.toggle('cal',cal);document.querySelectorAll('#g3 span').forEach(sp=>sp.textContent=cal?'':end);$('#g3').setAttribute('aria-label',end);
+ fx('tJazak',AR?G('closing.arabic3','جَزَاكُمُ اللَّهُ خَيْرًا'):'');fx('tJazakEn',AR?G('closing.english3','May Allah reward you with goodness.'):'');
+ const EW=FX?FX.ending(CFG):'cal',cal=EW==='cal',end=cal?'إن شاء الله':EW;$('#g3').classList.toggle('cal',cal);$('#g3').hidden=!end;document.querySelectorAll('#g3 span').forEach(sp=>{if(cal||!end){sp.textContent='';sp.style.fontFamily='';sp.lang='ar'}else if(FX){FX.set(sp,end,{scale:1.25,italic:false})}else sp.textContent=end});$('#g3').setAttribute('aria-label',end);
  const mapL=G('venue.mapLink','')||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([G('venue.name',''),G('venue.place',''),G('venue.landmark','')].join(' '))}`;
  $('#aMap').href=mapL;
  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
@@ -365,7 +367,14 @@ let ink=null;buildCal();const arc=$('#arc'),hh=$('#hh'),mh=$('#mh'),readout=$('#
 const CW=460,CH=690,EW=520,EH=740;
 const place=(el,x,y,r,w,h)=>el.style.transform=`translate(${x-w/2}px,${y-h/2}px) rotate(${r}deg)`;
 const cards={main:$('#cMain'),det:$('#cDet'),ven:$('#cVen'),fin:$('#cFin')};
-cards.end=$('#cEnd');place(cards.det,620,30,-1.4,CW,CH);place(cards.ven,1240,-4,1.1,CW,CH);place(cards.fin,1860,26,-1,CW,CH);place(cards.end,2480,10,1.2,CW,CH);
+cards.end=$('#cEnd');
+/* the couple's pages: on or off and in their order (faith.js); each card takes the next place along the desk */
+const SLOT=[[620,30,-1.4],[1240,-4,1.1],[1860,26,-1],[2480,10,1.2]],CARD={date:'det',time:'det',venue:'ven',verse:'fin',closing:'end'};
+let ORDER=['det','ven','fin','end'],CX={det:620,ven:1240,fin:1860,end:2480};
+function placeCards(){const F=window.FAITH,o=F?F.order(CFG,['date','time','venue','verse','closing']):['date','time','venue','verse','closing'];
+ ORDER=[];o.forEach(k=>{const c=CARD[k];if(!ORDER.includes(c))ORDER.push(c)});
+ ['det','ven','fin','end'].forEach(c=>{const i=ORDER.indexOf(c);cards[c].hidden=i<0;if(i<0)return;const [x,y,r]=SLOT[i];CX[c]=x;cards[c].dataset.y=y;place(cards[c],x,y,r,CW,CH)});return o}
+let PG=placeCards();
 cards.det.style.zIndex=cards.ven.style.zIndex=cards.fin.style.zIndex=cards.end.style.zIndex=2;
 const eParts=['#eBack','#eFlapW','#ePocket','#eSeal'].map($);
 const flap=$('#flap'),flapA=$('#flapA'),flapB=$('#flapB'),s1=$('#s1'),s2=$('#s2'),bism=$('#bism');
@@ -375,15 +384,17 @@ const BOX={env:{x:0,y:20,w:640,h:900},mid:{x:0,y:-330,w:640,h:1560},
  groom:{x:0,y:-150,w:450,h:370},bride:{x:0,y:165,w:450,h:330},
  date:{x:614,y:-120,w:450,h:420},time:{x:626,y:205,w:450,h:330},
  venue:{x:1240,y:-4,w:500,h:730},fin:{x:1860,y:26,w:500,h:730},end:{x:2480,y:10,w:500,h:730},fog:{x:2480,y:10,w:420,h:620}};
+/* the camera follows each card to its place; the ending sits over the last card */
+function boxes(){const y=c=>+cards[c].dataset.y||0;BOX.date.x=CX.det-6;BOX.time.x=CX.det+6;BOX.venue.x=CX.ven;BOX.venue.y=y('ven');BOX.fin.x=CX.fin;BOX.fin.y=y('fin');BOX.end.x=CX.end;BOX.end.y=y('end');
+ const L=ORDER.length?ORDER[ORDER.length-1]:null;BOX.fog.x=L?CX[L]:0;BOX.fog.y=L?y(L):0}boxes();
 /* one name: the camera stays on the name, then pulls back, in place of visiting the second name */
 const soloBox=()=>{const S=!!G('solo',false);Object.assign(BOX.groom,S?{y:-90,h:440}:{y:-150,h:370});Object.assign(BOX.bride,S?{y:-10,w:520,h:620}:{y:165,w:450,h:330})};soloBox();
-const KEYS=['groom','bride','date','time','venue','fin','end','fog'];
-const names=['Envelope','Groom','Bride','Date','Time','Venue','Blessing','Closing','Insha Allah'];
-const N=KEYS.length;
-const DOOR=2.6,MOVE=1.2,HOLD=[1.3,1.3,1.5,1.7,3.6,1.7,1.7,2.6];
-const segs=[];let c=DOOR;
-for(let i=0;i<N;i++){if(i){segs.push({m:1,from:i-1,to:i,a:c,n:MOVE});c+=MOVE}segs.push({m:0,i,a:c,n:HOLD[i]});c+=HOLD[i]}
-const TOTAL=c;let U=innerHeight*.62;const track=$('#track');
+const ALLK=['groom','bride','date','time','venue','fin','end','fog'],KNAME={groom:'Groom',bride:'Bride',date:'Date',time:'Time',venue:'Venue',fin:'Blessing',end:'Closing',fog:'Insha Allah'},KHOLD={groom:1.3,bride:1.3,date:1.5,time:1.7,venue:3.6,fin:1.7,end:1.7,fog:2.6},PK={date:'date',time:'time',venue:'venue',verse:'fin',closing:'end'};
+let KEYS,names,N,KI,segs,c;const DOOR=2.6,MOVE=1.2;
+function keys(){KEYS=['groom','bride',...PG.map(k=>PK[k]),'fog'];KI={};ALLK.forEach(k=>KI[k]=KEYS.indexOf(k));N=KEYS.length;names=['Envelope',...KEYS.map(k=>KNAME[k])];
+ segs=[];c=DOOR;for(let i=0;i<N;i++){if(i){segs.push({m:1,from:i-1,to:i,a:c,n:MOVE});c+=MOVE}segs.push({m:0,i,a:c,n:KHOLD[KEYS[i]]});c+=KHOLD[KEYS[i]]}}keys();
+const tk=(t,k)=>KI[k]<0?0:t[KI[k]];
+let TOTAL=c;let U=innerHeight*.62;const track=$('#track');
 function size(){U=Math.max(320,innerHeight*.62);track.style.height=(TOTAL*U+innerHeight)+'px'}size();
 function state(u){const dp=clamp(u/DOOR),t=new Array(N).fill(0);let s=0;
  for(const g of segs){if(u>=g.a+g.n){if(g.m)s=g.to;else t[g.i]=1;continue}
@@ -430,15 +441,19 @@ function drawVenue(vt){if(!glok)return;gl.viewport(0,0,cv.width,cv.height);gl.cl
  if(cap&&cap!==capNow){capNow=cap;pcap.textContent=cap}}
 
 /* ---------- nav, auto-play ---------- */
-const starts=[0,...segs.filter(s=>!s.m).map(s=>s.a+.1)];
-$('#dots').innerHTML=names.map(n=>`<button type="button" aria-label="${n}"><i></i></button>`).join('');
-const dotBtns=[...document.querySelectorAll('#dots button')];
+let starts,dotBtns;
+function dots(){starts=[0,...segs.filter(s=>!s.m).map(s=>s.a+.1)];
+ $('#dots').innerHTML=names.map(n=>`<button type="button" aria-label="${n}"><i></i></button>`).join('');
+ dotBtns=[...document.querySelectorAll('#dots button')];dotBtns.forEach((b,k)=>b.addEventListener('click',()=>{touched=true;setAuto(false);go(starts[k])}))}
+/* the designer's scene buttons count the usual nine stops; find the same stop in the couple's order */
+const CANON=['env','groom','bride','date','time','venue','fin','end','fog'];
+const stopOf=i=>{const k=CANON[Math.max(0,Math.min(8,i|0))];if(k==='env')return 0;let j=KI[k];for(let q=CANON.indexOf(k);j<0&&q<8;q++)j=KI[CANON[q+1]];return j<0?N:j+1};
 const go=u=>scrollTo({top:u*U,behavior:reduce?'auto':'smooth'});
 const playBtn=$('#play');let auto=false,lt=0,touched=false,au=0,sync=0;const SPEED=.42;
 let progScroll=false;
 function setAuto(v){auto=v;if(v){au=scrollY>=TOTAL*U-2?0:scrollY/U}playBtn.setAttribute('aria-pressed',v);playBtn.querySelector('span').textContent=v?'Pause':'Play';playBtn.querySelector('svg').innerHTML=v?'<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>':'<path d="M8 5l11 7-11 7z"/>';if(v&&scrollY>=TOTAL*U-2)scrollTo(0,0);if(!v){cur=tgt=scrollY/U}}
 playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
-dotBtns.forEach((b,k)=>b.addEventListener('click',()=>{touched=true;setAuto(false);go(starts[k])}));
+dots();
 const stopAuto=()=>{touched=true;if(auto)setAuto(false)};
 addEventListener('wheel',stopAuto,{passive:true});
 addEventListener('touchstart',e=>{if(!e.target.closest('#play,#eBack,#ePocket,#eSeal,#eFlapW'))stopAuto()},{passive:true});
@@ -462,14 +477,14 @@ function applyTheme(){const t=(studioTheme&&studioTheme.id===G('style','normal')
  cam.style.setProperty('--fb-w',FT.bold?'700':'500');cam.style.setProperty('--fb-w2',FT.bold?'700':'400');cam.style.setProperty('--fb-st',FT.italic?'italic':'normal');
  const st=document.documentElement.style;st.setProperty('--desk',`url(${l.desk})`);st.setProperty('--lightbg',l.light);st.setProperty('--fogbg',l.fog);st.setProperty('--fogf',l.fogf);st.setProperty('--stage-bg',l.bg)}
 applyTheme();
-function applyAll(next){CFG=next;EV=mkEV();fill();soloBox();buildSeal();buildCal();applyTheme();
+function applyAll(next){CFG=next;EV=mkEV();{const was=JSON.stringify(PG);PG=placeCards();boxes();if(JSON.stringify(PG)!==was){keys();TOTAL=c;size();dots();last=-1}}fill();soloBox();buildSeal();buildCal();applyTheme();
  $('#arc').setAttribute('transform',`rotate(${-90+(EV.S/60%12)*30} 100 100)`);tick();last=-1}
 const BUILDER=QS.get('builder')==='1'||/(^#|[#&,])builder\b/.test(location.hash);
 if(BUILDER){document.documentElement.classList.add('embed');
  addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
   if(m.type==='theme'&&m.theme&&window.buildInviteTheme){studioTheme=buildInviteTheme(m.theme);applyTheme();last=-1}
   if(m.type==='cfg'&&m.cfg)applyAll(m.cfg);
-  if(m.type==='goto'){setAuto(false);scrollTo({top:starts[Math.max(0,Math.min(starts.length-1,m.i|0))]*U,behavior:'smooth'})}
+  if(m.type==='goto'){setAuto(false);scrollTo({top:starts[Math.min(starts.length-1,stopOf(m.i))]*U,behavior:'smooth'})}
   if(m.type==='play'){au=0;scrollTo(0,0);cur=tgt=0;setAuto(true)}
   if(m.type==='pause')setAuto(false)});
  try{parent.postMessage({type:'ready'},(location.origin==='null'?'*':location.origin))}catch(_){}}
@@ -497,16 +512,16 @@ function render(u){const {dp,s,t}=state(u);
  const ct=`translate(${innerWidth/2}px,${innerHeight/2}px) scale(${C.z.toFixed(4)}) translate(${(-C.x).toFixed(1)}px,${(-C.y).toFixed(1)}px)`;
  if(ct!==camT){camT=ct;cam.style.transform=ct;if(!moving){moving=true;cam.style.willChange='transform'}clearTimeout(settleT);settleT=setTimeout(()=>{moving=false;cam.style.willChange='auto'},220)}
  /* calendar ink + clock */
- ink.style.strokeDashoffset=1-ease(clamp(t[2]/.7));
- const k=ease(clamp(t[3]/.85)),span=EV.E-EV.S,mm=EV.S+span*k,mins=EV.S+Math.round(span*k/5)*5;
+ ink.style.strokeDashoffset=1-ease(clamp((KI.date<0?1:tk(t,'date'))/.7));
+ const k=ease(clamp((KI.time<0?1:tk(t,'time'))/.85)),span=EV.E-EV.S,mm=EV.S+span*k,mins=EV.S+Math.round(span*k/5)*5;
  hh.setAttribute('transform',`rotate(${(mm/60)*30} 100 100)`);mh.setAttribute('transform',`rotate(${mm*6} 100 100)`);
  arc.setAttribute('stroke-dasharray',`${k*Math.min(360,span/2)} 360`);readout.textContent=EV.fmt(mins);
  /* venue */
- if(dp>=1&&Math.abs(s-4)<1.3)drawVenue(clamp(t[4]/.92));
+ if(dp>=1&&KI.venue>=0&&Math.abs(s-KI.venue)<1.3)drawVenue(clamp(tk(t,'venue')/.92));
  hint.style.opacity=1-clamp(dp/.08);hint.style.pointerEvents=dp>.05?'none':'auto';
- ui.classList.toggle('off',!(dp>=1&&(s>3.6||u>TOTAL*.6)));
- const fg=ease(clamp((s-6.25)/.75)*.35+clamp(t[7]/.5)*.65);fogEl.style.opacity=fg.toFixed(3);
- const ta=ease(clamp((t[7]-.38)/.4));iaEl.style.opacity=ta.toFixed(3);const wr=ease(clamp((t[7]-.36)/.5));g3.style.setProperty('--w',(-18+wr*125).toFixed(1)+'%');g3.style.transform=`translateY(${(18*(1-ta)).toFixed(1)}px) scale(${(.96+.04*ta).toFixed(3)})`;
+ ui.classList.toggle('off',!(dp>=1&&(s>Math.min(3.6,N-1.4)||u>TOTAL*.6)));
+ const fg=ease(clamp((s-(KI.fog-.75))/.75)*.35+clamp(tk(t,'fog')/.5)*.65);fogEl.style.opacity=fg.toFixed(3);
+ const ta=ease(clamp((tk(t,'fog')-.38)/.4));iaEl.style.opacity=ta.toFixed(3);const wr=ease(clamp((tk(t,'fog')-.36)/.5));g3.style.setProperty('--w',(-18+wr*125).toFixed(1)+'%');g3.style.transform=`translateY(${(18*(1-ta)).toFixed(1)}px) scale(${(.96+.04*ta).toFixed(3)})`;
  if(fg>.02&&u<TOTAL-1.6)ui.classList.add('off');
  const act=dp<.6?0:Math.round(s)+1;dotBtns.forEach((b,j)=>b.setAttribute('aria-current',j===act))}
 

@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#16120e">
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue.">
 <script src="../site.js"></script>
+<script src="../faith.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Great+Vibes&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -94,7 +95,8 @@ body{font:16px/1.5 var(--sans)}
 #cls .msg{font:40px/1.2 var(--fn)}
 .arc{display:grid;place-items:center;text-align:center;border-radius:10px;background:#fbf6ea;background-image:radial-gradient(rgba(150,110,50,.06) 1px,transparent 1px);background-size:5px 5px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 22px 34px -16px rgba(40,25,10,.5),inset 0 0 0 1.5px rgba(184,146,76,.55),inset 0 0 0 9px #fbf6ea,inset 0 0 0 10px rgba(184,146,76,.4)}
 .arc span{display:block;font:700 40px/1.55 Amiri,serif;color:#6b4a1c;direction:rtl}#ar0 span{font-size:34px}#ar1 span{font-size:52px}#ar2 span{font-size:46px}
-#cls .mk{display:block;width:170px;height:214px;margin:6px auto 0;background:linear-gradient(160deg,#8e6a2a,#d9b66a 38%,#a67c34 62%,#c9a24f);-webkit-mask:url(../assets/inshaallah.svg) center/contain no-repeat;mask:url(../assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%)}
+#cls .mk.txt{-webkit-mask:none;mask:none;width:auto;height:auto;padding:.1em .2em;font:700 66px/1.35 Amiri,serif;font-style:normal;color:transparent;-webkit-background-clip:text;background-clip:text}
+.mk{display:block;width:170px;height:214px;margin:6px auto 0;background:linear-gradient(160deg,#8e6a2a,#d9b66a 38%,#a67c34 62%,#c9a24f);-webkit-mask:url(../assets/inshaallah.svg) center/contain no-repeat;mask:url(../assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%)}
 
 /* split-flap departures board: wall-hung, metal housing, black flap panel */
 #board{width:max-content;padding:20px 22px 24px;border-radius:8px;background:linear-gradient(180deg,#3a3f46,#24282d 8%,#1b1e22 92%,#2c3036);
@@ -238,7 +240,7 @@ function boardHTML(ev,fl){const up=x=>String(x||'').toUpperCase().replace(/[^A-Z
   :[[t12(ev.S),`${G('event.label','Reception')} · ${G('venue.name','Venue')}`,fl,'BOARDING'],[ev.dm,dd,fl,'ON TIME'],[t12(ev.E),`ARRIVAL · ${G('venue.place','')||G('venue.name','')}`,fl,'CONFIRMED']];
  ROWS=raw.map(r=>r.map((x,i)=>WID[i]?fit(x,WID[i]):''));
  const cols=['TIME','DESTINATION','FLIGHT','STATUS'].map((t,i)=>WID[i]?`<span>${t}</span>`:'').join(''),gc=WID.filter(Boolean).map(n=>`${n*25-3}px`).join(' ');
- return `<div id="boardLight"></div><div class="sheen"></div>${[[8,8],[8,"r"],["b",8],["b","r"]].map(([y,x])=>`<i class="scr" style="${y==="b"?"bottom:8px":"top:8px"};${x==="r"?"right:8px":"left:8px"}"></i>`).join("")}<div class="bh">${plane}DEPARTURES <span class="arb" lang="ar">المغادرة</span><span class="clk">Local time<b>${esc(t12(ev.S))}</b></span></div><div class="cols" style="--gc:${gc}">${cols}</div>
+ return `<div id="boardLight"></div><div class="sheen"></div>${[[8,8],[8,"r"],["b",8],["b","r"]].map(([y,x])=>`<i class="scr" style="${y==="b"?"bottom:8px":"top:8px"};${x==="r"?"right:8px":"left:8px"}"></i>`).join("")}<div class="bh">${plane}DEPARTURES ${(window.FAITH?FAITH.arabic(CFG):true)?'<span class="arb" lang="ar">المغادرة</span>':''}<span class="clk">Local time<b>${esc(t12(ev.S))}</b></span></div><div class="cols" style="--gc:${gc}">${cols}</div>
  <div class="rows">${ROWS.map((r,ri)=>`<div class="r r${ri}" style="--gc:${gc}">${r.map((x,ci)=>WID[ci]?`<div class="cells c${ci}">${[...x].map((c,k)=>`<div class="cl" data-r="${ri}" data-c="${ci}" data-k="${k}"><span class="t"></span><span class="b"></span><span class="f"></span></div>`).join('')}</div>`:'').join('')}</div>`).join('')}</div>`}
 function boardSetup(){CELLS=[...document.querySelectorAll('#board .cl')].map(el=>{const r=+el.dataset.r,c=+el.dataset.c,k=+el.dataset.k,target=ROWS[r][c][k];
  const tgtI=Math.max(0,FLAP.indexOf(target)),flips=target===' '?0:4+((r*7+c*3+k*5)%5);
@@ -259,14 +261,17 @@ function boardRender(sec){/* sec: seconds since the board started */
 /* ---------- build the scene ---------- */
 const FOC=[];let INTRO=['',''],WORDS=null;
 function build(){const ev=EV(),port=PORT();L=port?LAY.p:LAY.w;
+ /* faith.js: the top line, the Arabic cards and words, the closing words and the ending */
+ const FX=window.FAITH,AR=FX?FX.arabic(CFG):true,CARDS=G('bp.cards','on')!=='off'&&AR&&(FX?FX.on(CFG,'verse'):true),EW=FX?FX.ending(CFG):'cal';
+ {const TP=FX?FX.top(CFG):'cal',bis=$('#intro .bis');if(bis){bis.hidden=!TP;if(TP&&TP!=='cal')FX.set(bis,TP,{scale:1.15,italic:false})}}
  const gi=(G('groom.short','')||G('groom.name','G'))[0].toUpperCase(),bi=(G('bride.short','')||G('bride.name','B'))[0].toUpperCase(),fl=String(G('bp.flight','')||'').trim().toUpperCase().slice(0,8)||`${gi}${bi} ${String(ev.D).padStart(2,'0')}${String(ev.M).padStart(2,'0')}`;
  const W=$('#world');W.className=port?'v':'';$('#stage').classList.toggle('night',G('bp.lounge','golden')==='night');
  W.innerHTML=`<div id="wall" style="height:${L.wallH+1200}px"></div>
  <div class="a" id="board" style="left:${L.board[0]}px;top:${L.board[1]}px">${boardHTML(ev,fl)}</div>
  <div id="table" style="top:${L.wallH}px;left:-1400px"><div id="beam"></div></div>
  <div class="a" id="wallet" style="left:${L.wallet[0]}px;top:${L.wallet[1]}px"><i></i><b>PASSPORT</b></div>
- <div class="a" id="cls" style="left:${L.cls[0]}px;top:${L.cls[1]}px;opacity:0"><div class="msg">${esc(G('closing.english','Join us as we begin our forever.'))}</div><i class="mk" role="img" aria-label="إن شاء الله"></i></div>
- ${G('bp.cards','on')==='off'?'':L.ar.map(([x,y,r,w,h,k],i)=>`<div class="a arc" id="ar${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg)"><div>${ARW[k].map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('')}
+ <div class="a" id="cls" style="left:${L.cls[0]}px;top:${L.cls[1]}px;opacity:0">${FX&&!FX.on(CFG,'closing')?'':`<div class="msg">${esc(G('closing.english','Join us as we begin our forever.'))}</div>`}${EW==='cal'?'<i class="mk" role="img" aria-label="إن شاء الله"></i>':EW?`<i class="mk txt" ${FX.attrs(EW)}>${FX.html(EW,1.1)}</i>`:''}</div>
+ ${!CARDS?'':L.ar.map(([x,y,r,w,h,k],i)=>`<div class="a arc" id="ar${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg)"><div>${ARW[k].map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('')}
  <div class="a" id="pg">${passHTML('groom',ev,fl)}</div>
  <div class="a" id="pb">${passHTML('bride',ev,fl)}</div>
  <div class="a" id="stamp" style="left:${L.stamp[0]}px;top:${L.stamp[1]}px"><div>CONFIRMED<small>${esc(fl)} · ${esc(ev.dm)}</small></div></div>`;
@@ -275,7 +280,7 @@ function build(){const ev=EV(),port=PORT();L=port?LAY.p:LAY.w;
  const l2=String(G('intro.line2','')).trim();INTRO=['',!l2||/^we invite you to the wedding( reception)? of$/i.test(l2)?'We are inviting you to the wedding ceremony of':l2];
  FOC.length=0;const rect=(id,w,h)=>{const el=document.getElementById(id);return [id,parseFloat(el.style.left||0)+w/2,parseFloat(el.style.top||0)+h/2]};
  const pw=port?430:900,ph=port?960:400;
- if(G('bp.cards','on')!=='off')L.ar.forEach(([x,y,r,w,h],i)=>FOC.push(['ar'+i,x+w/2,y+h/2]));
+ if(CARDS)L.ar.forEach(([x,y,r,w,h],i)=>FOC.push(['ar'+i,x+w/2,y+h/2]));
  FOC.push(['board',L.board[0]+(port?400:620),L.board[1]+190],['wallet',L.wallet[0]+260,L.wallet[1]+170],['cls',L.cls[0]+310,L.cls[1]+165]);
  FOC.PW=pw;FOC.PH=ph;
  /* fonts chosen in the designer */

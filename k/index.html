@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#16120e">
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue.">
 <script src="../site.js"></script>
+<script src="../faith.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Great+Vibes&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -414,7 +415,15 @@ if(TABLE){[[5.2,-8.4,0],[5.2,-6,8],[5.2,-3.6,-6],[5.2,-1.2,4],[3.4,-7.2,90],[3.4
  /* the bride's cup beside the groom's */
  row.forEach(([z,d])=>{const g=makeCup(texOf(cupCanvas([names[1]])));g.position.set(X,top,z);face(g,d);BRIDE=g});
  HERO=makeCup(texOf(cupCanvas([names[0]])));HERO.position.set(X+.02,top,-3.42);SPOT.hero=[X+.02,top+H*.55,-3.42];
-  {const fn=$('#finN'),fc=$('#finC'),fe=$('#finE');if(fe)fe.textContent=G('closing.english','');if(fn)fn.textContent=`${G('groom.name','Groom')}  &  ${G('bride.name','Bride')}`;if(fc){const ev=EV();fc.textContent=[`${ev.weekday}, ${ev.long}`,G('venue.name','')].filter(Boolean).join('  ·  ')}try{links(EV())}catch(_){}}
+  /* faith.js: the top line, the verse and the closing words */
+  {const FX=window.FAITH,TP=FX?FX.top(CFG):'cal',bis=$('#bis');if(bis){bis.style.display=TP?'':'none';if(TP&&TP!=='cal')FX.set(bis,TP,{scale:1.1,italic:false})}
+   const BL=G('blessing',{})||{},ar=$('#fin .ar'),tr=$('#fin .tr'),vOn=(FX?FX.on(CFG,'verse'):true)&&BL.show!==false;
+   if(!ar.dataset.d0){ar.dataset.d0=ar.textContent;tr.dataset.d0=tr.textContent}
+   ar.style.display=tr.style.display=vOn?'':'none';
+   if(BL.short||BL.ayah){if(FX)FX.set(ar,BL.short||BL.ayah,{scale:1,italic:false});else ar.textContent=BL.short||BL.ayah;const m=BL.shortMeaning||BL.ayahMeaning;tr.textContent=[m?`“${m}”`:'',BL.ayahRef||''].filter(Boolean).join(' · ')}
+   else{ar.textContent=ar.dataset.d0;ar.lang='ar';ar.removeAttribute('style');ar.style.display=vOn?'':'none';tr.textContent=tr.dataset.d0}
+   const lv=$('#fin .lv');if(lv)lv.style.display=FX&&!FX.on(CFG,'closing')?'none':''}
+  {const fn=$('#finN'),fc=$('#finC'),fe=$('#finE');if(fe)fe.textContent=window.FAITH&&!FAITH.on(CFG,'closing')?'':G('closing.english','');if(fn)fn.textContent=`${G('groom.name','Groom')}  &  ${G('bride.name','Bride')}`;if(fc){const ev=EV();fc.textContent=[`${ev.weekday}, ${ev.long}`,G('venue.name','')].filter(Boolean).join('  ·  ')}try{links(EV())}catch(_){}}
  READY=true;last=-1}
 
 /* ---------- camera path (metres): eye and target, eased through keyframes ---------- */
@@ -477,8 +486,8 @@ function render(u){if(!READY)return;if(VIEWER){R3.render(SC,CAM);return}const s=
  if(COMP&&BOKEH&&w>.01){const U2=BOKEH.uniforms;U2.focus.value=dist;U2.aperture.value=.034*w/Math.max(.5,dist);U2.maxblur.value=.011*w+.001;COMP.render()}else R3.render(SC,CAM);
  /* captions */
  const cap=$('#cap');if(cap){const ev=EV();let t='',l='',o=0;
-  if(k==='calendar'){o=fade(u,A('calendar')+2.2,A('calendar')+3,A('calendar')+5.4,A('calendar')+6);l='Save the date';t=`${ev.weekday}, ${ev.long}`}
-  else if(k==='clock'){const c0=A('clock');if(u<c0+3.8){o=fade(u,c0+1.6,c0+2.3,c0+3.3,c0+3.8);l='Begins at';t=ev.ap(ev.S)}else{o=fade(u,c0+4.2,c0+4.9,c0+6.4,c0+7);l='Until';t=ev.ap(ev.E)}}
+  if(k==='calendar'){o=fade(u,A('calendar')+2.2,A('calendar')+3,A('calendar')+5.4,A('calendar')+6);l=window.FAITH?FAITH.title(CFG,'date','Save the date'):'Save the date';t=`${ev.weekday}, ${ev.long}`}
+  else if(k==='clock'){const c0=A('clock');if(u<c0+3.8){o=fade(u,c0+1.6,c0+2.3,c0+3.3,c0+3.8);l=window.FAITH?FAITH.title(CFG,'time','Begins at'):'Begins at';t=ev.ap(ev.S)}else{o=fade(u,c0+4.2,c0+4.9,c0+6.4,c0+7);l='Until';t=ev.ap(ev.E)}}
   if(cap.dataset.t!==l+t){cap.dataset.t=l+t;cap.innerHTML=`<span>${esc(l)}</span><b>${esc(t)}</b>`}cap.style.opacity=o}
  const fin=$('#fin');if(fin){const e0=A('end');fin.style.opacity=ease(clamp((u-e0)/1.2));fin.querySelectorAll('[data-at]').forEach(el=>{const a=e0+ +el.dataset.at;const f=ease(clamp((u-a)/1.1));el.style.opacity=f;el.style.transform=`translateY(${((1-f)*10).toFixed(1)}px)`})}
  $('#ui').classList.toggle('off',!(k==='end'&&u>A('end')+3.2));$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none'}
