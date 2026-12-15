@@ -19,7 +19,8 @@
    "commit": "e32158b"
   },
   "x05": {
-   "state": "pending"
+   "state": "building",
+   "at": "2026-12-15T21:28Z"
   },
   "x06": {
    "state": "pending"
