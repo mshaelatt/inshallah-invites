@@ -187,7 +187,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <div class="f"><label for="i1">Opening line</label><input id="i1" data-k="intro.line1" data-go="1" value="With the blessings of Almighty Allah"></div>
    <div class="f"><label for="i2">Invitation line</label><input id="i2" data-k="intro.line2" data-go="1" value="We invite you to the wedding reception of"></div>
    <div class="f"><label for="cEn">Closing message</label><input id="cEn" data-k="closing.english" data-go="7" value="Your presence honours us, and with you our joy is complete."></div>
-   <label class="check f"><input type="checkbox" id="endOn" checked data-w data-go="8"> Final golden words at the end</label>
+   <label class="check f"><input type="checkbox" id="endOn" checked data-w data-go="8"> <span id="endLab">Insha Allah calligraphy at the end</span></label>
    <div class="f" id="endTxtRow" style="display:none"><label for="endTxt">Final golden words</label><input id="endTxt" data-w data-go="8" maxlength="40"></div>
    <div class="f" id="endwRow"><label for="endw">Final golden words</label><select id="endw" data-k="ending" data-go="8"><option value="إن شاء الله">إن شاء الله · Insha Allah</option><option value="بارك الله لكما">بارك الله لكما · Barakallahu lakuma</option><option value="الحمد لله">الحمد لله · Alhamdulillah</option><option value="ما شاء الله">ما شاء الله · Masha Allah</option></select></div>
    <label class="check f"><input type="checkbox" id="arOn" checked data-w data-go="6"> Arabic names and Arabic lines</label>
@@ -388,7 +388,7 @@ const faithVerse=p=>{const o=OC&&OC.byId(OCCID),wed=!o||o.group==='wedding';retu
 const VF=[['vLab','label'],['vText','ayah'],['vMean','ayahMeaning'],['vRef','ayahRef'],['vDua','dua'],['vDuaMean','duaMeaning']];
 function setVerse(v){v=v||{};VF.forEach(([id,k])=>{$('#'+id).value=v[k]===false?'':(v[k]||'')})}
 function applyFaith(user){const p=FA.byId(FAV()),isl=p.id==='islamic',o=OC&&OC.byId(OCCID);
- $('#faithNote').textContent=p.note||'';$('#bismLab').textContent=isl?'Bismillah at the top':'A line at the top';
+ $('#faithNote').textContent=p.note||'';$('#bismLab').textContent=isl?'Bismillah at the top':'A line at the top';$('#endLab').textContent=isl?'Insha Allah calligraphy at the end':'Final golden words at the end';endShow();
  $('#topRow').hidden=isl;$('#verseOwn').hidden=isl;$('#endwRow').style.display=isl?'':'none';$('#endTxtRow').style.display=isl?'none':'';
  if(!isl)$('#verseRow').hidden=true;else{const hasV=o&&o.verse&&o.verse!=='marriage';$('#verseRow').hidden=!hasV}
  if(user==='occ'){/* another occasion: its verse, while the field still shows the preset's */if(!isl){const known=[p.verse,p.verseAny].filter(Boolean).map(v=>v.ayah);if(known.includes($('#vText').value))setVerse(faithVerse(p))}}
@@ -402,7 +402,7 @@ function applyFaith(user){const p=FA.byId(FAV()),isl=p.id==='islamic',o=OC&&OC.b
   const i1=$('#i1'),L1=[o&&o.l1,'With the blessings of Almighty Allah',...FA.list.map(x=>x.l1)].filter(Boolean);
   if(!i1.value||L1.includes(i1.value)||/\bAllah\b/.test(i1.value))i1.value=isl?((o&&o.l1)||'With the blessings of Almighty Allah'):(p.l1||'With joy in our hearts');
   const ce=$('#cEn');if(!isl&&/du[’']?a/i.test(ce.value))ce.value='Your presence honours us, and with you our joy is complete.'}
- pgRender()}
+ endShow();pgRender()}
 /* which pages each design has, and whether it can move them */
 const PGCAP=t=>t==='letter'||(/^std-/.test(t)&&t!=='std-tidal')?{ids:['date','time','venue','verse','closing'],move:true}
  :t==='typewriter'?{ids:['date','time','venue'],move:true,note:'The Typewriter’s wall holds the date, time and venue; it has no separate verse or closing page.'}
@@ -421,7 +421,10 @@ function pgRender(){const L=$('#pgList'),cap=PGCAP(template),ord=pgOrd(),keep={}
  $('#pgNote').textContent=cap.note||'Headings appear where the design has one.';
  L.querySelectorAll('input').forEach(el=>{el.addEventListener('input',()=>push());el.addEventListener('change',()=>push())})}
 $('#pgList').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const k=b.closest('.pgr').dataset.p,o=pgOrd(),i=o.indexOf(k),j=i+(+b.dataset.mv);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];$('#pgOrder').value=o.join(',');pgRender();push(true)});
-$('#faith').addEventListener('change',()=>{applyFaith(true);push(true)});window.__pgOK=1;
+$('#faith').addEventListener('change',()=>{applyFaith(true);push(true)});
+/* with the ending switched off, its words are hidden too */
+function endShow(){const on=$('#endOn').checked,isl=FAV()==='islamic';$('#endwRow').style.display=isl&&on?'':'none';$('#endTxtRow').style.display=!isl&&on?'':'none'}
+$('#endOn').addEventListener('change',endShow);window.__pgOK=1;
 function faithCfg(o){const id=FAV(),isl=id==='islamic',v=x=>$('#'+x).value.trim();o.faith=id;
  if(!isl){o.bismillah=$('#bism').checked&&v('topTxt')?v('topTxt'):false;if(v('topMean'))o.topMeaning=v('topMean');
   if(v('vText'))o.blessing={label:v('vLab')||'A blessing',ayah:v('vText'),ayahMeaning:v('vMean'),ayahRef:v('vRef'),dua:v('vDua')||false,duaMeaning:v('vDuaMean')};else delete o.blessing;
