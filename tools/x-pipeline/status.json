@@ -24,7 +24,8 @@
    "commit": "de828af"
   },
   "x06": {
-   "state": "pending"
+   "state": "building",
+   "at": "2026-12-15T22:28Z"
   },
   "x07": {
    "state": "pending"
