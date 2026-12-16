@@ -44,7 +44,8 @@
    "commit": "1f97671"
   },
   "x10": {
-   "state": "pending"
+   "state": "building",
+   "at": "2026-12-16T04:28Z"
   }
  }
 }
