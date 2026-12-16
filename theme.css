@@ -48,6 +48,32 @@ html body .hdr nav a:hover,html body .nav .links a:hover{color:var(--ink)!import
 .theme-tg.float{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:200;box-shadow:var(--shadow2)}
 html body .front .hdr .theme-tg{height:calc(30*var(--u));min-height:32px;font-size:max(12px,calc(11*var(--u)));margin-left:auto}
 @media(max-width:520px){.theme-tg span{display:none}.theme-tg{padding:0 9px}}
+/* English / العربية switch (theme.js), beside Morning / Night */
+.lang-tg{display:inline-flex!important;align-items:center;justify-content:center;flex:none;height:36px;min-width:44px;padding:0 13px;margin-left:10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--head);cursor:pointer;box-shadow:0 1px 2px rgba(30,25,15,.06);white-space:nowrap}
+.lang-tg:hover{border-color:var(--line2)}
+.lang-tg span[lang=ar]{font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif!important;font-size:14px;line-height:1}
+.lang-tg.float{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 46px);z-index:200;box-shadow:var(--shadow2)}
+html body .front .hdr .lang-tg{height:calc(30*var(--u));min-height:32px;font-size:max(12px,calc(11*var(--u)));margin-left:auto}
+html body .front .hdr .lang-tg+.theme-tg{margin-left:8px}
+header.hdr:not(.front .hdr) .lang-tg{margin-left:auto}
+@media(max-width:520px){.lang-tg{padding:0 10px;margin-left:6px}nav.nav .wrap{gap:10px}nav.nav .wrap:has(>.muted) .brand .en{display:none}}
+
+/* ---------- Arabic website (theme.js sets lang="ar" dir="rtl"; ar.js swaps the wording) ---------- */
+html[lang=ar]{--ui:'IBM Plex Sans Arabic','Helvetica Neue',Helvetica,Arial,sans-serif;--head:Montserrat,'IBM Plex Sans Arabic','Helvetica Neue',Helvetica,Arial,sans-serif}
+/* letter spacing breaks up joined Arabic letters */
+html[lang=ar] body *:not(.front .paper):not(.front .paper *){letter-spacing:0!important}
+html[lang=ar] body{line-height:1.6}
+html[lang=ar] .lang-tg,html[lang=ar] .theme-tg{margin-left:0;margin-right:10px}
+html[lang=ar] body .front .hdr .lang-tg{margin-left:0;margin-right:auto}
+html[lang=ar] body .front .hdr .lang-tg+.theme-tg{margin-left:0;margin-right:8px}
+html[lang=ar] header.hdr:not(.front .hdr) .lang-tg{margin-left:0;margin-right:auto}
+html[lang=ar] .lang-tg.float,html[lang=ar] .theme-tg.float{right:auto;left:max(14px,env(safe-area-inset-left))}
+@media(max-width:520px){html[lang=ar] .lang-tg,html[lang=ar] .theme-tg{margin-right:6px}}
+/* addresses, e-mail, numbers and prices keep left-to-right order inside Arabic sentences */
+html[lang=ar] nav.nav .wrap>.muted{margin-left:0!important;margin-right:auto}
+html[lang=ar] :is(#cWaNum,#cEmAddr,#cIgName,.ltr){direction:ltr;unicode-bidi:isolate;text-align:right}
+html[lang=ar] :is([data-s=wa],[data-s=email],[data-s=ig],[data-s=biz],[data-s=price],[data-site=price],[data-site=domain]){unicode-bidi:isolate;direction:ltr}
+html[lang=ar] :is(input[type=email],input[type=tel],input[type=url],.slug,.addr){direction:ltr}
 
 /* ---------- buttons: rounded, solid primary, white secondary ---------- */
 html body .btn,html body .go,html body a.btn{border-radius:10px!important;font:600 15px/1.1 var(--head)!important;letter-spacing:0!important;text-transform:none!important;transition:background .15s,box-shadow .15s,transform .15s}

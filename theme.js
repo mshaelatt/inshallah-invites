@@ -10,6 +10,30 @@ meta();
 if(!document.getElementById('ii-fonts')&&h){
  var p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);
  var l=document.createElement('link');l.id='ii-fonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap';h.appendChild(l)}
+/* Language: English (the default) or Arabic, chosen with the English / العربية switch beside Morning / Night and
+   remembered on the visitor's device (?lang=ar or ?lang=en in an address sets it too). Arabic turns the page right to
+   left and loads ar.js, which swaps the wording (see tools/build-ar.py). Only the homepage, the designer pages and the
+   policy pages have Arabic; the guides and occasion pages stay English and show no switch. */
+var LK='ii-lang',lg='en',lq=/[?&]lang=(ar|en)(&|$)/.exec(location.search);
+try{if(lq)localStorage.setItem(LK,lq[1]);if(localStorage.getItem(LK)==='ar')lg='ar'}catch(e){if(lq&&lq[1]==='ar')lg='ar'}
+var hn=location.hostname.toLowerCase(),
+    AROK=!(/\.inshallahinvites\.com$/.test(hn)&&!/^www\./.test(hn))&&!/^\/(invitations|templates|guides|save-the-date|wedding-invitations)(\/|$)/.test(location.pathname);
+if(lg==='ar'&&AROK&&h){d.lang='ar';d.dir='rtl';d.setAttribute('data-ar-wait','');
+ var hs=document.createElement('style');hs.textContent='html[data-ar-wait] body{opacity:0}';h.appendChild(hs);
+ var af=document.createElement('link');af.rel='stylesheet';af.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap';h.appendChild(af);
+ var as=document.createElement('script');as.src='/ar.js';h.appendChild(as);
+ setTimeout(function(){d.removeAttribute('data-ar-wait')},3000)}
+else lg='en';
+function setLang(v){var ok=true;try{localStorage.setItem(LK,v)}catch(e){ok=false}
+ var q=location.search.replace(/([?&])lang=(ar|en)(&|$)/,function(m,a,b,c){return c?a:''}).replace(/[?&]$/,'');
+ if(!ok)q+=(q?'&':'?')+'lang='+v;location.replace(location.pathname+q+location.hash)}
+function addLang(host,before){if(!AROK||document.querySelector('.lang-tg'))return;var g=document.createElement('button');
+ g.type='button';g.className='lang-tg'+(host?'':' float');g.setAttribute('data-noar','');
+ g.innerHTML=lg==='ar'?'<span lang="en" dir="ltr">English</span>':'<span lang="ar" dir="rtl">العربية</span>';
+ g.setAttribute('aria-label',lg==='ar'?'Switch to English':'التبديل إلى العربية');g.title=lg==='ar'?'English':'العربية';
+ g.addEventListener('click',function(){setLang(lg==='ar'?'en':'ar')});
+ if(host&&before)host.insertBefore(g,before);else (host||document.body).appendChild(g)}
+window.siteLang={get:function(){return lg},set:setLang};
 /* Morning / Night switch, in the page's top bar */
 var SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
     MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
@@ -17,7 +41,7 @@ function show(b){var n=t==='dark';b.innerHTML=(n?SUN:MOON)+'<span>'+(n?'Morning'
 function set(v){t=v;d.setAttribute('data-theme',v);try{localStorage.setItem(K,v)}catch(e){}meta();var bs=document.querySelectorAll('.theme-tg');for(var i=0;i<bs.length;i++)show(bs[i]);try{window.dispatchEvent(new Event('themechange'))}catch(e){}}
 function add(){if(document.querySelector('.theme-tg'))return;
  var host=document.querySelector('.front .hdr')||document.querySelector('nav.nav .wrap')||document.querySelector('header.hdr')||document.querySelector('.hdr'),b=document.createElement('button');
- b.type='button';b.className='theme-tg'+(host?'':' float');show(b);b.addEventListener('click',function(){set(t==='dark'?'light':'dark')});(host||document.body).appendChild(b)}
+ b.type='button';b.className='theme-tg'+(host?'':' float');show(b);b.addEventListener('click',function(){set(t==='dark'?'light':'dark')});(host||document.body).appendChild(b);addLang(host,b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 window.siteTheme={get:function(){return t},set:set};
 /* a signed-in collaborator (partner.html) sees who they are working as, on every public page */

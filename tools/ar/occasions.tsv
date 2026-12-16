@@ -1,0 +1,226 @@
+# Arabic names, taglines and field labels of the occasions (occasions.js). English, a tab, Arabic. Run python3 tools/build-ar.py after changing.
+# Event names (labels) are not here: they are printed on the invitation, so they stay as the invitation's language gives them.
+Wedding	الزفاف
+Nikah, reception or the whole wedding day	النكاح أو الاستقبال أو يوم الزفاف كاملًا
+The couple	العروسان
+Groom’s full name	اسم العريس الكامل
+Short name	الاسم المختصر
+Groom’s parents	والدا العريس
+Groom’s house / place	بيت العريس / مكانه
+Bride’s full name	اسم العروس الكامل
+Bride’s parents	والدا العروس
+Bride’s house / place	بيت العروس / مكانها
+Nikah	عقد النكاح
+The marriage contract, with family and friends	عقد الزواج مع العائلة والأصدقاء
+Walima	الوليمة
+The wedding feast after the Nikah	وليمة العرس بعد عقد النكاح
+Engagement	الخطوبة
+Mangni, Nischayam or the ring ceremony	مانغني أو نيشايام أو حفل الخاتم
+Hindu wedding	زفاف هندوسي
+Vivah, Kalyanam or the wedding day	فيفاه أو كاليانام أو يوم الزفاف
+Christian wedding	زفاف مسيحي
+Holy Matrimony and the reception	الزواج المقدّس وحفل الاستقبال
+Mehndi	ليلة الحناء
+Mehndi, Mylanchi or Haldi night	المهندي أو المايلانجي أو ليلة الهالدي
+Haldi	الهالدي
+Haldi, Manjal Neerattu or Pithi	الهالدي أو مانجال نيراتّو أو بيثي
+Sangeet	السانغيت
+An evening of music and dance before the wedding	أمسية موسيقى ورقص قبل الزفاف
+Destination wedding	زفاف في وجهة سفر
+A wedding far from home, with the people who matter	زفاف بعيد عن الديار، مع من يهمّك أمرهم
+Anniversary	ذكرى الزواج
+Years together, celebrated with family	سنوات معًا، نحتفل بها مع العائلة
+First name	الاسم الأول
+Line under the name	السطر تحت الاسم
+House / place	البيت / المكان
+Second name	الاسم الثاني
+Aqiqah	العقيقة
+Welcoming a newborn with the Sunnah sacrifice	استقبال المولود بذبيحة السنّة
+The child	الطفل
+Child’s full name	اسم الطفل الكامل
+Parents	الوالدان
+Naming ceremony	حفل التسمية
+Announcing the baby’s name	الإعلان عن اسم المولود
+Cradle ceremony	حفل المهد
+The baby’s first cradle, with family	أول مهد للطفل مع العائلة
+Bismillah ceremony	حفل البسملة
+A child’s first lesson of the Qur’an	أول درس للطفل في القرآن
+Khatam al-Qur’an	ختم القرآن
+Completing the recitation of the Qur’an	إتمام تلاوة القرآن الكريم
+The guest of honour	ضيف الشرف
+Full name	الاسم الكامل
+Hifz completion	إتمام الحفظ
+Honouring a new hafiz or hafiza	تكريم حافظ أو حافظة جديدة
+Sunnat ceremony	حفل الختان
+Sunnat, Khitan or Sunnath kalyanam	السنّة أو الختان أو سنّة كاليانام
+Hajj & Umrah farewell	توديع الحج والعمرة
+Seeing off pilgrims with du’as	توديع الحجاج والمعتمرين بالدعاء
+Hajj & Umrah welcome home	استقبال الحجاج والمعتمرين
+Welcoming pilgrims back home	الترحيب بعودة الحجاج إلى ديارهم
+Iftar	الإفطار
+Breaking the fast together in Ramadan	الإفطار معًا في رمضان
+The hosts	المضيفون
+Family or host name	اسم العائلة أو المضيف
+Eid gathering	لقاء العيد
+Eid open house, lunch or dinner	بيت مفتوح أو غداء أو عشاء العيد
+Milad / Mawlid	المولد النبوي
+Gathering in love of the Prophet ﷺ	لقاء في محبة النبي ﷺ
+Dua majlis	مجلس الدعاء
+Remembering a loved one with prayers	ذكرى عزيز راحل بالدعاء
+In memory of	في ذكرى
+Name of the departed	اسم الفقيد
+Birthday	عيد الميلاد
+A birthday at any age	عيد ميلاد في أي عمر
+First birthday	عيد الميلاد الأول
+Baby’s first year	السنة الأولى للطفل
+Gender reveal	كشف جنس المولود
+Finding out together: a boy or a girl	نكتشف معًا: ولد أم بنت
+The parents-to-be	الوالدان المنتظران
+Their names	اسماهما
+Namakaran	ناماكاران
+Namakaran, Naamkaran or Paeru Vilikkal	ناماكاران أو نامكاران أو بايرو فيليكّال
+Bridal shower	حفل العروس
+A party for the bride-to-be	حفل للعروس المنتظرة
+The bride-to-be	العروس المنتظرة
+Her name	اسمها
+Bachelor & bachelorette	حفل العزوبية
+A last weekend out before the wedding	عطلة أخيرة قبل الزفاف
+Baby shower	حفل استقبال المولود
+Celebrating a mother-to-be	احتفال بالأم المنتظرة
+The mother-to-be	الأم المنتظرة
+Housewarming	حفل البيت الجديد
+Gruhapravesham or a new home	غروهابرافيشام أو بيت جديد
+Graduation party	حفل التخرج
+Celebrating a graduate	احتفال بخرّيج
+Retirement	التقاعد
+Honouring years of service	تكريم سنوات من العطاء
+Farewell	الوداع
+Saying goodbye before a move or a journey	وداع قبل انتقال أو سفر
+Welcome home	أهلًا بالعودة
+Welcoming someone back	الترحيب بعودة عزيز
+Family reunion	لمّ شمل العائلة
+Bringing the whole family together	جمع العائلة كلها
+Onam	أونام
+Onam sadhya, pookalam and the harvest festival	سادهيا أونام والبوكالام ومهرجان الحصاد
+Diwali	ديوالي
+Diwali dinner, puja and the festival of lights	عشاء ديوالي والبوجا ومهرجان الأنوار
+Christmas	عيد الميلاد المجيد
+Christmas dinners, parties and carol nights	عشاءات وحفلات وليالي ترانيم عيد الميلاد
+New Year’s Eve	ليلة رأس السنة
+New Year’s Eve parties and countdowns	حفلات ليلة رأس السنة والعدّ التنازلي
+Annual day	اليوم السنوي
+The school’s yearly celebration	الاحتفال السنوي للمدرسة
+The school	المدرسة
+School or institution	المدرسة أو المؤسسة
+Sports day	اليوم الرياضي
+Races, games and prizes	سباقات وألعاب وجوائز
+Arts fest	مهرجان الفنون
+Kalolsavam, arts day or cultural fest	كالولسافام أو يوم الفنون أو المهرجان الثقافي
+Graduation ceremony	حفل التخرج
+Convocation and graduation day	حفل التخريج ويوم التخرج
+Prize day	يوم الجوائز
+Awards and prize distribution	توزيع الجوائز والتكريم
+Science fair	معرض العلوم
+Projects, models and experiments	مشاريع ونماذج وتجارب
+Parent–teacher meeting	اجتماع أولياء الأمور والمعلمين
+PTA and parent meetings	مجلس الآباء واجتماعات أولياء الأمور
+Madrasa annual day	اليوم السنوي للمدرسة الدينية
+Madrasa celebrations and prize day	احتفالات المدرسة الدينية ويوم الجوائز
+Alumni meet	لقاء الخريجين
+Old students, together again	الطلاب القدامى معًا من جديد
+College tech fest	مهرجان التقنية الجامعي
+Coding, robots, workshops and pro shows	برمجة وروبوتات وورش عمل وعروض
+Freshers’ party	حفل الطلاب الجدد
+Welcoming the new first-years	الترحيب بطلاب السنة الأولى
+Model UN	نموذج الأمم المتحدة
+Model United Nations and youth parliaments	نموذج الأمم المتحدة وبرلمانات الشباب
+Conference	مؤتمر
+Talks, panels and networking	محاضرات وجلسات نقاش وتعارف
+The event	الفعالية
+Event name	اسم الفعالية
+Organised by	من تنظيم
+City	المدينة
+Tech meetup	لقاء تقني
+Community meetups and talks	لقاءات ومحاضرات مجتمعية
+Hackathon	هاكاثون
+Build something in a day or two	ابنِ شيئًا في يوم أو يومين
+Capture the flag	التقط العلم
+Security contests and CTF nights	مسابقات الأمن السيبراني وليالي CTF
+Workshop	ورشة عمل
+Workshops, classes and webinars	ورش عمل ودروس وندوات عبر الإنترنت
+Product launch	إطلاق منتج
+Launch a product, app or brand	إطلاق منتج أو تطبيق أو علامة تجارية
+Shop & office opening	افتتاح متجر أو مكتب
+Inauguration of a shop, office or clinic	افتتاح متجر أو مكتب أو عيادة
+Award night & gala	ليلة الجوائز والحفل
+Award nights, gala and company dinners	ليالي الجوائز والحفلات وعشاءات الشركات
+Exhibition & expo	المعرض
+Trade shows, expos and stalls	معارض تجارية وأجنحة
+Demo day & pitch night	يوم العرض وليلة العروض
+Startups pitch to investors	شركات ناشئة تعرض على المستثمرين
+Summit & forum	القمة والمنتدى
+Leaders, policy and round tables	قادة وسياسات وطاولات مستديرة
+Board meeting & AGM	اجتماع مجلس الإدارة والجمعية العامة
+Board meetings, AGMs and shareholder meetings	اجتماعات مجلس الإدارة والجمعيات العامة والمساهمين
+Fashion trunk show	عرض أزياء خاص
+Trunk shows, previews and new collections	عروض خاصة ومعاينات ومجموعات جديدة
+Award ceremony	حفل توزيع الجوائز
+Honours, trophies and recognition	تكريم وكؤوس وتقدير
+Press conference	مؤتمر صحفي
+Announcements and media briefings	إعلانات وإحاطات إعلامية
+Networking mixer	لقاء تعارف
+Mixers, socials and business evenings	لقاءات تعارف وأمسيات أعمال
+Pop-up market	سوق مؤقت
+Pop-up markets, makers’ fairs and flea markets	أسواق مؤقتة ومعارض حرفيين وأسواق مستعمل
+Property launch	إطلاق مشروع عقاري
+Project launches, site visits and show homes	إطلاق مشاريع وزيارات مواقع ووحدات نموذجية
+Car reveal	كشف سيارة
+Car unveilings, showroom launches and test-drive evenings	كشف سيارات وافتتاح صالات عرض وأمسيات تجربة قيادة
+Jewellery launch	إطلاق مجوهرات
+Collection launches, previews and store openings	إطلاق مجموعات ومعاينات وافتتاح متاجر
+Perfume launch	إطلاق عطر
+Fragrance launches, attar evenings and scent previews	إطلاق عطور وأمسيات عطور ومعاينات
+Inauguration	افتتاح
+Opening a building, hall or project	افتتاح مبنى أو قاعة أو مشروع
+Mosque opening	افتتاح مسجد
+Opening or reopening a masjid	افتتاح مسجد أو إعادة افتتاحه
+Islamic lecture	محاضرة إسلامية
+Bayan, dars or religious talk	بيان أو درس أو محاضرة دينية
+Charity fundraiser	حملة خيرية
+Fundraisers and charity dinners	حملات جمع تبرعات وعشاءات خيرية
+CSR & volunteer drive	حملة تطوعية
+Tree planting, clean-ups and volunteer days	زراعة أشجار وحملات نظافة وأيام تطوع
+Community iftar	إفطار جماعي
+Iftar for the whole neighbourhood	إفطار للحي كله
+Cultural fest	مهرجان ثقافي
+Fests, fairs and cultural evenings	مهرجانات ومعارض وأمسيات ثقافية
+Concert	حفل موسيقي
+Music nights and live shows	ليالٍ موسيقية وعروض حية
+Talks evening	أمسية محاضرات
+Ideas, stories and short talks on one stage	أفكار وقصص ومحاضرات قصيرة على مسرح واحد
+Film festival	مهرجان سينمائي
+Screenings, premieres and short film nights	عروض أفلام وعروض أولى وليالي أفلام قصيرة
+Literature festival	مهرجان أدبي
+Writers, readings and book launches	كتّاب وقراءات وإطلاق كتب
+Art exhibition opening	افتتاح معرض فني
+Gallery openings and private views	افتتاح صالات العرض والمعاينات الخاصة
+Photo exhibition	معرض صور
+Photography shows and print sales	معارض تصوير وبيع مطبوعات
+Theatre premiere	العرض المسرحي الأول
+Plays, premieres and stage nights	مسرحيات وعروض أولى وليالٍ مسرحية
+Food festival	مهرجان طعام
+Food festivals, tasting nights and pop-ups	مهرجانات طعام وليالي تذوّق ومطاعم مؤقتة
+Book launch	إطلاق كتاب
+Launching a new book, with a reading and signing	إطلاق كتاب جديد مع قراءة وتوقيع
+Live podcast taping	تسجيل بودكاست مباشر
+Live recordings, podcasts and radio shows	تسجيلات مباشرة وبودكاست وبرامج إذاعية
+Comedy night	ليلة كوميدية
+Stand-up, open mics and comedy shows	ستاند أب وميكروفون مفتوح وعروض كوميدية
+Wellness retreat	خلوة استرخاء
+Retreats, yoga days and quiet weekends	خلوات وأيام يوغا وعطلات هادئة
+Stargazing night	ليلة رصد النجوم
+Star parties, sky watches and astronomy nights	سهرات النجوم ورصد السماء وليالي الفلك
+Marathon & fun run	ماراثون وجري ترفيهي
+Marathons, fun runs and charity runs	ماراثونات وسباقات جري ترفيهية وخيرية
+Sports tournament	بطولة رياضية
+Football, cricket and more	كرة القدم والكريكيت وغيرها

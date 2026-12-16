@@ -34,6 +34,9 @@ body{margin:0;background:#070605}
 .front .ln{min-height:calc(20*var(--u));white-space:pre;font:calc(13*var(--u))/calc(20*var(--u)) 'Courier New',Courier,monospace;letter-spacing:.02em;color:#2b2118;text-shadow:0 0 .6px rgba(43,33,24,.6)}
 .front .ln span{display:inline-block;white-space:pre}
 .front .ar{font:calc(23*var(--u))/calc(38*var(--u)) 'Times New Roman',serif;direction:rtl;letter-spacing:0}.front .ar span{display:inline}
+.front .ar2{font:calc(15*var(--u))/calc(24*var(--u)) Amiri,'Times New Roman',serif;direction:rtl;letter-spacing:0}.front .ar2 span{display:inline}
+.front .ar.nma{font:700 calc(30*var(--u))/calc(42*var(--u)) Amiri,'Times New Roman',serif}
+.front .ar2.sm{font-size:calc(13*var(--u));font-style:normal;letter-spacing:0}.front .ar2.it{font-style:normal}.front .ar2.cr{font-size:calc(14*var(--u))}
 .front .sm{font-size:calc(11*var(--u));letter-spacing:.06em;color:#5a4a36;font-style:italic}
 .front .nm{font:bold calc(28*var(--u))/calc(38*var(--u)) 'Courier New',monospace;letter-spacing:.14em;color:#2b2118}
 .front .it{font:italic calc(14*var(--u))/calc(22*var(--u)) Georgia,serif;color:#6a5640}
@@ -271,7 +274,14 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
 (()=>{const pp=$('#pp'),box=$('#front');let run=0,T=[],seen=true,paused=false,resume=null,tpl='typewriter';
  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const dots=(a,b)=>{const n=Math.max(2,28-a.length-b.length);return a+' '+'.'.repeat(n-2)+' '+b};
- const L=[{t:'بسم الله الرحمن الرحيم',c:'ar',s:65,p:700},{t:''},
+ /* the Arabic website types an Arabic sample (theme.js sets lang="ar" before this runs) */
+ const AR=document.documentElement.lang==='ar';
+ const L=AR?[{t:'بسم الله الرحمن الرحيم',c:'ar',s:65,p:700},{t:''},
+  {t:'يسرّنا دعوتكم لحضور',c:'ar2',p:80},{t:'حفل زفاف',c:'ar2',p:300},{t:''},
+  {t:'زيد',c:'ar nma',s:120,p:200},{t:'نجل يوسف وخديجة',c:'ar2 sm',p:250},{t:'و',c:'ar2 it',p:250},
+  {t:'أميرة',c:'ar nma',s:120,p:200},{t:'كريمة إبراهيم وصفية',c:'ar2 sm',p:900},{t:''},{t:''},
+  {t:dots('التاريخ','الجمعة 15 يناير 2027'),c:'ar2 cr'},{t:dots('الاستقبال','4 – 9 مساءً'),c:'ar2 cr'},{t:dots('المكان','النور، كاليكوت'),c:'ar2 cr'},{t:dots('الموسيقى','أغنيتك الخاصة'),c:'ar2 cr',p:700},{t:''},
+  {mark:1,c:'end',p:3600}]:[{t:'بسم الله الرحمن الرحيم',c:'ar',s:65,p:700},{t:''},
   {t:'We welcome you to the',p:80},{t:'wedding of',p:300},{t:''},
   {t:'ZAYD',c:'nm',s:120,p:200},{t:'son of Yusuf & Khadija',c:'sm',p:250},{t:'and',c:'it',p:250},
   {t:'AMIRA',c:'nm',s:120,p:200},{t:'daughter of Ibrahim & Safiya',c:'sm',p:900},{t:''},{t:''},
@@ -287,7 +297,7 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
    if(d.mark){el.innerHTML='<i class="mk" role="img" aria-label="إن شاء الله"></i>';feed(el);later(next,d.p,r);return}
    const car=document.createElement('i');car.className='car';el.appendChild(car);feed(el);
    if(!d.t){later(()=>{car.remove();next()},d.p||150,r);return}
-   const rtl=d.c==='ar'||d.c==='end',sp=d.s||40;let k=0,tx;if(rtl){tx=document.createElement('span');el.insertBefore(tx,car)}
+   const rtl=AR||d.c==='ar'||d.c==='end',sp=d.s||40;let k=0,tx;if(rtl){tx=document.createElement('span');el.insertBefore(tx,car)}
    const type=()=>{if(k>=d.t.length){later(()=>{car.remove();next()},d.p||120,r);return}const ch=d.t[k++];
     if(rtl){tx.textContent=d.t.slice(0,k)}else{const s=document.createElement('span');s.textContent=ch;if(ch!==' '){s.style.opacity=(.72+Math.random()*.28).toFixed(2);s.style.transform=`translateY(${(Math.random()*1.2-.6).toFixed(1)}px) rotate(${(Math.random()*2-1).toFixed(1)}deg)`}el.insertBefore(s,car)}
     later(type,ch===' '?sp*.6:sp*(.6+Math.random()*.9),r)};type()};

@@ -1,0 +1,615 @@
+# Arabic wording for the website (not the invitations). One line per text: English, a tab, Arabic.
+# The English must match the text on the page exactly (spaces at the ends do not matter).
+# A line starting with @ is for placeholders, titles and labels read by screen readers; #TITLE for the browser tab.
+# After changing this file run: python3 tools/build-ar.py
+Night	الليل
+Morning	الصباح
+@Night mode	الوضع الليلي
+@Morning mode	الوضع الصباحي
+@Switch to night mode	التبديل إلى الوضع الليلي
+@Switch to morning mode	التبديل إلى الوضع الصباحي
+Watch it first.	شاهدها أولًا.
+Then make it yours.	ثم اجعلها دعوتك.
+Typed live on every guest's phone, in about 45 seconds.	تُكتب مباشرةً على هاتف كل ضيف، في نحو 45 ثانية.
+Make yours	اصنع دعوتك
+@Replay	إعادة التشغيل
+What will you	ما المناسبة التي
+invite them to	ستدعوهم إليها
+today?	اليوم؟
+Weddings	الأعراس
+Islamic milestones	مناسبات إسلامية
+Family & life	العائلة والحياة
+School & education	المدرسة والتعليم
+Business & tech	الأعمال والتقنية
+Public & community	المجتمع والفعاليات العامة
+All designs	كل التصاميم
+Animated invitations	دعوات متحركة
+Save the Date	احفظ الموعد
+Search templates	ابحث في القوالب
+@Search Nikah, floral, gold, Mughal…	ابحث: نكاح، زهور، ذهبي، مغولي…
+@Clear search	مسح البحث
+@Occasion	المناسبة
+@Kind of occasion	نوع المناسبة
+@Kind of design	نوع التصميم
+Style	الطراز
+All	الكل
+Luxury	فاخر
+Classic	كلاسيكي
+Heritage	تراثي
+Floral	زهور
+Modern	عصري
+3D	ثلاثي الأبعاد
+Travel	سفر
+Mood	الأجواء
+Any mood	أي أجواء
+Light	فاتح
+Dark	داكن
+Price	السعر
+Any price	أي سعر
+Clear filters	مسح عوامل التصفية
+Templates	القوالب
+Your own design	تصميمك الخاص
+Tell us your idea, colours or a card you have. We design it just for you.	أخبرنا بفكرتك أو ألوانك أو بطاقة لديك، ونصمّمها لك خصيصًا.
+Ask on WhatsApp	اسألنا على واتساب
+Show all designs	عرض كل التصاميم
+No template matches	لا يوجد قالب مطابق
+Try another word, clear the filters, or ask us for your own design.	جرّب كلمة أخرى، أو امسح عوامل التصفية، أو اطلب منا تصميمًا خاصًا بك.
+Customize this design	خصّص هذا التصميم
+Close	إغلاق
+@Template preview	معاينة القالب
+Showing	عرض
+Questions?	لديك أسئلة؟
+Talk to us.	تحدّث إلينا.
+About a template, your order, payment or a custom design. Write to us and a real person will answer.	عن قالب أو طلبك أو الدفع أو تصميم خاص. راسلنا وسيردّ عليك شخص حقيقي.
+WhatsApp	واتساب
+Email	البريد الإلكتروني
+Instagram	إنستغرام
+Email us	راسلنا بالبريد
+Wedding invitations	دعوات الزفاف
+Save the date cards	بطاقات احفظ الموعد
+Wording guides	أدلة الصياغة
+About	من نحن
+All occasions	كل المناسبات
+Pricing	الأسعار
+Terms	الشروط
+Privacy	الخصوصية
+Refunds	الاسترداد
+Delivery	التسليم
+days	يومًا
+designs	تصاميم
+invitations	دعوات
+Save the Date cards	بطاقات احفظ الموعد
+#TITLE Muslim Wedding Invitations & Save the Date Cards Online · Inshallah Invites	دعوات زفاف إسلامية وبطاقات احفظ الموعد عبر الإنترنت · Inshallah Invites
+#TITLE Design your invitation	صمّم دعوتك
+#TITLE About us · Inshallah Invites	من نحن · Inshallah Invites
+#TITLE Contact us · Inshallah Invites	اتصل بنا · Inshallah Invites
+#TITLE Pricing · Inshallah Invites	الأسعار · Inshallah Invites
+#TITLE Terms and conditions · Inshallah Invites	الشروط والأحكام · Inshallah Invites
+#TITLE Privacy policy · Inshallah Invites	سياسة الخصوصية · Inshallah Invites
+#TITLE Cancellation and refund policy · Inshallah Invites	سياسة الإلغاء والاسترداد · Inshallah Invites
+#TITLE Delivery policy · Inshallah Invites	سياسة التسليم · Inshallah Invites
+
+# ---- designer
+Design your invitation.	صمّم دعوتك.
+Customize the look, add your names and details, and pay. About four minutes; the preview updates as you go.	خصّص الشكل، وأضف أسماءكم وتفاصيل المناسبة، ثم ادفع. نحو أربع دقائق، والمعاينة تتحدّث مع كل خطوة.
+Customize	التخصيص
+Names	الأسماء
+Date & venue	التاريخ والمكان
+Pay & share	الدفع والمشاركة
+About 4 minutes	نحو 4 دقائق
+Occasion	المناسبة
+What are you inviting people to? The wording, the name fields and the verse change to suit it.	إلى ماذا تدعو الناس؟ تتغيّر الصياغة وخانات الأسماء والآية لتناسب المناسبة.
+Language	اللغة
+The language your guests read. The wording, dates, times, buttons and fonts follow it. The Bismillah, the ayah, the du'a and the final golden words stay in Arabic.	اللغة التي يقرأ بها ضيوفك. تتبعها الصياغة والتواريخ والأوقات والأزرار والخطوط. أما البسملة والآية والدعاء والكلمات الذهبية الأخيرة فتبقى بالعربية.
+Invitation language	لغة الدعوة
+Choose any of 35 languages. Ready-made wording fills in, and you can change every line.	اختر من بين 35 لغة. تُملأ صياغة جاهزة، ويمكنك تغيير كل سطر.
+Template	القالب
+@Template	القالب
+Four ways to open your invitation. More are coming.	أربع طرق لفتح دعوتك، والمزيد قادم.
+The machine, the paper and the ink ribbon.	الآلة والورق وشريط الحبر.
+Look	الشكل
+Vintage parchment	رَقّ عتيق
+Classic desk	مكتب كلاسيكي
+Vintage parchment: torn, burnt-edged paper on grey linen with a tilted close-up while it types. Classic desk: cream paper on honey oak.	الرَّق العتيق: ورق ممزّق محروق الأطراف على كتان رمادي مع لقطة قريبة مائلة أثناء الكتابة. المكتب الكلاسيكي: ورق كريمي على خشب البلوط العسلي.
+Machine colour	لون الآلة
+Mint	نعناعي
+Black	أسود
+Cream	كريمي
+Red	أحمر
+Navy	كحلي
+Opening line	السطر الافتتاحي
+Cards	البطاقات
+The paper your invitation is typed on.	الورق الذي تُكتب عليه دعوتك.
+Paper	الورق
+White	أبيض
+Aged	معتّق
+Parchment	رَقّ
+Kraft	ورق كرافت
+Blush	وردي فاتح
+Edges	الحواف
+Straight	مستقيمة
+Torn & burnt	ممزّقة ومحروقة
+Ink	الحبر
+Charcoal	فحمي
+Blue	أزرق
+Sepia	بنّي داكن
+Red ribbon	شريط أحمر
+Same as ink	مثل الحبر
+Desk	المكتب
+Honey oak	بلوط عسلي
+Walnut	جوز
+Whitewash	أبيض مطفأ
+Grey linen	كتان رمادي
+Stone	حجر
+Boarding pass	بطاقة الصعود
+The pass colours, the lighting and the words printed on the pass.	ألوان البطاقة والإضاءة والكلمات المطبوعة عليها.
+Pass colours	ألوان البطاقة
+Navy & rose	كحلي ووردي
+Ivory & gold	عاجي وذهبي
+Midnight	منتصف الليل
+Sage	أخضر مريمي
+Lighting	الإضاءة
+@Lighting	الإضاءة
+Golden hour	الساعة الذهبية
+Arabic cards on the table	بطاقات عربية على الطاولة
+Show Arabic cards	إظهار البطاقات العربية
+Hide them	إخفاؤها
+A wedding blessing, “Mabrook” and “Welcome”, written in Arabic on cream cards beside the passes.	دعاء للعرس و«مبروك» و«أهلًا وسهلًا» مكتوبة بالعربية على بطاقات كريمية بجانب البطاقات.
+Flight number	رقم الرحلة
+Gate	البوابة
+Seat	المقعد
+Class	الدرجة
+The round badge printed on both coffee cups. Your names go on the cups by themselves.	الشعار الدائري المطبوع على كوبَي القهوة. أسماؤكم تُكتب على الكوبين تلقائيًا.
+Name on the badge	الاسم على الشعار
+Word under it	الكلمة تحته
+The invitation line from Wording is typed on the coffee machine's display. The calendar, clock and chalk boards fill in from your date, times and venue.	سطر الدعوة من قسم الصياغة يُكتب على شاشة آلة القهوة. والتقويم والساعة وألواح الطباشير تُملأ من التاريخ والأوقات والمكان.
+Text size	حجم النص
+Make every line on the card smaller or larger. The preview changes as you slide.	صغّر أو كبّر كل سطر على البطاقة. تتغيّر المعاينة وأنت تحرّك المؤشر.
+Size	الحجم
+Smaller fits long names and venue names on one line; larger is easier to read on small phones.	الأصغر يتّسع للأسماء الطويلة وأسماء الأماكن في سطر واحد، والأكبر أسهل قراءةً على الهواتف الصغيرة.
+Monogram & Arabic	الحروف الأولى والعربية
+The letters on the seal, stamp or crest of your card, the small line under the date, and your names in Arabic for the Arabic page.	الحروف على ختم بطاقتك أو طابعها أو شعارها، والسطر الصغير تحت التاريخ، وأسماؤكم بالعربية للصفحة العربية.
+Monogram letters	الحروف الأولى
+Line under the date	السطر تحت التاريخ
+Leave the letters empty to use the first letters of your names.	اترك الحروف فارغة لاستخدام الحروف الأولى من أسمائكم.
+Groom’s name in Arabic	اسم العريس بالعربية
+Bride’s name in Arabic	اسم العروس بالعربية
+First name in Arabic	الاسم الأول بالعربية
+Second name in Arabic	الاسم الثاني بالعربية
+Name in Arabic	الاسم بالعربية
+Filled in for you from your names. Please check the spelling and type over it if it needs changing.	مُلئ لك من أسمائكم. يُرجى التأكد من الإملاء والكتابة فوقه إن احتاج إلى تعديل.
+Your photos & camera	صورك والكاميرا
+Every card has its own photograph. Add yours or keep our beach picture, then set the zoom, the focus, how the camera moves, the reflection and the film colour, card by card.	لكل بطاقة صورتها الخاصة. أضف صورك أو أبقِ صورة الشاطئ، ثم اضبط التكبير ونقطة التركيز وحركة الكاميرا والانعكاس ولون الفيلم، بطاقةً بطاقة.
+Cover	الغلاف
+A wide picture for the Save the Date cover	صورة عريضة لغلاف احفظ الموعد
+Choose a photo	اختر صورة
+Use our picture	استخدم صورتنا
+Or drop a photo here. JPG, PNG or WebP, up to 10 MB.	أو أفلت صورة هنا. JPG أو PNG أو WebP، حتى 10 ميغابايت.
+Zoom	التكبير
+Line under the photo	السطر تحت الصورة
+Focus left / right	التركيز يمينًا / يسارًا
+Focus up / down	التركيز أعلى / أسفل
+Camera	الكاميرا
+Slow drift	انجراف بطيء
+Slow push in	اقتراب بطيء
+Gentle pan right	تحريك هادئ لليمين
+Gentle pan left	تحريك هادئ لليسار
+Floating	طفو
+Gentle breathe	تنفّس هادئ
+Still	ثابتة
+Reflection	الانعكاس
+Tide below	مدّ في الأسفل
+Glass above	زجاج في الأعلى
+Glass split	زجاج منقسم
+Ripple on the horizon	تموّج عند الأفق
+None	بلا
+Film colour	لون الفيلم
+Beach golden	ذهبي الشاطئ
+Sea mist	ضباب البحر
+Dusk horizon	أفق الغروب
+Natural	طبيعي
+Movement on every card	الحركة في كل بطاقة
+Moving pictures	صور متحركة
+Still pictures	صور ثابتة
+How the date is marked on the calendar	طريقة تمييز التاريخ في التقويم
+Ink ring	دائرة بالحبر
+Heart	قلب
+Stamp	ختم
+Brush circle	دائرة بالفرشاة
+Filled dot	نقطة ممتلئة
+Gold foil	رقائق ذهبية
+Your photos stay on this device while you design. They are sent with your order.	تبقى صورك على هذا الجهاز أثناء التصميم، وتُرسل مع طلبك.
+Switch as often as you like.	بدّل كما تشاء.
+Normal	عادي
+Retro	ريترو
+Traditional	تقليدي
+Indian Traditional	تقليدي هندي
+Malabar	مالابار
+Royal Mughal	مغولي ملكي
+Minimal Modern	عصري بسيط
+Botanical Garden	حديقة نباتية
+Art Deco	آرت ديكو
+The desk and light around your cards.	المكتب والإضاءة حول بطاقاتك.
+Warm	دافئ
+Fonts	الخطوط
+Optional	اختياري
+Keep the style's own fonts, or choose from open-source fonts. Make them bold or italic.	أبقِ خطوط الطراز، أو اختر من الخطوط المفتوحة المصدر. اجعلها عريضة أو مائلة.
+Typewriter faces only, plus Times New Roman. Make them bold or italic.	خطوط الآلة الكاتبة فقط، مع Times New Roman. اجعلها عريضة أو مائلة.
+The passengers' names are written in a script. Keep it, or choose from open-source fonts.	أسماء المسافرين مكتوبة بخط يدوي. أبقِه، أو اختر من الخطوط المفتوحة المصدر.
+Style default	خط الطراز
+Change	تغيير
+@Bold	عريض
+@Italic	مائل
+@Search fonts	ابحث في الخطوط
+Serif	خطوط مذيّلة
+Handwriting	خط اليد
+Sans serif	خطوط غير مذيّلة
+Monospace	أحادية المسافة
+Text	النص
+Reset to the style's fonts	العودة إلى خطوط الطراز
+The couple	العروسان
+Full names split onto two lines automatically.	الأسماء الكاملة تُقسم على سطرين تلقائيًا.
+Long names split onto two lines automatically.	الأسماء الطويلة تُقسم على سطرين تلقائيًا.
+Wax seal letters	حروف ختم الشمع
+Seal letter	حرف الختم
+@Made from your initials and date	مأخوذ من حروفكم الأولى والتاريخ
+@Your short names, e.g. Zayd & Amira	أسماؤكم المختصرة، مثل: Zayd & Amira
+@Your initials	حروفكم الأولى
+@Choose a card	اختر بطاقة
+@No line on the cover	بلا سطر على الغلاف
+No line on the cover	بلا سطر على الغلاف
+@Card style	طراز البطاقة
+Date & time	التاريخ والوقت
+Event	المناسبة
+Date	التاريخ
+Starts	يبدأ
+Ends	ينتهي
+Venue	المكان
+Venue name	اسم المكان
+Town / area	المدينة / المنطقة
+Landmark	معلم قريب
+Google Maps link	رابط خرائط Google
+Music	الموسيقى
+Choose an MP3 from your phone or computer and pick where it starts. It plays when guests open the invitation.	اختر ملف MP3 من هاتفك أو حاسوبك وحدّد من أين يبدأ. يُشغَّل عندما يفتح الضيوف الدعوة.
+Choose a song	اختر أغنية
+Starts at	يبدأ عند
+of	من
+▶ Play from here	▶ شغّل من هنا
+Start from where it's playing	ابدأ من حيث يُشغَّل الآن
+Remove	إزالة
+When you order, send this same file to us on WhatsApp. We'll add it to your invitation, starting at the point you chose.	عند الطلب، أرسل الملف نفسه إلينا على واتساب، وسنضيفه إلى دعوتك بدءًا من النقطة التي اخترتها.
+Faith & wording	الدين والصياغة
+Keep the Islamic wording, choose another faith, or write your own. Every line stays yours to change.	أبقِ الصياغة الإسلامية، أو اختر دينًا آخر، أو اكتب كلماتك. كل سطر يبقى قابلًا للتعديل.
+Faith	الدين
+Islamic	إسلامي
+Christian	مسيحي
+Hindu	هندوسي
+Sikh	سيخي
+No religion	بلا دين
+My own words	كلماتي الخاصة
+Bismillah, a Qur’an verse and Insha Allah	البسملة وآية من القرآن وإن شاء الله
+Bismillah at the top	البسملة في الأعلى
+Top line	السطر العلوي
+Small line under it	سطر صغير تحته
+Verse or prayer	آية أو دعاء
+Its meaning	معناه
+Where it is from	مصدره
+A blessing under it	دعاء تحته
+Its meaning or source	معناه أو مصدره
+Heading on the verse page	عنوان صفحة الآية
+A Qur’an verse and du’a for	آية من القرآن ودعاء
+this occasion	لهذه المناسبة
+Invitation line	سطر الدعوة
+Closing message	رسالة الختام
+Insha Allah calligraphy at the end	«إن شاء الله» بالخط في النهاية
+Final golden words	الكلمات الذهبية الأخيرة
+Final golden words at the end	الكلمات الذهبية الأخيرة في النهاية
+Arabic names and Arabic lines	الأسماء العربية والسطور العربية
+Pages	الصفحات
+Turn a page off, give it your own heading, or move it up or down.	أوقف صفحة، أو أعطها عنوانًا من عندك، أو حرّكها لأعلى أو لأسفل.
+Time	الوقت
+Verse & prayer	الآية والدعاء
+Closing words	كلمات الختام
+Headings appear where the design has one.	تظهر العناوين حيث يكون للتصميم عنوان.
+@Own heading (optional)	عنوان من عندك (اختياري)
+@Not in this design	ليست في هذا التصميم
+@Move Date up	نقل التاريخ لأعلى
+@Move Date down	نقل التاريخ لأسفل
+@Move Time up	نقل الوقت لأعلى
+@Move Time down	نقل الوقت لأسفل
+@Move Venue up	نقل المكان لأعلى
+@Move Venue down	نقل المكان لأسفل
+@Move Verse & prayer up	نقل الآية والدعاء لأعلى
+@Move Verse & prayer down	نقل الآية والدعاء لأسفل
+@Move Closing words up	نقل كلمات الختام لأعلى
+@Move Closing words down	نقل كلمات الختام لأسفل
+The closing words always come last, with your final words.	كلمات الختام تأتي دائمًا في الآخر مع كلماتك الأخيرة.
+Boarding Pass tells its story in one flight, so its scenes keep their order. Verse turns the Arabic cards on or off.	بطاقة الصعود تروي قصتها في رحلة واحدة، لذا تبقى مشاهدها بترتيبها. خيار الآية يُظهر البطاقات العربية أو يخفيها.
+More for your cards	المزيد لبطاقاتك
+Optional lines for the Time & Venue card and the last card. The opening line and the line above your names come from your invitation lines.	سطور اختيارية لبطاقة الوقت والمكان وللبطاقة الأخيرة. السطر الافتتاحي والسطر فوق أسمائكم يأتيان من سطور دعوتك.
+Second time	وقت ثانٍ
+Dress code	قواعد اللباس
+Hosts	المضيفون
+RSVP note	ملاحظة تأكيد الحضور
+Words on the beach cards	الكلمات على بطاقات الشاطئ
+Leave a box empty to keep the words shown in it. Names, date, times and venue come from the boxes above.	اترك الخانة فارغة لإبقاء الكلمات الظاهرة فيها. الأسماء والتاريخ والأوقات والمكان تأتي من الخانات أعلاه.
+Bismillah card · closing line	بطاقة البسملة · سطر الختام
+Calendar card · heading	بطاقة التقويم · العنوان
+Our story · quote	قصتنا · اقتباس
+Our story · small line	قصتنا · سطر صغير
+Timeline · first	البرنامج · الأول
+Timeline · second	البرنامج · الثاني
+Timeline · third	البرنامج · الثالث
+Timeline · fourth	البرنامج · الرابع
+Write each time as “time — what happens”. Empty boxes follow your start time.	اكتب كل موعد بصيغة «الوقت — ما يحدث». الخانات الفارغة تتبع وقت البداية.
+Venue card · map line	بطاقة المكان · سطر الخريطة
+Venue card · what to wear	بطاقة المكان · ماذا ترتدي
+Notes card · heading	بطاقة الملاحظات · العنوان
+Note one	الملاحظة الأولى
+Note two	الملاحظة الثانية
+Note three	الملاحظة الثالثة
+Type a single dash (-) to leave a note out.	اكتب شرطة واحدة (-) لحذف ملاحظة.
+Last card · message	البطاقة الأخيرة · الرسالة
+Last card · sign-off	البطاقة الأخيرة · التوقيع
+Arabic wording	الصياغة العربية
+Du’a in Arabic	الدعاء بالعربية
+Du’a · transliteration	الدعاء · بالحروف اللاتينية
+Du’a · meaning	الدعاء · المعنى
+Verse in Arabic	الآية بالعربية
+Verse · transliteration	الآية · بالحروف اللاتينية
+Verse · meaning	الآية · المعنى
+Verse · reference	الآية · المرجع
+Our story	قصتنا
+3 · Our story	3 · قصتنا
+Your link	رابطك
+Choose your address, pay, and your invitation goes live for	اختر عنوانك وادفع، فتصبح دعوتك متاحة لمدة
+days.	يومًا.
+Address	العنوان
+Your WhatsApp number	رقم واتساب الخاص بك
+We send your link to this number	نرسل رابطك إلى هذا الرقم
+and email, if you add one	وإلى بريدك الإلكتروني إن أضفته
+, with a free 1080p video of your invitation for WhatsApp Status and Instagram Story.	، مع فيديو مجاني بدقة 1080p لدعوتك لحالة واتساب وقصة إنستغرام.
+Have a discount or redeem code?	لديك رمز خصم أو استبدال؟
+Discount or redeem code	رمز الخصم أو الاستبدال
+@Enter your code	أدخل رمزك
+Apply	تطبيق
+Total	الإجمالي
+Pay	ادفع
+By paying you agree to our	بالدفع فإنك توافق على
+terms	الشروط
+refund policy	سياسة الاسترداد
+by UPI	عبر UPI
+To	إلى
+. Any UPI app works: GPay, PhonePe, Paytm or your bank's.	. يعمل أي تطبيق UPI: GPay أو PhonePe أو Paytm أو تطبيق بنكك.
+Open my UPI app	افتح تطبيق UPI
+On a computer, scan this with your phone.	على الحاسوب، امسح هذا الرمز بهاتفك.
+@UPI QR code	رمز QR للدفع عبر UPI
+UPI reference number (12 digits, from your payment receipt)	الرقم المرجعي لـ UPI (12 رقمًا، من إيصال الدفع)
+I've paid: send my order	دفعت: أرسل طلبي
+WhatsApp opens with your order. Please attach your song file in the same chat.	يُفتح واتساب ومعه طلبك. يُرجى إرفاق ملف الأغنية في المحادثة نفسها.
+Please attach your photos in the same chat, in the order listed in the message.	يُرجى إرفاق صورك في المحادثة نفسها، بالترتيب الوارد في الرسالة.
+Thank you!	شكرًا لك!
+Copy	نسخ
+Share on WhatsApp	شارك على واتساب
+Back	رجوع
+Next: your names	التالي: أسماؤكم
+Next: date & venue	التالي: التاريخ والمكان
+Next: pay & share	التالي: الدفع والمشاركة
+▶ Play	▶ تشغيل
+❚❚ Pause	❚❚ إيقاف مؤقت
+Envelope	الظرف
+Groom	العريس
+Bride	العروس
+Blessing	الدعاء
+Closing	الختام
+Ending	النهاية
+Watch full screen	شاهد بملء الشاشة
+Preview	المعاينة
+Replay	إعادة
+@Home	الرئيسية
+@Steps	الخطوات
+@Live preview	معاينة مباشرة
+@Live preview of your invitation	معاينة مباشرة لدعوتك
+@Full screen preview	معاينة بملء الشاشة
+Bismillah	البسملة
+Bride & groom	العروس والعريس
+Calendar	التقويم
+Time & venue	الوقت والمكان
+Arabic	العربية
+Conclusion	الخاتمة
+Suite	المجموعة
+Card	البطاقة
+Invitation	الدعوة
+Couple	العروسان
+Verse	الآية
+Almost done	أوشكت على الانتهاء
+Get my invitation	احصل على دعوتي
+Open the payment page	افتح صفحة الدفع
+Choose an available address first.	اختر عنوانًا متاحًا أولًا.
+That address is reserved. Try another.	هذا العنوان محجوز. جرّب عنوانًا آخر.
+Payment cancelled. You can try again.	أُلغي الدفع. يمكنك المحاولة مرة أخرى.
+Payment failed. You can try again.	فشل الدفع. يمكنك المحاولة مرة أخرى.
+Please check your email address.	يُرجى التحقق من بريدك الإلكتروني.
+Please choose a JPG, PNG or WebP photo.	يُرجى اختيار صورة JPG أو PNG أو WebP.
+Please enter the 12-digit UPI reference number from your payment receipt.	يُرجى إدخال الرقم المرجعي لـ UPI المكوّن من 12 رقمًا من إيصال الدفع.
+Please enter your WhatsApp number.	يُرجى إدخال رقم واتساب الخاص بك.
+Publishing failed.	فشل النشر.
+Publishing your invitation…	جارٍ نشر دعوتك…
+Starting payment…	جارٍ بدء الدفع…
+Uploading your song…	جارٍ رفع أغنيتك…
+That photo could not be opened. Please try another.	تعذّر فتح هذه الصورة. يُرجى تجربة صورة أخرى.
+That photo is larger than 10 MB. Please choose a smaller one.	هذه الصورة أكبر من 10 ميغابايت. يُرجى اختيار صورة أصغر.
+The code could not be used.	تعذّر استخدام الرمز.
+This code is not valid.	هذا الرمز غير صالح.
+We are not taking new orders just now. Please message us on WhatsApp.	لا نستقبل طلبات جديدة حاليًا. يُرجى مراسلتنا على واتساب.
+Tidal Mirror has its own photo cards; set them in “Your photos & camera”.	لتصميم Tidal Mirror بطاقات صور خاصة به؛ اضبطها في «صورك والكاميرا».
+Your invitation, full screen	دعوتك بملء الشاشة
+The school	المدرسة
+Checking…	جارٍ التحقق…
+Collaborator account	حساب شريك
+Your dashboard	لوحة التحكم الخاصة بك
+. This page is saved to your collaborator account.	. تُحفظ هذه الصفحة في حساب الشريك الخاص بك.
+Your account cannot make pages just now.	لا يمكن لحسابك إنشاء صفحات حاليًا.
+
+# ---- about.html
+About us	من نحن
+Last updated 27 November 2026	آخر تحديث: 27 نوفمبر 2026
+Inshallah Invites makes animated wedding invitations for Muslim weddings. You choose a template, add your names, date, venue and song, and get your own link to share with family and friends on WhatsApp or email.	تصنع Inshallah Invites دعوات زفاف متحركة للأعراس الإسلامية. تختار قالبًا، وتضيف أسماءكم والتاريخ والمكان والأغنية، وتحصل على رابطك الخاص لمشاركته مع العائلة والأصدقاء على واتساب أو بالبريد الإلكتروني.
+What we offer	ما نقدّمه
+Animated invitation templates: The Letter, Typewriter, Boarding Pass, the 3D Café, Swaying Garden, Moonlit Clouds, Embossed Ivory and Minimal Type.	قوالب دعوات متحركة: الرسالة، والآلة الكاتبة، وبطاقة الصعود، والمقهى ثلاثي الأبعاد، والحديقة المتمايلة، وغيوم ضوء القمر، والعاج البارز، والخط البسيط.
+Your own address, such as	عنوانك الخاص، مثل
+yournames.inshallahinvites.com	yournames.inshallahinvites.com
+, live for	، متاح لمدة
+Custom designs made to order when you want something of your own.	تصاميم خاصة حسب الطلب عندما تريد شيئًا خاصًا بك.
+Who we are	من نحن
+We are a small team based in India. Every invitation is made for sharing as a link: no printing and no app to install.	نحن فريق صغير مقرّه الهند. كل دعوة مصنوعة لتُشارك كرابط: بلا طباعة ولا تطبيق للتثبيت.
+Questions? Write to	لديك أسئلة؟ راسلنا على
+or message us on WhatsApp at	أو راسلنا على واتساب على الرقم
+Contact us	اتصل بنا
+Terms and conditions	الشروط والأحكام
+Privacy policy	سياسة الخصوصية
+Cancellation and refunds	الإلغاء والاسترداد
+Delivery policy	سياسة التسليم
+@Policies	السياسات
+
+# ---- contact.html
+We are happy to help with orders, changes to your invitation, payments and custom designs.	يسعدنا مساعدتك في الطلبات وتعديلات دعوتك والدفع والتصاميم الخاصة.
+When we reply	متى نردّ
+We usually reply within a few hours, between 9 AM and 9 PM IST, every day.	نردّ عادةً خلال ساعات قليلة، بين 9 صباحًا و9 مساءً بتوقيت الهند، كل يوم.
+
+# ---- pricing.html
+One invitation, any template, live at your own address for	دعوة واحدة، بأي قالب، متاحة على عنوانك الخاص لمدة
+days. The same price for weddings, family occasions, Islamic milestones, school and community events. Business and tech events (conferences, meetups, hackathons, workshops, launches, openings, award nights and expos) are	يومًا. السعر نفسه للأعراس والمناسبات العائلية والمناسبات الإسلامية وفعاليات المدارس والمجتمع. أما فعاليات الأعمال والتقنية (المؤتمرات واللقاءات والهاكاثونات وورش العمل وحفلات الإطلاق والافتتاح وليالي الجوائز والمعارض) فسعرها
+What's included	ما يشمله السعر
+Any of our templates, with your colours, fonts and wording.	أي قالب من قوالبنا، بألوانك وخطوطك وصياغتك.
+Your names, date, time and venue with a map link.	أسماؤكم والتاريخ والوقت والمكان مع رابط الخريطة.
+Your own song, starting where you choose.	أغنيتك الخاصة، تبدأ من حيث تختار.
+Your own link at	رابطك الخاص على
+for	لمدة
+Payment	الدفع
+You pay once, online, when you publish your invitation. Payments are handled securely by Razorpay: UPI, debit and credit cards, netbanking and wallets. There are no subscriptions and no hidden charges.	تدفع مرة واحدة، عبر الإنترنت، عند نشر دعوتك. تتولى Razorpay المدفوعات بأمان: UPI وبطاقات الخصم والائتمان والخدمات المصرفية عبر الإنترنت والمحافظ. لا اشتراكات ولا رسوم خفية.
+Custom designs	التصاميم الخاصة
+For a design made just for you, contact us and we will quote a price before any work starts.	لتصميم يُصنع لك خصيصًا، تواصل معنا وسنعطيك السعر قبل بدء أي عمل.
+
+# ---- terms.html
+These terms apply when you use inshallahinvites.com or buy an invitation from us. By placing an order you agree to them.	تنطبق هذه الشروط عند استخدامك inshallahinvites.com أو شرائك دعوة منا. بتقديم طلب فإنك توافق عليها.
+The service	الخدمة
+We provide an animated digital invitation at your own web address for	نقدّم دعوة رقمية متحركة على عنوانك الإلكتروني الخاص لمدة
+days from the day it is published. After that the link stops working. Invitations are shared as links; we do not print or post anything.	يومًا من يوم نشرها، وبعدها يتوقف الرابط عن العمل. تُشارك الدعوات كروابط؛ لا نطبع شيئًا ولا نرسله بالبريد.
+Your content	محتواك
+You are responsible for the names, details, wording and song you add, and for having the right to use any music you upload.	أنت مسؤول عن الأسماء والتفاصيل والصياغة والأغنية التي تضيفها، وعن امتلاكك حق استخدام أي موسيقى ترفعها.
+Do not add anything unlawful, offensive or that belongs to someone else without permission. We may remove such content.	لا تُضف أي شيء مخالف للقانون أو مسيء أو يعود لغيرك دون إذن. يجوز لنا إزالة مثل هذا المحتوى.
+Your invitation can be opened by anyone who has the link.	يمكن لأي شخص لديه الرابط فتح دعوتك.
+Your address	عنوانك
+Addresses are given first come, first served. We may refuse an address that is misleading or offensive.	تُمنح العناوين لمن يطلبها أولًا. يجوز لنا رفض عنوان مضلّل أو مسيء.
+The price is shown before you pay and is charged once per invitation. Payments are processed by Razorpay; we never see or store your card or bank details.	يظهر السعر قبل الدفع ويُحصَّل مرة واحدة لكل دعوة. تعالج Razorpay المدفوعات؛ ولا نرى بيانات بطاقتك أو حسابك البنكي ولا نخزّنها أبدًا.
+Availability	التوفّر
+We work to keep every invitation online for its full period, but we cannot promise the site will never be interrupted by events outside our control.	نعمل على إبقاء كل دعوة متاحة طوال مدتها، لكن لا يمكننا أن نعد بألّا ينقطع الموقع أبدًا بسبب أحداث خارجة عن إرادتنا.
+Our work	أعمالنا
+The templates, animations, artwork and calligraphy on this site belong to Inshallah Invites. You may share your invitation link freely, but you may not copy or resell our designs.	القوالب والرسوم المتحركة والأعمال الفنية والخط على هذا الموقع ملك لـ Inshallah Invites. يمكنك مشاركة رابط دعوتك بحرية، لكن لا يجوز لك نسخ تصاميمنا أو إعادة بيعها.
+See our	راجع
+cancellation and refund policy	سياسة الإلغاء والاسترداد
+Changes	التغييرات
+We may update these terms. The version on this page applies to orders placed from the date shown above.	قد نحدّث هذه الشروط. تنطبق النسخة المنشورة في هذه الصفحة على الطلبات المقدّمة من التاريخ المذكور أعلاه.
+Law	القانون
+These terms are governed by the laws of India. Contact us at	تخضع هذه الشروط لقوانين الهند. تواصل معنا على
+with any question.	لأي سؤال.
+
+# ---- privacy.html
+This policy explains what we collect when you design and buy an invitation, and how we use it.	توضّح هذه السياسة ما نجمعه عند تصميمك دعوة وشرائها، وكيف نستخدمه.
+What we collect	ما نجمعه
+Invitation details	تفاصيل الدعوة
+you type in: names, family names, date, time, venue, wording, and the song you choose.	التي تكتبها: الأسماء وأسماء العائلات والتاريخ والوقت والمكان والصياغة والأغنية التي تختارها.
+Contact details	بيانات التواصل
+: your WhatsApp number and, if you give it, your email address.	: رقم واتساب الخاص بك، وبريدك الإلكتروني إن قدّمته.
+Payment records	سجلات الدفع
+from Razorpay, such as the payment ID and amount. We never receive your card, UPI PIN or bank login.	من Razorpay، مثل رقم عملية الدفع والمبلغ. لا نتلقى أبدًا بيانات بطاقتك أو رمز UPI السري أو بيانات دخولك إلى البنك.
+How we use it	كيف نستخدمها
+To make and publish your invitation and send you its link.	لصنع دعوتك ونشرها وإرسال رابطها إليك.
+To reply to you about your order.	للردّ عليك بخصوص طلبك.
+To keep records required by law.	للاحتفاظ بالسجلات التي يتطلبها القانون.
+We do not sell your details and we do not send marketing messages.	لا نبيع بياناتك ولا نرسل رسائل تسويقية.
+Who can see your invitation	من يمكنه رؤية دعوتك
+Your invitation is public to anyone who has its link. Please share it only with the people you want to invite.	دعوتك متاحة لأي شخص لديه رابطها. يُرجى مشاركتها فقط مع من تريد دعوتهم.
+Where it is stored	أين تُخزَّن
+Invitations and songs are stored with our hosting providers (Vercel and GitHub). Payments are processed by Razorpay. Emails are sent through our email provider.	تُخزَّن الدعوات والأغاني لدى مزوّدي الاستضافة لدينا (Vercel وGitHub). تعالج Razorpay المدفوعات. وتُرسل الرسائل عبر مزوّد البريد الإلكتروني لدينا.
+Counting visits	عدّ الزيارات
+We count visits to the site anonymously: which pages are opened, where the visit came from (for example Instagram or Google), the type of device and the country and city. A random number kept in your browser lets us count each visitor once. No names, numbers or emails are part of this.	نعدّ زيارات الموقع دون تحديد الهوية: الصفحات التي تُفتح، ومصدر الزيارة (مثل إنستغرام أو Google)، ونوع الجهاز، والدولة والمدينة. يتيح لنا رقم عشوائي يُحفظ في متصفحك عدّ كل زائر مرة واحدة. لا تدخل في ذلك أي أسماء أو أرقام أو عناوين بريد.
+Your design while you work	تصميمك أثناء العمل
+While you design, your draft is saved only in your own browser so you don't lose it. It is not sent to us until you order.	أثناء التصميم، تُحفظ مسودتك في متصفحك فقط حتى لا تفقدها، ولا تُرسل إلينا حتى تطلب.
+Deleting your information	حذف بياناتك
+Ask us at any time at	اطلب منا في أي وقت على
+or on WhatsApp at	أو على واتساب على الرقم
+, and we will delete your invitation and song. We keep payment records as long as the law requires.	، وسنحذف دعوتك وأغنيتك. نحتفظ بسجلات الدفع للمدة التي يتطلبها القانون.
+
+# ---- refunds.html
+Cancellation and refund policy	سياسة الإلغاء والاسترداد
+Each invitation is a digital product that is published and delivered to you within minutes of payment.	كل دعوة منتج رقمي يُنشر ويُسلَّم إليك خلال دقائق من الدفع.
+Full refund	استرداد كامل
+Your payment went through but your invitation was not published, and we cannot fix it within 48 hours.	تمّ دفعك لكن دعوتك لم تُنشر، ولم نتمكن من حلّ ذلك خلال 48 ساعة.
+You were charged twice for the same invitation.	خُصم منك المبلغ مرتين للدعوة نفسها.
+A fault on our side stops your invitation from working and we cannot fix it within 48 hours.	خلل من جهتنا يمنع دعوتك من العمل ولم نتمكن من إصلاحه خلال 48 ساعة.
+No refund	لا استرداد
+Once your invitation is live, we can't offer a refund for a change of mind or for mistakes in the details you typed. Message us and we will help you correct them.	بعد أن تصبح دعوتك متاحة، لا يمكننا ردّ المبلغ بسبب تغيير الرأي أو أخطاء في التفاصيل التي كتبتها. راسلنا وسنساعدك على تصحيحها.
+Cancelling	الإلغاء
+You can cancel before paying at no cost; nothing is charged until you pay. After your invitation is live, you can ask us to take it down at any time.	يمكنك الإلغاء قبل الدفع دون أي تكلفة؛ لا يُحصَّل شيء حتى تدفع. وبعد أن تصبح دعوتك متاحة، يمكنك أن تطلب منا إزالتها في أي وقت.
+How refunds are paid	كيف يُردّ المبلغ
+Approved refunds go back to the original payment method through Razorpay within 5–7 working days.	تُعاد المبالغ المعتمدة إلى وسيلة الدفع الأصلية عبر Razorpay خلال 5–7 أيام عمل.
+To ask for a refund	لطلب الاسترداد
+Write to	راسل
+or message	أو راسل
+with your invitation address and payment ID.	مع عنوان دعوتك ورقم عملية الدفع.
+
+# ---- shipping.html
+Inshallah Invites sells digital invitations only. Nothing is shipped by post or courier.	تبيع Inshallah Invites دعوات رقمية فقط، ولا يُشحن أي شيء بالبريد أو بشركات التوصيل.
+How you receive it	كيف تستلمها
+Your invitation is published right after payment, usually within two minutes.	تُنشر دعوتك مباشرة بعد الدفع، عادةً خلال دقيقتين.
+The link is shown on screen and sent to your email address if you gave one.	يظهر الرابط على الشاشة ويُرسل إلى بريدك الإلكتروني إن قدّمته.
+It stays live for	تبقى متاحة لمدة
+If you don't receive your link	إذا لم يصلك رابطك
+Message us on WhatsApp at	راسلنا على واتساب على الرقم
+or write to	أو راسل
+with your payment ID and we will send it to you.	مع رقم عملية الدفع وسنرسله إليك.
+
+# ---- designer: font groups and the language list (shown as "5. Arabic · العربية")
+Aesthetic script	خط يدوي أنيق
+Elegant serif	مذيّل أنيق
+Modern sans	غير مذيّل عصري
+Display	خطوط العناوين
+Handwritten	خط اليد
+English	الإنجليزية
+Mandarin Chinese	الصينية الماندرين
+Hindi	الهندية
+Spanish	الإسبانية
+French	الفرنسية
+Bengali	البنغالية
+Portuguese	البرتغالية
+Indonesian	الإندونيسية
+Urdu	الأردية
+Russian	الروسية
+German	الألمانية
+Japanese	اليابانية
+Nigerian Pidgin	البيدجن النيجيرية
+Marathi	الماراثية
+Vietnamese	الفيتنامية
+Telugu	التيلوغوية
+Swahili	السواحيلية
+Hausa	الهوسا
+Turkish	التركية
+Punjabi	البنجابية
+Tagalog (Filipino)	التاغالوغية (الفلبينية)
+Tamil	التاميلية
+Yue Chinese (Cantonese)	الصينية الكانتونية
+Wu Chinese (Shanghainese)	الصينية الشنغهاية
+Persian (Farsi)	الفارسية
+Korean	الكورية
+Amharic	الأمهرية
+Thai	التايلاندية
+Javanese	الجاوية
+Italian	الإيطالية
+Gujarati	الغوجاراتية
+Kannada	الكنادية
+Polish	البولندية
+Malayalam	المالايالامية
+Name	الاسم
+@Your name, family or organisation	اسمك أو اسم عائلتك أو مؤسستك
