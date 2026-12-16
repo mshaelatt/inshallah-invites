@@ -7,7 +7,7 @@
 <title>Save the date</title>
 <link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#1b1714">
 <meta property="og:type" content="website"><meta property="og:title" content="Save the date"><meta property="og:description" content="Open to see our save the date, with the date and venue.">
-<script src="../site.js"></script>
+<script src="../site.js"></script><script src="../lang-packs.js"></script><script src="../languages.js"></script>
 <script src="../faith.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Italiana&family=Montserrat:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Syne:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -148,17 +148,17 @@ const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!A
 let CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(JSON.stringify(LOADED)));
 try{const q=QS.get('p');if(q)CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(_){}
 await ensure(CFG.template);
-const G=(p,d='')=>{let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''||(typeof o==='string'&&!o.trim())?d:o};
+const G=(p,d='')=>{if(window.inviteLang&&CFG&&typeof CFG==='object'&&!CFG.__lng){Object.defineProperty(CFG,'__lng',{value:1});inviteLang(CFG)}d=typeof d==='string'&&window.invT?invT(d):d;let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''||(typeof o==='string'&&!o.trim())?d:o};
 if(G('activeUntil')){const end=new Date(G('activeUntil')+'T23:59:59');if(Date.now()>end){page('This invitation has ended','Thank you for celebrating with us.');return}}
 
 const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth','twenty-first','twenty-second','twenty-third','twenty-fourth','twenty-fifth','twenty-sixth','twenty-seventh','twenty-eighth','twenty-ninth','thirtieth','thirty-first'];
 function data(){const date=G('event.date','2027-01-15'),[Y,M,D]=date.split('-').map(Number),dt=new Date(Y,M-1,D),SOLO=!!G('solo',false),gN=G('groom.name','Groom'),bN=SOLO?'':G('bride.name','Bride'),g=G('groom.short','')||gN.split(' ')[0],b=SOLO?'':G('bride.short','')||bN.split(' ')[0];
  const mono=String(G('std.mono','')).replace(/[^A-Za-z؀-ۿ]/g,'').toUpperCase(),ini=s=>(String(s).trim()[0]||'').toUpperCase();
- return{G:gN,B:bN,g,b,m1:mono[0]||ini(g),m2:mono[1]||ini(b),Y,M,D,wd:dt.toLocaleDateString('en-GB',{weekday:'long'}),mon:dt.toLocaleDateString('en-GB',{month:'long'}),monS:dt.toLocaleDateString('en-GB',{month:'short'}),
+ return{G:gN,B:bN,g,b,m1:mono[0]||ini(g),m2:mono[1]||ini(b),Y,M,D,wd:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{weekday:'long'}),mon:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{month:'long'}),monS:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{month:'short'}),
   ord:ORD[D]||String(D),venue:G('venue.name',''),place:[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', '),note:G('std.note',''),bis:G('bismillah',true)!==false,label:G('event.label','Nikah'),
   gp:G('groom.parents',''),bp:G('bride.parents',''),opening:G('std.opening','')||G('intro.line1',DEMO.intro.line1),preface:G('std.preface','')||G('intro.line2',DEMO.intro.line2),
   time2:G('std.time2',''),dress:G('std.dress',''),rsvp:G('std.rsvp',''),hosts:G('std.hosts','')||(SOLO?g:`${g}, ${b} & both families`),solo:SOLO,occ:G('occ','wedding'),bl:G('blessing',null),home:G('groom.home',''),line1:G('intro.line1',DEMO.intro.line1),line2:G('intro.line2',DEMO.intro.line2),closing:G('closing.english',DEMO.closing.english),
-  landmark:G('venue.landmark',''),town:G('venue.place',''),time:(()=>{const mn=x=>{const [h,m]=String(x).split(':').map(Number);return h*60+(m||0)},ap=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`},st=G('event.start','16:00'),en=G('event.end','');return ap(mn(st))+(en?' – '+ap(mn(en)):'')})(),
+  landmark:G('venue.landmark',''),town:G('venue.place',''),time:(()=>{const mn=x=>{const [h,m]=String(x).split(':').map(Number);return h*60+(m||0)},ap=m=>{{const lt=window.inviteTime&&inviteTime(m);if(lt)return lt}const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`},st=G('event.start','16:00'),en=G('event.end','');return ap(mn(st))+(en?' – '+ap(mn(en)):'')})(),
   gAr:AROK()?G('groom.ar','')||(window.STD_AR&&!G('noArName',false)?STD_AR.toAr(g):''):'',bAr:SOLO||!AROK()?'':G('bride.ar','')||(window.STD_AR?STD_AR.toAr(b):'')}}
 const AROK=()=>window.FAITH?FAITH.arabic(CFG):true;
 let D0=null;
@@ -271,7 +271,7 @@ function render(u){const wrap=$('#wrap'),i=segAt(u),S=SEGS[i];
 
 /* ---------- music ---------- */
 const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
-const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?'Music off':'Music on'};
+const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?(window.invT||String)('Music off'):(window.invT||String)('Music on')};
 bgm.addEventListener('play',mShow);bgm.addEventListener('pause',mShow);
 bgm.addEventListener('loadedmetadata',()=>{mReady=true;$('#music').hidden=false;const s=+mcfg.startAt||0;if(s<bgm.duration)bgm.currentTime=s;mPlay()},{once:true});
 bgm.addEventListener('ended',()=>{if(mcfg.loop!==false){bgm.currentTime=+mcfg.startAt||0;mPlay()}});
@@ -283,7 +283,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause()
 /* ---------- auto-play and scroll, as on the other templates ---------- */
 function size(){U=Math.max(120,innerHeight*.3);track.style.height=(TOTAL*U+innerHeight)+'px'}
 const playBtn=$('#play');let auto=false,au=0,lt=0,sync=0,cur=0,tgt=0,touched=false,sentEnd=false,last=-1;
-function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?'Pause':'Play';playBtn.setAttribute('aria-pressed',v)}
+function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.setAttribute('aria-pressed',v)}
 playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
 const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
 $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay();setAuto(true)});
@@ -337,7 +337,7 @@ if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.sou
  if(sh)sh.addEventListener('click',async()=>{const u=link(),text=`Assalamu alaikum! Please save the date: ${u}`;
   if(navigator.share){try{await navigator.share({title:document.title,text:'Assalamu alaikum! Please save the date.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(u)}catch(_){}
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent='Link copied';setTimeout(()=>{sh.textContent='Share'},2500)})}
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent=(window.invT||String)('Link copied');setTimeout(()=>{sh.textContent=(window.invT||String)('Share')},2500)})}
 </script>
 </body>
 </html>

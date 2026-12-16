@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
-<script src="s/arabic.js"></script><script src="s/b/tidal.js"></script><script>window.LOCK_TEMPLATE='std-onyx'</script><script src="site.js"></script><script src="occasions.js"></script><script src="faith.js"></script><script src="fonts.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
+<script src="s/arabic.js"></script><script src="s/b/tidal.js"></script><script>window.LOCK_TEMPLATE='std-onyx'</script><script src="site.js"></script><script src="occasions.js"></script><script src="faith.js"></script><script src="fonts.js"></script><script src="lang-packs.js"></script><script src="languages.js"></script><script src="fonts-world.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
 <style>
 main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
 .head{margin-bottom:26px}.head h1{font-size:clamp(34px,4vw,48px);margin-bottom:8px}
@@ -101,6 +101,8 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 
   <section class="panel" data-step="1" aria-labelledby="sO"><h2 id="sO">Occasion</h2><p class="sub">What are you inviting people to? The wording, the name fields and the verse change to suit it.</p>
    <div class="f"><label for="occSel">Occasion</label><select id="occSel"></select><p class="hint" id="occHint"></p></div></section>
+  <section class="panel" data-step="1" aria-labelledby="sL"><h2 id="sL">Language</h2><p class="sub">The language your guests read. The wording, dates, times, buttons and fonts follow it. The Bismillah, the ayah, the du'a and the final golden words stay in Arabic.</p>
+   <div class="f"><label for="lang">Invitation language</label><select id="lang"></select></div><p class="hint" id="langNote"></p></section>
   <section class="panel" data-step="1" aria-labelledby="s0"><h2 id="s0">Template</h2><p class="sub">Four ways to open your invitation. More are coming.</p><div class="tpls" id="tpls" role="group" aria-label="Template"></div></section>
   <section class="panel" data-for="typewriter" data-step="1" aria-labelledby="sT" hidden><h2 id="sT">Typewriter</h2><p class="sub">The machine, the paper and the ink ribbon.</p>
    <div class="f"><label>Look</label><div class="chips" data-opt="look"></div><p class="hint">Vintage parchment: torn, burnt-edged paper on grey linen with a tilted close-up while it types. Classic desk: cream paper on honey oak.</p></div><div class="f"><label>Machine colour</label><div class="chips" data-opt="body"></div></div><div class="f"><label for="twWel">Opening line</label><input id="twWel" data-k="tw.welcome" value="We are welcoming you to the wedding of" data-go="2"></div></section>
@@ -280,13 +282,25 @@ $('#moods').innerHTML=Object.entries(LI).map(([k,l])=>`<button type="button" dat
 $('#styles').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;style=b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));push(true);post({type:'goto',i:1})});
 $('#moods').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lighting=b.dataset.l;document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));push(true)});
 
-/* fonts: the Letter gets the full library; the Typewriter keeps to typewriter faces (plus Times New Roman) */
-let fpN,fpT,fpFor='';
-function buildPickers(){if(fpFor===template)return;fpFor=template;const T=template==='typewriter',lib=T?window.TYPEWRITER_FONTS:window.FONT_LIBRARY,ok=v=>!v.family||lib.some(x=>x.f===v.family);
- if(!ok(fonts.names))fonts.names={};if(!ok(fonts.text))fonts.text={};const dl=T?'Typewriter default':'Style default';
- $('#fpNames').innerHTML='';$('#fpText').innerHTML='';
- fpN=makeFontPicker($('#fpNames'),{value:fonts.names,library:lib,defaultLabel:dl,onChange:v=>{fonts.names=v;push(true);post({type:'goto',i:1})}});
- fpT=makeFontPicker($('#fpText'),{value:fonts.text,library:lib,defaultLabel:dl,onChange:v=>{fonts.text=v;push(true);post({type:'goto',i:1})}})}
+/* fonts: every open font that can write the chosen language; the Typewriter puts typewriter faces first */
+let fpN,fpT,fpFor='',fpLib=[];
+const LANG=()=>{const el=document.getElementById('lang');return el&&el.value||'en'};
+function buildPickers(){const lang=LANG(),key=template+'|'+lang;if(fpFor===key)return;fpFor=key;const T=template==='typewriter',lib=fpLib=window.inviteFontsFor?inviteFontsFor(lang,T):(T?window.TYPEWRITER_FONTS:window.FONT_LIBRARY),ok=v=>!v.family||lib.some(x=>x.f===v.family);
+ if(!ok(fonts.names))fonts.names={};if(!ok(fonts.text))fonts.text={};const d=lang!=='en'&&window.inviteDefaultFonts&&inviteDefaultFonts(lang),li=window.inviteLangInfo?inviteLangInfo(lang):{name:'English'},base=T?'Typewriter default':'Style default',sample=window.inviteSample?inviteSample(lang):'';
+ $('#fpNames').innerHTML='';$('#fpText').innerHTML='';const fc=document.getElementById('fcount');if(fc)fc.textContent=lib.length;
+ fpN=makeFontPicker($('#fpNames'),{value:fonts.names,library:lib,sample,defaultLabel:d?`Default for ${li.name} · ${d[0]}`:base,onChange:v=>{fonts.names=v;push(true);post({type:'goto',i:1})}});
+ fpT=makeFontPicker($('#fpText'),{value:fonts.text,library:lib,sample,defaultLabel:d?`Default for ${li.name} · ${d[1]}`:base,onChange:v=>{fonts.text=v;push(true);post({type:'goto',i:1})}})}
+/* language: ready-made wording swaps to the new language; lines the couple wrote themselves stay */
+const WORD=[['#i1',[0]],['#i2',[1,2]],['#cEn',[12,15]],['#twWel',[14]],['#bpSeat',[38]],['#bpCls',[39]],['#bpGate',[17,18,16,19,20]]];
+function swapWording(to){if(!window.INVITE_LANGS)return;const codes=INVITE_LANGS.map(l=>l.code);WORD.forEach(([q,ks])=>{const el=$(q);if(!el)return;const v=el.value.trim();for(const k of ks){const en=INVITE_PHRASES[k];if(codes.some(c=>inviteTr(en,c)===v)){el.value=inviteTr(en,to);break}}})}
+/* the event names show in the chosen language, with the English after them; the value stays English and the invitation translates it */
+function eventNames(){const lang=LANG(),sel=$('#eLab');if(!sel||!window.inviteTr)return;[...sel.options].forEach(o=>{const en=o.dataset.en||(o.dataset.en=o.value);o.value=en;const t=inviteTr(en,lang);o.textContent=t===en?en:t+' · '+en})}
+function langNote(){const el=document.getElementById('langNote');if(!el||!window.inviteLangInfo)return;const lang=LANG(),li=inviteLangInfo(lang);el.textContent=lang==='en'?'Choose any of 35 languages. Ready-made wording fills in, and you can change every line.':`Ready-made ${li.name} wording has filled in, and ${fpLib.length} fonts can write ${li.name}. Change any line you like, and ask a ${li.name} speaker to read it before you share.`}
+if(window.INVITE_LANGS){const ls=$('#lang');ls.innerHTML=INVITE_LANGS.map((l,i)=>`<option value="${esc(l.code)}">${i+1}. ${esc(l.name)}${l.native!==l.name?' · '+esc(l.native):''}</option>`).join('');
+ if(draft&&draft.f&&draft.f.lang&&INVITE_LANGS.some(l=>l.code===draft.f.lang))ls.value=draft.f.lang;
+ ls.addEventListener('change',()=>{swapWording(ls.value);eventNames();buildPickers();langNote();push(true);post({type:'goto',i:1})})}
+document.querySelectorAll('input:not([type]),input[type=text],textarea').forEach(el=>{if(!el.dir)el.dir='auto'});
+setTimeout(()=>{eventNames();langNote()},0);
 $('#fReset').addEventListener('click',()=>{fonts={names:{},text:{}};fpN.set({family:'',cat:'',bold:false,italic:false});fpT.set({family:'',cat:'',bold:false,italic:false});push(true)});
 
 /* an engine address with a query added before its #part (save the date cards carry their design after #) */
@@ -298,7 +312,7 @@ function arHints(){if(!window.STD_AR)return;const v=id=>(document.getElementById
 ['gName','gShort','bName','bShort'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',arHints)});setTimeout(arHints,0);
 /* the beach template has ten cards: the usual Save the Date scenes map onto them */
 const TDM=i=>template==='std-tidal'?[0,1,3,4,6,9,10,11][i]:i;
-function cfg(){const o={template,style,lighting,tw:{...tw},bp:{...bo},music:song?{fileName:song.name,startAt:+$('#mStart').value||0}:{},fonts:JSON.parse(JSON.stringify(fonts))};document.querySelectorAll('[data-k]').forEach(el=>{const p=el.dataset.k.split('.');let t=o;p.slice(0,-1).forEach(k=>t=t[k]=t[k]||{});t[p.at(-1)]=el.value.trim()});
+function cfg(){const o={template,lang:LANG(),style,lighting,tw:{...tw},bp:{...bo},music:song?{fileName:song.name,startAt:+$('#mStart').value||0}:{},fonts:JSON.parse(JSON.stringify(fonts))};document.querySelectorAll('[data-k]').forEach(el=>{const p=el.dataset.k.split('.');let t=o;p.slice(0,-1).forEach(k=>t=t[k]=t[k]||{});t[p.at(-1)]=el.value.trim()});
  if(!$('#bism').checked)o.bismillah=false;o.event.tz='+05:30';o.groom.parents=o.groom.parents||' ';o.bride.parents=o.bride.parents||' ';
  /* the occasion: one name, its verse and du'a */
  const OO=window.OCC&&OCC.byId(typeof OCCID==='undefined'?'wedding':OCCID);if(OO){o.occ=OO.id;if(OO.who!=='two'){o.solo=true;o.bride={name:'',short:'',parents:'',home:''};if(['The hosts','The school','The event'].includes(OO.p[0]))o.noArName=true}
@@ -372,7 +386,7 @@ function applyOcc(id,user){if(!OC)return;const o=OC.byId(id)||OC.byId('wedding')
  $('#s4').nextElementSibling.textContent=two?'Full names split onto two lines automatically.':'Long names split onto two lines automatically.';
  setLab('mono',two?'Wax seal letters':'Seal letter');{const ba=document.getElementById('bAr');if(ba)ba.closest('.f').hidden=!two;setLab('gAr',two?'Groom’s name in Arabic':'Name in Arabic');if(two&&o.id!=='wedding'&&o.p2){setLab('gAr','First name in Arabic');setLab('bAr','Second name in Arabic')}else if(two)setLab('bAr','Bride’s name in Arabic')}
  /* event names */
- const eL=$('#eLab'),cur=eL.value||(draft&&draft.f&&draft.f.eLab)||'';eL.innerHTML=o.labels.map(l=>`<option>${esc(l)}</option>`).join('');eL.value=!user&&o.labels.includes(cur)?cur:o.labels[0];
+ const eL=$('#eLab'),cur=eL.value||(draft&&draft.f&&draft.f.eLab)||'';eL.innerHTML=o.labels.map(l=>`<option>${esc(l)}</option>`).join('');eL.value=!user&&o.labels.includes(cur)?cur:o.labels[0];if(typeof eventNames==='function')eventNames();
  /* Bismillah and the verse */
  if(user||!(draft&&draft.f&&draft.f.occSel===o.id)){$('#bism').checked=o.bis!==false;$('#verseOn').checked=!o.versesOff}
  const hasV=o.verse&&o.verse!=='marriage';$('#verseRow').hidden=!hasV;if(hasV)$('#verseFor').textContent=o.name;
@@ -445,7 +459,7 @@ const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g
 /* ---------- the order message (used for UPI orders) ---------- */
 function orderText(o,extra){const s=o.s,c=cfg(),code=b64(c),eng=(TPL.find(x=>x.id===template)||TPL[0]).engine,link=new URL(engUrl(eng,'p='+code),location.href).href,t=template==='letter'?TH[style]:template==='boarding'?{name:`Boarding Pass · ${bo.colours} passes, ${bo.lounge} lounge, Arabic cards ${bo.cards}`}:/^std-/.test(template)?{name:`Save the Date · ${(TPL.find(x=>x.id===template)||{}).name}${c.std&&c.std.mono?' · monogram '+c.std.mono:''}`}:IS2D(template)?{name:(TPL.find(x=>x.id===template)||{}).name}:template==='cafe'?{name:`Café · cup badge "${(c.cafe&&c.cafe.name)||c.groom.short+' & '+c.bride.short}" / ${(c.cafe&&c.cafe.word)||'Café'}`}:{name:`Typewriter · ${tw.look==='vintage'?'Vintage parchment':'Classic desk'} (${tw.body} machine, ${tw.paper} paper, ${tw.edge} edges, ${tw.ink} ink, ${tw.bg} desk)`},l=template==='letter'?LI[lighting]:{name:'—'};
  const fn=c.fonts.names.family?`${c.fonts.names.family}${c.fonts.names.bold?' bold':''}${c.fonts.names.italic?' italic':''}`:'style default',ft=c.fonts.text.family||'style default';
- return [`Assalamu alaikum! New invitation order · ${money(priceNow())} for ${SITE.days||30} days`,'',...extra,`Address: ${s}.${SITE.domain}`,`Contact: WhatsApp +${o.wa}${o.em?' · email '+o.em:''}`,`Template: ${(TPL.find(x=>x.id===template)||{}).name}`,template==='letter'?`Style: ${t.name} · Mood: ${l.name}`:`Style: ${t.name}`,`Fonts: names ${fn}, text ${ft}`,
+ return [`Assalamu alaikum! New invitation order · ${money(priceNow())} for ${SITE.days||30} days`,'',...extra,`Address: ${s}.${SITE.domain}`,`Contact: WhatsApp +${o.wa}${o.em?' · email '+o.em:''}`,`Template: ${(TPL.find(x=>x.id===template)||{}).name}`,...(LANG()!=='en'&&window.inviteLangInfo?[`Language: ${inviteLangInfo(LANG()).name}`]:[]),template==='letter'?`Style: ${t.name} · Mood: ${l.name}`:`Style: ${t.name}`,`Fonts: names ${fn}, text ${ft}`,
   c.solo?`${(window.OCC&&OCC.byId(c.occ)||{name:'Occasion'}).name}: ${c.groom.name}`:`Couple: ${c.groom.name} & ${c.bride.name}`,`${c.event.label}: ${c.event.date}, ${c.event.start}${c.event.end?' to '+c.event.end:''}`,`Venue: ${[c.venue.name,c.venue.place].filter(Boolean).join(', ')}`,
   song?`Song: ${song.name}, starting at ${fmt(+$('#mStart').value)} (sending the file here)`:'',window.tidalList&&template==='std-tidal'&&tidalList()?`Photos: ${tidalList()} (sending them here)`:'','',`Preview: ${link}`,'',`ORDER:${s}:${code}`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n')}
 

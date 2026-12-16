@@ -3,17 +3,17 @@
    page's own styles. theme.js loads Montserrat. Arabic text, the typed sample paper on the homepage, the designer's
    font previews and style cards keep their own fonts. */
 :root,html[data-theme]{color-scheme:light;
- --bg:#f8f6f2;--bg2:#f0ece5;--card:#fff;--ink:#1d1c1a;--muted:#5f5a53;--soft:#87817a;
- --line:#e6e0d6;--link:#8c5e16;--gold:#a8772a;--gold2:#8c5e16;--acc:#8c5e16;--acc2:#734c10;--accsoft:#f6ecd9;
+ --bg:#dddbd7;--bg2:#d2cfc9;--card:#fff;--ink:#25261f;--muted:#4f5340;--soft:#7c725f;
+ --line:#cdc9c1;--link:#593b1f;--gold:#593b1f;--gold2:#593b1f;--acc:#53583e;--acc2:#43472f;--accsoft:#e7e8de;
  --r:16px;--r2:14px;--r3:10px;
  --shadow:0 1px 2px rgba(30,25,15,.05),0 6px 22px rgba(30,25,15,.06);--shadow2:0 2px 4px rgba(30,25,15,.06),0 14px 34px rgba(30,25,15,.10);
  --type:'Helvetica Neue',Helvetica,Arial,sans-serif;--serif:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;
  --ui:'Helvetica Neue',Helvetica,Arial,sans-serif;--head:Montserrat,'Helvetica Neue',Helvetica,Arial,sans-serif;
- --on:#fff;--bar:rgba(255,255,255,.93);--field:#ddd6ca;--line2:#d6cfc2;--film1:#ffffff;--film2:#f1ece3;--oksoft:#eaf6ee}
+ --on:#fff;--bar:rgba(255,255,255,.93);--field:#cfccc5;--line2:#aea38e;--film1:#ffffff;--film2:#e6e4df;--oksoft:#eaf6ee}
 /* Night mode (theme.js puts data-theme="dark" on <html> when the visitor picks it) */
-html[data-theme=dark]{color-scheme:dark;--bg:#14120f;--bg2:#221f1a;--card:#1c1915;--ink:#f3eee6;--muted:#b9b0a2;--soft:#8f877b;--line:#322d26;--line2:#463f35;--link:#e7bd6c;--gold:#e2c27c;--gold2:#c99b45;--acc:#e0b25e;--acc2:#f0c573;--accsoft:#2e2517;
- --on:#17130e;--bar:rgba(22,20,17,.92);--field:#3b352d;--film1:#272219;--film2:#100e0b;--oksoft:#16281d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.45),0 16px 40px rgba(0,0,0,.5)}
-html[data-theme=dark] ::selection{background:rgba(226,194,124,.3)}
+html[data-theme=dark]{color-scheme:dark;--bg:#161711;--bg2:#22241a;--card:#1d1f17;--ink:#ecebe6;--muted:#bdb8aa;--soft:#908a7a;--line:#33352a;--line2:#4a4c3c;--link:#c9a27a;--gold:#c9a27a;--gold2:#a8865e;--acc:#aea38e;--acc2:#c4baa6;--accsoft:#2a2c20;
+ --on:#161711;--bar:rgba(22,20,17,.92);--field:#3a3c30;--film1:#24261c;--film2:#0f100b;--oksoft:#16281d;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);--shadow2:0 2px 6px rgba(0,0,0,.45),0 16px 40px rgba(0,0,0,.5)}
+html[data-theme=dark] ::selection{background:rgba(174,163,142,.3)}
 html[data-theme=dark] body :is(input,textarea)::placeholder{color:#7f776b!important}
 html[data-theme=dark] body .ok{color:#7fd3a0!important}html[data-theme=dark] body .bad{color:#ff9a8f!important}
 html[data-theme=dark] body .front .paper{box-shadow:0 30px 70px -20px rgba(0,0,0,.8)!important}

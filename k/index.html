@@ -7,7 +7,7 @@
 <title>Wedding invitation</title>
 <link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#16120e">
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue.">
-<script src="../site.js"></script>
+<script src="../site.js"></script><script src="../lang-packs.js"></script><script src="../languages.js"></script>
 <script src="../faith.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Great+Vibes&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -96,15 +96,15 @@ if(SLUG){try{const r=await fetch(`/invites/${SLUG}.json`,{cache:'no-cache'});if(
 const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v))a[k]=merge(a[k]&&typeof a[k]==='object'?a[k]:{},v);else if(v!==''&&v!=null)a[k]=v}return a};
 let CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(JSON.stringify(LOADED)));
 try{const q=QS.get('p');if(q)CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(_){}
-const G=(p,d='')=>{let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''?d:o};
+const G=(p,d='')=>{if(window.inviteLang&&CFG&&typeof CFG==='object'&&!CFG.__lng){Object.defineProperty(CFG,'__lng',{value:1});inviteLang(CFG)}d=typeof d==='string'&&window.invT?invT(d):d;let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''?d:o};
 if(G('activeUntil')){const end=new Date(G('activeUntil')+'T23:59:59');if(Date.now()>end){page('This invitation has ended','Thank you for celebrating with us.');return}}
 
 const EV=()=>{const d=G('event.date','2027-01-15'),st=G('event.start','16:00'),en=G('event.end','21:00'),tz=G('event.tz','+05:30'),[Y,M,D]=d.split('-').map(Number),mn=x=>{const [h,m]=x.split(':').map(Number);return h*60+(m||0)};
- const S=mn(st),E=Math.max(mn(en),S+30),dt=new Date(Y,M-1,D),hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,ap=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+ const S=mn(st),E=Math.max(mn(en),S+30),dt=new Date(Y,M-1,D),hm=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,ap=m=>{{const lt=window.inviteTime&&inviteTime(m);if(lt)return lt}const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
  const start=new Date(`${d}T${st.padStart(5,'0')}:00${tz}`);
  return{S,E,hm,ap,start,end:new Date(start.getTime()+(E-S)*6e4),D,M,Y,
-  weekday:dt.toLocaleDateString('en-GB',{weekday:'long'}),long:dt.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),
-  short:dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase(),dm:`${String(D).padStart(2,'0')}/${String(M).padStart(2,'0')}`}};
+  weekday:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{weekday:'long'}),long:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{day:'numeric',month:'long',year:'numeric'}),
+  short:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{day:'2-digit',month:'short',year:'numeric'}).toUpperCase(),dm:`${String(D).padStart(2,'0')}/${String(M).padStart(2,'0')}`}};
 
 
 await Promise.all(['700 80px Caveat','600 60px Fraunces','500 20px Inter'].map(f=>document.fonts.load(f).catch(()=>{})));
@@ -322,7 +322,7 @@ function build(){sd=7;const stage=$('#stage');
   const glassD=new T3.Mesh(new T3.CircleGeometry(R,64),new T3.MeshPhysicalMaterial({color:'#ffffff',roughness:.04,transparent:true,opacity:.12,metalness:0}));glassD.position.z=.05;g.add(glassD);
   const pl=new T3.PointLight('#ffd7a0',.6,2.2,1.6);pl.position.set(wx+.9,cy+.3,cz);SC.add(pl)}
  /* a vintage desk calendar on the middle bookshelf, open at the wedding date */
- {const ev=EV(),mon=new Date(ev.Y,ev.M-1,1).toLocaleDateString('en-GB',{month:'long'}).toUpperCase();
+ {const ev=EV(),mon=new Date(ev.Y,ev.M-1,1).toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{month:'long'}).toUpperCase();
   const cardBase=canvasOf(512,640,(x,w,h)=>{x.fillStyle='#efe3c6';x.fillRect(0,0,w,h);for(let i=0;i<6000;i++){x.fillStyle=`rgba(110,80,40,${rnd()*.06})`;x.fillRect(rnd()*w,rnd()*h,2,2)}
    const vg=x.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,h*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(90,60,25,.28)');x.fillStyle=vg;x.fillRect(0,0,w,h);
    x.fillStyle='#8f2a1f';x.fillRect(0,40,w,118);x.fillStyle='#f3e6c8';x.textAlign='center';x.font='600 64px Fraunces, Georgia, serif';x.fillText(mon,w/2,118);
@@ -486,7 +486,7 @@ function render(u){if(!READY)return;if(VIEWER){R3.render(SC,CAM);return}const s=
  if(COMP&&BOKEH&&w>.01){const U2=BOKEH.uniforms;U2.focus.value=dist;U2.aperture.value=.034*w/Math.max(.5,dist);U2.maxblur.value=.011*w+.001;COMP.render()}else R3.render(SC,CAM);
  /* captions */
  const cap=$('#cap');if(cap){const ev=EV();let t='',l='',o=0;
-  if(k==='calendar'){o=fade(u,A('calendar')+2.2,A('calendar')+3,A('calendar')+5.4,A('calendar')+6);l=window.FAITH?FAITH.title(CFG,'date','Save the date'):'Save the date';t=`${ev.weekday}, ${ev.long}`}
+  if(k==='calendar'){o=fade(u,A('calendar')+2.2,A('calendar')+3,A('calendar')+5.4,A('calendar')+6);l=window.FAITH?FAITH.title(CFG,'date',(window.invT||String)('Save the date')):(window.invT||String)('Save the date');t=`${ev.weekday}, ${ev.long}`}
   else if(k==='clock'){const c0=A('clock');if(u<c0+3.8){o=fade(u,c0+1.6,c0+2.3,c0+3.3,c0+3.8);l=window.FAITH?FAITH.title(CFG,'time','Begins at'):'Begins at';t=ev.ap(ev.S)}else{o=fade(u,c0+4.2,c0+4.9,c0+6.4,c0+7);l='Until';t=ev.ap(ev.E)}}
   if(cap.dataset.t!==l+t){cap.dataset.t=l+t;cap.innerHTML=`<span>${esc(l)}</span><b>${esc(t)}</b>`}cap.style.opacity=o}
  const fin=$('#fin');if(fin){const e0=A('end');fin.style.opacity=ease(clamp((u-e0)/1.2));fin.querySelectorAll('[data-at]').forEach(el=>{const a=e0+ +el.dataset.at;const f=ease(clamp((u-a)/1.1));el.style.opacity=f;el.style.transform=`translateY(${((1-f)*10).toFixed(1)}px)`})}
@@ -520,7 +520,7 @@ function links(ev){const v=[G('venue.name',''),G('venue.landmark',''),G('venue.p
 
 /* ---------- music ---------- */
 const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
-const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?'Music off':'Music on'};
+const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?(window.invT||String)('Music off'):(window.invT||String)('Music on')};
 bgm.addEventListener('play',mShow);bgm.addEventListener('pause',mShow);
 bgm.addEventListener('loadedmetadata',()=>{mReady=true;$('#music').hidden=false;const s=+mcfg.startAt||0;if(s<bgm.duration)bgm.currentTime=s;mPlay()},{once:true});
 bgm.addEventListener('ended',()=>{if(mcfg.loop!==false){bgm.currentTime=+mcfg.startAt||0;mPlay()}});
@@ -532,7 +532,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause()
 /* ---------- auto-play & scroll ---------- */
 build();if(VIEWER)startViewer();setTimeout(()=>{$('#veil').style.opacity=0},60);
 const playBtn=$('#play');let auto=false,au=0,lt=0,sync=0,cur=0,tgt=0,touched=false;
-function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?'Pause':'Play';playBtn.setAttribute('aria-pressed',v)}
+function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.setAttribute('aria-pressed',v)}
 playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
 const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
 $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay();setAuto(true)});
@@ -563,9 +563,9 @@ if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.sou
  const link=()=>onSub?location.origin+'/':location.href.split('#')[0],sh=document.getElementById('aShare'),mk=document.getElementById('aMake');
  if(mk){mk.href=d&&d!=='example.com'?`https://${d}/?from=invite`:'../index.html';mk.innerHTML=`Made with ${(S.brand||'Inshallah Invites').replace(/[<>&"]/g,'')} · <b>Create yours</b>`}
  if(sh)sh.addEventListener('click',async()=>{const u=link(),text=`Assalamu alaikum! You are warmly invited. Please open: ${u}`;
-  if(navigator.share){try{await navigator.share({title:document.title,text:'Assalamu alaikum! You are warmly invited.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.share){try{await navigator.share({title:document.title,text:(window.invT||String)('Assalamu alaikum! You are warmly invited.'),url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(u)}catch(_){}
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent='Link copied';setTimeout(()=>{sh.textContent='Share'},2500)})}
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent=(window.invT||String)('Link copied');setTimeout(()=>{sh.textContent=(window.invT||String)('Share')},2500)})}
 </script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue."><meta property="og:image" content="https://inshallahinvites.com/assets/icon-180.png">
 <meta name="robots" content="noindex">
-<script src="../site.js"></script>
+<script src="../site.js"></script><script src="../lang-packs.js"></script><script src="../languages.js"></script>
 <script src="../faith.js"></script>
 <script src="../fonts.js"></script>
 <script src="ornaments.js"></script>
@@ -290,16 +290,16 @@ let CFG=(()=>{const base=JSON.parse(JSON.stringify(LOADED));
  return base})();
 /* 30-day subscription: after activeUntil the invitation shows a polite end page */
 if(LOADED.activeUntil&&Date.now()>new Date(LOADED.activeUntil+'T23:59:59')){document.body.innerHTML='<div style="min-height:100vh;display:grid;place-items:center;background:#1d120b;color:#f5ead8;font:20px/1.5 Georgia,serif;text-align:center;padding:24px"><div><p style="font-size:30px;margin:0 0 8px">This invitation has ended</p><p style="opacity:.8;margin:0">Thank you for celebrating with us.</p></div></div>';return}
-const G=(path,def='')=>{let o=CFG;for(const k of path.split('.')){if(o==null)return def;o=o[k]}return o==null||o===''?def:o};
+const G=(path,def='')=>{if(window.inviteLang&&CFG&&typeof CFG==='object'&&!CFG.__lng){Object.defineProperty(CFG,'__lng',{value:1});inviteLang(CFG)}def=typeof def==='string'&&window.invT?invT(def):def;let o=CFG;for(const k of path.split('.')){if(o==null)return def;o=o[k]}return o==null||o===''?def:o};
 const setT=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};
 const setL=(id,lines)=>{const el=document.getElementById(id);if(!el)return;el.textContent='';String(lines).split('\n').forEach((ln,i)=>{if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(ln))})};
 const twoLines=n=>{const w=String(n).trim().split(/\s+/);return w.length<2?w.join(''):w[0]+'\n'+w.slice(1).join(' ')};
 const mkEV=()=>{const d=G('event.date','2026-12-27'),st=G('event.start','16:00'),en=G('event.end','21:00'),tz=G('event.tz','+05:30');
  const [Y,M,D]=d.split('-').map(Number),toMin=x=>{const [h,m]=x.split(':').map(Number);return h*60+(m||0)};
  const S=toMin(st),E=Math.max(toMin(en),toMin(st)+30),dt=new Date(Y,M-1,D);
- const fmt=m=>{const h=Math.floor(m/60)%24,mm=m%60;return `${(h%12)||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+ const fmt=m=>{{const lt=window.inviteTime&&inviteTime(m);if(lt)return lt}const h=Math.floor(m/60)%24,mm=m%60;return `${(h%12)||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
  const iso=`${d}T${st.padStart(5,'0')}:00${tz}`,start=new Date(iso),end=new Date(start.getTime()+(E-S)*60000);
- return{Y,M,D,S,E,dt,fmt,start,end,weekday:dt.toLocaleDateString('en-GB',{weekday:'long'}),month:dt.toLocaleDateString('en-GB',{month:'long'})}};
+ return{Y,M,D,S,E,dt,fmt,start,end,weekday:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{weekday:'long'}),month:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{month:'long'})}};
 let EV=mkEV();
 function fill(){const gn=G('groom.name','Groom Name'),bn=G('bride.name','Bride Name'),gs=G('groom.short',gn.split(' ')[0]),bs=G('bride.short',bn.split(' ')[0]);
  const SOLO=!!G('solo',false);/* one name (birthday, Aqiqah, a school, an event): no second person on the card */
@@ -310,7 +310,7 @@ function fill(){const gn=G('groom.name','Groom Name'),bn=G('bride.name','Bride N
  setT('tIntro1',G('intro.line1','With the blessings of Almighty Allah'));setT('tIntro2',G('intro.line2','We invite you to the wedding of'));
  setL('tGroom',twoLines(gn));setL('tGroomPar',G('groom.parents',''));setT('tGroomHome',G('groom.home',''));
  setT('tAnd',G('intro.and','and'));setL('tBride',twoLines(bn));setL('tBridePar',G('bride.parents',''));setT('tBrideHome',G('bride.home',''));
- setT('tSave',FX?FX.title(CFG,'date',G('details.saveTheDate','Save the date')):G('details.saveTheDate','Save the date'));setT('tWeekday',EV.weekday);setT('tDay',EV.D);setT('tMonth',`${EV.month} ${EV.Y}`);
+ setT('tSave',FX?FX.title(CFG,'date',G('details.saveTheDate',(window.invT||String)('Save the date'))):G('details.saveTheDate',(window.invT||String)('Save the date')));setT('tWeekday',EV.weekday);setT('tDay',EV.D);setT('tMonth',`${EV.month} ${EV.Y}`);
  setT('tEvent',G('event.label','Reception'));setT('tTime',`${EV.fmt(EV.S)} – ${EV.fmt(EV.E)}`);
  setT('tVenLab',FX?FX.title(CFG,'venue',G('venue.label','The venue')):G('venue.label','The venue'));setL('tVenue',twoLines(G('venue.name','Venue Name')));setT('tPlace',G('venue.place',''));setT('tLandmark',G('venue.landmark',''));
  const B=G('blessing',{}),OWN=!!(B.ayah&&!/[\u0600-\u06FF]/.test(B.ayah)),BG=(k,d)=>OWN?(B[k]||''):G('blessing.'+k,d);if(B.show===false)$('#cFin').dataset.off='1';else delete $('#cFin').dataset.off;
@@ -350,7 +350,7 @@ $('#seal').innerHTML=`<div class="h" id="s1" style="clip-path:polygon(-50% -50%,
 buildSeal();
 
 /* calendar */
-function buildCal(){const first=new Date(EV.Y,EV.M-1,1).getDay(),days=new Date(EV.Y,EV.M,0).getDate();let h='SMTWTFS'.split('').map(d=>`<b>${d}</b>`).join('');
+function buildCal(){const first=new Date(EV.Y,EV.M-1,1).getDay(),days=new Date(EV.Y,EV.M,0).getDate();let h=(window.inviteWeekInitials?inviteWeekInitials():'SMTWTFS'.split('')).map(d=>`<b>${d}</b>`).join('');
  for(let k=0;k<first;k++)h+='<span></span>';
  for(let d=1;d<=days;d++)h+=d===EV.D?`<span class="hit">${d}<svg viewBox="0 0 52 42" aria-hidden="true"><path id="ink" d="M30 4C14 2 3 10 4 21C5 33 18 39 30 38C42 37 50 29 48 18C46 9 36 4 24 6" fill="none" style="stroke:var(--blush)" stroke-width="2.2" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></span>`:`<span>${d}</span>`;
  $('#cal').innerHTML=h;ink=$('#ink')}
@@ -451,7 +451,7 @@ const stopOf=i=>{const k=CANON[Math.max(0,Math.min(8,i|0))];if(k==='env')return 
 const go=u=>scrollTo({top:u*U,behavior:reduce?'auto':'smooth'});
 const playBtn=$('#play');let auto=false,lt=0,touched=false,au=0,sync=0;const SPEED=.42;
 let progScroll=false;
-function setAuto(v){auto=v;if(v){au=scrollY>=TOTAL*U-2?0:scrollY/U}playBtn.setAttribute('aria-pressed',v);playBtn.querySelector('span').textContent=v?'Pause':'Play';playBtn.querySelector('svg').innerHTML=v?'<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>':'<path d="M8 5l11 7-11 7z"/>';if(v&&scrollY>=TOTAL*U-2)scrollTo(0,0);if(!v){cur=tgt=scrollY/U}}
+function setAuto(v){auto=v;if(v){au=scrollY>=TOTAL*U-2?0:scrollY/U}playBtn.setAttribute('aria-pressed',v);playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.querySelector('svg').innerHTML=v?'<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>':'<path d="M8 5l11 7-11 7z"/>';if(v&&scrollY>=TOTAL*U-2)scrollTo(0,0);if(!v){cur=tgt=scrollY/U}}
 playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
 dots();
 const stopAuto=()=>{touched=true;if(auto)setAuto(false)};
@@ -545,7 +545,7 @@ if(CAPTURE){document.documentElement.classList.add('embed');window.__capOn=true;
    It starts on the guest's first tap and loops; the Music button turns it on and off. */
 const bgm=new Audio();bgm.preload='auto';const mBtn=$('#music'),mLab=$('#mlab'),gd=$('#gd');
 const mcfg={file:'song.mp3',startAt:0,volume:.85,loop:true};let mReady=false,mMuted=false;
-function mShow(){const on=!bgm.paused;mBtn.setAttribute('aria-pressed',on);mLab.textContent=on?'Music on':'Music off'}
+function mShow(){const on=!bgm.paused;mBtn.setAttribute('aria-pressed',on);mLab.textContent=on?(window.invT||String)('Music on'):(window.invT||String)('Music off')}
 function mPlay(){if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})}
 bgm.addEventListener('play',mShow);bgm.addEventListener('pause',mShow);
 bgm.addEventListener('loadedmetadata',()=>{mReady=true;mBtn.hidden=false;gd.hidden=true;const st=+mcfg.startAt||0;if(st&&st<bgm.duration)bgm.currentTime=st;mPlay()},{once:true});
@@ -567,9 +567,9 @@ tick();setInterval(tick,1000);
  const link=()=>onSub?location.origin+'/':location.href.split('#')[0],sh=document.getElementById('aShare'),mk=document.getElementById('aMake');
  mk.href=d&&d!=='example.com'?`https://${d}/?from=invite`:'../index.html';mk.innerHTML=`Made with ${(S.brand||'Inshallah Invites').replace(/[<>&"]/g,'')} · <b>Create yours</b>${d&&d!=='example.com'?`<span class="dom"> at ${d.replace(/[<>&"]/g,'')}</span>`:''}`;
  sh.addEventListener('click',async()=>{const u=link(),text=`Assalamu alaikum! You are warmly invited. Please open: ${u}`;
-  if(navigator.share){try{await navigator.share({title:document.title,text:'Assalamu alaikum! You are warmly invited.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.share){try{await navigator.share({title:document.title,text:(window.invT||String)('Assalamu alaikum! You are warmly invited.'),url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(u)}catch(_){}
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent='Link copied';setTimeout(()=>{sh.textContent='Share'},2500)});
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent=(window.invT||String)('Link copied');setTimeout(()=>{sh.textContent=(window.invT||String)('Share')},2500)});
  addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.type==='credit')document.documentElement.classList.add('cap')});
  if(/(^#|[#&,])capture\b/.test(location.hash))document.documentElement.classList.add('cap')}
 </script>

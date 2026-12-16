@@ -7,7 +7,7 @@
 <title>Wedding invitation</title>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue."><meta property="og:image" content="https://inshallahinvites.com/assets/icon-180.png">
-<script src="../site.js"></script>
+<script src="../site.js"></script><script src="../lang-packs.js"></script><script src="../languages.js"></script>
 <script src="../faith.js"></script>
 <script src="../fonts.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,7 +173,7 @@ if(SLUG){try{const r=await fetch(`/invites/${SLUG}.json`,{cache:'no-cache'});if(
 const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v))a[k]=merge(a[k]&&typeof a[k]==='object'?a[k]:{},v);else if(v!==''&&v!=null)a[k]=v}return a};
 let CFG=JSON.parse(JSON.stringify(LOADED));
 try{const q=QS.get('p');if(q)CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(_){}
-const G=(p,d='')=>{let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''?d:o};
+const G=(p,d='')=>{if(window.inviteLang&&CFG&&typeof CFG==='object'&&!CFG.__lng){Object.defineProperty(CFG,'__lng',{value:1});inviteLang(CFG)}d=typeof d==='string'&&window.invT?invT(d):d;let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''?d:o};
 /* 30-day subscription: after activeUntil the invitation shows a polite end page */
 if(G('activeUntil')){const end=new Date(G('activeUntil')+'T23:59:59');if(Date.now()>end){page('This invitation has ended','Thank you for celebrating with us.');return}}
 
@@ -187,8 +187,8 @@ const TWO=k=>{const v=G('tw.'+k,'');if(v)return v;const d=VINTAGE()?{paper:'parc
 
 /* ---------- text pages ---------- */
 const EV=(()=>{const d=G('event.date','2027-01-17'),st=G('event.start','16:00'),en=G('event.end','21:00'),tz=G('event.tz','+05:30'),[Y,M,D]=d.split('-').map(Number),mn=x=>{const [h,m]=x.split(':').map(Number);return h*60+(m||0)};
- const S=mn(st),E=Math.max(mn(en),S+30),dt=new Date(Y,M-1,D),fmt=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
- const start=new Date(`${d}T${st.padStart(5,'0')}:00${tz}`);return{S,E,fmt,start,end:new Date(start.getTime()+(E-S)*6e4),weekday:dt.toLocaleDateString('en-GB',{weekday:'long'}),long:dt.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}})();
+ const S=mn(st),E=Math.max(mn(en),S+30),dt=new Date(Y,M-1,D),fmt=m=>{{const lt=window.inviteTime&&inviteTime(m);if(lt)return lt}const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+ const start=new Date(`${d}T${st.padStart(5,'0')}:00${tz}`);return{S,E,fmt,start,end:new Date(start.getTime()+(E-S)*6e4),weekday:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{weekday:'long'}),long:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{day:'numeric',month:'long',year:'numeric'})}})();
 const W=34;/* characters per line */
 const LH=25,TOP=82,MAXR=20;/* line height, first line, rows that fit on the card */
 const wrap=(s,w=W)=>{const out=[];String(s||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(word=>{if((line+' '+word).trim().length>w){if(line)out.push(line);line=word}else line=(line+' '+word).trim()});if(line)out.push(line)});return out};
@@ -293,9 +293,9 @@ function tornClip(seed){let r=seed*977+13;const rnd=()=>(r=(r*16807)%2147483647)
 const WB={cal0:{x:560,y:600,w:820,h:980},cal:{x:560,y:640,w:540,h:700},clock:{x:1260,y:600,w:560,h:760},frame:{x:1980,y:660,w:700,h:880}};
 let CLK={t0:610,t1:610};
 function buildWall(){const [Y,M,D]=G('event.date','2027-01-17').split('-').map(Number),first=new Date(Y,M-1,1).getDay(),n=new Date(Y,M,0).getDate(),E=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- let g='SMTWTFS'.split('').map((c,i)=>`<b class="${i?'':'sun'}">${c}</b>`).join('')+'<span></span>'.repeat(first);
+ let g=(window.inviteWeekInitials?inviteWeekInitials():'SMTWTFS'.split('')).map((c,i)=>`<b class="${i?'':'sun'}">${c}</b>`).join('')+'<span></span>'.repeat(first);
  for(let d=1;d<=n;d++){const sun=(first+d-1)%7===0?' sun':'';g+=d===D?`<span class="d${sun}">${d}<svg viewBox="0 0 68 58"><path d="M46 7C26 1 6 12 6 30s20 25 36 21 22-18 16-32C54 10 40 5 30 8"/></svg></span>`:`<span class="${sun.trim()}">${d}</span>`}
- $('#wcal').innerHTML=`<div class="nail"></div><svg class="str" viewBox="0 0 460 44"><path d="M230 4L120 44M230 4L340 44" stroke="#3a2f25" stroke-width="1.6" fill="none"/></svg><div class="wc"><div class="wc-rings">${'<i></i>'.repeat(9)}</div><div class="wc-top"><span>${new Date(Y,M-1,1).toLocaleDateString('en-GB',{month:'long'}).toUpperCase()}</span><b>${Y}</b></div><div class="wc-g">${g}</div><div class="wc-ft">${E(EV.weekday)} · ${E(G('event.label','Reception'))}</div></div>`;
+ $('#wcal').innerHTML=`<div class="nail"></div><svg class="str" viewBox="0 0 460 44"><path d="M230 4L120 44M230 4L340 44" stroke="#3a2f25" stroke-width="1.6" fill="none"/></svg><div class="wc"><div class="wc-rings">${'<i></i>'.repeat(9)}</div><div class="wc-top"><span>${new Date(Y,M-1,1).toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{month:'long'}).toUpperCase()}</span><b>${Y}</b></div><div class="wc-g">${g}</div><div class="wc-ft">${E(EV.weekday)} · ${E(G('event.label','Reception'))}</div></div>`;
  /* clock */
  let tk='',num='';for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?140:132,x1=180+Math.sin(a)*r1,y1=180-Math.cos(a)*r1,x2=180+Math.sin(a)*146,y2=180-Math.cos(a)*146;tk+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#2a2018" stroke-width="${i%5?1.2:3}"/>`}
  for(let h=1;h<=12;h++){const a=h*30*Math.PI/180;num+=`<text x="${(180+Math.sin(a)*112).toFixed(1)}" y="${(180-Math.cos(a)*112+9).toFixed(1)}" text-anchor="middle" font-size="27" font-family="${E(getComputedStyle(document.documentElement).getPropertyValue('--fcal')||'serif')}" fill="#2a2018">${h}</text>`}
@@ -432,7 +432,7 @@ function tick(){let ms=Math.max(0,EV.start.getTime()-Date.now());const d=Math.fl
 
 /* ---------- music (file + start time from settings) ---------- */
 const bgm=new Audio();bgm.preload='auto';bgm.loop=false;const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
-const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?'Music off':'Music on'};
+const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?(window.invT||String)('Music off'):(window.invT||String)('Music on')};
 bgm.addEventListener('play',mShow);bgm.addEventListener('pause',mShow);
 bgm.addEventListener('loadedmetadata',()=>{mReady=true;$('#music').hidden=false;const s=+mcfg.startAt||0;if(s<bgm.duration)bgm.currentTime=s;mPlay()},{once:true});
 bgm.addEventListener('ended',()=>{if(mcfg.loop!==false){bgm.currentTime=+mcfg.startAt||0;mPlay()}});
@@ -443,7 +443,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.pause(
 
 /* ---------- auto-play & scroll ---------- */
 const playBtn=$('#play');let auto=false,au=0,lt=0,sync=0,cur=0,tgt=0,touched=false;
-function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?'Pause':'Play';playBtn.setAttribute('aria-pressed',v)}
+function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.setAttribute('aria-pressed',v)}
 playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
 const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
 $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;unlock();mPlay();setAuto(true)});
@@ -478,9 +478,9 @@ if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.sou
  const link=()=>onSub?location.origin+'/':location.href.split('#')[0],sh=document.getElementById('aShare'),mk=document.getElementById('aMake');
  mk.href=d&&d!=='example.com'?`https://${d}/?from=invite`:'../index.html';mk.innerHTML=`Made with ${(S.brand||'Inshallah Invites').replace(/[<>&"]/g,'')} · <b>Create yours</b>${d&&d!=='example.com'?`<span class="dom"> at ${d.replace(/[<>&"]/g,'')}</span>`:''}`;
  sh.addEventListener('click',async()=>{const u=link(),text=`Assalamu alaikum! You are warmly invited. Please open: ${u}`;
-  if(navigator.share){try{await navigator.share({title:document.title,text:'Assalamu alaikum! You are warmly invited.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.share){try{await navigator.share({title:document.title,text:(window.invT||String)('Assalamu alaikum! You are warmly invited.'),url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(u)}catch(_){}
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent='Link copied';setTimeout(()=>{sh.textContent='Share'},2500)});
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent=(window.invT||String)('Link copied');setTimeout(()=>{sh.textContent=(window.invT||String)('Share')},2500)});
  addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.type==='credit')document.documentElement.classList.add('cap')});
  if(/(^#|[#&,])capture\b/.test(location.hash))document.documentElement.classList.add('cap')}
 </script>

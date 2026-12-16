@@ -19,9 +19,9 @@ window.makeFontPicker=function(root,opts){const LIB=opts.library||window.FONT_LI
  const btn=root.querySelector('.fp-btn'),pop=root.querySelector('.fp-pop'),list=root.querySelector('.fp-list'),nameEl=root.querySelector('.fp-name'),search=root.querySelector('input');
  const show=()=>{nameEl.textContent=val.family||(opts.defaultLabel||'Style default');nameEl.style.fontFamily=val.family?fontStack(val.family,'serif'):'inherit';nameEl.style.fontWeight=val.bold?700:400;nameEl.style.fontStyle=val.italic?'italic':'normal';
   root.querySelectorAll('.fp-tg').forEach(b=>b.setAttribute('aria-pressed',!!val[b.dataset.t]))};
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const f=e.target.dataset.f;if(f){loadFontFamily(f,true);e.target.querySelector('span').style.fontFamily=fontStack(f,'serif')}io.unobserve(e.target)}}),{root:list});
- const render=()=>{const items=LIB.filter(x=>(cat==='All'||x.c===cat)&&x.f.toLowerCase().includes(q));
-  list.innerHTML=`<button type="button" role="option" data-f="" aria-selected="${!val.family}"><span style="font-family:inherit">${esc(opts.defaultLabel||'Style default')}</span><small>recommended</small></button>`+items.map(x=>`<button type="button" role="option" data-f="${esc(x.f)}" data-c="${esc(x.c)}" aria-selected="${val.family===x.f}"><span>${esc(x.f)}</span><small>${esc(x.c)}</small></button>`).join('');
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const f=e.target.dataset.f;if(f){opts.sample?loadFontFamily(f):loadFontFamily(f,true);e.target.querySelector('span').style.fontFamily=fontStack(f,'serif')}io.unobserve(e.target)}}),{root:list});
+ const render=()=>{const items=LIB.filter(x=>(cat==='All'||x.c===cat)&&(x.f.toLowerCase().includes(q)||x.c.toLowerCase().includes(q)));
+  list.innerHTML=`<button type="button" role="option" data-f="" aria-selected="${!val.family}"><span style="font-family:inherit">${esc(opts.defaultLabel||'Style default')}</span><small>recommended</small></button>`+items.map(x=>`<button type="button" role="option" data-f="${esc(x.f)}" data-c="${esc(x.c)}" aria-selected="${val.family===x.f}"><span dir="auto">${esc(opts.sample||x.f)}</span><small>${esc(opts.sample?x.f+' · '+x.c:x.c)}</small></button>`).join('');
   list.querySelectorAll('[data-f]').forEach(b=>{if(b.dataset.f)io.observe(b)})};
  btn.addEventListener('click',()=>{const o=pop.hidden;pop.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){render();search.focus()}});
  search.addEventListener('input',()=>{q=search.value.trim().toLowerCase();render()});

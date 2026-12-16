@@ -7,7 +7,7 @@
 <title>Wedding invitation</title>
 <link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#e6d7bb">
 <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue.">
-<script src="../site.js"></script>
+<script src="../site.js"></script><script src="../lang-packs.js"></script><script src="../languages.js"></script>
 <script src="../faith.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Pinyon+Script&family=Inter:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,6 +30,14 @@ body{font:16px/1.5 var(--sans);color:var(--ink)}
 #card .sc>*{margin:0}
 /* opening: a folded card with a seal; the seal breaks and both halves swing open */
 #doors{position:absolute;inset:0;perspective:1600px;z-index:5;pointer-events:none}
+/* the envelope opening (a design sets envelope:true): pocket, lining and a flap that lifts on its top edge */
+#doors.env{perspective:1300px;will-change:transform,opacity}#doors.env>.env-back,#doors.env>.env-front,#doors.env>.env-flap{position:absolute;left:0;right:0}
+.env-back{top:0;bottom:0;border-radius:6px;background:var(--envIn,#e6d8bd);box-shadow:0 22px 50px rgba(40,30,15,.28)}
+.env-front{top:0;bottom:0;border-radius:6px;background:linear-gradient(to top right,transparent calc(50% - .6px),var(--envLine,rgba(60,40,15,.18)) 50%,transparent calc(50% + .6px)) left bottom/50.2% 54% no-repeat,linear-gradient(to top left,transparent calc(50% - .6px),var(--envLine,rgba(60,40,15,.18)) 50%,transparent calc(50% + .6px)) right bottom/50.2% 54% no-repeat,var(--envOut,var(--door,#fbf6ee));clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%)}
+.env-flap{top:0;height:47%;transform-origin:50% 0;transform-style:preserve-3d;z-index:3}
+.env-flap i{position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 100%);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.env-flap .fo{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.06)),var(--envFlap,var(--envOut,var(--door,#fbf6ee)))}.env-flap .fi{background:var(--envIn,#e6d8bd);transform:rotateX(180deg)}
+#doors.env #seal{top:45%;z-index:4}
 .door{position:absolute;top:0;bottom:0;width:50%;background:var(--door,#fbf6ee);box-shadow:inset 0 0 0 1px rgba(176,141,87,.5),inset 0 0 0 7px var(--door,#fbf6ee),inset 0 0 0 8px rgba(176,141,87,.3),0 14px 40px rgba(40,30,15,.18);backface-visibility:hidden;will-change:transform,opacity}
 .door.l{left:0;transform-origin:0 50%}.door.r{right:0;transform-origin:100% 50%}
 .door .dk{position:absolute;top:50%;width:62%;height:1px;background:var(--acc);opacity:.6}.door.l .dk{right:14%}.door.r .dk{left:14%}
@@ -155,6 +163,7 @@ html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 <script>
 (async()=>{
 const LOOK='jaali',TPL='jaali';
+let ENV=false;/* true when the design opens as an envelope instead of a folded card */
 const ENGINES={letter:'/i/',typewriter:'/t/',boarding:'/b/',cafe:'/k/',garden:'/g/',moonlit:'/m/',ivory:'/v/',minimal:'/n/',calligraphy:'/c/',jaali:'/j/',jasmine:'/r/',velvet:'/w/',ebru:'/e/',sheesh:'/h/'};
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=x=>(x=clamp(x),x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2),eo=x=>1-Math.pow(1-clamp(x),3),lerp=(a,b,t)=>a+(b-a)*t;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,QS=new URLSearchParams(location.search),SITE=window.SITE||{};
@@ -173,14 +182,14 @@ if(SLUG){try{const r=await fetch(`/invites/${SLUG}.json`,{cache:'no-cache'});if(
 const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v))a[k]=merge(a[k]&&typeof a[k]==='object'?a[k]:{},v);else if(v!==''&&v!=null)a[k]=v}return a};
 let CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(JSON.stringify(LOADED)));
 try{const q=QS.get('p');if(q)CFG=merge(JSON.parse(JSON.stringify(DEMO)),JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g,'+').replace(/_/g,'/'))))))}catch(_){}
-const G=(p,d='')=>{let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''||(typeof o==='string'&&!o.trim())?d:o};
+const G=(p,d='')=>{if(window.inviteLang&&CFG&&typeof CFG==='object'&&!CFG.__lng){Object.defineProperty(CFG,'__lng',{value:1});inviteLang(CFG)}d=typeof d==='string'&&window.invT?invT(d):d;let o=CFG;for(const k of p.split('.')){if(o==null)return d;o=o[k]}return o==null||o===''||(typeof o==='string'&&!o.trim())?d:o};
 if(G('activeUntil')){const end=new Date(G('activeUntil')+'T23:59:59');if(Date.now()>end){page('This invitation has ended','Thank you for celebrating with us.');return}}
 
 const EV=()=>{const d=G('event.date','2027-01-15'),st=G('event.start','16:00'),en=G('event.end',''),tz=G('event.tz','+05:30'),[Y,M,D]=d.split('-').map(Number),mn=x=>{const [h,m]=x.split(':').map(Number);return h*60+(m||0)};
- const S=mn(st),E=en?Math.max(mn(en),S+30):S+180,dt=new Date(Y,M-1,D),ap=m=>{const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+ const S=mn(st),E=en?Math.max(mn(en),S+30):S+180,dt=new Date(Y,M-1,D),ap=m=>{{const lt=window.inviteTime&&inviteTime(m);if(lt)return lt}const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
  const start=new Date(`${d}T${st.padStart(5,'0')}:00${tz}`);
  return{S,E,ap,hasEnd:!!en,start,end:new Date(start.getTime()+(E-S)*6e4),D,M,Y,
-  weekday:dt.toLocaleDateString('en-GB',{weekday:'long'}),month:dt.toLocaleDateString('en-GB',{month:'long'}),long:dt.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}};
+  weekday:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{weekday:'long'}),month:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{month:'long'}),long:dt.toLocaleDateString((window.inviteLocale?inviteLocale():'en-GB'),{day:'numeric',month:'long',year:'numeric'})}};
 
 /* ---------- the card's scenes ---------- */
 const ORN='<svg class="orn r" viewBox="0 0 160 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M2 12h56M102 12h56"/><path d="M80 3l9 9-9 9-9-9z"/><path d="M80 7.5l4.5 4.5-4.5 4.5-4.5-4.5z" fill="currentColor"/><circle cx="64" cy="12" r="1.6" fill="currentColor"/><circle cx="96" cy="12" r="1.6" fill="currentColor"/></svg>';
@@ -196,7 +205,7 @@ function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n}
 timeline();
 const SEG=k=>SEGS.find(s=>s.k===k);
 let WORDS=[];
-function build(){const T0=TOTAL;timeline();if(T0&&TOTAL!==T0&&typeof size==='function')size();
+function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);const T0=TOTAL;timeline();if(T0&&TOTAL!==T0&&typeof size==='function')size();
  const ev=EV(),FX=window.FAITH,TOP=FX?FX.top(CFG):(G('bismillah',true)!==false?'cal':''),showBis=!!TOP,AT=t=>FX?FX.attrs(t):'lang="ar"',HT=(t,k)=>FX?FX.html(t,k):esc(t),TT=(id,d)=>FX?FX.title(CFG,id,d):d,EW=FX?FX.ending(CFG):'cal',AR=FX?FX.arabic(CFG):true;
  const gN=G('groom.name','Groom'),bN=G('bride.name','Bride'),label=G('event.label','Nikah'),SOLO=!!G('solo',false),BL=G('blessing',{})||{};
  const l2=G('intro.line2','We invite you to the wedding of'),place=[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', ');
@@ -207,7 +216,7 @@ function build(){const T0=TOTAL;timeline();if(T0&&TOTAL!==T0&&typeof size==='fun
   invite:`${wrap('l1',esc(G('intro.line1','With the blessings of Almighty Allah')),.4)}<p class="l2 r w" data-d="1.4">${l2.split(/\s+/).filter(Boolean).map(w=>`<span>${esc(w)}</span>`).join(' ')}</p>`,
   couple:SOLO?`${wrap('nm',esc(gN),.6)}${wrap('par',esc(G('groom.parents','')),1.8)}${G('groom.home','')?wrap('par',esc(G('groom.home','')),2.6):''}`
    :`${wrap('nm',esc(gN),.4)}${wrap('par',esc(G('groom.parents','')),1.3)}<p class="amp r" data-d="2.3">&amp;</p>${wrap('nm',esc(bN),3)}${wrap('par',esc(G('bride.parents','')),3.9)}`,
-  date:`<p class="k r" data-d=".3">${esc(TT('date','Save the date'))}</p>${wrap('wd',esc(ev.weekday),.9)}${wrap('day',String(ev.D),1.3)}${wrap('mon',`${esc(ev.month)} ${ev.Y}`,1.9)}`,
+  date:`<p class="k r" data-d=".3">${esc(TT('date',(window.invT||String)('Save the date')))}</p>${wrap('wd',esc(ev.weekday),.9)}${wrap('day',String(ev.D),1.3)}${wrap('mon',`${esc(ev.month)} ${ev.Y}`,1.9)}`,
   time:`<p class="k r" data-d=".3">${esc(TT('time',label))}</p>${ORN}${wrap('tm',`${esc(ev.ap(ev.S))}${ev.hasEnd?`<small>until</small>${esc(ev.ap(ev.E))}`:''}`,1)}`,
   venue:`<p class="k r" data-d=".3">${esc(TT('venue','Venue'))}</p>${wrap('vn',esc(G('venue.name','The venue')),.9)}${place?wrap('pl',esc(place),1.7):''}<div class="rule r" data-d="2.3"></div>`,
   /* the occasion's own verse (blessing), none, or the marriage verse */
@@ -217,7 +226,7 @@ function build(){const T0=TOTAL;timeline();if(T0&&TOTAL!==T0&&typeof size==='fun
   end:`${FX&&!FX.on(CFG,'closing')?'':wrap('msg',esc(G('closing.english',DEMO.closing.english)),.4)}${EW==='cal'?'<i class="mk r" role="img" aria-label="إن شاء الله" data-d="1.4"></i>':EW?`<p class="mkt r" ${AT(EW)} data-d="1.4">${HT(EW,1.3)}</p>`:''}${wrap('par',SOLO?esc(G('groom.short','')||gN.split(' ')[0]):`${esc(G('groom.short','')||gN.split(' ')[0])} &amp; ${esc(G('bride.short','')||bN.split(' ')[0])}`,2.6)}`};
  const ini=n=>(String(n).trim()[0]||'').toUpperCase(),gi=ini(G('groom.short','')||gN),bi=ini(G('bride.short','')||bN);
  $('#card').innerHTML=SEGS.filter(s=>s.k!=='card').map(s=>`<section class="sc" data-k="${s.k}">${H[s.k]}</section>`).join('')+
-  `<div id="doors"><div class="door l"><i class="dk"></i></div><div class="door r"><i class="dk"></i></div><div id="seal"><div>${SOLO?esc(gi):`${esc(gi)}<span style="opacity:.7">&amp;</span>${esc(bi)}`}</div></div><div id="cardHint">You are invited</div></div>`;
+  `<div id="doors"${ENV?' class="env"':''}>${ENV?'<div class="env-back"></div><div class="env-front"></div><div class="env-flap"><i class="fo"></i><i class="fi"></i></div>':'<div class="door l"><i class="dk"></i></div><div class="door r"><i class="dk"></i></div>'}<div id="seal"><div>${SOLO?esc(gi):`${esc(gi)}<span style="opacity:.7">&amp;</span>${esc(bi)}`}</div></div><div id="cardHint">You are invited</div></div>`;
  const sz=parseFloat(G('look.size',100));document.documentElement.style.setProperty('--fs',(clamp(isFinite(sz)?sz:100,70,140)/100).toFixed(2));
  WORDS=[...document.querySelectorAll('.l2.w span')];
  /* fonts chosen in the designer */
@@ -448,7 +457,12 @@ let last=-1;
 function render(u){
  /* the folded card: seal appears, breaks, then both halves swing open */
  {const c=SEG('card'),t=u-c.a,dl=document.querySelector('.door.l'),dr=document.querySelector('.door.r'),se=$('#seal'),hi=$('#cardHint'),D=$('#doors');
-  if(dl){const op=ease((t-1.5)/1.8),pop=eo(t/.7),brk=clamp((t-1.1)/.6);
+  if(ENV){const fl=D.querySelector('.env-flap'),pop=eo(t/.7),brk=clamp((t-1.1)/.6),op=ease((t-1.45)/1),drop=ease((t-2.35)/1.15);
+   fl.style.transform=`rotateX(${(178*op).toFixed(1)}deg)`;fl.style.zIndex=op>.5?0:3;D.style.transform=drop?`translateY(${(drop*118).toFixed(1)}%)`:'';D.style.opacity=(1-clamp((t-2.95)/.6)).toFixed(3);
+   {const g=(1-clamp((t-2.35)/.35)).toFixed(3);fl.style.opacity=g;D.querySelector('.env-back').style.opacity=g}
+   se.style.opacity=(pop*(1-brk)).toFixed(3);se.style.transform=`translate(-50%,-50%) scale(${(lerp(.6,1,pop)+brk*.35).toFixed(3)}) rotate(${(brk*-14).toFixed(1)}deg)`;se.style.filter=brk>0?`blur(${(brk*3).toFixed(1)}px)`:'';
+   hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<3.6?'visible':'hidden'}
+  else if(dl){const op=ease((t-1.5)/1.8),pop=eo(t/.7),brk=clamp((t-1.1)/.6);
    dl.style.transform=`rotateY(${(-112*op).toFixed(1)}deg)`;dr.style.transform=`rotateY(${(112*op).toFixed(1)}deg)`;dl.style.opacity=dr.style.opacity=(1-clamp((t-2.9)/.6)).toFixed(3);
    se.style.opacity=(pop*(1-brk)).toFixed(3);se.style.transform=`translate(-50%,-50%) scale(${(lerp(.6,1,pop)+brk*.35).toFixed(3)}) rotate(${(brk*-14).toFixed(1)}deg)`;se.style.filter=brk>0?`blur(${(brk*3).toFixed(1)}px)`:'';
    hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<3.6?'visible':'hidden'}}
@@ -475,7 +489,7 @@ function links(ev){const v=[G('venue.name',''),G('venue.landmark',''),G('venue.p
 
 /* ---------- music ---------- */
 const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
-const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?'Music off':'Music on'};
+const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?(window.invT||String)('Music off'):(window.invT||String)('Music on')};
 bgm.addEventListener('play',mShow);bgm.addEventListener('pause',mShow);
 bgm.addEventListener('loadedmetadata',()=>{mReady=true;$('#music').hidden=false;const s=+mcfg.startAt||0;if(s<bgm.duration)bgm.currentTime=s;mPlay()},{once:true});
 bgm.addEventListener('ended',()=>{if(mcfg.loop!==false){bgm.currentTime=+mcfg.startAt||0;mPlay()}});
@@ -488,7 +502,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause()
 let U=Math.max(120,innerHeight*.3);const track=$('#track');const size=()=>{U=Math.max(120,innerHeight*.3);track.style.height=(TOTAL*U+innerHeight)+'px'};size();
 build();
 const playBtn=$('#play');let auto=false,au=0,lt=0,sync=0,cur=0,tgt=0,touched=false;
-function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?'Pause':'Play';playBtn.setAttribute('aria-pressed',v)}
+function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.setAttribute('aria-pressed',v)}
 playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
 const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
 $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay();setAuto(true)});
@@ -525,9 +539,9 @@ if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.sou
  const link=()=>onSub?location.origin+'/':location.href.split('#')[0],sh=document.getElementById('aShare'),mk=document.getElementById('aMake');
  if(mk){mk.href=d&&d!=='example.com'?`https://${d}/?from=invite`:'../index.html';mk.innerHTML=`Made with ${(S.brand||'Inshallah Invites').replace(/[<>&"]/g,'')} · <b>Create yours</b>`}
  if(sh)sh.addEventListener('click',async()=>{const u=link(),text=`Assalamu alaikum! You are warmly invited. Please open: ${u}`;
-  if(navigator.share){try{await navigator.share({title:document.title,text:'Assalamu alaikum! You are warmly invited.',url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
+  if(navigator.share){try{await navigator.share({title:document.title,text:(window.invT||String)('Assalamu alaikum! You are warmly invited.'),url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(u)}catch(_){}
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent='Link copied';setTimeout(()=>{sh.textContent='Share'},2500)})}
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');sh.textContent=(window.invT||String)('Link copied');setTimeout(()=>{sh.textContent=(window.invT||String)('Share')},2500)})}
 </script>
 </body>
 </html>

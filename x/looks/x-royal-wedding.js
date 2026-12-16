@@ -8,7 +8,7 @@ const A = f => new URL('../../assets/royal/' + f + '.webp', import.meta.url).hre
 const PICS = { card: 'chateau-garden', open: 'chateau-garden', invite: 'couple-walk', couple: 'couple-garden', date: 'first-dance', time: 'first-dance', venue: 'chateau-garden', verse: 'couple-monochrome', end: 'couple-walk' };
 
 export default {
-  name: 'Royal Wedding', theme: '#58151d',
+  name: 'Royal Wedding', theme: '#58151d', envelope: true,
   fn: "'Great Vibes','Pinyon Script',cursive", ft: "'Cormorant Garamond',Georgia,serif",
   vcol: ['#5b1820', '#9a5b46', '#f4dba8'],
   css: `@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@400;500&display=swap');
@@ -19,8 +19,11 @@ body.x-royal-wedding #card{height:min(80svh,720px);width:min(88vw,calc(min(80svh
 body.x-royal-wedding #card:before{content:"";position:absolute;inset:0;border-radius:3px;background:url("${A('ornate-frame')}") center/100% 100% no-repeat,#f5eddf;
  box-shadow:0 0 0 1px rgba(224,190,124,.75),0 28px 90px rgba(30,8,10,.5)}
 body.x-royal-wedding #card .sc{padding:19cqh 17cqw 23cqh;gap:1.2cqh}
-body.x-royal-wedding .door{background:url("${A('envelope-cover')}") no-repeat,#f5eddf;background-size:auto 100%;box-shadow:0 0 0 1px rgba(224,190,124,.6),0 20px 60px rgba(30,8,10,.45)}
-body.x-royal-wedding .door.l{background-position:calc(50cqw - 40cqh) center}body.x-royal-wedding .door.r{background-position:-40cqh center}
+body.x-royal-wedding{--envOut:#f4ead6;--envIn:#7e2029;--envFlap:#f6eddb;--envLine:rgba(177,138,76,.8)}
+body.x-royal-wedding .env-back{background:radial-gradient(120% 70% at 50% 0%,#a8323c,#7e2029 55%,#58151d);box-shadow:0 0 0 1px rgba(224,190,124,.7),0 28px 70px rgba(30,8,10,.5)}
+body.x-royal-wedding .env-front{background:linear-gradient(to top right,transparent calc(50% - .8px),rgba(177,138,76,.8) 50%,transparent calc(50% + .8px)) left bottom/50.2% 54% no-repeat,linear-gradient(to top left,transparent calc(50% - .8px),rgba(177,138,76,.8) 50%,transparent calc(50% + .8px)) right bottom/50.2% 54% no-repeat,radial-gradient(90% 60% at 50% 70%,rgba(255,250,236,.9),rgba(255,250,236,0)),linear-gradient(180deg,#efe2c8,#e6d3b0)}
+body.x-royal-wedding .env-flap .fo{background:linear-gradient(180deg,rgba(255,250,235,.5),rgba(120,80,30,.12)),linear-gradient(180deg,#f2e6cf,#e8d6b4)}
+body.x-royal-wedding .env-flap .fi{background:repeating-linear-gradient(45deg,rgba(255,220,160,.07) 0 6px,transparent 6px 12px),#7e2029}
 body.x-royal-wedding .k{font-family:'Montserrat',sans-serif;font-weight:500;letter-spacing:.3em;color:var(--acc)}
 body.x-royal-wedding .nm{color:var(--name);font-weight:400;line-height:1.05}
 body.x-royal-wedding .l1,body.x-royal-wedding .en,body.x-royal-wedding .msg,body.x-royal-wedding .par,body.x-royal-wedding .pl{color:var(--ink)}
