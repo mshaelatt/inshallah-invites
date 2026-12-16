@@ -322,7 +322,7 @@ const STY=[['all','All'],['savedate','Save the Date'],['luxury','Luxury'],['clas
 const PRICE=t=>(SITE.currency||'₹')+iiPrice(t),ASP=[.72,.78,.7,.8,.75];
 const PLAY='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>';
 /* All designs mixes the wide animated invitations with the tall save the date cards, each kind in its own order */
-const MIX=(()=>{const inv=TP.filter(t=>!t.id.startsWith('std-')),sd=TP.filter(t=>t.id.startsWith('std-')),out=[];let j=0;inv.forEach(t=>{out.push(t);out.push(...sd.slice(j,j+2));j+=2});return out.concat(sd.slice(j))})();
+const MIX=(()=>{/* The Letter goes last on the wall */const inv=TP.filter(t=>!t.id.startsWith('std-')).sort((a,b)=>(a.id==='letter')-(b.id==='letter')),sd=TP.filter(t=>t.id.startsWith('std-')),out=[];let j=0;inv.forEach(t=>{out.push(t);out.push(...sd.slice(j,j+2));j+=2});return out.concat(sd.slice(j))})();
 $('#tgrid').innerHTML=MIX.map((t,i)=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.tags||[],std=t.id.startsWith('std-'),hay=[t.name,t.sub,d,...f,...tags.map(x=>TAGN[x]||x),t.mood||'',t.keys||'',std?'save the date':'animated invitation nikah walima'].join(' ').toLowerCase();
  const a=std?ASP[TP.indexOf(t)%ASP.length]:1.3333;
  return `<div class="wt" style="--a:${a}" data-a="${a}" data-id="${esc(t.id)}" data-kind="${std?'std':'inv'}" data-price="${iiPrice(t)}" data-tags="${esc(tags.join(' '))}" data-mood="${esc(t.mood||'')}" data-hay="${esc(hay)}"><img src="${esc(t.thumb||POSTER[t.id])}" alt="" loading="lazy" width="640" height="480"><a class="cover" href="${encodeURIComponent(t.id)}.html" aria-label="Customize ${esc(t.name)}, ${esc(PRICE(t))}"></a>
