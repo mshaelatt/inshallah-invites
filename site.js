@@ -27,7 +27,8 @@ window.SITE = {
    India pays in rupees, the UAE in dirhams, everyone else in US dollars; business events (tier 'biz' in occasions.js) pay biz. The server charges from ZONES in
    api/_lib.js, so keep the two in step. The page first guesses from the visitor's time zone (remembered after
    that), then asks /api/quote once per visit; if the guess was wrong it reloads with the right price. */
-window.ZONES = { IN: { currency: "₹", price: 199, biz: 499 }, AE: { currency: "AED ", price: 19, biz: 49 }, XX: { currency: "$", price: 8, biz: 15 } };
+/* was: the old price shown struck through beside the standard price (not on business events) */
+window.ZONES = { IN: { currency: "₹", price: 199, biz: 499, was: 499 }, AE: { currency: "AED ", price: 19, biz: 49, was: 49 }, XX: { currency: "$", price: 8, biz: 15, was: 49 } };
 (function () {
   var S = window.SITE, Z = window.ZONES, z = "", tz = "";
   try { z = localStorage.getItem("ii-zone") || ""; } catch (e) {}
@@ -42,6 +43,27 @@ window.ZONES = { IN: { currency: "₹", price: 199, biz: 499 }, AE: { currency: 
     if (o && o.tier === "biz") return Z[S.zone].biz;   /* business events (occasions.js tier) */
     return S.zone === "IN" && t && t.price ? +t.price : S.price;
   };
+  /* wherever the standard price is shown, the old price goes in front of it, struck through */
+  (function () {
+    if (/^\/(i|t|b|k|g|m|v|n|c|j|r|w|e|h|s|x)\//.test(location.pathname)) return;   /* not inside the invitations themselves */
+    var SEL = '[data-site="price"],.pz,.ov span,#wpprice,a small';
+    function strike() {
+      var zz = Z[S.zone], P = zz.currency + zz.price, W = zz.currency + zz.was;
+      if (!zz.was || zz.was <= zz.price || !document.querySelectorAll) return;
+      var els = document.querySelectorAll(SEL);
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i], t = (e.textContent || "").replace(/\s+/g, " ").trim();
+        if (e.querySelector && e.querySelector(".ii-was") && t === W + " " + P) continue;
+        if (t === P || t === W + " " + P) e.innerHTML = '<s class="ii-was" aria-label="was ' + W + '">' + W + '</s> ' + P;
+      }
+    }
+    var st = document.createElement("style");
+    st.textContent = ".ii-was{opacity:.6;font-weight:400;text-decoration-thickness:1.5px;margin-right:.15em}.pz,#wpprice{white-space:nowrap}.pz:has(.ii-was){display:flex;align-items:center;gap:4px}";
+    var q = 0, soon = function () { if (!q) q = setTimeout(function () { q = 0; strike(); }, 30); };
+    var go = function () { (document.head || document.documentElement).appendChild(st); strike();
+      if (window.MutationObserver) new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, characterData: true }); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+  })();
   if (!/(^|\.)inshallahinvites\.com$|\.vercel\.app$/.test(location.hostname)) return;
   try { if (sessionStorage.getItem("ii-zone-ok") === "1") return; } catch (e) {}
   fetch("/api/quote", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
