@@ -1,5 +1,5 @@
 {
- "next": "x07",
+ "next": "x08",
  "batches": {
   "x01": {
    "state": "published",
@@ -29,8 +29,9 @@
    "commit": "67563f7"
   },
   "x07": {
-   "state": "building",
-   "at": "2026-12-16T01:20Z"
+   "state": "published",
+   "at": "2026-12-16T01:27Z",
+   "commit": "0a29f75"
   },
   "x08": {
    "state": "pending"
