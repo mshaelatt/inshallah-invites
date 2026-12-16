@@ -1,5 +1,5 @@
 {
- "next": "x10",
+ "next": null,
  "batches": {
   "x01": {
    "state": "published",
@@ -44,8 +44,9 @@
    "commit": "1f97671"
   },
   "x10": {
-   "state": "building",
-   "at": "2026-12-16T06:30Z"
+   "state": "published",
+   "at": "2026-12-16T07:12Z",
+   "commit": "1ea7be7"
   }
  }
 }
