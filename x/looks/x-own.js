@@ -70,7 +70,7 @@ body.x-own .btn{background:rgba(250,247,240,.95);color:#3b2a20;border-color:rgba
       k2 = k; D2 = P.clean(raw); bgKey = ''; if (!born) born = performance.now() / 1000;
       card.querySelectorAll('.own-b,.own-i').forEach(e => e.remove()); document.querySelectorAll('.own-cv').forEach(e => e.remove());
       const b = document.body.style, v = vals(), R = { rect: '2px', round: '5cqw', arch: '50% 50% 2px 2px / 37% 37% 2px 2px', oval: '50% 50% 50% 50% / 28% 28% 28% 28%' };
-      const edged = D2.pp.t === 'photo' || D2.pp.e !== 'straight';
+      const edged = P.edged(D2.pp);
       b.setProperty('--ownRad', edged ? '0' : R[D2.shape] || '2px'); b.setProperty('--ownF', 'none'); document.body.classList.toggle('own-glass', !!D2.glass);
       if (D2.glass) b.setProperty('--ownBg', 'rgba(255,255,255,.16)');
       else P.paper(D2.pp, 640).then(cv => { let u; try { u = cv.toDataURL('image/webp', .92) } catch (_) { u = cv.toDataURL() } b.setProperty('--ownBg', `url(${u}) center/100% 100% no-repeat`) });

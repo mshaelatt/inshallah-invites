@@ -44,7 +44,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .panel h3,.insp h3{font:600 11px Montserrat,Arial,sans-serif;color:var(--muted,#6b6a66);margin:14px 0 7px;text-transform:uppercase;letter-spacing:.08em}
 .pane{display:none}.pane.on{display:block}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.grid.three{grid-template-columns:repeat(3,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}
+.grid.three{grid-template-columns:repeat(3,1fr)}.grid.four{grid-template-columns:repeat(4,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}
 .th{border:2px solid transparent;border-radius:9px;padding:0;background:#f1eee8;cursor:pointer;overflow:hidden;aspect-ratio:1;display:grid;place-items:center;position:relative}
 .th canvas,.th img{max-width:88%;max-height:88%;pointer-events:none}
 .th.wide{aspect-ratio:1.5}.th.wide canvas,.th.wide img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
@@ -212,8 +212,9 @@ html[data-theme=dark] .th,html[data-theme=dark] .at,html[data-theme=dark] .prese
   <div class="pane" data-pane="text"><h2>Text</h2><p class="note">Words in braces, like {groom}, fill in from the names and date you give on the next step. Choose from every Google font in the panel on the right.</p><div class="list" id="addText"></div></div>
   <div class="pane" data-pane="paper">
    <h2>Paper <small id="paperCount"></small></h2>
-   <h3>Texture</h3><div class="grid three" id="texGrid"></div>
-   <h3>Colour</h3><div class="sw" id="toneSw"></div>
+   <h3>Handmade deckle papers <small style="text-transform:none;letter-spacing:0;font-weight:500" id="hpCount"></small></h3><div class="grid four" id="hpGrid"></div><p class="note" id="hpMore" hidden></p>
+   <h3>Textures</h3><div class="grid three" id="texGrid"></div>
+   <h3>Colour</h3><div class="sw" id="toneSw"></div><div class="row"><button class="b sm" id="ppOwn" type="button" hidden>Back to this paper's own colour</button></div>
    <div class="row"><label for="ppS">Texture</label><input type="range" id="ppS" min="0" max="2.5" step=".05"><output></output></div>
    <div class="row"><label for="ppZ">Grain size</label><input type="range" id="ppZ" min=".5" max="3" step=".05"><output></output></div>
    <div class="row"><label for="ppSh">Shimmer</label><input type="range" id="ppSh" min="0" max="1" step=".05"><output></output></div>
@@ -282,7 +283,7 @@ const thumbOf=(i,px=40)=>{if(i.k==='g'){const s=E.sprite(i.g,i.c,i.c2,px*2);if(s
 let bgTok=0,ppTok=0;
 async function paintBg(){const t=++bgTok,r=stage.getBoundingClientRect(),dpr=Math.min(1.5,devicePixelRatio||1),c=await P.background(D.bx,r.width*dpr,r.height*dpr);if(t!==bgTok)return;bgc.width=c.width;bgc.height=c.height;bgc.getContext('2d').drawImage(c,0,0)}
 async function paintPaper(){const t=++ppTok,pa=card.querySelector('.paper'),R={rect:'2px',round:'5cqw',arch:'50% 50% 2px 2px / 37% 37% 2px 2px',oval:'50% 50% 50% 50% / 28% 28% 28% 28%'};
- const edged=D.pp.t==='photo'||D.pp.e!=='straight';pa.style.borderRadius=edged?'0':R[D.shape]||'2px';
+ const edged=P.edged(D.pp);pa.style.borderRadius=edged?'0':R[D.shape]||'2px';
  pa.style.filter='drop-shadow(0 1px 1px rgba(60,44,22,.3)) drop-shadow(0 12px 18px rgba(30,22,12,.3))';
  if(D.glass){pa.innerHTML='';pa.style.background='rgba(255,255,255,.16)';pa.style.backdropFilter=pa.style.webkitBackdropFilter='blur(12px)';pa.style.boxShadow='inset 0 0 0 1px rgba(255,255,255,.35)';pa.style.filter='none';return}
  pa.style.background='';pa.style.backdropFilter=pa.style.webkitBackdropFilter='';pa.style.boxShadow='';
@@ -384,6 +385,14 @@ $('#addText').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#paperCount').textContent=P.paperCount().toLocaleString()+' paper styles';
 $('#texGrid').innerHTML=P.TEX.map(([id,n])=>`<button class="th pap" type="button" data-t="${id}" title="${esc(n)}"><span>${esc(n)}</span></button>`).join('');
 let thumbTok=0;function texThumbs(){const t=++thumbTok;$$('#texGrid [data-t]').forEach(b=>{b.querySelector('canvas')?.remove();b._draw=async()=>{const c=await P.paper({t:b.dataset.t,c:D.pp.c,s:D.pp.s,z:D.pp.z,e:'straight',sh:D.pp.sh,sd:D.pp.sd},90);if(t!==thumbTok)return;const v=document.createElement('canvas');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0);b.prepend(v)};io.observe(b)});marks()}
+/* the handmade deckle papers: shown in their own colour, any colour once chosen */
+const HPL=P.HP.map(h=>'hp-'+h[0]);let hpShown=0;$('#hpCount').textContent=HPL.length+' papers';
+function hpMore(){const g=$('#hpGrid'),n=Math.min(HPL.length,hpShown+48);for(let i=hpShown;i<n;i++){const id=HPL[i],b=document.createElement('button');b.className='th pap';b.type='button';b.dataset.t=id;b.title=P.hpName(id);b.innerHTML=`<span>${P.hpName(id)}</span>`;
+  b._draw=async()=>{const c=await P.paper({t:id,c:P.HPB[id][1],s:1.4,e:'straight'},96);const v=document.createElement('canvas');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0);b.prepend(v)};g.appendChild(b);io.observe(b)}
+ hpShown=n;const m=$('#hpMore');m.hidden=hpShown>=HPL.length;m.innerHTML=`<button class="b sm" type="button" id="hpBtn">Show more (${HPL.length-hpShown} left)</button>`;marks()}
+$('#hpMore').addEventListener('click',e=>{if(e.target.closest('#hpBtn'))hpMore()});
+$('#hpGrid').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;snap();const was=O.lum(D.pp.c)<.45;D.pp.t=b.dataset.t;D.pp.c=P.HPB[b.dataset.t][1];D.glass=undefined;D.shape='rect';if(was)inkFlip(false);paintPaper();paintItems();save();marks()});
+$('#ppOwn').addEventListener('click',()=>{const h=P.HPB[D.pp.t];if(!h)return;snap();const was=O.lum(D.pp.c)<.45;D.pp.c=h[1];if(was)inkFlip(false);paintPaper();paintItems();save();marks();texThumbs()});
 $('#texGrid').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;snap();D.pp.t=b.dataset.t;D.glass=undefined;paintPaper();save();marks()});
 const swatches=(host,list,get,set,after)=>{host.innerHTML=list.map(c=>{const v=Array.isArray(c)?c[0]:c,n=Array.isArray(c)?c[1]:c;return `<button type="button" data-c="${v}" style="background:${v}" title="${esc(n)}"></button>`}).join('')+`<input type="color" aria-label="Choose a colour">`;
  host.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;snap();set(b.dataset.c);after();marks()});host.querySelector('input').addEventListener('change',e=>{snap();set(e.target.value);after();marks()});host._get=get};
@@ -395,7 +404,7 @@ rng('#ppS',()=>D.pp.s,v=>D.pp.s=v,ppLater,pct);rng('#ppZ',()=>D.pp.z,v=>D.pp.z=v
 $('#edgeChips').innerHTML=P.EDGES.map(([id,n])=>`<button type="button" data-e="${id}">${n}</button>`).join('');
 $('#edgeChips').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;snap();D.pp.e=b.dataset.e;paintPaper();save();marks()});
 $('#shapeChips').innerHTML=O.SHAPES.map(([id,n])=>`<button type="button" data-s="${id}">${n}</button>`).join('');
-$('#shapeChips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;snap();D.shape=b.dataset.s;if(D.pp.e!=='straight'&&D.shape!=='rect')D.pp.e='straight';if(D.pp.t==='photo'&&D.shape!=='rect')D.pp.t='cotton';paintPaper();save();marks()});
+$('#shapeChips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;snap();D.shape=b.dataset.s;if(D.pp.e!=='straight'&&D.shape!=='rect')D.pp.e='straight';if(P.isPhoto(D.pp.t)&&D.shape!=='rect')D.pp.t='cotton';paintPaper();save();marks()});
 $('#glassBtn').addEventListener('click',()=>{snap();D.glass=D.glass?undefined:1;if(D.glass)inkFlip(true);paintPaper();paintItems();save();marks()});
 $('#ppShuf').addEventListener('click',()=>{snap();D.pp.sd=1+Math.floor(Math.random()*998);paintPaper();save();texThumbs()});
 /* background */
@@ -424,7 +433,7 @@ $('#bxOpts').addEventListener('click',e=>{const b=e.target.closest('[data-scene]
 const INK=['#3b2a20','#231f1d','#4a3a2e','#5e6e55','#1c2a4a','#7e1d1b','#f5efe3','#e9d9b4','#ffffff'],ACC=['#9b625d','#a07a3c','#7e1d1b','#5e6e55','#53583e','#c9a24f','#e6c3b4','#d9b872'];
 swatches($('#inkSw'),INK,()=>D.ink,c=>D.ink=c,()=>{paintItems();save()});swatches($('#accSw'),ACC,()=>D.acc,c=>D.acc=c,()=>{paintItems();save()});
 $('#fnPick').addEventListener('click',()=>fontPicker(D.fn,f=>{snap();D.fn=f;paintItems();save();marks()}));$('#ftPick').addEventListener('click',()=>fontPicker(D.ft,f=>{snap();D.ft=f;paintItems();save();marks()}));
-function marks(){$$('#texGrid [data-t]').forEach(b=>b.classList.toggle('on',!D.glass&&b.dataset.t===D.pp.t));$$('#edgeChips button').forEach(b=>b.classList.toggle('on',b.dataset.e===D.pp.e));
+function marks(){$$('#texGrid [data-t],#hpGrid [data-t]').forEach(b=>b.classList.toggle('on',!D.glass&&b.dataset.t===D.pp.t));const own=P.HPB[D.pp.t];$('#ppOwn').hidden=!own||own[1]===D.pp.c;$('#paperCount').textContent=P.paperCount().toLocaleString()+' paper styles';$$('#edgeChips button').forEach(b=>b.classList.toggle('on',b.dataset.e===D.pp.e));
  $$('#shapeChips button').forEach(b=>b.classList.toggle('on',b.dataset.s===(D.shape||'rect')));$('#glassBtn').textContent=D.glass?'On':'Off';$('#glassBtn').classList.toggle('on',!!D.glass);
  for(const r of $$('input[type=range][id]'))if(r._get){r.value=r._get();const o=r.nextElementSibling;if(o&&r._fmt)o.textContent=r._fmt(+r.value)}
  for(const s of $$('.sw'))if(s._get){const v=s._get();s.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===v))}
@@ -603,7 +612,7 @@ $('#pv').addEventListener('click',()=>{save();const ov=$('#pvov'),f=ov.querySele
 $('#pvx').addEventListener('click',()=>{const ov=$('#pvov');ov.hidden=true;ov.querySelector('iframe').src='about:blank'});
 $('#go').addEventListener('click',()=>{const d=P.clean(D);if(P.size(d)>P.LIMIT)return alert('Your design is too big for one invitation. Remove a few elements or keyframes.');try{localStorage.setItem(KEY,JSON.stringify(d));localStorage.setItem('ii-own',JSON.stringify(d))}catch(_){}location.href='/x-own.html'});
 function all(){D=P.clean(D);paintBg();paintPaper();paintItems();bgPanel();marks();rows();inspect();btns();layers();texThumbs();save()}
-all();elCats();
+all();elCats();hpMore();
 if(document.fonts)document.fonts.ready.then(()=>frame());
 })();
 </script>

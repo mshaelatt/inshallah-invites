@@ -86,8 +86,18 @@
   /* light map from a height map */
   function shadeH(hm, w, h, k = 1) { const a = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, dx = hm[i] - hm[y * w + Math.max(0, x - 1)], dy = hm[i] - hm[Math.max(0, y - 1) * w + x]; a[i] = .5 + (dx + dy) * 1.6 * k } return a }
 
-  let PHOTO = null;
-  const photoLum = () => PHOTO || (PHOTO = new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = '/assets/deckle/paper.webp' }));
+  /* the owner's handmade deckle papers (assets/papers/<id>.webp: the paper's own light and texture in grey, with its torn edge as
+     transparency; assets/papers/t/ small copies for the pickers). Each keeps its texture in any colour; [id, its own colour]. */
+  const HP = [["001d","#f7f5ed"],["001h","#f5f4ed"],["002d","#f2f0e4"],["002h","#f2f0e3"],["003d","#f8f7ef"],["003h","#faf7ef"],["004d","#efebdf"],["004h","#efecdf"],["005d","#f5efe2"],["005h","#f4efe2"],["006d","#f0efe7"],["006h","#f0efe7"],["007d","#f7f2ea"],["007h","#f7f2eb"],["008d","#ebe8db"],["008h","#ece8dc"],["009d","#f4f0ea"],["009h","#f3f0eb"],["010d","#f8f6ee"],["010h","#faf5ee"],["011d","#f0ede0"],["011h","#f0ede0"],["012d","#f7f1e7"],["012h","#f5f1e7"],["013d","#f6f5ed"],["013h","#f5f4ed"],["014d","#f2f0e4"],["014h","#f2f0e3"],["015d","#f9f7ef"],["015h","#faf7ef"],["016d","#efebdf"],["016h","#efecdf"],["017d","#f5efe3"],["017h","#f4efe2"],["018d","#f0efe7"],["018h","#f0efe7"],["019d","#f7f2e9"],["019h","#f7f2eb"],["020d","#ebe8db"],["020h","#ece8dc"],["021d","#f4f0ea"],["021h","#f3f0eb"],["022d","#f9f7ee"],["022h","#faf6ee"],["023d","#f0ece0"],["023h","#f0ede0"],["024d","#f7f1e7"],["024h","#f5f1e7"],["025d","#f7f5ec"],["025h","#f5f4ed"],["026d","#f2f0e4"],["026h","#f2f0e3"],["027d","#f8f7ef"],["027h","#faf7ef"],["028d","#efebdf"],["028h","#efecdf"],["029d","#f5efe3"],["029h","#f4efe2"],["030d","#f0efe7"],["030h","#f0efe7"],["031d","#f7f2ea"],["031h","#f7f2eb"],["032d","#ebe8db"],["032h","#ece8dc"],["033d","#f4f0ea"],["033h","#f3f0eb"],["034d","#f8f7ee"],["034h","#faf5ee"],["035d","#f0ede0"],["035h","#f0ede0"],["036d","#f7f1e7"],["036h","#f5f1e7"],["037d","#f6f5ec"],["037h","#f5f4ed"],["038d","#f2f0e4"],["038h","#f2f0e3"],["039d","#f9f7ef"],["039h","#faf7ef"],["040d","#efebdf"],["040h","#efecdf"],["041d","#f5efe3"],["041h","#f4efe2"],["042d","#f0eee7"],["042h","#f0efe7"],["043d","#f7f2e9"],["043h","#f7f2eb"],["044d","#ebe8db"],["044h","#ece8dc"],["045d","#f4f0ea"],["045h","#f3f0eb"],["046d","#f8f7ee"],["046h","#faf6ee"],["047d","#f0ede0"],["047h","#f0ede0"],["048d","#f7f1e7"],["048h","#f5f1e6"],["049d","#f7f5ec"],["049h","#f5f4ed"],["050d","#f3f0e4"],["050h","#f2f0e3"],["051d","#f8f7ef"],["051h","#faf7ef"],["052d","#efebdf"],["052h","#efecdf"],["053d","#f5efe3"],["053h","#f4efe2"],["054d","#f0efe7"],["054h","#f0efe7"],["055d","#f7f2ea"],["055h","#f7f2eb"],["056d","#ebe8db"],["056h","#ece8dc"],["057d","#f4f0ea"],["057h","#f3f0eb"],["058d","#f8f6ee"],["058h","#faf5ee"],["059d","#f0ece0"],["059h","#f0ede0"],["060d","#f6f1e7"],["060h","#f5f1e7"],["061d","#f6f5ec"],["061h","#f5f4ed"],["062d","#f2f0e4"],["062h","#f2f0e3"],["063d","#f8f7ef"],["063h","#faf7ef"],["064d","#efebdf"],["064h","#efecdf"],["065d","#f5efe2"],["065h","#f4efe2"],["066d","#f0efe7"],["066h","#f0eee7"],["067d","#f7f3ea"],["067h","#f7f2eb"],["068d","#ebe8db"],["068h","#ece8dc"],["069d","#f4f0ea"],["069h","#f3f0eb"],["070d","#f8f6ee"],["070h","#faf5ee"],["071d","#f0ede0"],["071h","#f0ede0"],["072d","#f7f1e7"],["072h","#f5f1e6"],["073d","#f7f5ed"],["073h","#f5f4ed"],["074d","#f2f0e4"],["074h","#f2f0e3"],["075d","#f8f7ef"],["075h","#faf7ef"],["076d","#efebdf"],["076h","#efecdf"],["077d","#f5efe2"],["077h","#f4efe2"],["078d","#f0efe7"],["078h","#f0efe7"],["079d","#f7f2ea"],["079h","#f7f2eb"],["080d","#ebe8db"],["080h","#ece8dc"],["081d","#f4f0ea"],["081h","#f3f0eb"],["082d","#f8f7ee"],["082h","#faf5ee"],["083d","#f0ece0"],["083h","#f0ede0"],["084d","#f6f1e7"],["084h","#f5f1e7"],["085d","#f7f5ed"],["085h","#f5f4ed"],["086d","#f2f0e4"],["086h","#f2f0e3"],["087d","#f9f7ef"],["087h","#faf7ef"],["088d","#efebdf"],["088h","#efecdf"],["089d","#f5efe2"],["089h","#f4efe2"],["090d","#f1efe7"],["090h","#f0efe7"],["091d","#f7f2ea"],["091h","#f6f2ea"],["092d","#ebe8db"],["092h","#ece8dc"],["093d","#f4f0ea"],["093h","#f3f0eb"],["094d","#f8f6ee"],["094h","#faf5ee"],["095d","#f0ede0"],["095h","#f0ede0"],["096d","#f6f1e7"],["096h","#f5f1e7"],["097d","#f7f5ed"],["097h","#f5f4ed"],["098d","#f2f0e4"],["099d","#f9f7ef"],["100d","#efebdf"],["101d","#f5efe3"],["102d","#f0efe7"],["103d","#f7f2ea"],["104d","#ebe8db"],["105d","#f4f0ea"],["106d","#f8f7ee"],["107d","#f0ece0"],["108d","#f7f1e7"],["109d","#f6f5ec"],["110d","#f2f0e4"],["111d","#f8f7ef"],["112d","#efebdf"],["113d","#f5efe3"],["114d","#f0efe7"],["115d","#f7f2ea"],["116d","#ebe8db"],["117d","#f4f0ea"],["118d","#f8f7ee"],["119d","#f0ece0"],["120d","#f6f1e7"]];
+  const HPB = Object.fromEntries(HP.map(h => ["hp-" + h[0], h]));
+  const hpName = id => { const h = HPB[id]; return h ? (h[0][3] === "d" ? "Deckled " : "Handmade ") + h[0].slice(0, 3) : "" };
+  const IMGS = new Map();
+  const loadImg = src => IMGS.get(src) || (IMGS.set(src, new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src })), IMGS.get(src));
+  /* a paper made from a picture: its own torn edge, texture and light */
+  const photoSrc = (t, w) => HPB[t] ? `/assets/papers/${w <= 160 ? 't/' : ''}${HPB[t][0]}.webp` : '/assets/deckle/paper.webp';
+  const isPhoto = t => t === 'photo' || !!HPB[t];
+  /* papers with an edge of their own are cut, not rounded */
+  const edged = pp => !!pp && (isPhoto(pp.t) || (pp.e && pp.e !== 'straight'));
 
   /* ---------- the paper ---------- */
   const TONES = [['#f7f1e4', 'Ivory'], ['#fdfcf9', 'White'], ['#f3ece0', 'Cream'], ['#efe3cf', 'Champagne'], ['#e6d6bd', 'Sand'], ['#d9c2a0', 'Wheat'], ['#c8a27a', 'Kraft'], ['#a77b55', 'Caramel'],
@@ -104,7 +114,7 @@
     pp = Object.assign({}, PAPER_DEFAULT, pp || {}); const key = JSON.stringify(pp) + w; if (PCACHE.has(key)) return PCACHE.get(key);
     const h = Math.round(w * 1106 / 816), tex = TEX.find(t => t[0] === pp.t) || TEX[0], N = noise2(pp.sd * 977 + 3), r = rng(pp.sd * 131 + 7);
     let lm, alpha = null;
-    if (pp.t === 'photo') { const im = await photoLum(); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+    if (isPhoto(pp.t)) { const im = await loadImg(photoSrc(pp.t, w)); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
       lm = new Float32Array(w * h).fill(.5);
       if (im) { g.drawImage(im, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; alpha = new Uint8ClampedArray(w * h); let s = 0, n = 0;
         for (let i = 0; i < w * h; i++) { alpha[i] = d[i * 4 + 3]; lm[i] = (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) / 255; if (alpha[i] > 200) { s += lm[i]; n++ } }
@@ -124,7 +134,7 @@
     g.putImageData(id, 0, 0);
     if (PCACHE.size > 30) PCACHE.delete(PCACHE.keys().next().value); PCACHE.set(key, cv); return cv;
   }
-  const paperCount = () => (TEX.length - 1) * TONES.length;
+  const paperCount = () => (TEX.length + HP.length) * TONES.length;
 
   /* ---------- background patterns ---------- */
   const PATS = [['star8', 'Eight-point stars'], ['girih', 'Girih'], ['quatrefoil', 'Moroccan quatrefoil'], ['damask', 'Damask'], ['lattice', 'Jaali lattice'], ['arches', 'Arches'], ['moroccan', 'Moroccan tile'],
@@ -323,7 +333,7 @@
     if (B.t === 'cloth') { B.k = CLOTHS.some(c => c[0] === bx.k) ? bx.k : 'velvet'; B.f = num(bx.f, 0, 1.5, .6, 2) }
     if (B.t === 'scene') B.id = O.BG.some(b => b[0] === bx.id) ? bx.id : 'linen';
     B.v = num(bx.v, 0, 1, .35, 2); B.sd = num(bx.sd, 1, 999, 3, 0);
-    const P = { t: TEX.some(t => t[0] === pp.t) ? pp.t : 'photo', c: col(pp.c) || '#f7f1e4', s: num(pp.s, 0, 2.5, 1, 2), z: num(pp.z, .5, 3, 1, 2), e: EDGES.some(e => e[0] === pp.e) ? pp.e : 'straight', sh: num(pp.sh, 0, 1, 0, 2), sd: num(pp.sd, 1, 999, 1, 0) };
+    const P = { t: TEX.some(t => t[0] === pp.t) || HPB[pp.t] ? pp.t : 'photo', c: col(pp.c) || '#f7f1e4', s: num(pp.s, 0, 2.5, 1, 2), z: num(pp.z, .5, 3, 1, 2), e: EDGES.some(e => e[0] === pp.e) ? pp.e : 'straight', sh: num(pp.sh, 0, 1, 0, 2), sd: num(pp.sd, 1, 999, 1, 0) };
     if (P.t === 'glass') P.t = 'smooth';
     const o = { v: 2, bx: B, pp: P, glass: d.glass ? 1 : undefined, shape: O.SHAPES.some(s => s[0] === d.shape) ? d.shape : 'rect', ink: col(d.ink) || '#3b2a20', acc: col(d.acc) || '#9b625d',
       fn: fontOk(d.fn) ? d.fn : 'Alex Brush', ft: fontOk(d.ft) ? d.ft : 'Italiana', sm: num(d.sm, 0, 1, .3, 2), items: [] };
@@ -407,5 +417,5 @@
   const PAGES = (() => { const L = [['card', 'Cover', 3.6], ['open', 'Bismillah', 6.5], ['invite', 'Invitation', 5.5], ['couple', 'Couple', 9], ['date', 'Date', 5.5], ['time', 'Time', 5.5], ['venue', 'Venue', 6.5], ['verse', 'Verse', 7], ['end', 'Ending', 8]];
     const T = L.reduce((s, x) => s + x[2], 0); let a = 0; return L.map(([k, n, d]) => { const o = { k, n, a: a / T, b: (a + d) / T }; a += d; return o }) })();
 
-  window.OWNP = { TEX, TONES, EDGES, PATS, CLOTHS, EASE, STR, SPD, IN, LOOP, PRESETS, PAGES, LIMIT, paper, paperCount, background, drawPattern, cloth, anim, animCount, state, apply, node, clean, size, loadFont, family, fontOk, clamp, lerp, rng };
+  window.OWNP = { TEX, HP, HPB, hpName, edged, isPhoto, TONES, EDGES, PATS, CLOTHS, EASE, STR, SPD, IN, LOOP, PRESETS, PAGES, LIMIT, paper, paperCount, background, drawPattern, cloth, anim, animCount, state, apply, node, clean, size, loadFont, family, fontOk, clamp, lerp, rng };
 })();
