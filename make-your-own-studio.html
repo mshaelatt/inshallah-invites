@@ -276,7 +276,7 @@ const COVER_END=P.PAGES[0].b;
 const pct=v=>Math.round(v*100)+'%';
 const pageAt=p=>P.PAGES.find(g=>p>=g.a-1e-9&&p<g.b-1e-9)||P.PAGES[P.PAGES.length-1];
 function meter(){const s=P.size(D),k=Math.min(1,s/P.LIMIT),m=$('#meter');m.querySelector('b').style.width=(k*100)+'%';m.querySelector('span').textContent=k>=1?'Too much for one invitation: remove something':`Design size ${Math.round(k*100)}%`;m.classList.toggle('full',k>=1);$('#go').disabled=k>=1}
-const nameOf=i=>i.k==='g'?(E.parse(i.g)||{f:{name:'Element'}}).f.name:i.k==='e'?(O.elInfo(i.id)||[,'Photo'])[1]:i.k==='p'?'Picture':i.k==='t'?'“'+(i.t||'').replace(/\n/g,' ').slice(0,24)+'”':i.k==='r'?'Ribbon':i.k==='m'?'Inshallah':'Divider';
+const nameOf=i=>i.k==='g'?(E.parse(i.g)||{f:{name:'Element'}}).f.name:i.k==='e'?(O.elInfo(i.id)||[,'Photo'])[1]:i.k==='p'?((PACK.find(p=>p.id===i.id)||{}).name||'Picture'):i.k==='t'?'“'+(i.t||'').replace(/\n/g,' ').slice(0,24)+'”':i.k==='r'?'Ribbon':i.k==='m'?'Inshallah':'Divider';
 const thumbOf=(i,px=40)=>{if(i.k==='g'){const s=E.sprite(i.g,i.c,i.c2,px*2);if(s){const c=document.createElement('canvas');c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);return c}}if(i.k==='e'){const im=new Image();im.src=O.A+'el/'+i.id+'.webp';return im}if(i.k==='p'){const im=new Image();im.src='/assets/own/pack/'+i.id+'.webp';return im}return null};
 
 /* ---------- drawing the card ---------- */
@@ -357,21 +357,22 @@ const APRE=[['Gentle reveal','Fades and floats in softly, flowers sway',i=>({ai:
 $('#animPresets').innerHTML=APRE.map((a,i)=>`<button type="button" data-a="${i}"><b style="font:600 14px Montserrat,Arial,sans-serif">${a[0]}</b><small>${a[1]}</small></button>`).join('');
 $('#animPresets').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;snap();const f=APRE[+b.dataset.a][2];D.items.forEach((x,n)=>{const v=f(x);for(const k in v){if(v[k]===undefined)delete x[k];else x[k]=v[k]}if(v.ai)x.ad=+(.03+(n%5)*.008).toFixed(3)});paint();rows();inspect()});
 /* elements */
-let PACK=[];fetch('/assets/own/pack/index.json').then(r=>r.ok?r.json():[]).then(a=>{PACK=Array.isArray(a)?a.filter(p=>p&&/^[a-z0-9-]{1,40}$/.test(p.id)):[];elCats()}).catch(()=>{});
+let PACK=[];fetch('/assets/own/pack/index.json').then(r=>r.ok?r.json():[]).then(a=>{PACK=Array.isArray(a)?a.filter(p=>p&&/^[a-z0-9-]{1,40}$/.test(p.id)):[];elCount();elCats()}).catch(()=>{});
 const ALL=E.list();let elCat='All',elQ='';
-$('#elCount').textContent=(ALL.length+O.EL.length).toLocaleString()+' elements';
-function elCats(){const cats=['All',...E.CATS,'Photos',...(PACK.length?['Your pictures']:[])];$('#elCats').innerHTML=cats.map(c=>`<button type="button" class="${c===elCat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');elGrid()}
+const elCount=()=>$('#elCount').textContent=(ALL.length+O.EL.length+PACK.length).toLocaleString()+' elements';elCount();
+function elCats(){const cats=['All',...(PACK.length?['Real photos']:[]),...E.CATS,...[...new Set(PACK.map(p=>p.cat))].filter(c=>c&&!E.CATS.includes(c)),'Photos'];$('#elCats').innerHTML=cats.map(c=>`<button type="button" class="${c===elCat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');elGrid()}
 $('#elCats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;elCat=b.dataset.c;elCats()});
 $('#elSearch').addEventListener('input',e=>{elQ=e.target.value.trim().toLowerCase();elGrid()});
 let elShown=0,elList=[];
 function elGrid(){const q=elQ;let L=[];
  if(elCat==='Photos'||(elCat==='All'&&q))L.push(...O.EL.filter(e=>!q||(e[1]+' '+e[2]).toLowerCase().includes(q)).map(e=>({k:'e',id:e[0],n:e[1],w:e[3]})));
- if(elCat==='Your pictures'||(elCat==='All'&&q))L.push(...PACK.filter(p=>!q||(p.name||p.id).toLowerCase().includes(q)).map(p=>({k:'p',id:p.id,n:p.name||p.id,w:+p.w||.3})));
- if(elCat!=='Photos'&&elCat!=='Your pictures')L.push(...ALL.filter(g=>{const f=E.parse(g).f;return(elCat==='All'||f.cat===elCat)&&(!q||(f.name+' '+f.cat).toLowerCase().includes(q))}).map(g=>({k:'g',g,n:E.parse(g).f.name,w:DEFW[E.parse(g).f.cat]||.3})));
+ /* the photographed elements come first: in their own category, in 'Real photos', and in 'All' */
+ L.unshift(...PACK.filter(p=>(elCat==='All'||elCat==='Real photos'||p.cat===elCat)&&(!q||(p.name+' '+p.cat).toLowerCase().includes(q))).map(p=>({k:'p',id:p.id,n:p.name||p.id,w:+p.w||.3})));
+ if(elCat!=='Photos'&&elCat!=='Real photos')L.push(...ALL.filter(g=>{const f=E.parse(g).f;return(elCat==='All'||f.cat===elCat)&&(!q||(f.name+' '+f.cat).toLowerCase().includes(q))}).map(g=>({k:'g',g,n:E.parse(g).f.name,w:DEFW[E.parse(g).f.cat]||.3})));
  elList=L;elShown=0;$('#elGrid').innerHTML='';moreEl()}
 function moreEl(){const g=$('#elGrid'),n=Math.min(elList.length,elShown+96);for(let i=elShown;i<n;i++){const o=elList[i],b=document.createElement('button');b.className='th';b.type='button';b.title=o.n;b.dataset.i=i;
   if(o.k==='g')b._draw=()=>{const s=E.sprite(o.g,null,null,128);if(s){const c=document.createElement('canvas');c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(s,0,0);b.appendChild(c)}};
-  else b._draw=()=>{const im=new Image();im.src=o.k==='e'?O.A+'el/'+o.id+'.webp':'/assets/own/pack/'+o.id+'.webp';im.alt=o.n;b.appendChild(im)};
+  else b._draw=()=>{const im=new Image();im.src=o.k==='e'?O.A+'el/'+o.id+'.webp':'/assets/own/pack/t/'+o.id+'.webp';im.alt=o.n;b.appendChild(im)};
   g.appendChild(b);io.observe(b)}elShown=n;const m=$('#elMore');m.hidden=elShown>=elList.length;m.textContent=`Showing ${elShown} of ${elList.length.toLocaleString()} · scroll for more`}
 $('#panel').addEventListener('scroll',e=>{const p=e.target;if($('[data-pane=el]').classList.contains('on')&&p.scrollTop+p.clientHeight>p.scrollHeight-300&&elShown<elList.length)moreEl()});
 $('#elGrid').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=elList[+b.dataset.i];
@@ -458,6 +459,7 @@ function inspect(){const x=it();if(!x){insp.innerHTML='<p class="none">Select so
    <div class="row"><label for="pL">Spacing</label><input type="range" id="pL" min="-.05" max=".6" step=".01"></div><div class="row"><label for="pH">Line height</label><input type="range" id="pH" min=".8" max="2.2" step=".05"></div>`;
   if(x.k!=='e'&&x.k!=='p')h+=`<div class="row"><label>Colour</label><div class="sw" id="pC"></div></div>`;
   if(x.k==='g')h+=`<div class="row"><label>Second colour</label><div class="sw" id="pC2"></div></div>`;
+  if(x.k==='p'||x.k==='e')h+=`<h3>Colour</h3><div class="row"><label for="pHu">Hue</label><input type="range" id="pHu" min="-180" max="180" step="1"></div><div class="row"><label for="pSa">Saturation</label><input type="range" id="pSa" min="0" max="200" step="1"></div><div class="row"><label for="pLi">Brightness</label><input type="range" id="pLi" min="40" max="160" step="1"></div><div class="row"><div class="chips" id="pTint">${[['Original',0,100,100],['Blush',-20,85,104],['Gold',12,120,102],['Sage',50,60,98],['Burgundy',-35,130,78],['Ivory',0,25,112],['Navy',170,90,70]].map(t=>`<button type="button" data-t="${t.slice(1).join(',')}">${t[0]}</button>`).join('')}</div></div>`;
   if(x.k==='r')h+=`<div class="row"><label for="pRh">Thickness</label><input type="range" id="pRh" min="2" max="20" step=".5"></div>`;
   h+=`<div class="row"><label for="pW">Width</label><input type="range" id="pW" min="3" max="250" step="1"></div><div class="row"><label for="pR">Turn</label><input type="range" id="pR" min="-180" max="180" step="1"></div><div class="row"><label for="pO">See-through</label><input type="range" id="pO" min="0" max="100" step="1"></div>
    ${x.kf&&x.kf.length?'<p class="note" style="color:#a07a00">◆ This element has keyframes: moving, sizing and turning it changes the keyframe at the playhead.</p>':''}
@@ -491,6 +493,8 @@ function inspect(){const x=it();if(!x){insp.innerHTML='<p class="none">Select so
    pc.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){set(i=>i[key]=b.dataset.c);inspect()}});const inp=pc.querySelector('input');inp.value=/^#[0-9a-f]{6}$/i.test(cur0||'')?cur0:'#c9958f';inp.addEventListener('change',e=>{set(i=>i[key]=e.target.value);inspect()})};
   colourRow('#pC','c',x.k==='t'?'#3b2a20':'#c9958f');colourRow('#pC2','c2','#3b2a20');
   const B=()=>base(it());
+  R('#pHu',i=>i.hu||0,(i,v)=>i.hu=v||undefined);R('#pSa',i=>(i.sa??1)*100,(i,v)=>i.sa=v===100?undefined:v/100);R('#pLi',i=>(i.li??1)*100,(i,v)=>i.li=v===100?undefined:v/100);
+  insp.querySelector('#pTint')?.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const[h,sa,li]=b.dataset.t.split(',').map(Number);set(i=>{i.hu=h||undefined;i.sa=sa===100?undefined:sa/100;i.li=li===100?undefined:li/100});inspect()});
   R('#pRh',i=>(i.h||.085)*100,(i,v)=>i.h=v/100);R('#pW',()=>B().w*100,(i,v)=>setVals(i,{w:v/100}));R('#pR',()=>B().r||0,(i,v)=>setVals(i,{r:v}));R('#pO',()=>(B().o??1)*100,(i,v)=>setVals(i,{o:v/100}));
   q('#pLy').value=x.l;q('#pLy').addEventListener('change',e=>{set(i=>i.l=e.target.value);if(e.target.value!=='b')setView(e.target.value,true)});
   insp.querySelectorAll('[data-do]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.do)))}

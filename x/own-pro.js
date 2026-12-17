@@ -290,7 +290,8 @@
     const persp = S.rx || S.ry ? `perspective(${(cw * 2) | 0}px) rotateX(${S.rx.toFixed(1)}deg) rotateY(${S.ry.toFixed(1)}deg) ` : '';
     st.transform = `translate(-50%,-50%) translate(${(S.tx * 100).toFixed(3)}cqw,${(S.ty * 100).toFixed(3)}cqw) ${persp}rotate(${(S.r + 0 + (S.r === 0 ? 0 : 0)).toFixed(2)}deg) scale(${(S.sc * S.sx).toFixed(4)},${(S.sc * S.sy).toFixed(4)})${it.f ? ' scaleX(-1)' : ''}`;
     st.opacity = S.vis ? S.o.toFixed(3) : ghost ? .22 : 0; st.visibility = S.vis || ghost ? 'visible' : 'hidden';
-    const f = (S.blur ? `blur(${(S.blur * cw / 100).toFixed(1)}px) ` : '') + (S.br !== 1 ? `brightness(${S.br.toFixed(3)})` : ''); st.filter = f || 'none';
+    const tint = (it.hu ? `hue-rotate(${it.hu}deg) ` : '') + (it.sa != null ? `saturate(${it.sa}) ` : '') + (it.li != null ? `brightness(${it.li}) ` : '');
+    const f = tint + (S.blur ? `blur(${(S.blur * cw / 100).toFixed(1)}px) ` : '') + (S.br !== 1 ? `brightness(${S.br.toFixed(3)})` : ''); st.filter = f || 'none';
     st.clipPath = S.clip || 'none';
   }
 
@@ -345,6 +346,7 @@
       if (it.k === 'g') { if (!EL() || !EL().parse(it.g)) continue; q.g = it.g; if (col(it.c)) q.c = col(it.c); if (col(it.c2)) q.c2 = col(it.c2) }
       if (it.k === 'e') { if (!O.elInfo(it.id)) continue; q.id = it.id }
       if (it.k === 'p') { if (!/^[a-z0-9-]{1,40}$/.test(it.id || '')) continue; q.id = it.id }
+      if (it.k === 'p' || it.k === 'e') { if (it.hu) q.hu = num(it.hu, -180, 180, 0, 0); if (it.sa != null && +it.sa !== 1) q.sa = num(it.sa, 0, 2, 1, 2); if (it.li != null && +it.li !== 1) q.li = num(it.li, .4, 1.6, 1, 2) }
       if (it.k === 't') { q.t = String(it.t || '').slice(0, 300); q.ff = fontOk(it.ff) ? it.ff : 'Cormorant Garamond'; q.fs = num(it.fs, .01, .4, .05); if (col(it.c)) q.c = col(it.c);
         if (['left', 'right'].includes(it.al)) q.al = it.al; if (it.b) q.b = 1; if (it.it) q.it = 1; if (it.up) q.up = 1; if (it.ls) q.ls = num(it.ls, -.1, 1, 0, 3); if (it.lh) q.lh = num(it.lh, .8, 2.5, 1.25, 2);
         if (['sh', 'gl', 'em', 'ol', 'fo'].includes(it.fx)) q.fx = it.fx }
