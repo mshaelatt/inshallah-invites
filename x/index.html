@@ -10,7 +10,7 @@
 <script src="../site.js"></script><script src="../lang-packs.js"></script><script src="../languages.js"></script>
 <script src="../faith.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Pinyon+Script&family=Inter:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Italiana&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Pinyon+Script&family=Inter:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Shared 2D engine. Every look shares one timeline: garden (swaying flowers round an arch), moonlit (clouds part
    to a crescent moon), ivory (raised geometric paper with gold foil), minimal (clean type), calligraphy (a reed pen
@@ -158,6 +158,31 @@ body.jasmine .btn,body.sheesh .btn{background:rgba(10,12,18,.6);color:#f6f1e6;bo
 html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 @media(max-width:600px){#ui{padding:0 12px 0 112px;justify-content:flex-end}}
 @media(max-width:600px){#card{height:min(74svh,700px);top:46%}}
+/* ---------- Deckle & Ribbon: every 2D look's card is torn-edge handmade cotton paper with a dusty-rose satin ribbon across
+   it and a red wax rose seal on the ribbon; the look keeps its own scene around the card. The ribbon slides out from under
+   the seal and the cover lifts away with the seal still whole. ---------- */
+html body.dk{--ink:#3b2a20;--soft:#6d5b4c;--name:#3b2a20;--acc:#9b625d;--fn:'Alex Brush',cursive;--ft:'Italiana',serif;--mk:linear-gradient(110deg,#5a1210,#9b2a24 40%,#c0473d 58%,#801f1b)}
+html body.dk #card{width:min(84vw,calc(min(78svh,720px) * .738));height:auto;aspect-ratio:816/1106;top:50%;border-radius:0}
+@media(max-width:600px){html body.dk #card{width:min(82vw,calc(68svh * .738));top:47%}}
+html body.dk #card:before{content:"";position:absolute;inset:0;border:0!important;border-radius:0!important;background:url(/assets/deckle/paper.webp) center/100% 100% no-repeat!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ filter:drop-shadow(0 1px 1px rgba(60,44,22,.3)) drop-shadow(0 16px 26px rgba(30,22,12,.35))}
+html body.dk #card:after{display:none!important}
+html body.dk #card .sc{position:absolute;inset:0;width:auto;height:auto;padding:14cqh 13cqw 13cqh}
+html body.dk #card .sc *{text-shadow:none!important}
+html body.dk .nm,html body.dk .amp,html body.dk .day{font-family:var(--fn)!important;font-weight:400!important;color:var(--name)!important;-webkit-text-fill-color:currentColor!important;background:none!important;letter-spacing:0!important;text-transform:none!important}
+html body.dk .l1,html body.dk .l2,html body.dk .par,html body.dk .en,html body.dk .msg,html body.dk .pl,html body.dk .wd,html body.dk .mon,html body.dk .tm,html body.dk .vn,html body.dk .mkt{font-family:var(--ft)!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body.dk .tm,html body.dk .vn,html body.dk .mon,html body.dk .wd{letter-spacing:.14em!important;text-transform:uppercase}
+html body.dk .par,html body.dk .pl{color:var(--soft)!important}
+html body.dk .bis,html body.dk .ay{color:#4a3a2e!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body.dk .k{font-family:'Montserrat',sans-serif!important;font-weight:500!important;letter-spacing:.28em!important;color:var(--acc)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body.dk .rule{background:linear-gradient(90deg,transparent,#9b625d,transparent)!important;height:1px}html body.dk .orn{color:#9b625d!important}
+html body.dk .door.cover{background:url(/assets/deckle/paper.webp) center/100% 100% no-repeat!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 1px 1px rgba(60,44,22,.25)) drop-shadow(0 10px 16px rgba(30,22,12,.22))}
+html body.dk .door .dk{display:none}
+html body.dk #doors .rib{position:absolute;left:-2.5%;right:-2.5%;top:58%;height:8.5cqw;z-index:5;will-change:transform,opacity;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,#a8716c 0%,#e4bfb8 28%,#c9958f 55%,#9b625d 100%);box-shadow:0 .7cqw 1.4cqw rgba(60,30,20,.3),0 0 0 .1cqw rgba(0,0,0,.06)}
+html body.dk #seal{top:calc(58% + 4.25cqw);width:25cqw;background:url(/assets/deckle/seal.webp) center/contain no-repeat!important;box-shadow:none!important;border-radius:0!important;filter:drop-shadow(0 .8cqw 1cqw rgba(40,10,5,.4))}
+html body.dk #seal:before,html body.dk #seal:after{display:none!important}html body.dk #seal>div{display:none}
+html body.dk #cardHint{bottom:9cqh;color:#6d5b4c;font-family:'Italiana',serif;letter-spacing:.32em}
 </style>
 <script src="/count.js" defer></script>
 </head>
@@ -218,13 +243,14 @@ const FRAME={[LOOK]:X.frame||undefined,calligraphy:['#a8782f','#8a2f22'],jasmine
 const frameSVG=(c,c2)=>`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='${c}'><rect x='12.5' y='12.5' width='71' height='71' stroke-width='1.2'/><rect x='17.5' y='17.5' width='61' height='61' stroke-width='.6' stroke-opacity='.7'/></g>${[[12.5,12.5],[83.5,12.5],[12.5,83.5],[83.5,83.5]].map(([x,y])=>`<g transform='translate(${x} ${y})' fill='${c}'><rect x='-4.4' y='-4.4' width='8.8' height='8.8'/><rect x='-4.4' y='-4.4' width='8.8' height='8.8' transform='rotate(45)'/><circle r='2' fill='${c2}'/></g>`).join('')}</svg>`;
 /* the couple's pages (faith.js): date, time, venue and verse can be switched off or reordered; the ending stays last */
 const PGN={date:5.5,time:5.5,venue:6.5,verse:7};
+const TWN=()=>(typeof X!=='undefined'&&X)&&!!X.tie;/* the jute twine only on a design that asks for it */
 const CARDT=()=>(typeof X!=='undefined'&&X)&&X.cardTime||3.6;
 function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('card',CARDT());if(window.FAITH?FAITH.top(CFG):true)add('open',6.5);add('invite',5.5);add('couple',9);
  (window.FAITH?FAITH.order(CFG,['date','time','venue','verse']):['date','time','venue','verse']).forEach(k=>add(k,PGN[k]));add('end',8);TOTAL=c}
 timeline();
 const SEG=k=>SEGS.find(s=>s.k===k);
 let WORDS=[];
-function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);TIE=!ENV&&!(typeof X!=='undefined'&&X&&X.opening==='doors');LEAF=TIE&&!!((typeof X!=='undefined'&&X)&&X.opening==='leaf');
+function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);TIE=!ENV&&!(typeof X!=='undefined'&&X&&X.opening==='doors');DK=typeof X==='undefined';document.body.classList.toggle('dk',DK);LEAF=TIE&&!!((typeof X!=='undefined'&&X)&&X.opening==='leaf');
  if((typeof X!=='undefined'&&X)&&X.tie&&!TIEP._x){Object.assign(TIEP,X.tie);TIEP._x=1;if(TIEP.img){const im=new Image();im.decoding='async';im.src=TIEP.img;TIEP._im=im;im.onload=()=>{last=-1}}}
  if((typeof X!=='undefined'&&X)&&X.camera&&!$('#cam')){const c=document.createElement('div');c.id='cam';$('#stage').prepend(c);c.append($('#amb'),$('#card'))}const T0=TOTAL;timeline();if(T0&&TOTAL!==T0&&typeof size==='function')size();
  const ev=EV(),FX=window.FAITH,TOP=FX?FX.top(CFG):(G('bismillah',true)!==false?'cal':''),showBis=!!TOP,AT=t=>FX?FX.attrs(t):'lang="ar"',HT=(t,k)=>FX?FX.html(t,k):esc(t),TT=(id,d)=>FX?FX.title(CFG,id,d):d,EW=FX?FX.ending(CFG):'cal',AR=FX?FX.arabic(CFG):true;
@@ -247,7 +273,7 @@ function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);TIE=!ENV&&!(typeo
   end:`${FX&&!FX.on(CFG,'closing')?'':wrap('msg',esc(G('closing.english',DEMO.closing.english)),.4)}${EW==='cal'?'<i class="mk r" role="img" aria-label="إن شاء الله" data-d="1.4"></i>':EW?`<p class="mkt r" ${AT(EW)} data-d="1.4">${HT(EW,1.3)}</p>`:''}${wrap('par',SOLO?esc(G('groom.short','')||gN.split(' ')[0]):`${esc(G('groom.short','')||gN.split(' ')[0])} &amp; ${esc(G('bride.short','')||bN.split(' ')[0])}`,2.6)}`};
  const ini=n=>(String(n).trim()[0]||'').toUpperCase(),gi=ini(G('groom.short','')||gN),bi=ini(G('bride.short','')||bN);
  $('#card').innerHTML=SEGS.filter(s=>s.k!=='card').map(s=>`<section class="sc" data-k="${s.k}">${H[s.k]}</section>`).join('')+
-  `<div id="doors"${ENV?' class="env"':''}>${ENV?'<div class="env-back"></div><div class="env-front"></div><div class="env-flap"><i class="fo"></i><i class="fi"></i></div>':(TIE?(LEAF?`<div class="lsh"></div><div class="door cover leaf">${leafHTML()}</div>`:'<div class="door cover"></div>')+'<canvas id="tie"></canvas>':'<div class="door l"><i class="dk"></i></div><div class="door r"><i class="dk"></i></div>')}<div id="seal"><div>${SOLO?esc(gi):`${esc(gi)}<span style="opacity:.7">&amp;</span>${esc(bi)}`}</div></div><div id="cardHint">You are invited</div></div>`;
+  `<div id="doors"${ENV?' class="env"':''}>${ENV?'<div class="env-back"></div><div class="env-front"></div><div class="env-flap"><i class="fo"></i><i class="fi"></i></div>':(TIE?(LEAF?`<div class="lsh"></div><div class="door cover leaf">${leafHTML()}</div>`:'<div class="door cover"></div>')+(DK?'<div class="rib"></div>':'')+(TWN()?'<canvas id="tie"></canvas>':''):'<div class="door l"><i class="dk"></i></div><div class="door r"><i class="dk"></i></div>')}<div id="seal"><div>${SOLO?esc(gi):`${esc(gi)}<span style="opacity:.7">&amp;</span>${esc(bi)}`}</div></div><div id="cardHint">You are invited</div></div>`;
  if(TIE)tieSetup();
  const sz=parseFloat(G('look.size',100));document.documentElement.style.setProperty('--fs',(clamp(isFinite(sz)?sz:100,70,140)/100).toFixed(2));
  WORDS=[...document.querySelectorAll('.l2.w span')];
@@ -365,7 +391,7 @@ MAT.wax=(px,c1,c2)=>{const S=Math.round(px*DPR*1.3),c=document.createElement('ca
   return h};
  return {whole:c,l:half(-1),r:half(1)}};
 /* the seal on the folded card becomes poured wax; its letters stay type, engraved into the well */
-function matSeal(){if(CACHE.mseal)return;CACHE.mseal=1;const se=$('#seal');if(!se)return;const cs=getComputedStyle(document.body),c1=(cs.getPropertyValue('--seal')||'#4f6f55').trim(),c2=(cs.getPropertyValue('--seal2')||'#8fb08a').trim();
+function matSeal(){if(DK||CACHE.mseal)return;CACHE.mseal=1;const se=$('#seal');if(!se)return;const cs=getComputedStyle(document.body),c1=(cs.getPropertyValue('--seal')||'#4f6f55').trim(),c2=(cs.getPropertyValue('--seal2')||'#8fb08a').trim();
  const px=se.getBoundingClientRect().width||90,W2=MAT.wax(px,c1.length===7?c1:'#4f6f55',c2.length===7?c2:'#8fb08a');
  if(!se.querySelector('.wl')){const l=document.createElement('i'),r=document.createElement('i');l.className='wl';r.className='wr';se.prepend(r);se.prepend(l)}
  document.body.classList.add('wax');MAT.css(se,'--waxL',W2.l);MAT.css(se,'--waxR',W2.r)}
@@ -373,7 +399,7 @@ function matSeal(){if(CACHE.mseal)return;CACHE.mseal=1;const se=$('#seal');if(!s
 /* the wax cracks down the middle and its halves fall away, turning, the letters going with them */
 function waxBreak(se,b){const l=se.querySelector('.wl'),r=se.querySelector('.wr'),tx=se.firstElementChild&&se.querySelector(':scope>div');if(!l)return;const e=b*b;
  l.style.transform=b?`translate(${(-e*26).toFixed(1)}%,${(e*38).toFixed(1)}%) rotate(${(-e*24).toFixed(1)}deg)`:'';r.style.transform=b?`translate(${(e*26).toFixed(1)}%,${(e*44).toFixed(1)}%) rotate(${(e*28).toFixed(1)}deg)`:'';if(tx)tx.style.opacity=(1-clamp(b*2.2)).toFixed(3)}
-function matCard(o){const k='mcard';if(CACHE[k])return;CACHE[k]=1;const card=$('#card');if(!card||!CR.w)return;
+function matCard(o){const k='mcard';if(DK||CACHE[k])return;CACHE[k]=1;const card=$('#card');if(!card||!CR.w)return;
  const sheet=MAT.sheet(Object.assign({w:CR.w,h:CR.h},o));MAT.css(card,'--paper',sheet);
  if(o.door){const d=MAT.sheet(Object.assign({w:CR.w,h:CR.h},o,o.door));MAT.css(document.body,'--doorPaper',d)}else MAT.css(document.body,'--doorPaper',sheet)}
 /* a silk ribbon: woven grain, soft sinusoidal fold shading and a frayed raw edge, casting its shadow on the paper */
@@ -492,7 +518,7 @@ function tieSim(){if(CACHE.tsim)return CACHE.tsim;const w=CR.w,h=CR.h,ox=CR.x,oy
 /* ---------- a front leaf that bends open like a real sheet, not on a hinge: the cover is cut into narrow strips, each
    turning a little more than the one before it about the spine (left edge), so the sheet curves as it opens. Each
    strip has a front (the cover, seal and all) and a back (the plain paper), and is shaded by the angle it faces. ---------- */
-let LEAF=false;const LN=14;
+let LEAF=false,DK=false;const LN=14;
 function leafHTML(){let h='';for(let i=LN-1;i>=0;i--){const fx=(i/(LN-1)*100).toFixed(3),bx=((LN-1-i)/(LN-1)*100).toFixed(3);
   h=`<div class="lf"><i class="f" style="background-position:${fx}% 0"></i><i class="b" style="background-position:${bx}% 0"></i>${h}</div>`}return h}
 function leafBend(t){const L=$('.door.leaf');if(!L)return;const p=ease((t-TIEP.lift[0])/(TIEP.lift[1]-TIEP.lift[0])),T=178*p,c=.42*Math.sin(Math.PI*p),K=3,
@@ -771,9 +797,10 @@ function render(u){
    {const g=(1-clamp((t-2.35)/.35)).toFixed(3);fl.style.opacity=g;D.querySelector('.env-back').style.opacity=g}
    se.style.opacity=(pop*(1-brk*brk)).toFixed(3);if(document.body.classList.contains('wax')){waxBreak(se,brk);se.style.transform=`translate(-50%,-50%) scale(${lerp(.6,1,pop).toFixed(3)})`;se.style.filter=''}else{se.style.transform=`translate(-50%,-50%) scale(${(lerp(.6,1,pop)+brk*.35).toFixed(3)}) rotate(${(brk*-14).toFixed(1)}deg)`;se.style.filter=brk>0?`blur(${(brk*3).toFixed(1)}px)`:''}
    hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<3.6?'visible':'hidden'}
-  else if(TIE){const cvr=D.querySelector('.cover'),pop=eo(t/.7),lift=ease((t-TIEP.lift[0])/(TIEP.lift[1]-TIEP.lift[0]));if(t<CARDT()+.1)tieDraw(t);
+  else if(TIE){const cvr=D.querySelector('.cover'),pop=eo(t/.7),lift=ease((t-TIEP.lift[0])/(TIEP.lift[1]-TIEP.lift[0]));if(TWN()&&t<CARDT()+.1)tieDraw(t);
+   const rb=D.querySelector('.rib'),rs=ease((t-1.15)/1.05),bump=Math.sin(Math.PI*clamp((t-.85)/1.6));if(rb){rb.style.transform=rs?`translateX(${(rs*112).toFixed(2)}%) rotate(${(rs*2.5).toFixed(2)}deg)`:'';rb.style.opacity=(1-clamp((t-1.85)/.4)).toFixed(3)}
    if(LEAF)leafBend(t);else{cvr.style.opacity=(1-lift).toFixed(3);cvr.style.transform=lift?`translateY(${(-lift*4).toFixed(2)}%) scale(${(1+lift*.012).toFixed(4)})`:''}
-   se.style.opacity=(pop*(1-clamp(lift*1.3))).toFixed(3);if(document.body.classList.contains('wax'))waxBreak(se,0);se.style.filter='';se.style.transform=`translate(-50%,calc(-50% - ${(lift*CR.h*.05).toFixed(1)}px)) scale(${lerp(.6,1,pop).toFixed(3)})`;
+   se.style.opacity=(pop*(1-clamp(lift*1.3))).toFixed(3);if(document.body.classList.contains('wax'))waxBreak(se,0);se.style.filter='';se.style.transform=`translate(-50%,calc(-50% - ${(lift*CR.h*.05+(DK?bump*CR.h*.012:0)).toFixed(1)}px)) scale(${(lerp(.6,1,pop)*(DK?1+.05*bump:1)).toFixed(3)})`;
    hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<CARDT()?'visible':'hidden'}
   else if(dl){const op=ease((t-1.5)/1.8),pop=eo(t/.7),brk=clamp((t-1.1)/.6);
    dl.style.transform=`rotateY(${(-112*op).toFixed(1)}deg)`;dr.style.transform=`rotateY(${(112*op).toFixed(1)}deg)`;dl.style.opacity=dr.style.opacity=(1-clamp((t-2.9)/.6)).toFixed(3);
