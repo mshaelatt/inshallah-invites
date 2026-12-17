@@ -785,7 +785,7 @@ function sheesh(u,t){const M=mosaic(),{x,y,w,h}=CR,s=sc(),lit=.1+.9*eo((u-.2)/2.
 /* the design's own scene: it gets the canvas and the timeline through this small api */
 const API={cx,get W(){return W},get H(){return H},get DPR(){return DPR},get CR(){return CR},get CACHE(){return CACHE},layer,seg:SEG,get segs(){return SEGS},clamp,ease,eo,lerp,G,EV,velvetCloth,reduce,get mobile(){return matchMedia('(pointer:coarse)').matches}};
 const DRAW=X.draw(API);
-let IDLE=0;function amb(u){cx.setTransform(DPR,0,0,DPR,0,0);DRAW(Math.max(0,u-2.8),u+IDLE)}
+let IDLE=0;function amb(u){cx.setTransform(DPR,0,0,DPR,0,0);DRAW(Math.max(0,u-2.8),u+IDLE,u)}
 
 /* ---------- render one moment ---------- */
 let last=-1;

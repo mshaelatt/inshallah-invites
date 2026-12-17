@@ -777,7 +777,7 @@ function sheesh(u,t){const M=mosaic(),{x,y,w,h}=CR,s=sc(),lit=.1+.9*eo((u-.2)/2.
   cx.beginPath();cx.moveTo(lx,py-16*cs-fh);cx.bezierCurveTo(lx+sw+5*cs,py-16*cs-fh*.45,lx+6*cs,py-14*cs,lx,py-13*cs);cx.bezierCurveTo(lx-6*cs,py-14*cs,lx+sw-5*cs,py-16*cs-fh*.45,lx,py-16*cs-fh);cx.fill();cx.restore()}}
 
 const DRAW={garden,moonlit,ivory,minimal,calligraphy,jaali,jasmine,velvet,ebru,sheesh}[LOOK];
-let IDLE=0;function amb(u){cx.setTransform(DPR,0,0,DPR,0,0);DRAW(Math.max(0,u-2.8),u+IDLE)}
+let IDLE=0;function amb(u){cx.setTransform(DPR,0,0,DPR,0,0);DRAW(Math.max(0,u-2.8),u+IDLE,u)}
 
 /* ---------- render one moment ---------- */
 let last=-1;

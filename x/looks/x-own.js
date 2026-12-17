@@ -3,6 +3,8 @@
    decorations, placed where they put them; the cover lifts away and the usual pages play on the inside of their card,
    with the inside decorations under the wording and the ones around the card swaying a little. */
 import '../own-kit.js';
+import '../own-els.js';
+import '../own-pro.js';
 import { grain, vignette } from '../lib.js';
 
 export default {
@@ -59,7 +61,40 @@ body.x-own .btn{background:rgba(250,247,240,.95);color:#3b2a20;border-color:rgba
       sway = [...B.children].map((el, j) => ({ el, it: D.items.filter(i => i.l === 'b')[j] })).filter(s => s.it && s.it.k === 'e' && /^(rose|ranun|anem|jas|pet|spray|bouquet|garland|wreath|euca|leaf|cloud)/.test(s.it.id));
       if (/^#/.test(D.bg)) document.documentElement.style.setProperty('--bg', D.bg);
     }
-    return (u, t) => {
+    /* ---------- designs from the card studio (v2): their own background, paper, elements, animations and keyframes ---------- */
+    const P = window.OWNP;
+    let D2 = null, k2 = '', bgC = null, bgKey = '', live = [], pS = -1, lastT = 0, born = 0;
+    function mount2(raw) {
+      const card = document.getElementById('card'), cover = document.querySelector('#doors .cover'), k = JSON.stringify(raw) + '|' + (card ? card.childElementCount : 0);
+      if (!card || (k === k2 && card.querySelector('.own-i'))) return;
+      k2 = k; D2 = P.clean(raw); bgKey = ''; if (!born) born = performance.now() / 1000;
+      card.querySelectorAll('.own-b,.own-i').forEach(e => e.remove()); document.querySelectorAll('.own-cv').forEach(e => e.remove());
+      const b = document.body.style, v = vals(), R = { rect: '2px', round: '5cqw', arch: '50% 50% 2px 2px / 37% 37% 2px 2px', oval: '50% 50% 50% 50% / 28% 28% 28% 28%' };
+      const edged = D2.pp.t === 'photo' || D2.pp.e !== 'straight';
+      b.setProperty('--ownRad', edged ? '0' : R[D2.shape] || '2px'); b.setProperty('--ownF', 'none'); document.body.classList.toggle('own-glass', !!D2.glass);
+      if (D2.glass) b.setProperty('--ownBg', 'rgba(255,255,255,.16)');
+      else P.paper(D2.pp, 640).then(cv => { let u; try { u = cv.toDataURL('image/webp', .92) } catch (_) { u = cv.toDataURL() } b.setProperty('--ownBg', `url(${u}) center/100% 100% no-repeat`) });
+      b.setProperty('--ink', D2.ink); b.setProperty('--name', D2.ink); b.setProperty('--soft', O.shade(D2.ink, O.lum(D2.ink) < .5 ? .3 : -.2)); b.setProperty('--acc', D2.acc);
+      b.setProperty('--fn', P.family(D2.fn)); b.setProperty('--ft', P.family(D2.ft)); P.loadFont(D2.fn); P.loadFont(D2.ft);
+      const cw = card.clientWidth || 400; live = [];
+      const lay = (cls, l, host) => { const d = document.createElement('div'); d.className = cls; D2.items.forEach(it => { if (it.l !== l) return; const el = P.node(it, v, cw); d.appendChild(el); live.push({ el, it }) }); host.appendChild(d); return d };
+      const B = lay('own-b', 'b', card); lay('own-i', 'i', card); if (cover) lay('own-cv', 'c', cover);
+      card.insertBefore(B, card.firstChild);
+    }
+    function frame2(U, t) {
+      const g = api.cx, W = api.W, H = api.H, key = JSON.stringify(D2.bx) + W + 'x' + H;
+      if (key !== bgKey) { bgKey = key; const k = key; P.background(D2.bx, W * Math.min(api.DPR || 1, 1.5), H * Math.min(api.DPR || 1, 1.5)).then(c => { if (bgKey === k) bgC = c }) }
+      if (bgC) g.drawImage(bgC, 0, 0, W, H); else { g.fillStyle = D2.bx.c || '#ddd5c7'; g.fillRect(0, 0, W, H) }
+      grain(api, .02, t);
+      /* how far through the scroll, followed smoothly: the design's slow motion makes every move glide */
+      const S = api.segs, total = S.length ? S[S.length - 1].a + S[S.length - 1].n : 60, p = Math.min(1, Math.max(0, U / total)), now = performance.now() / 1000, dt = Math.min(.1, now - (lastT || now)); lastT = now;
+      if (pS < 0 || api.reduce) pS = p; else pS += (p - pS) * (1 - Math.exp(-dt / (.05 + (D2.sm || 0) * .9)));
+      const card = document.getElementById('card'), cw = card ? card.clientWidth : 400, time = api.reduce ? 0 : now;
+      for (const { el, it } of live) P.apply(el, it, P.state(it, pS, time, api.reduce ? 1e9 : now - born), cw, false);
+    }
+    return (u, t, U) => {
+      const raw = api.G('own', null);
+      if (raw && raw.v === 2) { mount2(raw); if (D2) frame2(U == null ? u + 2.8 : U, t); return }
       mount();
       const g = api.cx, W = api.W, H = api.H;
       if (/^#/.test(D.bg)) { g.fillStyle = D.bg; g.fillRect(0, 0, W, H); const lg = g.createRadialGradient(W / 2, H * .4, 0, W / 2, H / 2, Math.max(W, H) * .75); lg.addColorStop(0, 'rgba(255,255,255,.1)'); lg.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = lg; g.fillRect(0, 0, W, H) }
