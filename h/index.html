@@ -853,7 +853,7 @@ function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;
 let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;const r=scrollY/U;size();scrollTo(0,r*U);sizeAmb();last=-1},80)});
 cur=tgt=scrollY/U;render(cur);requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{sizeAmb();last=-1});
-if(CAPTURE){window.__capOn=true;window.__cap={dur:TOTAL,frame:t=>{const u=Math.min(TOTAL,t);auto=false;cur=tgt=u;render(u);last=u}}}
+if(CAPTURE){window.__spr={botanicals,moonImg,cloudSprites};window.__capOn=true;window.__cap={dur:TOTAL,frame:t=>{const u=Math.min(TOTAL,t);auto=false;cur=tgt=u;render(u);last=u}}}
 
 /* ---------- designer preview messages ---------- */
 /* the designer's scene buttons count the usual nine scenes; find the same one in the couple's order */
