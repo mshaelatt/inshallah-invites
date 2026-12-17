@@ -154,7 +154,7 @@ html body .whead .tsearch input{height:58px!important;font-size:17px!important;p
 .tsec .sh{margin:18px 0 14px}.wtitle{font:700 24px Montserrat,'Helvetica Neue',Arial,sans-serif!important;margin:0;letter-spacing:-.01em}
 .wall{display:flex;flex-direction:column;gap:var(--wg,12px)}
 .wrow{display:flex;gap:var(--wg,12px)}
-.wt{position:relative;display:block;flex:var(--a) 1 0;height:var(--h,240px);border-radius:10px;overflow:hidden;background:var(--bg2);text-decoration:none;color:#fff;box-shadow:0 0 0 1px rgba(30,25,15,.06);transition:box-shadow .2s,transform .2s}
+.wt{position:relative;display:block;flex:calc(var(--a) * 100) 1 0;height:var(--h,240px);border-radius:10px;overflow:hidden;background:var(--bg2);text-decoration:none;color:#fff;box-shadow:0 0 0 1px rgba(30,25,15,.06);transition:box-shadow .2s,transform .2s}
 .wt[hidden]{display:none}
 .wmore{position:relative;z-index:2;display:flex;justify-content:center;margin-top:22px}.wmore button[hidden]{display:none}
 /* the next row peeks out and fades into the page, with Show all designs over the fade */
@@ -334,27 +334,25 @@ const PLAY='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z
 /* All designs mixes the wide animated invitations with the tall save the date cards, each kind in its own order */
 const MIX=(()=>{/* The Letter goes last on the wall */const inv=TP.filter(t=>!t.id.startsWith('std-')).sort((a,b)=>(a.id==='letter')-(b.id==='letter')),sd=TP.filter(t=>t.id.startsWith('std-')),out=[];let j=0;inv.forEach(t=>{out.push(t);out.push(...sd.slice(j,j+2));j+=2});return out.concat(sd.slice(j))})();
 $('#tgrid').innerHTML=MIX.map((t,i)=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.tags||[],std=t.id.startsWith('std-'),hay=[t.name,t.sub,d,...f,...tags.map(x=>TAGN[x]||x),t.mood||'',t.keys||'',std?'save the date':'animated invitation nikah walima'].join(' ').toLowerCase();
- const a=std?ASP[TP.indexOf(t)%ASP.length]:1.3333;
+ const a=.75;/* every tile the same upright size */
  return `<div class="wt" style="--a:${a}" data-a="${a}" data-id="${esc(t.id)}" data-kind="${std?'std':'inv'}" data-price="${iiPrice(t)}" data-tags="${esc(tags.join(' '))}" data-mood="${esc(t.mood||'')}" data-hay="${esc(hay)}"><img src="${esc(t.thumb||POSTER[t.id])}" alt="" loading="lazy" width="640" height="480"><a class="cover" href="${encodeURIComponent(t.id)}.html" aria-label="Customize ${esc(t.name)}, ${esc(PRICE(t))}"></a>
  <button class="bdg pl" type="button" data-eng="${esc(t.engine)}" aria-label="Preview ${esc(t.name)}">${PLAY}</button><span class="bdg pz">${esc(PRICE(t))}</span>
  <span class="ov" aria-hidden="true"><b>${esc(t.name)}</b><span>${esc(PRICE(t))}</span></span></div>`}).join('')+
- `<a class="wt custom own" style="--a:1.1" data-a="1.1" data-hay="custom own design" href="${esc(waLink||('mailto:'+(SITE.email||'')))}" ${waLink?'target="_blank" rel="noopener"':''}><span><i class="mk" aria-hidden="true"></i><b>Your own design</b><small>Tell us your idea, colours or a card you have. We design it just for you.</small><em>${waLink?'Ask on WhatsApp':'Email us'}</em></span></a>`;
+ `<a class="wt custom own" style="--a:.75" data-a=".75" data-hay="custom own design" href="${esc(waLink||('mailto:'+(SITE.email||'')))}" ${waLink?'target="_blank" rel="noopener"':''}><span><i class="mk" aria-hidden="true"></i><b>Your own design</b><small>Tell us your idea, colours or a card you have. We design it just for you.</small><em>${waLink?'Ask on WhatsApp':'Email us'}</em></span></a>`;
 /* lay the visible tiles out in rows of even height that fill the width */
 const wall=$('#tgrid');let wallAll=false;
 function layout(){const tiles=[...wall.querySelectorAll('.wt')].filter(t=>!t.hidden),W=wall.clientWidth;if(!W)return;
- const mob=W<640,g=mob?8:12,H=mob?Math.max(150,W/2.6):W<1000?220:250;wall.style.setProperty('--wg',g+'px');
- const frag=document.createDocumentFragment();let row=[],sum=0;
- const flush=last=>{if(!row.length)return;const r=document.createElement('div');r.className='wrow';let h=(W-g*(row.length-1))/sum;if(last&&h>H*1.25){h=H;r.style.width=Math.round(sum*h+g*(row.length-1))+'px'}r.style.setProperty('--h',h.toFixed(1)+'px');row.forEach(t=>r.appendChild(t));frag.appendChild(r);row=[];sum=0};
+ /* every tile the same size: a fixed number of equal columns, upright 3:4 tiles */
+ const mob=W<640,g=mob?10:12,H=W<1000?220:250,n=mob?2:Math.max(3,Math.round((W+g)/(H*.75+g))),tw=(W-g*(n-1))/n,th=tw/.75;wall.style.setProperty('--wg',g+'px');
+ const frag=document.createDocumentFragment();let row=[];
+ const flush=()=>{if(!row.length)return;const r=document.createElement('div');r.className='wrow';r.style.setProperty('--h',th.toFixed(1)+'px');row.forEach(t=>{t.style.flex='none';t.style.width=tw.toFixed(1)+'px';r.appendChild(t)});frag.appendChild(r);row=[]};
  /* until "Show all" is pressed only the first rows show (Your own design stays in them) */
  const LIM=mob?4:3,own=tiles.find(t=>t.classList.contains('own')),rest=tiles.filter(t=>t!==own),cut=[];let put=tiles;
- if(!wallAll){let n=0,k=0,w=0,end=rest.length;
-  for(let i=0;i<rest.length;i++){w+=+rest[i].dataset.a;k++;if(w*H+g*(k-1)>=W){n++;k=0;w=0;if(n===LIM){end=i;break}}}
-  if(end<rest.length-1){const shown=rest.slice(0,Math.max(1,end-(mob?1:0)));cut.push(...rest.slice(shown.length));put=own?[...shown,own]:shown}}
- put.forEach(t=>{row.push(t);sum+=+t.dataset.a;if(sum*H+g*(row.length-1)>=W)flush(false)});flush(true);
+ if(!wallAll&&rest.length+(own?1:0)>LIM*n){const shown=rest.slice(0,LIM*n-(own?1:0));cut.push(...rest.slice(shown.length));put=own?[...shown,own]:shown}
+ put.forEach(t=>{row.push(t);if(row.length===n)flush()});flush();
  /* one more row peeks out under the first ones and fades away */
  let peekN=0;
- if(cut.length){let w=0,k=0;while(k<cut.length&&(w*H+g*Math.max(0,k-1)<W)){w+=+cut[k].dataset.a;k++}
-  const pk=cut.splice(0,k);pk.forEach(t=>{row.push(t);sum+=+t.dataset.a});flush(false);const pr=frag.lastElementChild;pr.classList.add('wpeek');pr.setAttribute('aria-hidden','true');pr.inert=true;peekN=pk.length}
+ if(cut.length){const pk=cut.splice(0,n);row.push(...pk);flush();const pr=frag.lastElementChild;pr.classList.add('wpeek');pr.setAttribute('aria-hidden','true');pr.inert=true;peekN=pk.length}
  /* after Show all, the new rows fade in */
  if(wallAll&&wall.dataset.shown){const before=+wall.dataset.shown;[...frag.children].forEach((r,i)=>{if(r.classList.contains('wrow')&&i>=before)r.classList.add('wnew')});delete wall.dataset.shown}
  wall.classList.toggle('clipped',!!(cut.length+peekN));if(cut.length+peekN)wall.dataset.shown=[...frag.children].filter(r=>r.classList.contains('wrow')&&!r.classList.contains('wpeek')).length;
