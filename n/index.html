@@ -31,7 +31,7 @@ body{font:16px/1.5 var(--sans);color:var(--ink)}
 /* opening: a folded card with a seal; the seal breaks and both halves swing open */
 #doors{position:absolute;inset:0;perspective:1600px;z-index:5;pointer-events:none}
 /* the tie opening: one cover sheet and the jute cord's own canvas, a little larger than the card so the cord can slip off its edges */
-.door.cover{left:0;right:0;width:100%;transform-origin:50% 40%;will-change:transform,opacity}#tie{position:absolute;left:-40px;top:-40px;width:calc(100% + 80px);height:calc(100% + 80px);z-index:5;pointer-events:none}
+.door.cover{left:0;right:0;width:100%;transform-origin:50% 40%;will-change:transform,opacity}#tie{position:absolute;z-index:7;pointer-events:none}
 /* the envelope opening (a design sets envelope:true): pocket, lining and a flap that lifts on its top edge */
 #doors.env{perspective:1300px;will-change:transform,opacity}#doors.env>.env-back,#doors.env>.env-front,#doors.env>.env-flap{position:absolute;left:0;right:0}
 .env-back{top:0;bottom:0;border-radius:6px;background:var(--envIn,#e6d8bd);box-shadow:0 22px 50px rgba(40,30,15,.28)}
@@ -383,57 +383,108 @@ MAT.ribbon=(g,x,y,w,h,col,ang=0)=>{const C=hex(col),k='rib'+col+Math.round(w)+'x
  '.lp{mix-blend-mode:multiply;text-shadow:0 1px 0 rgba(255,255,255,.5),0 -.5px 0 rgba(60,40,20,.22)}'+
  '@keyframes foilsheen{0%,55%{background-position:120% 0,0 0}100%{background-position:-60% 0,0 0}}';document.head.appendChild(st)}
 
-/* ---------- the tie opening: a small twisted jute cord ties the closed card; it is pulled loose, slips off and the cover lifts away ----------
-   No hinges: the cover is one sheet that only rises and fades once the cord has gone. Everything is drawn from the
-   timeline (t = seconds into the card part), so the designer's scrubbing and the Status-video capture stay exact.
-   TIEP holds the knobs: cord thickness, where it crosses the card, and the timing of each beat. */
-const TIEP={r:.0055,rMin:1.7,rMax:3.1,y:.5,breath:.6,pull:[1.0,1.75],slip:[1.7,2.6],lift:[2.25,3.45],col:['#b48a55','#7a5730','#e2c48f']};
+/* ---------- the tie opening: twisted jute twine tied crosswise round the closed card, its bow over the seal ----------
+   1 tied and taut; 2 the knot lets go, the loops relax outward and slack runs down the tails; 3 the twine slides off
+   the card under gravity, sliding over the paper with friction, then falls free with a little sway and curls;
+   4 it lies in loose coils below the card and the cover lifts away. The twine is a Verlet rope (gravity, air drag,
+   paper friction, length and bending constraints), run once per screen size at 120 steps a second and kept frame by
+   frame, so scrubbing, the designer and the Status-video capture all show exactly the same thing. No hinges anywhere.
+   TIEP holds the knobs: cord thickness, the knot's height, the beats in seconds, gravity, drag and friction. */
+const TIEP={r:.0105,rMin:2.6,rMax:6,y:.5,release:1.0,drop:1.5,lift:[2.4,3.45],fade:[3.1,3.6],g:3.1,drag:.996,paper:.991,floorFr:.85,bend:1.88,
+ col:{crev:'#3B2814',low:'#8C6232',mid:'#B08449',hi:'#C59B5F',flax:'#D6B480'}};
 let TIE=false;
-/* fibres sticking out of the cord: fixed per strand, so they don't shimmer */
-const TIEF=Array.from({length:90},(_,i)=>({u:hsh(i*3.7+1),side:hsh(i*5.1)>.5?1:-1,len:1.6+hsh(i*7.3)*3.6,curl:(hsh(i*9.9)-.5)*1.4,a:.28+hsh(i*2.2)*.4}));
-/* points of a cubic curve, for loops and tails */
-const bez=(p0,p1,p2,p3,n=18)=>Array.from({length:n+1},(_,i)=>{const t=i/n,m=1-t;return[m*m*m*p0[0]+3*m*m*t*p1[0]+3*m*t*t*p2[0]+t*t*t*p3[0],m*m*m*p0[1]+3*m*m*t*p1[1]+3*m*t*t*p2[1]+t*t*t*p3[1]]});
-/* one length of twisted jute: contact shadow, the body, the twist of its plies, a light ridge and stray fibres */
-function jute(g,P,r,a=1,fib=1){if(P.length<2||a<=.01)return;const[C,D,L]=TIEP.col,path=()=>{g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))};
- g.save();g.globalAlpha=a;g.lineCap=g.lineJoin='round';
- g.save();g.shadowColor='rgba(40,24,8,.5)';g.shadowBlur=r*2.2*DPR;g.shadowOffsetX=r*.5*DPR;g.shadowOffsetY=r*1.1*DPR;g.strokeStyle=D;g.lineWidth=r*2;path();g.stroke();g.restore();
- g.strokeStyle=C;g.lineWidth=r*2;path();g.stroke();
- /* the twist: short slanted marks along the cord, light and dark plies in turn */
- let acc=0,ply=0;for(let i=1;i<P.length;i++){const[x0,y0]=P[i-1],[x1,y1]=P[i],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,tx=dx/l,ty=dy/l,nx=-ty,ny=tx;acc+=l;
-  while(acc>r*1.05){acc-=r*1.05;const f=1-acc/l,px=x0+dx*f,py=y0+dy*f,s=ply++%2;
-   const j=hsh(ply*1.7+P.length);g.strokeStyle=s?`rgba(${88+j*30|0},${60+j*20|0},${30+j*10|0},${.32+j*.22})`:`rgba(236,206,150,${.18+j*.22})`;g.lineWidth=r*(.42+j*.25);g.beginPath();g.moveTo(px-nx*r*.85-tx*r*.5,py-ny*r*.85-ty*r*.5);g.lineTo(px+nx*r*.85+tx*r*.5,py+ny*r*.85+ty*r*.5);g.stroke()}}
- g.strokeStyle='rgba(255,236,196,.35)';g.lineWidth=r*.45;g.save();g.translate(-r*.25,-r*.45);path();g.stroke();g.restore();
- /* stray fibres */
- if(fib>0){let tot=0;const cum=[0];for(let i=1;i<P.length;i++){tot+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);cum.push(tot)}
-  g.lineWidth=.45;for(const f of TIEF){if(f.u>fib)continue;const d=f.u*tot;let k=1;while(k<cum.length-1&&cum[k]<d)k++;const[x0,y0]=P[k-1],[x1,y1]=P[k],l=Math.hypot(x1-x0,y1-y0)||1,q=clamp((d-cum[k-1])/l),px=x0+(x1-x0)*q,py=y0+(y1-y0)*q,nx=-(y1-y0)/l*f.side,ny=(x1-x0)/l*f.side;
-   g.strokeStyle=`rgba(222,190,130,${f.a})`;g.beginPath();g.moveTo(px+nx*r*.8,py+ny*r*.8);g.quadraticCurveTo(px+nx*(r+f.len*.6)+ny*f.curl*2,py+ny*(r+f.len*.6)-nx*f.curl*2,px+nx*(r+f.len)+ny*f.curl*3,py+ny*(r+f.len)-nx*f.curl*3);g.stroke()}}
+/* the twine's own surface, after a close-up of real jute rope: three fat plies laid on a steep diagonal, each one rounded,
+   its fibres running along the ply, dark umber gaps where the plies meet, pale straw on top and stray hairs */
+function twineTile(r){const k='twt'+r.toFixed(2);if(CACHE[k])return CACHE[k];const per=r*4.2,L=Math.ceil(per*5),Hh=Math.ceil(r*2+2),S=DPR,c=document.createElement('canvas');c.width=Math.round(L*S);c.height=Math.round(Hh*S);
+ const g=c.getContext('2d'),im=g.createImageData(c.width,c.height),d=im.data,C=TIEP.col,cr=hex(C.crev),lo=hex(C.low),mi=hex(C.mid),hi=hex(C.hi),fl=hex(C.flax),st=[233,214,176];
+ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const u=i/S,v=(j/S-Hh/2)/r,av=Math.abs(v),kk=(j*c.width+i)*4;if(av>1.1){d[kk+3]=0;continue}
+  const p=(u/per+v*.62)*3,f=p-Math.floor(p),ply=((Math.floor(p)%3)+3)%3,cyl=Math.sqrt(Math.max(0,1-v*v)),
+   round=Math.pow(Math.sin(f*Math.PI),.55),side=.5+.5*Math.cos(f*Math.PI),/* lit on the ply's leading flank */
+   fib=vn(f*16+ply*11,(u/per)*2.2+v*.6)*.6+vn(f*40+ply*3,(u/per)*5)*.4,hair=hsh(i*1.7+j*9.3),
+   lit=clamp((.25+.55*side+.35*(fib-.5))*round*(.55+.45*cyl)*(1.05-.35*Math.max(0,v))+(ply===1?.04:ply===2?-.05:0));
+  let col=lit<.16?rgbMix(cr,lo,lit/.16):lit<.4?rgbMix(lo,mi,(lit-.16)/.24):lit<.66?rgbMix(mi,hi,(lit-.4)/.26):lit<.86?rgbMix(hi,fl,(lit-.66)/.2):rgbMix(fl,st,(lit-.86)/.14);
+  if(hair>.985)col=rgbMix(col,st,.7);else if(hair<.012)col=rgbMix(col,cr,.5);
+  d[kk]=col[0];d[kk+1]=col[1];d[kk+2]=col[2];d[kk+3]=Math.round(clamp((1.1-av)/.2)*255)}
+ g.putImageData(im,0,0);return CACHE[k]={c,L,Hh,per}}
+/* a twine path along points with heights z: soft contact shadow that moves off and softens with height, the textured cord, fuzz, frayed tips */
+function twine(g,P,Z,r,a,ends){if(P.length<2||a<=.01)return;const T=twineTile(r);g.save();g.globalAlpha=a;g.lineCap=g.lineJoin='round';
+ for(const [wd,al] of [[r*3.4,.07],[r*2.2,.16]]){g.strokeStyle=`rgba(45,28,10,${al})`;g.lineWidth=wd;g.beginPath();P.forEach(([x,y],i)=>{const z=Z?Z[i]:0,ox=r*.35+z*.45,oy=r*.75+z*.8;i?g.lineTo(x+ox,y+oy):g.moveTo(x+ox,y+oy)});g.stroke()}
+ g.strokeStyle=TIEP.col.low;g.lineWidth=r*1.9;g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+ let acc=0;for(let i=1;i<P.length;i++){const[x0,y0]=P[i-1],[x1,y1]=P[i],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.01)continue;const sx=(acc%T.L);acc+=l;
+  g.save();g.translate(x0,y0);g.rotate(Math.atan2(dy,dx));const sw=Math.min(l+.9,T.L-sx);g.drawImage(T.c,sx*DPR,0,sw*DPR,T.c.height,0,-T.Hh/2,sw,T.Hh);g.restore()}
+ /* stray fuzz along the edges */
+ g.lineWidth=.45;for(let i=2;i<P.length-1;i+=1){const h=hsh(i*3.3+P.length);if(h>.62)continue;const[x0,y0]=P[i-1],[x1,y1]=P[i+1],l=Math.hypot(x1-x0,y1-y0)||1,s=h>.27?1:-1,nx=-(y1-y0)/l*s,ny=(x1-x0)/l*s,len=r*(.25+hsh(i+7)*.9),c2=(hsh(i+5)-.5)*2;
+  g.strokeStyle=hsh(i+9)>.4?`rgba(226,204,160,${.3+hsh(i+2)*.35})`:`rgba(176,132,73,${.3+hsh(i+2)*.3})`;g.beginPath();g.moveTo(P[i][0]+nx*r*.8,P[i][1]+ny*r*.8);g.quadraticCurveTo(P[i][0]+nx*(r+len*.6)+ny*c2,P[i][1]+ny*(r+len*.6)-nx*c2,P[i][0]+nx*(r+len)+ny*c2*1.6,P[i][1]+ny*(r+len)-nx*c2*1.6);g.stroke()}
+ /* frayed, splaying cut tips */
+ if(ends)for(const e of [0,1]){if(Array.isArray(ends)&&!ends[e])continue;const n=P.length,a0=e?P[n-1]:P[0],b0=e?P[n-3]||P[n-2]:P[2]||P[1],dx=a0[0]-b0[0],dy=a0[1]-b0[1],l=Math.hypot(dx,dy)||1,tx=dx/l,ty=dy/l;
+  for(let k=0;k<11;k++){const sp=(k/10-.5)*1.3+(hsh(k+e*9)-.5)*.3,len=r*(1.6+hsh(k*2+e)*1.9),ca=Math.cos(sp),sa=Math.sin(sp),ex=tx*ca-ty*sa,ey=tx*sa+ty*ca;
+   g.strokeStyle=k%3?`rgba(205,170,115,.85)`:`rgba(140,98,50,.85)`;g.lineWidth=.6+hsh(k+3)*.5;g.beginPath();g.moveTo(a0[0]-ty*(k/10-.5)*r*1.4,a0[1]+tx*(k/10-.5)*r*1.4);g.quadraticCurveTo(a0[0]+ex*len*.6,a0[1]+ey*len*.6+r*.3,a0[0]+ex*len,a0[1]+ey*len+r*.5);g.stroke()}}
  g.restore()}
-/* the knot itself: a small twisted lump */
-function juteKnot(g,x,y,r,a){if(a<=.01)return;g.save();g.globalAlpha=a;g.shadowColor='rgba(40,24,8,.5)';g.shadowBlur=r*2.5*DPR;g.shadowOffsetY=r*1.2*DPR;const gr=g.createRadialGradient(x-r*.6,y-r*.7,r*.2,x,y,r*2);gr.addColorStop(0,TIEP.col[2]);gr.addColorStop(.5,TIEP.col[0]);gr.addColorStop(1,TIEP.col[1]);
- g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r*1.9,r*1.55,-.2,0,Math.PI*2);g.fill();g.shadowColor='transparent';g.strokeStyle='rgba(96,66,32,.6)';g.lineWidth=r*.45;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(x+i*r*.8-r*.5,y-r*1.3);g.quadraticCurveTo(x+i*r*.8+r*.3,y,x+i*r*.8-r*.4,y+r*1.3);g.stroke()}g.restore()}
-/* the cover and the cord's canvas go into the closed card; the cover takes the corner shapes the look gives its doors */
+/* resample a path to points one segment apart */
+function resample(path,seg){const out=[path[0]];let carry=0;for(let i=1;i<path.length;i++){let[x0,y0]=path[i-1];const[x1,y1]=path[i],l=Math.hypot(x1-x0,y1-y0);let d=seg-carry;
+  while(d<=l){out.push([x0+(x1-x0)*d/l,y0+(y1-y0)*d/l]);d+=seg}carry=l-(d-seg)}return out}
+const bez=(p0,p1,p2,p3,n=24)=>Array.from({length:n+1},(_,i)=>{const t=i/n,m=1-t;return[m*m*m*p0[0]+3*m*m*t*p1[0]+3*m*t*t*p2[0]+t*t*t*p3[0],m*m*m*p0[1]+3*m*m*t*p1[1]+3*m*t*t*p2[1]+t*t*t*p3[1]]});
+/* the rope simulation, run once per screen size and kept frame by frame. One connected system: two wraps across, one down
+   and the bow (two loops, two tails), all sharing the knot particle, so everything moves together as in a real tie. */
+function tieSim(){if(CACHE.tsim)return CACHE.tsim;const w=CR.w,h=CR.h,ox=CR.x,oy=CR.y,kx=ox+w/2,ky=oy+h*TIEP.y,r=clamp(w*TIEP.r,TIEP.rMin,TIEP.rMax),seg=Math.max(3.5,r*1.45),
+ X=[],Y=[],pin=[],cords=[],D=[],B=[];
+ const add=(x,y,p)=>{X.push(x);Y.push(y);pin.push(p||0);return X.length-1},K=add(kx,ky,0);
+ /* a cord along a path; ends that sit at the knot reuse the knot particle */
+ const cord=(path,o)=>{const pts=resample(path,seg),idx=pts.map(([x,y],i)=>(o.k0&&i===0)||(o.k1&&i===pts.length-1)?K:add(x,y,0));
+  if(o.k1&&idx[idx.length-1]!==K)idx[idx.length-1]=K;for(let i=0;i<idx.length-1;i++)D.push([idx[i],idx[i+1],Math.hypot(X[idx[i+1]]-X[idx[i]],Y[idx[i+1]]-Y[idx[i]]),o.band?1:0]);
+  for(let i=0;i<idx.length-2;i++)B.push([idx[i],idx[i+2]]);cords.push({idx,fray:o.fray||[0,0],band:o.band,s:o.s||1});return idx};
+ const half=(a,o)=>cord([a,[kx,ky]],{...o,k1:1}),Lp=w*.27,Tl=w*.27;
+ /* the wraps: each runs from a card edge into the knot (the knot sits on the crossing) */
+ const ed=r*1.25;for(const s of [-1,1]){const yy=ky+s*ed;
+  const a=half([ox-r*.5,yy],{band:1}),b=cord([[kx,ky],[ox+w+r*.5,yy]],{band:1,k0:1});pin[a[0]]=1;pin[b[b.length-1]]=1;
+  for(let i=1;i<a.length-1;i++)Y[a[i]]=yy+(ky-yy)*Math.pow(i/(a.length-1),6);for(let i=1;i<b.length-1;i++)Y[b[i]]=yy+(ky-yy)*Math.pow(1-i/(b.length-1),6)}
+ {const a=half([kx,oy-r*.5],{band:1}),b=cord([[kx,ky],[kx,oy+h+r*.5]],{band:1,k0:1});pin[a[0]]=2;pin[b[b.length-1]]=2}
+ /* the bow: two teardrop loops up and out, two tails down and out with frayed ends */
+ for(const s of [-1,1]){const L=[...bez([kx,ky],[kx+s*Lp*.3,ky-Lp*.75],[kx+s*Lp*1.15,ky-Lp*.75],[kx+s*Lp*1.02,ky-Lp*.22],20),
+   ...bez([kx+s*Lp*1.02,ky-Lp*.22],[kx+s*Lp*.92,ky+Lp*.22],[kx+s*Lp*.35,ky+Lp*.22],[kx,ky],20).slice(1)];cord(L,{k0:1,k1:1,s:.97});
+  const sw=s<0?1:1.08;cord(bez([kx,ky],[kx+s*Tl*.18,ky+Tl*.45],[kx+s*Tl*.7*sw,ky+Tl*.5],[kx+s*Tl*.95*sw,ky+Tl*1.15*sw],26),{k0:1,fray:[0,1],s:.97})}
+ const isB=new Uint8Array(X.length);cords.forEach(c=>{if(c.band)c.idx.forEach(i=>isB[i]=1)});isB[K]=1;
+ const n=X.length,PX=Float32Array.from(X),PY=Float32Array.from(Y),x=Float32Array.from(X),y=Float32Array.from(Y),rest=Float32Array.from(D,d=>d[2]);
+ const dt=1/120,G=h*TIEP.g,t0=TIEP.release,steps=Math.ceil((TIEP.fade[1]-t0)/dt),frames=[],land=oy+h*.84,depth=Math.max(30,h*.2),floor=H-r*3,bot=oy+h;
+ let px=PX,py=PY,kick=0;
+ for(let st=0;st<=steps;st++){const t=t0+st*dt,dropping=t>=TIEP.drop,slack=1+.022*ease((t-t0)/.45),grav=dropping?G*(.35+.65*ease((t-TIEP.drop)/.35)):G*.05;
+  if(!kick){kick=1;/* the knot lets go: loops spring outward, tails ripple */for(let i=0;i<n;i++){if(isB[i])continue;const dx=x[i]-kx,dy=y[i]-ky,l=Math.hypot(dx,dy)||1;px[i]=x[i]-dx/l*.9;py[i]=y[i]-dy/l*.5-Math.sin(i*.7)*.25}}
+  if(dropping&&kick===1){kick=2;/* a little sideways swing as it starts to slide */const sw=w*.0009;for(let i=0;i<n;i++)px[i]=x[i]+sw}
+  for(let i=0;i<n;i++){if((pin[i]===2||isB[i])&&!dropping)continue;if(pin[i]===1&&!dropping){continue}
+   const xi=x[i],yi=y[i],onc=xi>ox&&xi<ox+w&&yi>oy&&yi<bot,inl=yi>land;let fr=onc?TIEP.paper:TIEP.drag,a=grav*(onc?.8:1);
+   if(inl){const u=clamp((yi-land)/depth);fr*=1-.09*u;a*=1-u*.97}
+   let vx=(xi-px[i])*fr,vy=(yi-py[i])*fr;if(inl){const c=(i%151<75?1:-1)*.028*clamp((yi-land)/depth);const tx=vx;vx+=-vy*c;vy+=tx*c}
+   px[i]=xi;py[i]=yi;x[i]=xi+vx;y[i]=yi+vy+a*dt*dt;
+   if(pin[i]===1&&y[i]<bot-r){x[i]=xi}/* the wrap's end slides down the card's side, held round the edge */
+   if(y[i]>floor){y[i]=floor;px[i]=x[i]-vx*TIEP.floorFr}}
+  for(let it=0;it<12;it++){
+   for(let q=0;q<D.length;q++){const[i,j,,bd]=D[q],dx=x[j]-x[i],dy=y[j]-y[i],l=Math.hypot(dx,dy)||1e-4,L0=rest[q]*(bd?(dropping?1.02:1):1+(slack-1)*3),dd=(l-L0)/l;
+    const fi=((pin[i]||isB[i])&&!dropping)?0:pin[i]===1&&y[i]<bot-r?.5:1,fj=((pin[j]||isB[j])&&!dropping)?0:pin[j]===1&&y[j]<bot-r?.5:1,s=fi+fj;if(!s)continue;
+    x[i]+=dx*dd*fi/s;y[i]+=dy*dd*fi/s;x[j]-=dx*dd*fj/s;y[j]-=dy*dd*fj/s}
+   for(const[i,k]of B){const dx=x[k]-x[i],dy=y[k]-y[i],l=Math.hypot(dx,dy)||1e-4,R0=seg*TIEP.bend;if(l>=R0)continue;const dd=(l-R0)/l*.3;
+    if(!((pin[i]||isB[i])&&!dropping)){x[i]+=dx*dd;y[i]+=dy*dd}if(!((pin[k]||isB[k])&&!dropping)){x[k]-=dx*dd;y[k]-=dy*dd}}
+   for(let i=0;i<n;i++)if(y[i]>floor)y[i]=floor}
+  if(st%2===0)frames.push({x:Float32Array.from(x),y:Float32Array.from(y),v:Float32Array.from(x,(xx,i)=>Math.hypot(xx-px[i],y[i]-py[i])*120)})}
+ return CACHE.tsim={X,Y,cords,frames,r,K,ox,oy,w,h}}
+/* the cover takes the corner shapes the look gives its doors, and the twine's canvas covers the whole stage so it can fall below the card */
 function tieSetup(){const D=$('#doors');if(!D||!TIE)return;const L=document.createElement('div'),R=document.createElement('div');L.className='door l';R.className='door r';L.style.visibility=R.style.visibility='hidden';D.append(L,R);
- const cv2=D.querySelector('.cover');if(cv2){const dw=L.getBoundingClientRect().width||CR.w/2,dh=L.getBoundingClientRect().height||CR.h,px=(v,base)=>/%$/.test(v)?parseFloat(v)/100*base:parseFloat(v)||0,rad=(el,k)=>{const v=getComputedStyle(el)[k].split(' '),x=px(v[0],dw),y=px(v[1]||v[0],dh);return [x,y]},q=[rad(L,'borderTopLeftRadius'),rad(R,'borderTopRightRadius'),rad(R,'borderBottomRightRadius'),rad(L,'borderBottomLeftRadius')],cap=([x,y])=>[Math.min(x,dw),Math.min(y,dh)];cv2.style.borderRadius=q.map(v=>cap(v)[0].toFixed(1)+'px').join(' ')+' / '+q.map(v=>cap(v)[1].toFixed(1)+'px').join(' ')}L.remove();R.remove()}
-/* draw the cord for this moment */
-function tieDraw(t){const tc=$('#tie');if(!tc)return;const m=40,w=CR.w,h=CR.h,Wd=Math.round((w+m*2)*DPR),Hd=Math.round((h+m*2)*DPR);if(tc.width!==Wd||tc.height!==Hd){tc.width=Wd;tc.height=Hd}
- const g=tc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,Wd,Hd);g.setTransform(DPR,0,0,DPR,m*DPR,m*DPR);
- const r=clamp(w*TIEP.r,TIEP.rMin,TIEP.rMax),se=$('#seal'),sh=se?se.getBoundingClientRect().height:80,y0=h*TIEP.y+sh*.92,kx=w/2,
-  P=ease((t-TIEP.pull[0])/(TIEP.pull[1]-TIEP.pull[0])),S=ease((t-TIEP.slip[0])/(TIEP.slip[1]-TIEP.slip[0])),appear=eo(t/.6),gone=1-clamp((t-TIEP.slip[1]+.25)/.35),
-  breathe=Math.sin(t*2.2)*TIEP.breath*(1-P);if(appear<=0||gone<=0)return;const A=appear*gone;
- /* the band round the card: taut at first, then slack waves run along it as each half slips out sideways */
- const band=(side)=>{const pts=[],slack=S*(1-S*.4),wave=S*7*r,pullOut=S*S*(w*.62);for(let i=0;i<=40;i++){const f=i/40,x0=side<0?lerp(-4,kx-r*1.5,f):lerp(kx+r*1.5,w+4,f),x=x0+side*pullOut,
-   y=y0+breathe*.4+Math.sin(f*Math.PI)*slack*r*5+Math.sin(f*Math.PI*3+t*6*S+side)*wave*(side<0?1-f:f)+S*S*h*.06;pts.push([x,y])}return pts};
- /* where the cord wraps round the card's edges */
- const wrap=(x,dir)=>[[x,y0-r*.2],[x+dir*2.2,y0+r*.3],[x+dir*1.2,y0+r*1.4]];
- if(S<.15){jute(g,wrap(-4,-1),r,A*(1-S/.15),0);jute(g,wrap(w+4,1),r,A*(1-S/.15),0)}
- jute(g,band(-1),r,A);jute(g,band(1),r,A);
- /* the bow: its two loops shrink into the knot as the tails are pulled, the knot loosens and lets go */
- const L=(1-P)*(w*.075+r*6),Tl=(w*.06+r*4)+P*w*.05,droop=breathe;
- if(L>r*.8){for(const s of [-1,1]){const p0=[kx,y0],p3=[kx+s*r*.6,y0+r*.4];jute(g,bez(p0,[kx+s*L*1.1,y0-L*.9+droop],[kx+s*L*1.35,y0+L*.55+droop],p3),r*.92,A*(1-S))}}
- for(const s of [-1,1]){const p0=[kx,y0+r*.5],end=[kx+s*(Tl*.55+P*w*.14),y0+Tl*(1-P*.35)+droop*1.5+S*h*.08];jute(g,bez(p0,[kx+s*Tl*.15,y0+Tl*.4],[end[0]-s*Tl*.2,end[1]-Tl*.25],end,14),r*.9,A*Math.pow(1-S,2.2),.5);
-  /* a frayed end on each tail */
-  g.save();g.globalAlpha=A*(1-S);g.strokeStyle='rgba(214,180,118,.7)';g.lineWidth=.5;for(let i=0;i<6;i++){const a=(i-2.5)*.28+(s>0?.4:2.7);g.beginPath();g.moveTo(end[0],end[1]);g.lineTo(end[0]+Math.cos(a)*r*2.6,end[1]+Math.sin(a)*r*2.6+r);g.stroke()}g.restore()}
- juteKnot(g,kx,y0,r*(1-P*.35),A*(1-clamp((t-TIEP.slip[0])/.35)))}
+ const cv2=D.querySelector('.cover');if(cv2){const dw=L.getBoundingClientRect().width||CR.w/2,dh=L.getBoundingClientRect().height||CR.h,px=(v,base)=>/%$/.test(v)?parseFloat(v)/100*base:parseFloat(v)||0,
+  rad=(el,k)=>{const v=getComputedStyle(el)[k].split(' ');return[px(v[0],dw),px(v[1]||v[0],dh)]},q=[rad(L,'borderTopLeftRadius'),rad(R,'borderTopRightRadius'),rad(R,'borderBottomRightRadius'),rad(L,'borderBottomLeftRadius')],cap=([x,y])=>[Math.min(x,dw),Math.min(y,dh)];
+  cv2.style.borderRadius=q.map(v=>cap(v)[0].toFixed(1)+'px').join(' ')+' / '+q.map(v=>cap(v)[1].toFixed(1)+'px').join(' ')}L.remove();R.remove()}
+/* draw the twine for this moment */
+function tieDraw(t){const tc=$('#tie');if(!tc)return;const Wd=Math.round(W*DPR),Hd=Math.round(H*DPR);if(tc.width!==Wd||tc.height!==Hd){tc.width=Wd;tc.height=Hd}
+ tc.style.left=(-CR.x)+'px';tc.style.top=(-CR.y)+'px';tc.style.width=W+'px';tc.style.height=H+'px';
+ const g=tc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,Wd,Hd);g.setTransform(DPR,0,0,DPR,0,0);
+ const S=tieSim(),appear=eo(t/.6),fade=1-clamp((t-TIEP.fade[0])/(TIEP.fade[1]-TIEP.fade[0])),A=appear*fade;if(A<=0)return;
+ let px,py,pz;if(t<TIEP.release){const b=Math.sin(t*2.2)*.3;px=i=>S.X[i];py=i=>S.Y[i]+(i>0?b*Math.sin(i*.13):0);pz=()=>1.2}
+ else{const f=(t-TIEP.release)*60,F=S.frames,k=Math.min(F.length-1,Math.floor(f)),k2=Math.min(F.length-1,k+1),m=clamp(f-k),a=F[k],b=F[k2];
+  px=i=>lerp(a.x[i],b.x[i],m);py=i=>lerp(a.y[i],b.y[i],m);pz=i=>{const yy=py(i),xx=px(i),on=xx>S.ox&&xx<S.ox+S.w&&yy>S.oy&&yy<S.oy+S.h;return Math.min(9,(on?1.2:.4)+lerp(a.v[i],b.v[i],m)*.012)}}
+ /* wraps first, then the bow over them */
+ const order=[...S.cords.filter(c=>c.band),...S.cords.filter(c=>!c.band)];
+ const ch=(P)=>{const o=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];o.push(a.map((v,k)=>v*.75+b[k]*.25),a.map((v,k)=>v*.25+b[k]*.75))}o.push(P[P.length-1]);return o};
+ for(const c of order){let P=c.idx.map(i=>[px(i),py(i),pz(i)]);P=ch(ch(P));twine(g,P.map(p=>[p[0],p[1]]),P.map(p=>p[2]),S.r*c.s,A,c.fray)}
+ /* the knot: a tight wrapped lump over the crossing */
+ const kx=px(S.K),ky=py(S.K),r=S.r;for(let k=0;k<3;k++){const a=-.9+k*.55;twine(g,bez([kx-Math.cos(a)*r*2.3,ky-Math.sin(a)*r*2.3],[kx-r*1.4,ky+r*1.9],[kx+r*1.4,ky+r*1.9],[kx+Math.cos(a)*r*2.3,ky-Math.sin(a)*r*2.3],8),null,r*1.05,A,[0,0])}}
 
 /* garden: watercolour botanicals climbing a deckled cotton arch that rests on a linen table in dappled afternoon sun */
 const FLC=['#e9b7b0','#f2d2c4','#d88f8f','#f7e6d8','#c9a6c9','#efc9a8'];
