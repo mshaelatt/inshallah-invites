@@ -307,7 +307,7 @@
   const KPROPS = ['x', 'y', 's', 'r', 'o'];
   /* intro: seconds since the invitation opened. An entrance that starts at the very beginning (t0 = 0) plays on opening, in time,
      rather than waiting for the guest to scroll (the scroll still drives it when it is further on). */
-  function state(it, p, time, intro = 1e9) {
+  function state(it, p, time, intro = 1e9, pages) {
     const sm = it.sm || 0, q = D0();
     let x = it.x, y = it.y, w = it.w, r = it.r || 0, o = it.o ?? 1;
     const K = it.kf;
@@ -320,7 +320,9 @@
     if (it.kp) { x = prop(it, 'x', p, x); y = prop(it, 'y', p, y); r = prop(it, 'r', p, r); o = prop(it, 'o', p, o) }
     const s = prop(it, 's', p, it.s ?? 1);
     const fx = (it.ef || []).map((e, i) => { const D = EFX[e[0]]; return D ? [e[0], ...D.p.map((q, j) => q[3] === 'c' ? e[1 + j] : prop(it, `e${i}.${j}`, p, e[1 + j] ?? q[1]))] : null }).filter(Boolean);
-    const t0 = it.t0 ?? 0, t1 = it.t1 ?? 1, st = 1 + sm * 2;
+    /* an element made for one page is shown only while that page is on the card */
+    let t0 = it.t0 ?? 0, t1 = it.t1 ?? 1; const st = 1 + sm * 2;
+    if (it.pg) { const g = (pages || PAGES).find(q => q.k === it.pg); if (g) { t0 = g.a; t1 = g.b } }
     let vis = p >= t0 - 1e-6 && p <= t1 + 1e-6;
     if (it.ai) { const A = anim(it.ai), d = (it.ad || .04) * st; let k0 = clamp((p - t0) / d); if (!t0) k0 = Math.max(k0, clamp(intro / (d * 57))); if (A && k0 < 1) { const k = A.e(k0); A.f(clamp(k, -.3, 1.3), A.s, q) } }
     if (it.ao) { const A = anim(it.ao), d = (it.od || .04) * st; if (A && p > t1 - d) { const k = A.e(clamp((t1 - p) / d)); A.f(clamp(k, -.3, 1.3), A.s, q) } }
@@ -384,6 +386,8 @@
     const o = { v: 2, bx: B, pp: P, glass: d.glass ? 1 : undefined, shape: O.SHAPES.some(s => s[0] === d.shape) ? d.shape : 'rect', ink: col(d.ink) || '#3b2a20', acc: col(d.acc) || '#9b625d',
       fn: fontOk(d.fn) ? d.fn : 'Alex Brush', ft: fontOk(d.ft) ? d.ft : 'Italiana', sm: num(d.sm, 0, 1, .3, 2), items: [] };
     if (!o.glass) delete o.glass;
+    /* each page's standard wording: hidden (h), moved down (y, card widths) and sized (s) */
+    if (d.pw && typeof d.pw === 'object') { const pw = {}; for (const g of PAGES) { const w = d.pw[g.k]; if (!w || typeof w !== 'object' || g.k === 'card') continue; const z = {}; if (w.h) z.h = 1; if (+w.y) z.y = num(w.y, -1, 1, 0, 3); if (w.s != null && +w.s !== 1) z.s = num(w.s, .4, 2, 1, 2); if (Object.keys(z).length) pw[g.k] = z } if (Object.keys(pw).length) o.pw = pw }
     for (const it of (Array.isArray(d.items) ? d.items : []).slice(0, 120)) {
       if (!it || !['c', 'i', 'b'].includes(it.l) || !['g', 'e', 'p', 't', 'r', 'm', 'o'].includes(it.k)) continue;
       const q = { l: it.l, k: it.k, x: num(it.x, -2, 3, .5), y: num(it.y, -2, 3.5, .5), w: num(it.w, .02, 3, .3) };
@@ -410,6 +414,7 @@
             if (a[2] === 'h') z.push('h'); else if (Array.isArray(a[2]) && a[2].length === 4) z.push(a[2].map((v, i) => num(v, i % 2 ? -3 : 0, i % 2 ? 4 : 1, 0, 3))); return z }).sort((a, b) => a[0] - b[0]);
           if (K.length) { kp[k] = K; n++ } }
         if (n) q.kp = kp }
+      if (PAGES.some(g => g.k === it.pg)) q.pg = it.pg;
       if (Array.isArray(it.kf) && it.kf.length) q.kf = it.kf.slice(0, 24).filter(Array.isArray).map(k => [num(k[0], 0, 1, 0, 3), num(k[1], -2, 3, .5), num(k[2], -2, 3.5, .5), num(k[3], .02, 3, .3), num(k[4], -720, 720, 0, 1), num(k[5], 0, 1, 1, 2), num(k[6], 0, EASE.length - 1, 1, 0)]).sort((a, b) => a[0] - b[0]);
       if (q.kf && !q.kf.length) delete q.kf;
       o.items.push(q);

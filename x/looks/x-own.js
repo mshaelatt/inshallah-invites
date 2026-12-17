@@ -74,6 +74,9 @@ body.x-own .btn{background:rgba(250,247,240,.95);color:#3b2a20;border-color:rgba
       b.setProperty('--ownRad', edged ? '0' : R[D2.shape] || '2px'); b.setProperty('--ownF', 'none'); document.body.classList.toggle('own-glass', !!D2.glass);
       if (D2.glass) b.setProperty('--ownBg', 'rgba(255,255,255,.16)');
       else P.paper(D2.pp, 640).then(cv => { let u; try { u = cv.toDataURL('image/webp', .92) } catch (_) { u = cv.toDataURL() } b.setProperty('--ownBg', `url(${u}) center/100% 100% no-repeat`) });
+      /* each page's standard wording, as set in the studio */
+      let st = document.getElementById('own-pw'); if (!st) { st = document.createElement('style'); st.id = 'own-pw'; document.head.appendChild(st) }
+      st.textContent = Object.entries(D2.pw || {}).map(([k, w]) => `#card .sc[data-k="${k}"]{translate:0 ${(w.y || 0) * 100}cqw;scale:${w.s || 1}}` + (w.h ? `#card .sc[data-k="${k}"]>*{visibility:hidden!important}` : '')).join('');
       b.setProperty('--ink', D2.ink); b.setProperty('--name', D2.ink); b.setProperty('--soft', O.shade(D2.ink, O.lum(D2.ink) < .5 ? .3 : -.2)); b.setProperty('--acc', D2.acc);
       b.setProperty('--fn', P.family(D2.fn)); b.setProperty('--ft', P.family(D2.ft)); P.loadFont(D2.fn); P.loadFont(D2.ft);
       const cw = card.clientWidth || 400; live = [];
@@ -90,7 +93,8 @@ body.x-own .btn{background:rgba(250,247,240,.95);color:#3b2a20;border-color:rgba
       const S = api.segs, total = S.length ? S[S.length - 1].a + S[S.length - 1].n : 60, p = Math.min(1, Math.max(0, U / total)), now = performance.now() / 1000, dt = 1 / 60; lastT = now; /* per drawn frame, so captured videos follow the scroll the same way */
       if (pS < 0 || api.reduce || Math.abs(p - pS) > .05) pS = p; else pS += (p - pS) * (1 - Math.exp(-dt / (.05 + (D2.sm || 0) * .9)));
       const card = document.getElementById('card'), cw = card ? card.clientWidth : 400, time = api.reduce ? 0 : now;
-      for (const { el, it } of live) P.apply(el, it, P.state(it, pS, time, api.reduce ? 1e9 : now - born), cw, false);
+      const pages = S.map(g => ({ k: g.k, a: g.a / total, b: (g.a + g.n) / total }));
+      for (const { el, it } of live) P.apply(el, it, P.state(it, pS, time, api.reduce ? 1e9 : now - born, pages), cw, false);
     }
     return (u, t, U) => {
       const raw = api.G('own', null);
