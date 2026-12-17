@@ -227,14 +227,14 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
  <div class="film"><div class="paper" id="pp" aria-hidden="true"></div><div class="bail"></div></div>
  <div class="vig"></div><div class="bar t"></div><div class="bar bt"></div>
  <div class="hdr"><span class="brand"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></span></div>
- <div class="cap"><h1 id="hH">Watch it first.<br><i>Then make it yours.</i></h1><p>Typed live on every guest's phone, in about 45 seconds.</p><a class="go" id="go" href="#templates">Make yours</a><a class="go own" id="goOwn" href="make-your-own.html">Design your own card</a></div>
+ <div class="cap"><h1 id="hH">Watch it first.<br><i>Then make it yours.</i></h1><p>Typed live on every guest's phone, in about 45 seconds.</p><a class="go" id="go" href="#templates">Make yours</a><a class="go own" id="goOwn" href="make-your-own-studio.html">Design your own card</a></div>
  <button class="replay" type="button" id="rp" aria-label="Replay">↺</button>
 </section>
 
 <main class="tsec" id="templates">
  <div class="whead">
   <h2>What will you <span class="grad">invite them to</span> today?</h2>
-  <a class="wown" href="make-your-own.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Or design your own card from scratch</a>
+  <a class="wown" href="make-your-own-studio.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Or design your own card from scratch</a>
   <div class="wocc" id="wocc" aria-label="Occasion"><div class="wog" id="wog" role="tablist" aria-label="Kind of occasion"></div><div class="woo" id="woo" role="group" aria-label="Occasion"></div></div>
   <div class="wtabs" id="wtabs" role="tablist" aria-label="Kind of design"></div>
   <div class="tbar" role="search">
@@ -339,7 +339,7 @@ const PLAY='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z
 const MIX=(()=>{/* The Letter goes last on the wall */const inv=TP.filter(t=>!t.id.startsWith('std-')).sort((a,b)=>(a.id==='letter')-(b.id==='letter')||(b.id==='x-own')-(a.id==='x-own')),sd=TP.filter(t=>t.id.startsWith('std-')),out=[];let j=0;inv.forEach(t=>{out.push(t);out.push(...sd.slice(j,j+2));j+=2});return out.concat(sd.slice(j))})();
 $('#tgrid').innerHTML=MIX.map((t,i)=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.tags||[],std=t.id.startsWith('std-'),hay=[t.name,t.sub,d,...f,...tags.map(x=>TAGN[x]||x),t.mood||'',t.keys||'',std?'save the date':'animated invitation nikah walima'].join(' ').toLowerCase();
  const a=.75;/* every tile the same upright size */
- return `<div class="wt" style="--a:${a}" data-a="${a}" data-id="${esc(t.id)}" data-kind="${std?'std':'inv'}" data-price="${iiPrice(t)}" data-tags="${esc(tags.join(' '))}" data-mood="${esc(t.mood||'')}" data-hay="${esc(hay)}"><img src="${esc(t.thumb||POSTER[t.id])}" alt="" loading="lazy" width="640" height="480"><a class="cover" href="${t.id==='x-own'?'make-your-own.html':encodeURIComponent(t.id)+'.html'}" aria-label="Customize ${esc(t.name)}, ${esc(PRICE(t))}"></a>
+ return `<div class="wt" style="--a:${a}" data-a="${a}" data-id="${esc(t.id)}" data-kind="${std?'std':'inv'}" data-price="${iiPrice(t)}" data-tags="${esc(tags.join(' '))}" data-mood="${esc(t.mood||'')}" data-hay="${esc(hay)}"><img src="${esc(t.thumb||POSTER[t.id])}" alt="" loading="lazy" width="640" height="480"><a class="cover" href="${t.id==='x-own'?'make-your-own-studio.html':encodeURIComponent(t.id)+'.html'}" aria-label="Customize ${esc(t.name)}, ${esc(PRICE(t))}"></a>
  <button class="bdg pl" type="button" data-eng="${esc(t.engine)}" aria-label="Preview ${esc(t.name)}">${PLAY}</button><span class="bdg pz">${esc(PRICE(t))}</span>
  <span class="ov" aria-hidden="true"><b>${esc(t.name)}</b><span>${esc(PRICE(t))}</span></span></div>`}).join('')+
  `<a class="wt custom own" style="--a:.75" data-a=".75" data-hay="custom own design" href="${esc(waLink||('mailto:'+(SITE.email||'')))}" ${waLink?'target="_blank" rel="noopener"':''}><span><i class="mk" aria-hidden="true"></i><b>Your own design</b><small>Tell us your idea, colours or a card you have. We design it just for you.</small><em>${waLink?'Ask on WhatsApp':'Email us'}</em></span></a>`;
