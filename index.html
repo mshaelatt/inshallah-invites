@@ -67,6 +67,7 @@ body{margin:0;background:#070605}
 .front .sticky span{font:calc(11*var(--u)) 'Courier New',monospace;color:#cdb48a;letter-spacing:.08em;white-space:nowrap}
 .front .go{background:linear-gradient(#e8ca86,#b88a3e);color:#1c120a;border:0;font:calc(14*var(--u)) 'Courier New',monospace;letter-spacing:.04em;padding:calc(10*var(--u)) calc(16*var(--u));cursor:pointer;white-space:nowrap;text-decoration:none}
 .front .cap .go{display:inline-block;margin-top:calc(18*var(--u));font-size:calc(15*var(--u));padding:calc(11*var(--u)) calc(22*var(--u))}
+html body #goOwn{display:table;margin:calc(10*var(--u)) 0 0;background:var(--card,#fff)!important;color:var(--ink)!important;border:1px solid var(--line2,rgba(174,163,142,.6))!important;box-shadow:0 1px 2px rgba(30,25,15,.06)!important}html body #goOwn:hover{border-color:var(--acc)!important;color:var(--acc)!important}
 .front .go:hover{text-decoration:none;filter:brightness(1.06)}
 .front .replay{position:absolute;right:calc(24*var(--u));bottom:calc(100*var(--u));z-index:6;background:rgba(0,0,0,.4);border:1px solid rgba(226,194,124,.5);color:#e2c27c;border-radius:50%;width:calc(38*var(--u));height:calc(38*var(--u));cursor:pointer;font-size:calc(15*var(--u))}
 .front.letter .paper{background:#f7f0e1;background-image:radial-gradient(rgba(120,95,60,.05) 1px,transparent 1px);background-size:5px 5px}
@@ -212,6 +213,8 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
 .foot .fl{display:flex;flex-wrap:wrap;gap:8px 18px}
 @media(max-width:640px){.cbtn{flex:1 1 100%;min-width:0}}
 .foot{max-width:1240px;margin:0 auto;padding:22px max(18px,4vw) 40px;border-top:1px solid var(--line);color:var(--soft);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.whead .wown{display:inline-flex;align-items:center;gap:8px;margin:-8px auto 22px;padding:9px 16px;border-radius:999px;background:var(--card,#fff);color:var(--ink);text-decoration:none;font:600 14px Montserrat,'Helvetica Neue',Arial,sans-serif;box-shadow:0 2px 10px rgba(60,45,20,.1);border:1px solid var(--line2,rgba(174,163,142,.5))}.whead .wown:hover{border-color:#53583e;color:#53583e}.whead .wown svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
 </style>
 <link rel="stylesheet" href="film.css">
 <script src="/count.js" defer></script>
@@ -224,13 +227,14 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
  <div class="film"><div class="paper" id="pp" aria-hidden="true"></div><div class="bail"></div></div>
  <div class="vig"></div><div class="bar t"></div><div class="bar bt"></div>
  <div class="hdr"><span class="brand"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></span></div>
- <div class="cap"><h1 id="hH">Watch it first.<br><i>Then make it yours.</i></h1><p>Typed live on every guest's phone, in about 45 seconds.</p><a class="go" id="go" href="#templates">Make yours</a></div>
+ <div class="cap"><h1 id="hH">Watch it first.<br><i>Then make it yours.</i></h1><p>Typed live on every guest's phone, in about 45 seconds.</p><a class="go" id="go" href="#templates">Make yours</a><a class="go own" id="goOwn" href="make-your-own.html">Design your own card</a></div>
  <button class="replay" type="button" id="rp" aria-label="Replay">↺</button>
 </section>
 
 <main class="tsec" id="templates">
  <div class="whead">
   <h2>What will you <span class="grad">invite them to</span> today?</h2>
+  <a class="wown" href="make-your-own.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Or design your own card from scratch</a>
   <div class="wocc" id="wocc" aria-label="Occasion"><div class="wog" id="wog" role="tablist" aria-label="Kind of occasion"></div><div class="woo" id="woo" role="group" aria-label="Occasion"></div></div>
   <div class="wtabs" id="wtabs" role="tablist" aria-label="Kind of design"></div>
   <div class="tbar" role="search">
