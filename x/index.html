@@ -31,7 +31,7 @@ body{font:16px/1.5 var(--sans);color:var(--ink)}
 /* opening: a folded card with a seal; the seal breaks and both halves swing open */
 #doors{position:absolute;inset:0;perspective:1600px;z-index:5;pointer-events:none}
 /* the tie opening: one cover sheet and the jute cord's own canvas, a little larger than the card so the cord can slip off its edges */
-.door.cover{left:0;right:0;width:100%;transform-origin:50% 40%;will-change:transform,opacity}#tie{position:absolute;z-index:7;pointer-events:none}
+.door.cover{left:0;right:0;width:100%;transform-origin:50% 40%;will-change:transform,opacity}#tie{position:absolute;z-index:7;pointer-events:none}#cam{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}.door.leaf{background:none!important;box-shadow:none!important;filter:none!important;transform-style:preserve-3d;overflow:visible}.leaf .lf{position:absolute;top:0;left:0;height:100%;width:calc(100% / 14);transform-origin:0 50%;transform-style:preserve-3d}.leaf .lf .lf{left:100%;width:100%}.leaf .f,.leaf .b{position:absolute;inset:0 -1.6px 0 -.4px;backface-visibility:hidden;background:var(--leafF) 0 0/1400% 100% no-repeat}.leaf .b{background-image:var(--leafB,var(--leafF));transform:rotateY(180deg)}#doors .lsh{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(40,25,10,.55),rgba(40,25,10,.15) 45%,rgba(40,25,10,0) 80%)}
 /* the envelope opening (a design sets envelope:true): pocket, lining and a flap that lifts on its top edge */
 #doors.env{perspective:1300px;will-change:transform,opacity}#doors.env>.env-back,#doors.env>.env-front,#doors.env>.env-flap{position:absolute;left:0;right:0}
 .env-back{top:0;bottom:0;border-radius:6px;background:var(--envIn,#e6d8bd);box-shadow:0 22px 50px rgba(40,30,15,.28)}
@@ -218,12 +218,15 @@ const FRAME={[LOOK]:X.frame||undefined,calligraphy:['#a8782f','#8a2f22'],jasmine
 const frameSVG=(c,c2)=>`<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'><g fill='none' stroke='${c}'><rect x='12.5' y='12.5' width='71' height='71' stroke-width='1.2'/><rect x='17.5' y='17.5' width='61' height='61' stroke-width='.6' stroke-opacity='.7'/></g>${[[12.5,12.5],[83.5,12.5],[12.5,83.5],[83.5,83.5]].map(([x,y])=>`<g transform='translate(${x} ${y})' fill='${c}'><rect x='-4.4' y='-4.4' width='8.8' height='8.8'/><rect x='-4.4' y='-4.4' width='8.8' height='8.8' transform='rotate(45)'/><circle r='2' fill='${c2}'/></g>`).join('')}</svg>`;
 /* the couple's pages (faith.js): date, time, venue and verse can be switched off or reordered; the ending stays last */
 const PGN={date:5.5,time:5.5,venue:6.5,verse:7};
-function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('card',3.6);if(window.FAITH?FAITH.top(CFG):true)add('open',6.5);add('invite',5.5);add('couple',9);
+const CARDT=()=>(typeof X!=='undefined'&&X)&&X.cardTime||3.6;
+function timeline(){SEGS=[];let c=0;const add=(k,n)=>{SEGS.push({k,a:c,n});c+=n};add('card',CARDT());if(window.FAITH?FAITH.top(CFG):true)add('open',6.5);add('invite',5.5);add('couple',9);
  (window.FAITH?FAITH.order(CFG,['date','time','venue','verse']):['date','time','venue','verse']).forEach(k=>add(k,PGN[k]));add('end',8);TOTAL=c}
 timeline();
 const SEG=k=>SEGS.find(s=>s.k===k);
 let WORDS=[];
-function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);TIE=!ENV&&!(typeof X!=='undefined'&&X&&X.opening==='doors');const T0=TOTAL;timeline();if(T0&&TOTAL!==T0&&typeof size==='function')size();
+function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);TIE=!ENV&&!(typeof X!=='undefined'&&X&&X.opening==='doors');LEAF=TIE&&!!((typeof X!=='undefined'&&X)&&X.opening==='leaf');
+ if((typeof X!=='undefined'&&X)&&X.tie&&!TIEP._x){Object.assign(TIEP,X.tie);TIEP._x=1;if(TIEP.img){const im=new Image();im.decoding='async';im.src=TIEP.img;TIEP._im=im;im.onload=()=>{last=-1}}}
+ if((typeof X!=='undefined'&&X)&&X.camera&&!$('#cam')){const c=document.createElement('div');c.id='cam';$('#stage').prepend(c);c.append($('#amb'),$('#card'))}const T0=TOTAL;timeline();if(T0&&TOTAL!==T0&&typeof size==='function')size();
  const ev=EV(),FX=window.FAITH,TOP=FX?FX.top(CFG):(G('bismillah',true)!==false?'cal':''),showBis=!!TOP,AT=t=>FX?FX.attrs(t):'lang="ar"',HT=(t,k)=>FX?FX.html(t,k):esc(t),TT=(id,d)=>FX?FX.title(CFG,id,d):d,EW=FX?FX.ending(CFG):'cal',AR=FX?FX.arabic(CFG):true;
  const gN=G('groom.name','Groom'),bN=G('bride.name','Bride'),label=G('event.label','Nikah'),SOLO=!!G('solo',false),BL=G('blessing',{})||{};
  const l2=G('intro.line2','We invite you to the wedding of'),place=[G('venue.landmark',''),G('venue.place','')].filter(Boolean).join(', ');
@@ -244,7 +247,7 @@ function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);TIE=!ENV&&!(typeo
   end:`${FX&&!FX.on(CFG,'closing')?'':wrap('msg',esc(G('closing.english',DEMO.closing.english)),.4)}${EW==='cal'?'<i class="mk r" role="img" aria-label="إن شاء الله" data-d="1.4"></i>':EW?`<p class="mkt r" ${AT(EW)} data-d="1.4">${HT(EW,1.3)}</p>`:''}${wrap('par',SOLO?esc(G('groom.short','')||gN.split(' ')[0]):`${esc(G('groom.short','')||gN.split(' ')[0])} &amp; ${esc(G('bride.short','')||bN.split(' ')[0])}`,2.6)}`};
  const ini=n=>(String(n).trim()[0]||'').toUpperCase(),gi=ini(G('groom.short','')||gN),bi=ini(G('bride.short','')||bN);
  $('#card').innerHTML=SEGS.filter(s=>s.k!=='card').map(s=>`<section class="sc" data-k="${s.k}">${H[s.k]}</section>`).join('')+
-  `<div id="doors"${ENV?' class="env"':''}>${ENV?'<div class="env-back"></div><div class="env-front"></div><div class="env-flap"><i class="fo"></i><i class="fi"></i></div>':(TIE?'<div class="door cover"></div><canvas id="tie"></canvas>':'<div class="door l"><i class="dk"></i></div><div class="door r"><i class="dk"></i></div>')}<div id="seal"><div>${SOLO?esc(gi):`${esc(gi)}<span style="opacity:.7">&amp;</span>${esc(bi)}`}</div></div><div id="cardHint">You are invited</div></div>`;
+  `<div id="doors"${ENV?' class="env"':''}>${ENV?'<div class="env-back"></div><div class="env-front"></div><div class="env-flap"><i class="fo"></i><i class="fi"></i></div>':(TIE?(LEAF?`<div class="lsh"></div><div class="door cover leaf">${leafHTML()}</div>`:'<div class="door cover"></div>')+'<canvas id="tie"></canvas>':'<div class="door l"><i class="dk"></i></div><div class="door r"><i class="dk"></i></div>')}<div id="seal"><div>${SOLO?esc(gi):`${esc(gi)}<span style="opacity:.7">&amp;</span>${esc(bi)}`}</div></div><div id="cardHint">You are invited</div></div>`;
  if(TIE)tieSetup();
  const sz=parseFloat(G('look.size',100));document.documentElement.style.setProperty('--fs',(clamp(isFinite(sz)?sz:100,70,140)/100).toFixed(2));
  WORDS=[...document.querySelectorAll('.l2.w span')];
@@ -259,8 +262,8 @@ function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);TIE=!ENV&&!(typeo
 /* ---------- ambient layer: drawn from the timeline, so every frame is repeatable ---------- */
 const cv=$('#amb'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,CR={x:0,y:0,w:0,h:0},TILE=null,NOISE=null,CACHE={};
 const hsh=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-function sizeAmb(){DPR=Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio||1);W=innerWidth;H=$('#stage').clientHeight||innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
- const r=$('#card').getBoundingClientRect();CR={x:r.left,y:r.top,w:r.width,h:r.height};TILE=null;NOISE=null;CACHE={}}
+function sizeAmb(){const cm=$('#cam'),ctf=cm?cm.style.transform:'';if(cm)cm.style.transform='';DPR=Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio||1);W=innerWidth;H=$('#stage').clientHeight||innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+ const r=$('#card').getBoundingClientRect();CR={x:r.left,y:r.top,w:r.width,h:r.height};TILE=null;NOISE=null;CACHE={};if(cm)cm.style.transform=ctf}
 function noise(){if(NOISE)return NOISE;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),d=g.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=200+hsh(i)*55;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=18}g.putImageData(d,0,0);return NOISE=cx.createPattern(c,'repeat')}
 
 /* ---------- velvet cloth: draped folds with a soft sheen on their slopes, and a fine pile; one colour per look ---------- */
@@ -401,7 +404,10 @@ const TIEP={r:.0105,rMin:2.6,rMax:6,y:.5,release:1.0,drop:1.5,lift:[2.4,3.45],fa
 let TIE=false;
 /* the twine's own surface, after a close-up of real jute rope: three fat plies laid on a steep diagonal, each one rounded,
    its fibres running along the ply, dark umber gaps where the plies meet, pale straw on top and stray hairs */
-function twineTile(r){const k='twt'+r.toFixed(2);if(CACHE[k])return CACHE[k];const per=r*4.2,L=Math.ceil(per*5),Hh=Math.ceil(r*2+2),S=DPR,c=document.createElement('canvas');c.width=Math.round(L*S);c.height=Math.round(Hh*S);
+function twineTile(r){const IM=TIEP._im;if(IM&&IM.complete&&IM.naturalWidth){const k='twp'+r.toFixed(2);if(CACHE[k])return CACHE[k];
+  /* the strip is a straight run of real rope, unrolled from a photograph; its core is TIEP.core of its height */
+  const Hh=r*2/(TIEP.core||.62),L=IM.naturalWidth*Hh/IM.naturalHeight,c=document.createElement('canvas');c.width=Math.round(L*DPR);c.height=Math.round(Hh*DPR);c.getContext('2d').drawImage(IM,0,0,c.width,c.height);return CACHE[k]={c,L,Hh,photo:1}}
+ const k='twt'+r.toFixed(2);if(CACHE[k])return CACHE[k];const per=r*4.2,L=Math.ceil(per*5),Hh=Math.ceil(r*2+2),S=DPR,c=document.createElement('canvas');c.width=Math.round(L*S);c.height=Math.round(Hh*S);
  const g=c.getContext('2d'),im=g.createImageData(c.width,c.height),d=im.data,C=TIEP.col,cr=hex(C.crev),lo=hex(C.low),mi=hex(C.mid),hi=hex(C.hi),fl=hex(C.flax),st=[233,214,176];
  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const u=i/S,v=(j/S-Hh/2)/r,av=Math.abs(v),kk=(j*c.width+i)*4;if(av>1.1){d[kk+3]=0;continue}
   const p=(u/per+v*.62)*3,f=p-Math.floor(p),ply=((Math.floor(p)%3)+3)%3,cyl=Math.sqrt(Math.max(0,1-v*v)),
@@ -419,7 +425,7 @@ function twine(g,P,Z,r,a,ends){if(P.length<2||a<=.01)return;const T=twineTile(r)
  let acc=0;for(let i=1;i<P.length;i++){const[x0,y0]=P[i-1],[x1,y1]=P[i],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.01)continue;const sx=(acc%T.L);acc+=l;
   g.save();g.translate(x0,y0);g.rotate(Math.atan2(dy,dx));const sw=Math.min(l+.9,T.L-sx);g.drawImage(T.c,sx*DPR,0,sw*DPR,T.c.height,0,-T.Hh/2,sw,T.Hh);g.restore()}
  /* stray fuzz along the edges */
- g.lineWidth=.45;for(let i=2;i<P.length-1;i+=1){const h=hsh(i*3.3+P.length);if(h>.62)continue;const[x0,y0]=P[i-1],[x1,y1]=P[i+1],l=Math.hypot(x1-x0,y1-y0)||1,s=h>.27?1:-1,nx=-(y1-y0)/l*s,ny=(x1-x0)/l*s,len=r*(.25+hsh(i+7)*.9),c2=(hsh(i+5)-.5)*2;
+ g.lineWidth=.45;if(!T.photo)for(let i=2;i<P.length-1;i+=1){const h=hsh(i*3.3+P.length);if(h>.62)continue;const[x0,y0]=P[i-1],[x1,y1]=P[i+1],l=Math.hypot(x1-x0,y1-y0)||1,s=h>.27?1:-1,nx=-(y1-y0)/l*s,ny=(x1-x0)/l*s,len=r*(.25+hsh(i+7)*.9),c2=(hsh(i+5)-.5)*2;
   g.strokeStyle=hsh(i+9)>.4?`rgba(226,204,160,${.3+hsh(i+2)*.35})`:`rgba(176,132,73,${.3+hsh(i+2)*.3})`;g.beginPath();g.moveTo(P[i][0]+nx*r*.8,P[i][1]+ny*r*.8);g.quadraticCurveTo(P[i][0]+nx*(r+len*.6)+ny*c2,P[i][1]+ny*(r+len*.6)-nx*c2,P[i][0]+nx*(r+len)+ny*c2*1.6,P[i][1]+ny*(r+len)-nx*c2*1.6);g.stroke()}
  /* frayed, splaying cut tips */
  if(ends)for(const e of [0,1]){if(Array.isArray(ends)&&!ends[e])continue;const n=P.length,a0=e?P[n-1]:P[0],b0=e?P[n-3]||P[n-2]:P[2]||P[1],dx=a0[0]-b0[0],dy=a0[1]-b0[1],l=Math.hypot(dx,dy)||1,tx=dx/l,ty=dy/l;
@@ -446,20 +452,31 @@ function tieSim(){if(CACHE.tsim)return CACHE.tsim;const w=CR.w,h=CR.h,ox=CR.x,oy
   for(let i=1;i<a.length-1;i++)Y[a[i]]=yy+(ky-yy)*Math.pow(i/(a.length-1),6);for(let i=1;i<b.length-1;i++)Y[b[i]]=yy+(ky-yy)*Math.pow(1-i/(b.length-1),6)}
  {const a=half([kx,oy-r*.5],{band:1}),b=cord([[kx,ky],[kx,oy+h+r*.5]],{band:1,k0:1});pin[a[0]]=2;pin[b[b.length-1]]=2}
  /* the bow: two teardrop loops up and out, two tails down and out with frayed ends */
- for(const s of [-1,1]){const L=[...bez([kx,ky],[kx+s*Lp*.3,ky-Lp*.75],[kx+s*Lp*1.15,ky-Lp*.75],[kx+s*Lp*1.02,ky-Lp*.22],20),
-   ...bez([kx+s*Lp*1.02,ky-Lp*.22],[kx+s*Lp*.92,ky+Lp*.22],[kx+s*Lp*.35,ky+Lp*.22],[kx,ky],20).slice(1)];cord(L,{k0:1,k1:1,s:.97});
-  const sw=s<0?1:1.08;cord(bez([kx,ky],[kx+s*Tl*.18,ky+Tl*.45],[kx+s*Tl*.7*sw,ky+Tl*.5],[kx+s*Tl*.95*sw,ky+Tl*1.15*sw],26),{k0:1,fray:[0,1],s:.97})}
+ /* the bow is drawn tied, and again loosened (loops wider and drooping, tails longer and lower); between the two the
+    knot lets go along a set path with a slack ripple running down the tails, then the rope simulation takes over */
+ const loop=(s,lp,d)=>[...bez([kx,ky],[kx+s*lp*.3,ky-lp*.75+d],[kx+s*lp*1.15,ky-lp*.75+d*1.6],[kx+s*lp*1.02,ky-lp*.22+d*1.8],20),
+   ...bez([kx+s*lp*1.02,ky-lp*.22+d*1.8],[kx+s*lp*.92,ky+lp*.22+d*1.6],[kx+s*lp*.35,ky+lp*.22+d],[kx,ky],20).slice(1)],
+  tail=(s,tl,d)=>{const sw=s<0?1:1.08;return bez([kx,ky],[kx+s*tl*.18,ky+tl*.45],[kx+s*tl*.7*sw,ky+tl*.5+d],[kx+s*tl*.95*sw,ky+tl*1.15*sw+d*1.5],26)},LS=[];
+ for(const s of [-1,1]){LS.push([cord(loop(s,Lp,0),{k0:1,k1:1,s:.97}),loop(s,Lp*1.2,Lp*.1),0]);LS.push([cord(tail(s,Tl,0),{k0:1,fray:[0,1],s:.97}),tail(s,Tl*1.13,Tl*.12),1])}
+ const LX=new Float32Array(X.length),LY=new Float32Array(X.length),RIP=new Float32Array(X.length*2);
+ for(const[idx,lp,isT]of LS){const dd=[0];for(let j=1;j<idx.length;j++)dd.push(dd[j-1]+Math.hypot(X[idx[j]]-X[idx[j-1]],Y[idx[j]]-Y[idx[j-1]]));
+  const ld=[0];for(let j=1;j<lp.length;j++)ld.push(ld[j-1]+Math.hypot(lp[j][0]-lp[j-1][0],lp[j][1]-lp[j-1][1]));
+  idx.forEach((i,j)=>{const f=dd[j]/dd[dd.length-1]*ld[ld.length-1];let k=1;while(k<ld.length-1&&ld[k]<f)k++;const m=(f-ld[k-1])/((ld[k]-ld[k-1])||1);
+   LX[i]=lerp(lp[k-1][0],lp[k][0],m);LY[i]=lerp(lp[k-1][1],lp[k][1],m);if(isT){RIP[i*2]=j/idx.length;RIP[i*2+1]=j}})}
+ LX[K]=kx;LY[K]=ky;
  const isB=new Uint8Array(X.length);cords.forEach(c=>{if(c.band)c.idx.forEach(i=>isB[i]=1)});isB[K]=1;
- const n=X.length,PX=Float32Array.from(X),PY=Float32Array.from(Y),x=Float32Array.from(X),y=Float32Array.from(Y),rest=Float32Array.from(D,d=>d[2]);
- const dt=1/120,G=h*TIEP.g,t0=TIEP.release,steps=Math.ceil((TIEP.fade[1]-t0)/dt),frames=[],land=oy+h*.84,depth=Math.max(30,h*.2),floor=H-r*3,bot=oy+h;
+ const n=X.length,PX=Float32Array.from(X),PY=Float32Array.from(Y),x=Float32Array.from(X),y=Float32Array.from(Y),rest=Float32Array.from(D,d=>d[3]?d[2]:Math.hypot(LX[d[1]]-LX[d[0]],LY[d[1]]-LY[d[0]])*1.01);
+ const dt=1/120,G=h*TIEP.g,t0=TIEP.release,steps=Math.ceil((TIEP.fade[1]-t0)/dt),frames=[],land=oy+h*(TIEP.land||.84),depth=Math.max(30,h*.2),bot=oy+h,floor=Math.min(H-r*3,bot+Math.max(r*7,(H-bot)*(TIEP.floor||1)));
  let px=PX,py=PY,kick=0;
- for(let st=0;st<=steps;st++){const t=t0+st*dt,dropping=t>=TIEP.drop,slack=1+.022*ease((t-t0)/.45),grav=dropping?G*(.35+.65*ease((t-TIEP.drop)/.35)):G*.05;
-  if(!kick){kick=1;/* the knot lets go: loops spring outward, tails ripple */for(let i=0;i<n;i++){if(isB[i])continue;const dx=x[i]-kx,dy=y[i]-ky,l=Math.hypot(dx,dy)||1;px[i]=x[i]-dx/l*.9;py[i]=y[i]-dy/l*.5-Math.sin(i*.7)*.25}}
+ for(let st=0;st<=steps;st++){const t=t0+st*dt,dropping=t>=TIEP.drop,slack=1+.022*ease((t-t0)/Math.max(.45,(TIEP.drop-t0)*.6)),grav=dropping?G*(.35+.65*ease((t-TIEP.drop)/.35)):G*(TIEP.pre??.05);
+  if(!dropping){/* the knot lets go: loops widen and droop, slack ripples down the tails */const e=ease((t-t0)/(TIEP.drop-t0)),am=r*.9*Math.sin(Math.PI*clamp((t-t0)/(TIEP.drop-t0)*1.1));kick=1;
+   for(let i=0;i<n;i++){if(isB[i])continue;const rp=RIP[i*2]?Math.sin(RIP[i*2+1]*.55-(t-t0)*7)*am*RIP[i*2]:0;x[i]=px[i]=lerp(X[i],LX[i],e)+rp*.6;y[i]=py[i]=lerp(Y[i],LY[i],e)+rp}
+   if(st%2===0)frames.push({x:Float32Array.from(x),y:Float32Array.from(y),v:new Float32Array(n)});continue}
   if(dropping&&kick===1){kick=2;/* a little sideways swing as it starts to slide */const sw=w*.0009;for(let i=0;i<n;i++)px[i]=x[i]+sw}
   for(let i=0;i<n;i++){if((pin[i]===2||isB[i])&&!dropping)continue;if(pin[i]===1&&!dropping){continue}
-   const xi=x[i],yi=y[i],onc=xi>ox&&xi<ox+w&&yi>oy&&yi<bot,inl=yi>land;let fr=onc?TIEP.paper:TIEP.drag,a=grav*(onc?.8:1);
-   if(inl){const u=clamp((yi-land)/depth);fr*=1-.09*u;a*=1-u*.97}
-   let vx=(xi-px[i])*fr,vy=(yi-py[i])*fr;if(inl){const c=(i%151<75?1:-1)*.028*clamp((yi-land)/depth);const tx=vx;vx+=-vy*c;vy+=tx*c}
+   const xi=x[i],yi=y[i],onc=xi>ox&&xi<ox+w&&yi>oy&&yi<bot,inl=yi>land;let fr=onc?TIEP.paper:TIEP.drag,a=grav*(onc?.8:1)*(pin[i]===2?TIEP.pull||1:1);
+   if(inl){const u=clamp((yi-land)/depth);fr*=1-(TIEP.landFr||.09)*u;a*=1-u*.97}
+   let vx=(xi-px[i])*fr,vy=(yi-py[i])*fr;if(inl){const c=(i%151<75?1:-1)*(TIEP.curl||.028)*clamp((yi-land)/depth);const tx=vx;vx+=-vy*c;vy+=tx*c}
    px[i]=xi;py[i]=yi;x[i]=xi+vx;y[i]=yi+vy+a*dt*dt;
    if(pin[i]===1&&y[i]<bot-r){x[i]=xi}/* the wrap's end slides down the card's side, held round the edge */
    if(y[i]>floor){y[i]=floor;px[i]=x[i]-vx*TIEP.floorFr}}
@@ -472,6 +489,22 @@ function tieSim(){if(CACHE.tsim)return CACHE.tsim;const w=CR.w,h=CR.h,ox=CR.x,oy
    for(let i=0;i<n;i++)if(y[i]>floor)y[i]=floor}
   if(st%2===0)frames.push({x:Float32Array.from(x),y:Float32Array.from(y),v:Float32Array.from(x,(xx,i)=>Math.hypot(xx-px[i],y[i]-py[i])*120)})}
  return CACHE.tsim={X,Y,cords,frames,r,K,ox,oy,w,h}}
+/* ---------- a front leaf that bends open like a real sheet, not on a hinge: the cover is cut into narrow strips, each
+   turning a little more than the one before it about the spine (left edge), so the sheet curves as it opens. Each
+   strip has a front (the cover, seal and all) and a back (the plain paper), and is shaded by the angle it faces. ---------- */
+let LEAF=false;const LN=14;
+function leafHTML(){let h='';for(let i=LN-1;i>=0;i--){const fx=(i/(LN-1)*100).toFixed(3),bx=((LN-1-i)/(LN-1)*100).toFixed(3);
+  h=`<div class="lf"><i class="f" style="background-position:${fx}% 0"></i><i class="b" style="background-position:${bx}% 0"></i>${h}</div>`}return h}
+function leafBend(t){const L=$('.door.leaf');if(!L)return;const p=ease((t-TIEP.lift[0])/(TIEP.lift[1]-TIEP.lift[0])),T=178*p,c=.42*Math.sin(Math.PI*p),K=3,
+  /* the sheet flexes most near the fold; further out it bows back a little, the free edge trailing, and lies flat again once open */
+  ws=Array.from({length:LN},(_,i)=>i<K?(1+c)/K:-c/(LN-K)*(1.6-1.2*(i-K)/(LN-K-1))/1),sw=ws.reduce((a,c2)=>a+c2,0);let acc=0;
+ L.querySelectorAll('.lf').forEach((el,i)=>{const a=T*ws[i]/(sw||1);acc+=a;el.style.transform=i?`rotateY(${(-a).toFixed(2)}deg)`:`rotateY(${(-a).toFixed(2)}deg)`;
+  const f=el.children[0],bk=el.children[1],th=acc*Math.PI/180,lit=Math.cos(th-.35);f.style.filter=`brightness(${(.8+.2*Math.max(0,lit)).toFixed(3)})`;bk.style.filter=`brightness(${(.86+.14*Math.max(0,-Math.cos(th+.35))).toFixed(3)})`});
+ L.style.opacity=(1-clamp((t-TIEP.lift[1]+.1)/.55)).toFixed(3);
+ const sh=$('#doors .lsh');if(sh)sh.style.opacity=(Math.sin(Math.PI*clamp(p*1.05))*.5*(1-clamp((t-TIEP.lift[1])/.4))).toFixed(3)}
+/* the camera: a slow push in on the tied card, following the twine down, then back for the reading. Keys are [t, zoom, x, y] in the card's seconds; x, y are fractions of the screen */
+function camera(u){const c=$('#cam'),K=X&&X.camera;if(!c||!K)return;let z=1,x=0,y=0;if(u<K[K.length-1][0]){let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],m=ease((u-a[0])/(b[0]-a[0]));z=lerp(a[1],b[1],m);x=lerp(a[2],b[2],m);y=lerp(a[3],b[3],m)}
+ const mx=(z-1)/2;x=clamp(x,-mx,mx);y=clamp(y,-mx,mx);c.style.transform=z===1&&!x&&!y?'':`translate(${(x*W).toFixed(1)}px,${(y*H).toFixed(1)}px) scale(${z.toFixed(4)})`}
 /* the cover takes the corner shapes the look gives its doors, and the twine's canvas covers the whole stage so it can fall below the card */
 function tieSetup(){const D=$('#doors');if(!D||!TIE)return;const L=document.createElement('div'),R=document.createElement('div');L.className='door l';R.className='door r';L.style.visibility=R.style.visibility='hidden';D.append(L,R);
  const cv2=D.querySelector('.cover');if(cv2){const dw=L.getBoundingClientRect().width||CR.w/2,dh=L.getBoundingClientRect().height||CR.h,px=(v,base)=>/%$/.test(v)?parseFloat(v)/100*base:parseFloat(v)||0,
@@ -738,10 +771,10 @@ function render(u){
    {const g=(1-clamp((t-2.35)/.35)).toFixed(3);fl.style.opacity=g;D.querySelector('.env-back').style.opacity=g}
    se.style.opacity=(pop*(1-brk*brk)).toFixed(3);if(document.body.classList.contains('wax')){waxBreak(se,brk);se.style.transform=`translate(-50%,-50%) scale(${lerp(.6,1,pop).toFixed(3)})`;se.style.filter=''}else{se.style.transform=`translate(-50%,-50%) scale(${(lerp(.6,1,pop)+brk*.35).toFixed(3)}) rotate(${(brk*-14).toFixed(1)}deg)`;se.style.filter=brk>0?`blur(${(brk*3).toFixed(1)}px)`:''}
    hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<3.6?'visible':'hidden'}
-  else if(TIE){const cvr=D.querySelector('.cover'),pop=eo(t/.7),lift=ease((t-TIEP.lift[0])/(TIEP.lift[1]-TIEP.lift[0]));if(t<3.7)tieDraw(t);
-   cvr.style.opacity=(1-lift).toFixed(3);cvr.style.transform=lift?`translateY(${(-lift*4).toFixed(2)}%) scale(${(1+lift*.012).toFixed(4)})`:'';
+  else if(TIE){const cvr=D.querySelector('.cover'),pop=eo(t/.7),lift=ease((t-TIEP.lift[0])/(TIEP.lift[1]-TIEP.lift[0]));if(t<CARDT()+.1)tieDraw(t);
+   if(LEAF)leafBend(t);else{cvr.style.opacity=(1-lift).toFixed(3);cvr.style.transform=lift?`translateY(${(-lift*4).toFixed(2)}%) scale(${(1+lift*.012).toFixed(4)})`:''}
    se.style.opacity=(pop*(1-clamp(lift*1.3))).toFixed(3);if(document.body.classList.contains('wax'))waxBreak(se,0);se.style.filter='';se.style.transform=`translate(-50%,calc(-50% - ${(lift*CR.h*.05).toFixed(1)}px)) scale(${lerp(.6,1,pop).toFixed(3)})`;
-   hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<3.6?'visible':'hidden'}
+   hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<CARDT()?'visible':'hidden'}
   else if(dl){const op=ease((t-1.5)/1.8),pop=eo(t/.7),brk=clamp((t-1.1)/.6);
    dl.style.transform=`rotateY(${(-112*op).toFixed(1)}deg)`;dr.style.transform=`rotateY(${(112*op).toFixed(1)}deg)`;dl.style.opacity=dr.style.opacity=(1-clamp((t-2.9)/.6)).toFixed(3);
    se.style.opacity=(pop*(1-brk*brk)).toFixed(3);if(document.body.classList.contains('wax')){waxBreak(se,brk);se.style.transform=`translate(-50%,-50%) scale(${lerp(.6,1,pop).toFixed(3)})`;se.style.filter=''}else{se.style.transform=`translate(-50%,-50%) scale(${(lerp(.6,1,pop)+brk*.35).toFixed(3)}) rotate(${(brk*-14).toFixed(1)}deg)`;se.style.filter=brk>0?`blur(${(brk*3).toFixed(1)}px)`:''}
@@ -758,7 +791,7 @@ function render(u){
   if(s.k==='invite')WORDS.forEach((w,i)=>{const x=eo((u-s.a-1.4-i*.32)/.8);w.style.opacity=x.toFixed(3);w.style.transform=`translateY(${((1-x)*8).toFixed(1)}px)`})}
  /* gold foil sheen moves on the ivory card */
  if(LOOK==='ivory'||LOOK==='velvet')document.querySelectorAll('.nm,.day,.tm').forEach(e=>e.style.backgroundPosition=`${(110-((u*12)%140)).toFixed(1)}% 0`);
- amb(u);
+ amb(u);if(LEAF||$('#cam'))camera(u);
  const k=u>=SEG('end').a+3;$('#ui').classList.toggle('off',!k);$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none'}
 
 /* ---------- links ---------- */
