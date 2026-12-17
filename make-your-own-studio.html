@@ -172,12 +172,129 @@ html[data-theme=dark] .th,html[data-theme=dark] .at,html[data-theme=dark] .prese
  .rail button{min-width:58px}
  .panel{order:5;border:0;min-height:60vh}
 }
+
+/* ================= PRO WORKSPACE (After Effects style) ================= */
+.ws,.tools{display:flex;gap:2px;background:rgba(174,163,142,.18);border-radius:9px;padding:2px}
+.ws button,.tools button{border:0;background:none;border-radius:7px;padding:5px 11px;font:600 12px Montserrat,Arial,sans-serif;cursor:pointer;color:inherit}
+.ws button.on{background:#53583e!important;color:#fff!important}
+.tools{display:none}.tools button{padding:4px 7px}.tools svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;display:block}
+.cbar,.ptl,#ctrl,#info,#efp,.rul,#guides,#gridOv,#safeOv{display:none}
+.side{grid-area:insp;overflow:auto;background:var(--card,#fff);border-left:1px solid rgba(174,163,142,.35)}
+.side .insp{border:0;overflow:visible}
+@media(max-width:900px){.ws,.tools{display:none!important}.side{order:3;border:0}}
+body.pro{--pbg:#1d1d1d;--ppn:#232323;--phd:#2b2b2b;--pln:#121212;--ptx:#c8c8c8;--pmu:#8a8a8a;--pac:#2d8ceb;background:var(--pbg)!important;color:var(--ptx)!important;font-size:12px}
+body.pro .top{background:#262626!important;color:var(--ptx);box-shadow:0 1px 0 #000;height:40px}
+body.pro .top h1{font-size:13px;color:#e6e6e6}body.pro .top .back{color:#bbb}
+body.pro .tools{display:flex}
+body.pro .ws,body.pro .tools{background:#151515}body.pro .ws button,body.pro .tools button{color:#aaa}body.pro .tools button.on{background:#3a3a3a!important;color:#fff!important}
+body.pro .b,body.pro .chips button,body.pro .list button,body.pro .flist button{background:#333!important;border-color:#444!important;color:#ddd!important;border-radius:4px!important;box-shadow:none!important}
+body.pro .b.pri{background:var(--pac)!important;border-color:var(--pac)!important;color:#fff!important}
+body.pro .b:hover,body.pro .chips button:hover{border-color:#777!important}
+body.pro .chips button.on,body.pro .b.on{background:var(--pac)!important;border-color:var(--pac)!important;color:#fff!important}
+body.pro .meter{color:#999}body.pro .meter i{background:#111}
+body.pro .ed{grid-template-columns:300px minmax(0,1fr) 330px;grid-template-rows:28px minmax(0,1fr) var(--tlh,330px);grid-template-areas:"rail stage insp" "panel stage insp" "tl tl tl";height:calc(100% - 40px);gap:3px;padding:3px;background:#111}
+body.pro .rail{flex-direction:row;padding:0;gap:0;background:var(--phd);border:0;overflow-x:auto;overflow-y:hidden}
+body.pro .rail button{flex-direction:row;font:500 11px Arial,sans-serif;padding:0 9px;border-radius:0;color:#999;white-space:nowrap;height:28px}
+body.pro .rail button svg{width:13px;height:13px}
+body.pro .rail button.on{background:var(--ppn);color:#fff;box-shadow:inset 0 2px 0 var(--pac)}
+body.pro .panel{background:var(--ppn);border:0;padding:8px}
+body.pro .panel h2{font:600 12px Arial,sans-serif;color:#ddd}body.pro .panel h2 small,body.pro .note,body.pro .pnote{color:var(--pmu)}
+body.pro .panel h3,body.pro .insp h3{color:#888;font:600 10px Arial,sans-serif;letter-spacing:.06em}
+body.pro .th,body.pro .preset,body.pro .at{background:#2e2e2e!important;border-radius:3px}body.pro .th span,body.pro .preset span,body.pro .at span{background:rgba(20,20,20,.85);color:#ccc}
+body.pro .th.on,body.pro .preset:hover{border-color:var(--pac)}
+body.pro .search,body.pro select,body.pro textarea,body.pro .row select,body.pro .row input[type=text]{background:#151515!important;border:1px solid #3a3a3a!important;color:#ddd!important;border-radius:3px!important}
+body.pro input[type=range]{accent-color:var(--pac)}
+body.pro .row>label,body.pro .row output{color:#999}
+body.pro .stage{background:#1a1a1a;padding:0 0 4px;justify-content:flex-start}
+body.pro .cbar{display:flex;align-items:center;gap:6px;width:100%;padding:4px 8px;background:var(--phd);font-size:11px;color:#aaa;flex-wrap:wrap}
+body.pro .cbar .ct{margin-right:auto}body.pro .cbar b{color:#ddd}
+body.pro .cbar select{background:#151515;color:#ddd;border:1px solid #3a3a3a;border-radius:3px;font-size:11px;padding:2px 4px;margin-left:4px}
+body.pro .cb{background:#333;border:1px solid #444;color:#ccc;border-radius:3px;padding:2px 8px;font-size:11px;cursor:pointer}body.pro .cb.on{background:var(--pac);border-color:var(--pac);color:#fff}
+body.pro .views{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(30,30,30,.9);box-shadow:none;margin:0}
+body.pro .views button{color:#bbb;font-size:11px;padding:3px 10px}body.pro .views button.on{background:var(--pac)}
+body.pro #stage{height:auto;flex:1;border-radius:0;box-shadow:none;background:#141414;overflow:hidden}
+body.pro .rul{display:block;position:absolute;z-index:13;background:#2b2b2b}
+body.pro #rulerT{left:0;top:0;right:0;height:18px;width:100%;cursor:s-resize}body.pro #rulerL{left:0;top:0;bottom:0;width:18px;height:100%;cursor:e-resize}
+body.pro #guides{display:block;position:absolute;inset:0;z-index:9;pointer-events:none}
+body.pro .gd{position:absolute;pointer-events:auto}body.pro .gd.v{top:-2000px;bottom:-2000px;width:7px;margin-left:-3px;cursor:ew-resize;background:linear-gradient(90deg,transparent 3px,#2de2e6 3px,#2de2e6 4px,transparent 4px)}
+body.pro .gd.h{left:-2000px;right:-2000px;height:7px;margin-top:-3px;cursor:ns-resize;background:linear-gradient(transparent 3px,#2de2e6 3px,#2de2e6 4px,transparent 4px)}
+body.pro #gridOv:not([hidden]){display:block;position:absolute;inset:0;z-index:8;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:10cqw 10cqw}
+body.pro #safeOv:not([hidden]){display:block;position:absolute;inset:0;z-index:8;pointer-events:none}
+body.pro #safeOv i{position:absolute;border:1px dashed rgba(255,255,255,.45)}body.pro #safeOv i:first-child{inset:5%}body.pro #safeOv i:last-child{inset:10%}
+body.pro #sel{border-color:var(--pac)}body.pro #sel i{border-color:var(--pac);width:9px;height:9px;border-radius:1px}body.pro #sel .rs{right:-5px;bottom:-5px}
+body.pro .badge{background:rgba(0,0,0,.7);font-size:10.5px}
+body.pro .side{background:#111;border:0;display:flex;flex-direction:column;gap:3px}
+body.pro .pp,body.pro #ctrl,body.pro #info{display:block;background:var(--ppn)}body.pro #efp{display:flex}
+body.pro .pp h4{margin:0;padding:6px 9px;background:var(--phd);font:600 11px Arial,sans-serif;color:#ddd;box-shadow:inset 0 2px 0 var(--pac)}
+body.pro #ctrl{flex:none}body.pro #ctrlB{padding:4px 0}
+body.pro #info{flex:none}body.pro #infoB{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;padding:6px 9px;font:11px/1.6 Menlo,Consolas,monospace}
+body.pro #infoB div{display:flex;justify-content:space-between;gap:6px;overflow:hidden}body.pro #infoB span{color:#777}body.pro #infoB b{color:#ddd;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.pro #efp{flex:1;min-height:160px;display:flex;flex-direction:column}body.pro #efpQ{margin:6px 8px;background:#151515;border:1px solid #3a3a3a;color:#ddd;border-radius:3px;padding:4px 7px;font-size:11px}
+body.pro #efpB{overflow:auto;flex:1;padding:0 4px 4px;font-size:11.5px}
+body.pro #efpB summary,body.pro .grp>summary{cursor:pointer;padding:3px 5px;color:#ccc;list-style:none}body.pro #efpB summary:before,body.pro .grp>summary:before{content:"▸ ";color:#888}body.pro details[open]>summary:before{content:"▾ "}
+body.pro .efi{padding:2px 6px 2px 24px;cursor:default;color:#bbb;border-radius:2px;user-select:none}body.pro .efi:hover{background:#2f4a66;color:#fff}
+body.pro .fxn{display:inline-block;font:italic 700 10px Georgia,serif;color:#e0a100;margin-right:5px}
+body.pro .insp{background:var(--ppn);padding:6px 9px 14px}
+body.pro .insp .none{color:#888}body.pro .insp h3{margin-top:10px}
+body.pro .grp{border-bottom:1px solid #1a1a1a}body.pro .grp>summary{background:#272727;font:600 11px Arial,sans-serif;display:flex;align-items:center;gap:4px}
+body.pro .rst{margin-left:auto;background:none;border:0;color:#888;font-size:10.5px;cursor:pointer}body.pro .rst+.rst{margin-left:4px}
+body.pro .prow{display:flex;align-items:center;gap:6px;padding:2px 8px 2px 10px;font-size:11.5px;min-height:22px}
+body.pro .prow .pl{flex:1;color:#bbb}
+body.pro .sw0{background:none;border:0;color:#666;cursor:pointer;font-size:12px;padding:0 2px;line-height:1}body.pro .sw0.on{color:var(--pac);text-shadow:0 0 6px rgba(45,140,235,.7)}body.pro .sw0.off{opacity:.25;cursor:default}
+body.pro .pv{color:#4fa0ff;font:11.5px Menlo,Consolas,monospace;cursor:ew-resize;border-bottom:1px dotted rgba(79,160,255,.5);user-select:none;white-space:nowrap}
+body.pro .scrin{width:84px;background:#0d0d0d;color:#fff;border:1px solid var(--pac);font:11.5px Menlo,monospace;padding:1px 3px}
+body.pro .knav{display:inline-flex;gap:1px}body.pro .knav button{background:none;border:0;color:#999;font-size:10px;cursor:pointer;padding:0 2px}body.pro .knav button:hover{color:#fff}
+body.pro .prow input[type=color]{width:34px;height:18px;border:0;background:none;padding:0}
+body.pro .addfx{padding:6px 8px}body.pro .addfx select{width:100%;font-size:11px;padding:3px}
+html body.pro .panel{background:var(--ppn)!important;border-radius:0!important;box-shadow:none!important;border:0!important;color:var(--ptx)!important}
+body.pro .theme-tg,body.pro .lang-tg{display:none!important}
+html body.pro .panel h2,html body.pro .panel h3,html body.pro .insp h3{color:#ddd!important}html body.pro .pnote{padding:0 8px;margin:4px 0;font-size:11px}body.pro #efp{min-height:240px;max-height:360px}body.pro .insp:before{content:'Layer settings';display:block;margin:-6px -9px 8px;padding:6px 9px;background:var(--phd);font:600 11px Arial,sans-serif;color:#ddd;box-shadow:inset 0 2px 0 var(--pac)}
+body.pro label,body.pro .cbar label,body.pro .pl3{color:#999!important}
+html body.pro .cbar select,html body.pro #efpQ,html body.pro .addfx select,html body.pro .kfl select,html body.pro .insp select{background:#151515!important;color:#ddd!important;border:1px solid #3a3a3a!important;border-radius:3px!important;box-shadow:none!important;font-size:11px!important;padding:2px 5px!important;height:auto!important;min-height:0!important}
+body.pro .views{top:24px;right:10px;left:auto;transform:none}
+body.pro .list button b{color:#ddd}body.pro .list button small{color:#888}
+body.pro .kfl div{border-color:#3a3a3a}body.pro .itabs .b{flex:1}
+body.pro .sw button{border-color:#222}
+/* timeline */
+body.pro .tl{background:var(--ppn);border:0}body.pro .tl .tlbar,body.pro .tl .tlbody{display:none}
+body.pro .ptl{display:flex;flex-direction:column;height:100%;position:relative;min-height:0}
+.pbar{display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--phd);flex-wrap:wrap}
+.pb{background:#333;border:1px solid #444;color:#ccc;border-radius:3px;padding:2px 8px;font-size:11px;cursor:pointer}.pb.on{background:var(--pac);border-color:var(--pac);color:#fff}.pb:hover{border-color:#777}
+.ptc{font:600 15px Menlo,Consolas,monospace;color:#4fa0ff;min-width:118px}.ppg{color:#888;font-size:11px;min-width:70px}.pez{display:flex;gap:2px}
+.pl3{display:flex;align-items:center;gap:5px;font-size:11px;color:#999}.pl3 input{width:80px}.phelp{margin-left:auto;color:#777;font-size:11px;cursor:help;border-bottom:1px dotted #555}
+.ptlB{flex:1;overflow:auto;position:relative;min-height:0;background:#1c1c1c}
+#ptlIn{position:relative;min-width:100%}
+#pRul{position:sticky;top:0;z-index:5;height:34px;background:#262626;border-bottom:1px solid #111;cursor:pointer}
+#pRul .phd{position:sticky;left:0;z-index:2;width:390px;height:34px;background:#262626;display:grid;grid-template-columns:58px 1fr 140px;align-items:end;padding:0 8px 4px;font-size:10.5px;color:#888;border-right:1px solid #111;cursor:default}
+#pRul .tk{position:absolute;top:0;height:14px;border-left:1px solid #555}#pRul .tk em{font:10px Menlo,monospace;color:#999;font-style:normal;margin-left:3px}
+#pRul .pmks{position:absolute;left:0;right:0;bottom:0;height:16px}
+#pRul .pmk{position:absolute;bottom:0;height:16px;border-left:2px solid #6a5acd;font-size:10px;color:#a9a3e8;padding:2px 0 0 4px;white-space:nowrap;overflow:hidden;background:rgba(106,90,205,.08)}#pRul .pmk.cv{background:rgba(224,161,0,.1);border-color:#e0a100;color:#e0c070}
+.pr{display:flex;height:22px;border-bottom:1px solid #161616}
+.pr .po{position:sticky;left:0;z-index:3;width:390px;flex:none;display:flex;align-items:center;gap:5px;padding:0 8px;background:#232323;border-right:1px solid #111;font-size:11.5px;white-space:nowrap;overflow:hidden}
+.pr .pl2{position:relative;flex:1}
+.pr.lay .po{background:#2a2a2a}.pr.lay.on .po{background:#33475d}.pr.lay.on .pl2{background:rgba(45,140,235,.06)}.pr.hid .ln{opacity:.4}
+.pr .eye{background:none;border:0;color:#999;cursor:pointer;font-size:11px;padding:0;width:14px}
+.pr .tw{background:none;border:0;color:#999;cursor:pointer;font-size:10px;padding:0;width:12px;transition:transform .12s}.pr .tw.op{transform:rotate(90deg)}
+.pr .lab{width:11px;height:11px;border-radius:2px;flex:none}.pr .ix{color:#888;width:18px;text-align:right}.pr .ln{color:#ddd;overflow:hidden;text-overflow:ellipsis;flex:1}.pr .po em{font-style:normal;color:#777;font-size:10.5px}
+.pr.grp .po,.pr.fxr .po{padding-left:44px}.pr.grp .gn,.pr.fxr .gn{color:#bbb}
+.pr.prp .po{padding-left:58px}.pr.prp .pn{flex:1;color:#aaa;cursor:pointer}.pr.prp .pn:hover{color:#fff;text-decoration:underline}.pr.prp.gsel .pn{color:#e0a100}
+.pr .bar{position:absolute;top:3px;height:15px;border:1px solid;border-radius:2px;cursor:grab}
+.pr .bar .ed{position:absolute;top:-1px;bottom:-1px;width:6px;cursor:ew-resize;display:block;height:auto;grid-template-columns:none;background:rgba(255,255,255,.18)}.pr .bar .ed.l{left:-1px}.pr .bar .ed.r{right:-1px}
+.kd2{position:absolute;top:6px;width:9px;height:9px;margin-left:-4.5px;background:#c8c8c8;cursor:ew-resize;z-index:2}
+.kd2.lin{transform:rotate(45deg)}.kd2.ease{clip-path:polygon(0 0,100% 0,50% 50%,100% 100%,0 100%,50% 50%);background:#c8c8c8;width:10px;height:10px;top:5.5px;margin-left:-5px}.kd2.hold{background:#c8c8c8;clip-path:polygon(0 0,60% 0,100% 50%,60% 100%,0 100%)}
+.kd2.sel{background:var(--pac)!important}.kd2.sum{background:#888;transform:rotate(45deg);width:6px;height:6px;top:8px;margin-left:-3px;pointer-events:none}
+#pPh{position:absolute;top:0;bottom:0;width:1px;background:var(--pac);z-index:6;pointer-events:none}#pPh:before{content:"";position:absolute;top:0;left:-6px;width:13px;height:12px;background:var(--pac);clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+.gwrap{display:none;position:absolute;left:390px;right:0;top:66px;bottom:0;z-index:7;border-left:1px solid #111}.ptl.gr .gwrap{display:block}#pGcv{display:block;cursor:crosshair}
+body.pro .grab{height:6px;top:-4px}
+body.pro .ov .dlg{background:#232323;color:#ddd}body.pro .ov .dlg header,body.pro .ov .dlg .ft{border-color:#111}
 </style>
 </head>
 <body>
 <header class="top">
  <a class="back" href="/">← Home</a>
  <h1>Card studio</h1>
+ <div class="ws" id="ws" role="group" aria-label="Workspace"><button type="button" data-ws="simple">Simple</button><button type="button" data-ws="pro">Pro</button></div>
+ <div class="tools" id="tools" role="group" aria-label="Tools"><button type="button" data-tool="v" class="on" title="Selection tool (V)"><svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z"/></svg></button><button type="button" data-tool="h" title="Hand tool (H): drag to pan"><svg viewBox="0 0 24 24"><path d="M8 11V5.5a1.5 1.5 0 013 0V11m0-1V4.5a1.5 1.5 0 013 0V11m0-.5V6a1.5 1.5 0 013 0v7c0 4-2.5 7-6.5 7S6 17.5 5 15l-1.6-3.4a1.4 1.4 0 012.4-1.4L8 13"/></svg></button></div>
  <div class="meter" id="meter" title="How much of your design fits in one invitation"><i><b></b></i><span></span></div>
  <div class="acts">
   <button class="b sm" id="undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
@@ -237,10 +354,11 @@ html[data-theme=dark] .th,html[data-theme=dark] .at,html[data-theme=dark] .prese
   <div class="pane" data-pane="layers"><h2>Layers</h2><p class="note">Top of the list is in front.</p><div class="kfl" id="layList"></div><h3>Start again</h3><button class="b sm" id="reset" type="button">Start from a blank card</button></div>
  </section>
  <section class="stage">
+  <div class="cbar"><span class="ct">Composition: <b>Card</b> · 816 × 1106 · 30 fps</span><label>Magnification <select id="cz"><option value="0">Fit</option><option value=".25">25%</option><option value=".5">50%</option><option value=".75">75%</option><option value="1">100%</option><option value="2">200%</option></select></label><button class="cb" id="cGrid" type="button">Grid</button><button class="cb" id="cSafe" type="button">Safe areas</button><button class="cb on" id="cSnap" type="button">Snapping</button><button class="cb" id="cClr" type="button" title="Drag from the rulers to add guides">Clear guides</button></div>
   <div class="views"><button type="button" data-v="c" class="on">Front cover</button><button type="button" data-v="i">Inside</button></div>
-  <div id="stage"><canvas id="bgc"></canvas><div id="card"><div class="lb"></div><div class="paper"></div><div class="li"></div><div class="lc"></div><div class="sample"></div><div id="sel"><i class="rs"></i><i class="rt"></i></div></div><div class="badge" id="badge"></div></div>
+  <div id="stage"><canvas id="bgc"></canvas><canvas id="rulerT" class="rul"></canvas><canvas id="rulerL" class="rul"></canvas><div id="card"><div id="guides"></div><div id="gridOv" hidden></div><div id="safeOv" hidden><i></i><i></i></div><div class="lb"></div><div class="paper"></div><div class="li"></div><div class="lc"></div><div class="sample"></div><div id="sel"><i class="rs"></i><i class="rt"></i></div></div><div class="badge" id="badge"></div></div>
  </section>
- <aside class="insp" id="insp"></aside>
+ <aside class="side" id="side"><section class="pp" id="ctrl"><h4 id="ctrlT">Effect Controls</h4><div id="ctrlB"></div></section><section class="pp" id="info"><h4>Info</h4><div id="infoB"></div></section><section class="pp" id="efp"><h4>Effects &amp; Presets</h4><input id="efpQ" type="search" placeholder="Search effects and presets" aria-label="Search effects and presets"><div id="efpB"></div><p class="pnote">Double-click to apply to the selected layer.</p></section><div class="insp" id="insp"></div></aside>
  <section class="tl" id="tl">
   <div class="grab" id="tlGrab"></div>
   <div class="tlbar">
@@ -251,6 +369,7 @@ html[data-theme=dark] .th,html[data-theme=dark] .at,html[data-theme=dark] .prese
    <label title="How softly the whole card follows the scroll">Slow motion <input type="range" id="gsm" min="0" max="1" step=".05"></label>
    <label>Zoom <input type="range" id="tz" min="1" max="6" step=".1" value="1"></label>
   </div>
+  <div class="ptl" id="ptl"><div class="pbar"><button class="pb" id="pPlay" type="button" title="Play (Space)">▶</button><b id="pTc" class="ptc"></b><span id="pPg" class="ppg"></span><span id="pEase" class="pez"><button class="pb" data-ez="lin" type="button" title="Linear">Linear</button><button class="pb" data-ez="easy" type="button" title="Easy Ease (F9)">Easy Ease</button><button class="pb" data-ez="in" type="button" title="Easy Ease In (Shift+F9)">Ease In</button><button class="pb" data-ez="out" type="button" title="Easy Ease Out (Ctrl+F9)">Ease Out</button><button class="pb" data-ez="hold" type="button" title="Hold (Ctrl+Alt+H)">Hold</button></span><button class="pb" id="pGraph" type="button" title="Graph Editor">Graph Editor</button><label class="pl3">Slow motion <input type="range" id="gsm2" min="0" max="1" step=".05"></label><label class="pl3">Zoom <input type="range" id="ptz" min="1" max="8" step=".1" value="1"></label><span class="phelp" title="Space play · J/K previous/next key · P S R T reveal Position Scale Rotation Opacity · U animated · F9 easy ease · PageUp/PageDown one frame · Home/End">Shortcuts</span></div><div class="ptlB" id="ptlB"><div id="ptlIn"><div id="pRul"></div><div id="ptlRows"></div><div id="pPh"></div></div></div><div class="gwrap"><canvas id="pGcv"></canvas></div></div>
   <div class="tlbody" id="tlBody"><div class="tlin" id="tlIn"><div class="ruler" id="ruler"></div><div id="rows"></div><div class="ph" id="ph"></div></div></div>
  </section>
 </main>
@@ -263,6 +382,9 @@ html[data-theme=dark] .th,html[data-theme=dark] .at,html[data-theme=dark] .prese
 const stage=$('#stage'),card=$('#card'),sel=$('#sel'),insp=$('#insp'),bgc=$('#bgc');
 const clone=o=>JSON.parse(JSON.stringify(o));
 let D,view='c',cur=-1,hist=[],fut=[],ph=0,playing=false,itab='edit',kfSel=-1,nodes=[];
+let pro=false,ptz=1,gOn=false,gProp=null,ksel=new Set(),open=new Set(),reveal=null,tool='v',snapOn=true,gridOn=false,safeOn=false,cz=0,pan={x:0,y:0};
+const hidden=new Set();
+
 try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
 D=P.clean(D&&D.v===2?D:clone(P.PRESETS[0].d));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){}meter()};
@@ -297,18 +419,19 @@ function paint(){paintItems();save()}
 /* the state of every element at the playhead */
 let t0=performance.now();
 function frame(){const cw=card.clientWidth||400,time=(performance.now()-t0)/1000;
- D.items.forEach((x,n)=>{const el=nodes[n];if(!el)return;const S=P.state(x,ph,time,playing?(performance.now()-playStart)/1000:1e9);P.apply(el,x,S,cw,n===cur&&!playing)});
+ D.items.forEach((x,n)=>{const el=nodes[n];if(!el)return;if(hidden.has(n)){el.style.visibility='hidden';return}const S=P.state(x,ph,time,playing?(performance.now()-playStart)/1000:1e9);P.apply(el,x,S,cw,n===cur&&!playing)});
  place();$('#ph').style.left=(150+ph*laneW())+'px';const g=pageAt(ph);$('#tc').textContent=`${g.n} · ${pct(ph)}`;
- $('#badge').textContent=view==='c'?'Front cover':'Inside the card'}
+ $('#badge').textContent=view==='c'?'Front cover':'Inside the card';if(pro){proHead();info();if(gOn)graph()}}
 /* the selection box: on the element's own place at the playhead (keyframes included) */
 function base(x){if(!x)return null;const S=P.state(Object.assign({},x,{ai:0,ao:0,al:0}),ph,0);return S}
 function place(){const x=it();if(!x||(x.l!=='b'&&x.l!==view)||playing){sel.style.display='none';return}
  const el=nodes[cur];if(!el){sel.style.display='none';return}const S=base(x),cw=card.clientWidth,h=el.offsetHeight/cw;
- sel.style.display='block';sel.classList.toggle('kf',!!(x.kf&&x.kf.length));sel.style.left=((S.x-S.w/2)*100)+'cqw';sel.style.top=((S.y-h/2)*100)+'cqw';sel.style.width=(S.w*100)+'cqw';sel.style.height=(h*100)+'cqw';sel.style.transform=`rotate(${S.r||0}deg)`}
+ const sc=S.s??1,vw=S.w*sc,vh=h*sc,ax=S.ax??.5,ay=S.ay??.5;sel.style.display='block';sel.classList.toggle('kf',!!((x.kf&&x.kf.length)||x.kp));sel.style.left=((S.x-vw*ax)*100)+'cqw';sel.style.top=((S.y-vh*ay)*100)+'cqw';sel.style.width=(vw*100)+'cqw';sel.style.height=(vh*100)+'cqw';sel.style.transformOrigin=`${ax*100}% ${ay*100}%`;sel.style.transform=`rotate(${S.r||0}deg)`}
 /* write a change: on the keyframe at the playhead when the element has keyframes, otherwise on the element */
-function setVals(x,v){if(x.kf&&x.kf.length){let k=x.kf.findIndex(f=>Math.abs(f[0]-ph)<.004);if(k<0){const S=base(x);x.kf.push([+ph.toFixed(3),S.x,S.y,S.w,S.r,S.o,1]);x.kf.sort((a,b)=>a[0]-b[0]);k=x.kf.findIndex(f=>Math.abs(f[0]-ph)<.004)}
+function setVals(x,v){if(x.kp||pro){for(const k of ['x','y','r','o'])if(v[k]!=null)setProp(x,k,v[k]);if(v.w!=null){if(animated(x,'s')||(x.s??1)!==1)setProp(x,'s',v.w/x.w);else x.w=+v.w.toFixed(4)}return}
+ if(x.kf&&x.kf.length){let k=x.kf.findIndex(f=>Math.abs(f[0]-ph)<.004);if(k<0){const S=base(x);x.kf.push([+ph.toFixed(3),S.x,S.y,S.w,S.r,S.o,1]);x.kf.sort((a,b)=>a[0]-b[0]);k=x.kf.findIndex(f=>Math.abs(f[0]-ph)<.004)}
   const f=x.kf[k];if(v.x!=null)f[1]=+v.x.toFixed(4);if(v.y!=null)f[2]=+v.y.toFixed(4);if(v.w!=null)f[3]=+v.w.toFixed(4);if(v.r!=null)f[4]=+v.r.toFixed(1);if(v.o!=null)f[5]=+v.o.toFixed(2);kfSel=k}
- else{if(v.x!=null)x.x=+v.x.toFixed(4);if(v.y!=null)x.y=+v.y.toFixed(4);if(v.w!=null)x.w=+v.w.toFixed(4);if(v.r!=null)x.r=+v.r.toFixed(1);if(v.o!=null)x.o=v.o>=1?undefined:+v.o.toFixed(2)}}
+ else{if(v.x!=null)x.x=+v.x.toFixed(4);if(v.y!=null)x.y=+v.y.toFixed(4);if(v.w!=null){if((x.s??1)!==1)x.s=+(v.w/x.w).toFixed(4);else x.w=+v.w.toFixed(4)}if(v.r!=null)x.r=+v.r.toFixed(1);if(v.o!=null)x.o=v.o>=1?undefined:+v.o.toFixed(2)}}
 
 /* ---------- picking and moving on the card ---------- */
 let drag=null;
@@ -319,15 +442,15 @@ stage.addEventListener('pointerdown',e=>{if(playing)pause();const h=e.target.clo
 function start(e,mode){const x=it();if(!x)return;e.preventDefault();const S=base(x),r=card.getBoundingClientRect(),cw=r.width,c={x:r.left+S.x*cw,y:r.top+S.y*cw};
  drag={mode,cw,c,S,fs0:x.fs,px:e.clientX,py:e.clientY,d0:Math.hypot(e.clientX-c.x,e.clientY-c.y)||1,a0:Math.atan2(e.clientY-c.y,e.clientX-c.x),moved:false,before:JSON.stringify(D)};stage.setPointerCapture(e.pointerId)}
 stage.addEventListener('pointermove',e=>{if(!drag)return;const x=it();if(!x)return;drag.moved=true;const S=drag.S;
- if(drag.mode==='move'){let nx=S.x+(e.clientX-drag.px)/drag.cw,ny=S.y+(e.clientY-drag.py)/drag.cw;if(Math.abs(nx-.5)<.012)nx=.5;setVals(x,{x:nx,y:ny})}
- else if(drag.mode==='size'){const k=Math.max(.08,Math.hypot(e.clientX-drag.c.x,e.clientY-drag.c.y)/drag.d0);setVals(x,{w:Math.min(3,Math.max(.03,S.w*k))});if(x.k==='t'&&!(x.kf&&x.kf.length))x.fs=+Math.min(.4,Math.max(.01,drag.fs0*k)).toFixed(4)}
+ if(drag.mode==='move'){let nx=S.x+(e.clientX-drag.px)/drag.cw,ny=S.y+(e.clientY-drag.py)/drag.cw;if(Math.abs(nx-.5)<.012)nx=.5;[nx,ny]=snapPt(nx,ny);setVals(x,{x:nx,y:ny})}
+ else if(drag.mode==='size'){const k=Math.max(.08,Math.hypot(e.clientX-drag.c.x,e.clientY-drag.c.y)/drag.d0);setVals(x,{w:Math.min(3,Math.max(.03,S.w*(S.s??1)*k))});if(x.k==='t'&&!(x.kf&&x.kf.length))x.fs=+Math.min(.4,Math.max(.01,drag.fs0*k)).toFixed(4)}
  else{let a=S.r+(Math.atan2(e.clientY-drag.c.y,e.clientX-drag.c.x)-drag.a0)*180/Math.PI;a=((a+540)%360)-180;for(const s of [-180,-90,0,90,180])if(Math.abs(a-s)<3)a=s;setVals(x,{r:a})}
  if(x.k==='t'&&drag.mode==='size'&&nodes[cur])nodes[cur].style.fontSize=x.fs*100+'cqw';frame()});
 const end=()=>{if(!drag)return;const x=it(),moved=drag.moved,before=drag.before;drag=null;if(!x||!moved)return;
  const S=base(x),inside=S.x>=0&&S.x<=1&&S.y>=0&&S.y<=O.H;if(!inside&&x.l!=='b'&&!(x.kf&&x.kf.length))x.l='b';else if(inside&&x.l==='b'&&x.k==='t')x.l=view;
  hist.push(before);if(hist.length>100)hist.shift();fut=[];btns();paint();rows();inspect()};
 stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
-addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{paintBg();rows();frame()},120)});
+addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(()=>{paintBg();fitComp();rows();frame()},120)});
 
 /* ---------- adding ---------- */
 const DEFW={Flowers:.22,Greenery:.28,Arrangements:.62,Lights:.6,Lamps:.22,Seals:.22,'Ropes & cords':.9,Ribbons:.9,Sky:.36,Nature:.2,Ornaments:.5};
@@ -447,7 +570,7 @@ function order(d){const x=it();if(!x)return;const same=D.items.map((y,n)=>[y,n])
 $('#reset').addEventListener('click',()=>{if(!confirm('Start from a blank card? (You can undo.)'))return;snap();D=P.clean({v:2,bx:{t:'plain',c:'#e9e6e1'},pp:{t:'cotton',c:'#f7f1e4',e:'deckle'},items:[]});cur=-1;all()});
 
 /* ---------- the inspector ---------- */
-function inspect(){const x=it();if(!x){insp.innerHTML='<p class="none">Select something on the card or in the timeline to change it and animate it, or add flowers, lamps, seals and text from the left.</p>';return}
+function inspect(){if(pro)ctrlPanel();const x=it();if(!x){insp.innerHTML='<p class="none">Select something on the card or in the timeline to change it and animate it, or add flowers, lamps, seals and text from the left.</p>';return}
  let h=`<h3 style="margin-top:0;font-size:12px;color:var(--ink);text-transform:none;letter-spacing:0">${esc(nameOf(x))}</h3><div class="itabs"><button class="b sm ${itab==='edit'?'on':''}" data-it="edit" type="button">Edit</button><button class="b sm ${itab==='anim'?'on':''}" data-it="anim" type="button">Animate</button></div>`;
  if(itab==='edit'){
   if(x.k==='t')h+=`<textarea id="pT" aria-label="Text">${esc(x.t)}</textarea><div class="chips" style="margin:6px 0">${O.TOKENS.map(([k,n])=>`<button type="button" data-tok="${k}">${n}</button>`).join('')}</div>
@@ -494,7 +617,7 @@ function inspect(){const x=it();if(!x){insp.innerHTML='<p class="none">Select so
   const B=()=>base(it());
   R('#pHu',i=>i.hu||0,(i,v)=>i.hu=v||undefined);R('#pSa',i=>(i.sa??1)*100,(i,v)=>i.sa=v===100?undefined:v/100);R('#pLi',i=>(i.li??1)*100,(i,v)=>i.li=v===100?undefined:v/100);
   insp.querySelector('#pTint')?.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const[h,sa,li]=b.dataset.t.split(',').map(Number);set(i=>{i.hu=h||undefined;i.sa=sa===100?undefined:sa/100;i.li=li===100?undefined:li/100});inspect()});
-  R('#pRh',i=>(i.h||.085)*100,(i,v)=>i.h=v/100);R('#pW',()=>B().w*100,(i,v)=>setVals(i,{w:v/100}));R('#pR',()=>B().r||0,(i,v)=>setVals(i,{r:v}));R('#pO',()=>(B().o??1)*100,(i,v)=>setVals(i,{o:v/100}));
+  R('#pRh',i=>(i.h||.085)*100,(i,v)=>i.h=v/100);R('#pW',()=>B().w*(B().s??1)*100,(i,v)=>setVals(i,{w:v/100}));R('#pR',()=>B().r||0,(i,v)=>setVals(i,{r:v}));R('#pO',()=>(B().o??1)*100,(i,v)=>setVals(i,{o:v/100}));
   q('#pLy').value=x.l;q('#pLy').addEventListener('change',e=>{set(i=>i.l=e.target.value);if(e.target.value!=='b')setView(e.target.value,true)});
   insp.querySelectorAll('[data-do]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.do)))}
  else{
@@ -556,7 +679,7 @@ $('#fList').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if
 const tlIn=$('#tlIn'),rowsEl=$('#rows'),ruler=$('#ruler');let tz=1;
 const laneW=()=>Math.max(200,($('#tlBody').clientWidth-(matchMedia('(max-width:900px)').matches?110:150))*tz-4);
 const nameW=()=>matchMedia('(max-width:900px)').matches?110:150;
-function rows(){const W=laneW();tlIn.style.width=(W+nameW())+'px';
+function rows(){if(pro){proRows();layers();return}const W=laneW();tlIn.style.width=(W+nameW())+'px';
  ruler.innerHTML=P.PAGES.map(g=>`<div class="pg ${g.k==='card'?'cv':''}" style="left:${g.a*W}px;width:${(g.b-g.a)*W}px" title="${g.n}">${g.n}</div>`).join('');
  const order=[];D.items.forEach((x,n)=>order.push(n));order.sort((a,b)=>({c:0,i:1,b:2}[D.items[a].l]-{c:0,i:1,b:2}[D.items[b].l])||b-a);
  rowsEl.innerHTML=order.map(n=>{const x=D.items[n],a=x.l==='c'?0:x.t0||0,b=x.l==='c'?Math.min(x.t1??1,COVER_END):x.t1??1,st=1+(x.sm||0)*2;
@@ -596,7 +719,7 @@ $('#play').addEventListener('click',()=>playing?pause():play());
 (function idle(){if(!playing&&!drag&&!tdrag&&D.items.some(i=>i.al))frame();setTimeout(()=>requestAnimationFrame(idle),60)})();
 
 /* ---------- keys ---------- */
-addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,textarea,select'))return;
+addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('input,textarea,select'))return;if(proKeys(e))return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&it()){e.preventDefault();act('dup');return}
@@ -614,6 +737,253 @@ const b64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g
 $('#pv').addEventListener('click',()=>{save();const ov=$('#pvov'),f=ov.querySelector('iframe');f.src='/x/index.html?p='+b64({template:'x-own',own:P.clean(D)})+'#x-own';ov.hidden=false});
 $('#pvx').addEventListener('click',()=>{const ov=$('#pvov');ov.hidden=true;ov.querySelector('iframe').src='about:blank'});
 $('#go').addEventListener('click',()=>{const d=P.clean(D);if(P.size(d)>P.LIMIT)return alert('Your design is too big for one invitation. Remove a few elements or keyframes.');try{localStorage.setItem(KEY,JSON.stringify(d));localStorage.setItem('ii-own',JSON.stringify(d))}catch(_){}location.href='/x-own.html'});
+/* =====================================================================================================
+   PRO WORKSPACE: an After Effects style layout. Composition with rulers, guides, grid, safe areas and
+   zoom; Effect Controls with Transform and an effect stack; Info; Effects & Presets; and a timeline with
+   twirl-down properties, stopwatches, per-property keyframes, keyframe navigation and a graph editor.
+   ===================================================================================================== */
+const PRO=matchMedia('(max-width:900px)');
+const SECS=57.1,FPS=30;
+const tc=p=>{const f=Math.round(p*SECS*FPS),s=Math.floor(f/FPS),fr=f%FPS;return `0;00;${String(s).padStart(2,'0')};${String(fr).padStart(2,'0')}`};
+const CW=816,CH=1106;
+let guides=[];try{guides=JSON.parse(localStorage.getItem('ii-guides')||'[]')}catch(_){}
+const saveGuides=()=>{try{localStorage.setItem('ii-guides',JSON.stringify(guides))}catch(_){}};
+/* the properties of a layer, as the timeline and Effect Controls show them */
+const PROPS=[['x','X Position',v=>(v*CW).toFixed(1),s=>+s/CW,1/CW],['y','Y Position',v=>(v*CW).toFixed(1),s=>+s/CW,1/CW],['s','Scale',v=>(v*100).toFixed(1)+'%',s=>parseFloat(s)/100,.005],['r','Rotation',v=>{const n=Math.trunc(v/360),r=v-n*360;return `${n}x${r>=0?'+':''}${r.toFixed(1)}°`},s=>{const m=/(-?\d+)\s*x\s*([-+]?[\d.]+)/.exec(s);return m?+m[1]*360+ +m[2]:parseFloat(s)},.5],['o','Opacity',v=>Math.round(v*100)+'%',s=>Math.min(1,Math.max(0,parseFloat(s)/100)),.005]];
+const PB=Object.fromEntries(PROPS.map(p=>[p[0],p]));
+/* the value of a property at the playhead, and setting it (a key when its stopwatch is on) */
+const effDef=(x,k)=>{const m=/^e(\d)\.(\d)$/.exec(k);if(!m||!x.ef||!x.ef[+m[1]])return null;const D=P.EFX[x.ef[+m[1]][0]];return D?{i:+m[1],j:+m[2],d:D.p[+m[2]],D}:null};
+function staticVal(x,k){if(k==='s')return x.s??1;if(k==='o')return x.o??1;if(k==='r')return x.r||0;if(k==='x'||k==='y')return x[k];const e=effDef(x,k);return e?(x.ef[e.i][e.j+1]??e.d[1]):0}
+function valAt(x,k,p){if(x.kf&&x.kf.length&&!x.kp&&'xyro'.includes(k)){const S=P.state(Object.assign({},x,{ai:0,ao:0,al:0}),p,0);return S[k]}return P.prop(x,k,p,staticVal(x,k))}
+function setStatic(x,k,v){if(k==='s')x.s=Math.abs(v-1)<1e-6?undefined:v;else if(k==='o')x.o=v>=1?undefined:v;else if(k==='r')x.r=v||undefined;else if(k==='x'||k==='y')x[k]=v;else{const e=effDef(x,k);if(e)x.ef[e.i][e.j+1]=v}}
+const animated=(x,k)=>!!(x.kp&&x.kp[k]&&x.kp[k].length);
+/* older all-in-one keyframes become per-property ones the first time Pro edits a layer */
+const EB=[null,[.37,0,.63,1],[.33,1,.68,1],[.65,0,.35,1],[.16,1,.3,1],[.34,1.56,.64,1],[.5,1.6,.5,1],[.5,1.4,.5,1]];
+function kfToKp(x){if(!x.kf||!x.kf.length)return;x.kp=x.kp||{};const K=x.kf;const mk=i=>K.map(k=>{const z=[k[0],i===3?k[3]/x.w:k[i]],b=EB[k[6]??1];if(b)z.push(b.slice());return z});x.kp.x=mk(1);x.kp.y=mk(2);x.kp.s=mk(3);x.kp.r=mk(4);x.kp.o=mk(5);delete x.kf}
+function keyAt(x,k,v,p=ph){kfToKp(x);x.kp=x.kp||{};const K=x.kp[k]||(x.kp[k]=[]);let i=K.findIndex(a=>Math.abs(a[0]-p)<.0008);if(i<0){K.push([+p.toFixed(4),v]);K.sort((a,b)=>a[0]-b[0])}else K[i][1]=v}
+function setProp(x,k,v){if(PB[k]&&k!=='s'&&k!=='o'&&k!=='r')v=+v.toFixed(4);if(animated(x,k)||(x.kf&&x.kf.length&&'xyro'.includes(k)&&(kfToKp(x),animated(x,k))))keyAt(x,k,+(+v).toFixed(4));else setStatic(x,k,+(+v).toFixed(4))}
+function stopwatch(x,k){snap();kfToKp(x);if(animated(x,k)){const v=valAt(x,k,ph);delete x.kp[k];if(!Object.keys(x.kp).length)delete x.kp;setStatic(x,k,v)}else{x.kp=x.kp||{};x.kp[k]=[[+ph.toFixed(4),valAt(x,k,ph)]]}paint();proAll()}
+/* the keys a layer has, for J/K */
+function allKeys(x){const s=new Set();if(x.kp)for(const k in x.kp)x.kp[k].forEach(a=>s.add(a[0]));if(x.kf)x.kf.forEach(a=>s.add(a[0]));return[...s].sort((a,b)=>a-b)}
+const LBL={t:'#c9a24f',g:'#7aa874',p:'#5e9dc8',e:'#5e9dc8',r:'#c98f8a',m:'#c9a24f',o:'#a48ac9'};
+
+/* ---------- switching workspace ---------- */
+function setPro(on){pro=on&&!PRO.matches;document.body.classList.toggle('pro',pro);try{localStorage.setItem('ii-ws',pro?'pro':'simple')}catch(_){}
+ $$('#ws button').forEach(b=>b.classList.toggle('on',(b.dataset.ws==='pro')===pro));setTimeout(()=>{paintBg();fitComp();rows();inspect();frame()},30)}
+$('#ws').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(b)setPro(b.dataset.ws==='pro')});
+PRO.addEventListener('change',()=>setPro(localStorage.getItem('ii-ws')!=='simple'));
+$$('#tools [data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
+function setTool(t){tool=t;$$('#tools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));stage.style.cursor=t==='h'?'grab':''}
+
+/* ---------- composition: zoom, pan, rulers, guides, grid, safe areas ---------- */
+function fitComp(){const r=stage.getBoundingClientRect();if(!pro||!cz){card.style.height='';card.style.left='';card.style.top='';pan={x:0,y:0};drawRulers();return}
+ card.style.height=(CH*cz)+'px';card.style.left=`calc(50% + ${pan.x}px)`;card.style.top=`calc(50% + ${pan.y}px)`;drawRulers()}
+$('#cz').addEventListener('change',e=>{cz=+e.target.value;pan={x:0,y:0};fitComp();paintItems()});
+const compScale=()=>card.getBoundingClientRect().width/CW;
+function drawRulers(){if(!pro)return;const sr=stage.getBoundingClientRect(),cr=card.getBoundingClientRect(),k=cr.width/CW,dpr=devicePixelRatio||1;
+ for(const[id,hor]of[['#rulerT',1],['#rulerL',0]]){const c=$(id),L=hor?sr.width:sr.height;c.width=L*dpr;c.height=18*dpr;if(!hor){c.width=18*dpr;c.height=L*dpr}
+  const g=c.getContext('2d');g.scale(dpr,dpr);g.fillStyle='#2b2b2b';g.fillRect(0,0,hor?L:18,hor?18:L);g.strokeStyle='#6a6a6a';g.fillStyle='#9a9a9a';g.font='9px Arial';g.lineWidth=1;
+  const o=hor?cr.left-sr.left:cr.top-sr.top,step=[10,20,50,100,200,500].find(s=>s*k>=48)||500;
+  for(let v=-Math.ceil(o/k/step)*step;v*k+o<L;v+=step/5){const z=Math.round(o+v*k)+.5,big=Math.abs(v%step)<1e-6;if(z<0)continue;g.beginPath();if(hor){g.moveTo(z,18);g.lineTo(z,big?4:13)}else{g.moveTo(18,z);g.lineTo(big?4:13,z)}g.stroke();
+   if(big){if(hor)g.fillText(String(Math.round(v)),z+2,10);else{g.save();g.translate(10,z+2);g.rotate(-Math.PI/2);g.fillText(String(Math.round(v)),0,0);g.restore()}}}}
+ const gl=$('#guides');gl.innerHTML=guides.map((gd,i)=>`<i class="gd ${gd[0]}" data-g="${i}" style="${gd[0]==='v'?'left':'top'}:${gd[1]/CW*100}cqw"></i>`).join('');
+ $('#gridOv').hidden=!gridOn;$('#safeOv').hidden=!safeOn}
+for(const[id,dir]of[['#rulerT','h'],['#rulerL','v']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();const g=[dir,0];guides.push(g);const mv=ev=>{const cr=card.getBoundingClientRect(),k=cr.width/CW;g[1]=dir==='v'?(ev.clientX-cr.left)/k:(ev.clientY-cr.top)/k;drawRulers();info(ev)},up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);const sr=stage.getBoundingClientRect();if((dir==='v'?ev.clientX<sr.left+18:ev.clientY<sr.top+18))guides.pop();saveGuides();drawRulers()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+$('#guides').addEventListener('pointerdown',e=>{const t=e.target.closest('.gd');if(!t)return;e.stopPropagation();e.preventDefault();const g=guides[+t.dataset.g];const mv=ev=>{const cr=card.getBoundingClientRect(),k=cr.width/CW;g[1]=g[0]==='v'?(ev.clientX-cr.left)/k:(ev.clientY-cr.top)/k;drawRulers()},up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);const sr=stage.getBoundingClientRect();if(ev.clientX<sr.left+18||ev.clientY<sr.top+18)guides.splice(guides.indexOf(g),1);saveGuides();drawRulers()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+$('#cGrid').addEventListener('click',e=>{gridOn=!gridOn;e.currentTarget.classList.toggle('on',gridOn);drawRulers()});
+$('#cSafe').addEventListener('click',e=>{safeOn=!safeOn;e.currentTarget.classList.toggle('on',safeOn);drawRulers()});
+$('#cSnap').addEventListener('click',e=>{snapOn=!snapOn;e.currentTarget.classList.toggle('on',snapOn)});
+$('#cClr').addEventListener('click',()=>{guides=[];saveGuides();drawRulers()});
+/* snap a point (card widths) to guides, the centre and the edges */
+function snapPt(x,y){if(!snapOn||!pro)return[x,y];const k=compScale(),tol=7/(k*CW),xs=[.5,0,1,...guides.filter(g=>g[0]==='v').map(g=>g[1]/CW)],ys=[CH/CW/2,0,CH/CW,...guides.filter(g=>g[0]==='h').map(g=>g[1]/CW)];
+ for(const v of xs)if(Math.abs(x-v)<tol){x=v;break}for(const v of ys)if(Math.abs(y-v)<tol){y=v;break}return[x,y]}
+/* the hand tool pans the composition; the wheel with Ctrl zooms */
+stage.addEventListener('pointerdown',e=>{if(!pro||tool!=='h'||e.target.closest('#rulerT,#rulerL,.gd'))return;e.stopImmediatePropagation();e.preventDefault();if(!cz){cz=+(compScale()).toFixed(3);$('#cz').value='';}const x0=e.clientX-pan.x,y0=e.clientY-pan.y;stage.style.cursor='grabbing';
+ const mv=ev=>{pan={x:ev.clientX-x0,y:ev.clientY-y0};fitComp()},up=()=>{stage.style.cursor='grab';removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)},true);
+stage.addEventListener('wheel',e=>{if(!pro||!(e.ctrlKey||e.metaKey))return;e.preventDefault();cz=Math.min(4,Math.max(.1,(cz||compScale())*(e.deltaY<0?1.1:1/1.1)));$('#cz').value='';fitComp()},{passive:false});
+/* ---------- Info ---------- */
+let lastPt=null;
+function info(e){if(!pro)return;if(e){const cr=card.getBoundingClientRect(),k=cr.width/CW;lastPt=[(e.clientX-cr.left)/k,(e.clientY-cr.top)/k]}
+ const x=it(),g=pageAt(ph),rowsI=[['X',lastPt?lastPt[0].toFixed(0):'—'],['Y',lastPt?lastPt[1].toFixed(0):'—'],['Time',tc(ph)],['Frame',Math.round(ph*SECS*FPS)+' of '+Math.round(SECS*FPS)],['Page',g.n],['Comp','816 × 1106 · 30 fps']];
+ if(x){const S=base(x);rowsI.push(['Layer',esc(nameOf(x))],['Position',`${(S.x*CW).toFixed(1)}, ${(S.y*CW).toFixed(1)}`],['Scale',((S.s??1)*100).toFixed(1)+'%'],['Rotation',(S.r||0).toFixed(1)+'°'],['Opacity',Math.round((S.o??1)*100)+'%'])}
+ $('#infoB').innerHTML=rowsI.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
+stage.addEventListener('pointermove',e=>info(e));
+
+/* ---------- scrubbable values (drag left and right, or click to type) ---------- */
+function scrub(el,get,put,step,fmt,parse){el.classList.add('scr');let sx=0,v0=0,moved=false,first=true;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX;v0=get();moved=false;first=true;el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!el.hasPointerCapture(e.pointerId))return;const d=e.clientX-sx;if(Math.abs(d)<2&&!moved)return;moved=true;if(first){snap();first=false}put(v0+d*step*(e.shiftKey?10:e.ctrlKey?.1:1));el.textContent=fmt(get());paintItems();proRowsSoon()});
+ el.addEventListener('pointerup',e=>{if(moved){save();inspect();return}const inp=document.createElement('input');inp.className='scrin';inp.value=el.textContent;el.replaceWith(inp);inp.focus();inp.select();
+  const done=ok=>{if(ok){const v=parse(inp.value);if(isFinite(v)){snap();put(v);paint()}}inp.replaceWith(el);el.textContent=fmt(get());proAll()};
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')done(true);if(ev.key==='Escape')done(false)});inp.addEventListener('blur',()=>done(true))})}
+let prT=0;const proRowsSoon=()=>{clearTimeout(prT);prT=setTimeout(()=>{proRows();frame()},40)};
+
+/* ---------- Effect Controls ---------- */
+function ctrlPanel(){const C=$('#ctrlB');if(!pro)return;const x=it();
+ if(!x){C.innerHTML='<p class="pnote">Select a layer in the composition or the timeline.</p>';$('#ctrlT').textContent='Effect Controls';return}
+ $('#ctrlT').textContent='Effect Controls: '+nameOf(x);
+ const row=(k,label)=>`<div class="prow" data-k="${k}"><button class="sw0 ${animated(x,k)?'on':''}" data-sw="${k}" title="Stopwatch: animate this property" type="button">⏱</button><span class="pl">${label}</span><span class="pv" data-v="${k}"></span>${animated(x,k)?`<span class="knav"><button data-kn="-1" data-k="${k}" type="button">◂</button><button data-kn="0" data-k="${k}" type="button">◆</button><button data-kn="1" data-k="${k}" type="button">▸</button></span>`:''}</div>`;
+ let h=`<details open class="grp"><summary>Transform <button class="rst" data-rst="1" type="button">Reset</button></summary>
+  <div class="prow"><span class="sw0 off">⏱</span><span class="pl">Anchor Point</span><span class="pv" data-a="ax"></span><span class="pv" data-a="ay"></span></div>
+  ${PROPS.map(p=>row(p[0],p[1])).join('')}</details>`;
+ (x.ef||[]).forEach((e,i)=>{const D=P.EFX[e[0]];if(!D)return;h+=`<details open class="grp"><summary><b class="fxn">fx</b> ${esc(D.n)} <button class="rst" data-del="${i}" type="button" title="Remove effect">✕</button>${i?`<button class="rst" data-up="${i}" type="button" title="Move up">▲</button>`:''}</summary>${D.p.map((d,j)=>d[2]==='c'?`<div class="prow"><span class="sw0 off">⏱</span><span class="pl">${d[0]}</span><input type="color" data-ec="${i}.${j}" value="${e[j+1]||d[1]}"></div>`:row(`e${i}.${j}`,d[0])).join('')}</details>`});
+ h+=`<div class="addfx"><select id="fxAdd"><option value="">+ Add effect…</option>${Object.entries(P.EFX).map(([k,d])=>`<option value="${k}">${esc(d.n)}</option>`).join('')}</select></div>`;
+ C.innerHTML=h;
+ C.querySelectorAll('[data-v]').forEach(el=>{const k=el.dataset.v,pb=PB[k],ed=effDef(x,k);const fmt=pb?pb[2]:v=>(+v).toFixed(1),parse=pb?pb[3]:s=>parseFloat(s),step=pb?pb[4]:(ed?(ed.d[3]-ed.d[2])/300:.1);
+  el.textContent=fmt(valAt(x,k,ph));scrub(el,()=>valAt(it(),k,ph),v=>{const lim=ed?[ed.d[2],ed.d[3]]:k==='o'?[0,1]:k==='s'?[.02,20]:[-1e4,1e4];setProp(it(),k,Math.min(lim[1],Math.max(lim[0],v)))},step,fmt,parse)});
+ C.querySelectorAll('[data-a]').forEach(el=>{const k=el.dataset.a;const fmt=v=>(v*100).toFixed(1)+'%';el.textContent=fmt(x[k]??.5);scrub(el,()=>it()[k]??.5,v=>{const n=+v.toFixed(3);it()[k]=Math.abs(n-.5)<1e-4?undefined:n},.002,fmt,s=>parseFloat(s)/100)});
+ C.querySelectorAll('[data-sw]').forEach(b=>b.addEventListener('click',()=>stopwatch(it(),b.dataset.sw)));
+ C.querySelectorAll('[data-kn]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k,K=it().kp[k],d=+b.dataset.kn;if(d===0){snap();const i=K.findIndex(a=>Math.abs(a[0]-ph)<.0008);if(i>=0){K.splice(i,1);if(!K.length){delete it().kp[k];setStatic(it(),k,valAt(it(),k,ph))}}else keyAt(it(),k,valAt(it(),k,ph));paint();proAll();return}
+  const t=d<0?[...K].reverse().find(a=>a[0]<ph-.0008):K.find(a=>a[0]>ph+.0008);if(t)seek(t[0]);proAll()}));
+ C.querySelectorAll('[data-ec]').forEach(inp=>inp.addEventListener('change',()=>{const[i,j]=inp.dataset.ec.split('.').map(Number);snap();it().ef[i][j+1]=inp.value;paint()}));
+ C.querySelector('[data-rst]')?.addEventListener('click',e=>{e.preventDefault();snap();const y=it();if(y.kp)['x','y','s','r','o'].forEach(k=>delete y.kp[k]);delete y.kf;y.s=undefined;y.r=undefined;y.o=undefined;y.ax=undefined;y.ay=undefined;paint();proAll()});
+ C.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();snap();removeEffect(it(),+b.dataset.del);paint();proAll()}));
+ C.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();snap();swapEffect(it(),+b.dataset.up,+b.dataset.up-1);paint();proAll()}));
+ $('#fxAdd').addEventListener('change',e=>{const t=e.target.value;if(!t)return;addEffect(t)})}
+function addEffect(t){const x=it();if(!x)return;snap();x.ef=x.ef||[];if(x.ef.length>=6)return alert('Six effects per layer at most.');x.ef.push([t,...P.EFX[t].p.map(d=>d[1])]);open.add(cur+'|fx');paint();proAll()}
+function remapEffKeys(x,fn){if(!x.kp)return;const kp={};for(const k in x.kp){const m=/^e(\d)\.(\d)$/.exec(k);if(!m){kp[k]=x.kp[k];continue}const i=fn(+m[1]);if(i>=0)kp[`e${i}.${m[2]}`]=x.kp[k]}x.kp=kp;if(!Object.keys(kp).length)delete x.kp}
+function removeEffect(x,i){x.ef.splice(i,1);if(!x.ef.length)delete x.ef;remapEffKeys(x,j=>j===i?-1:j>i?j-1:j)}
+function swapEffect(x,a,b){[x.ef[a],x.ef[b]]=[x.ef[b],x.ef[a]];remapEffKeys(x,j=>j===a?b:j===b?a:j)}
+/* ---------- Effects & Presets ---------- */
+function efpPanel(q=''){const L=$('#efpB'),Q=q.toLowerCase(),m=s=>!Q||s.toLowerCase().includes(Q);
+ const fx=Object.entries(P.EFX).filter(([k,d])=>m(d.n)),ins=P.IN.filter(e=>m(e[1])),lp=P.LOOP.filter(e=>m(e[1]));
+ L.innerHTML=(fx.length?`<details open><summary>Effects</summary>${fx.map(([k,d])=>`<div class="efi" data-fx="${k}"><b class="fxn">fx</b>${esc(d.n)}</div>`).join('')}</details>`:'')+
+  (ins.length?`<details ${Q?'open':''}><summary>Animation Presets › In</summary>${ins.map(e=>`<div class="efi" data-ai="${e[0]}">${esc(e[1])}</div>`).join('')}</details><details ${Q?'open':''}><summary>Animation Presets › Out</summary>${ins.map(e=>`<div class="efi" data-ao="${e[0]}">${esc(e[1])}</div>`).join('')}</details>`:'')+
+  (lp.length?`<details ${Q?'open':''}><summary>Animation Presets › Loop</summary>${lp.map(e=>`<div class="efi" data-al="${e[0]}">${esc(e[1])}</div>`).join('')}</details>`:'')}
+$('#efpQ').addEventListener('input',e=>efpPanel(e.target.value));
+$('#efpB').addEventListener('dblclick',e=>{const d=e.target.closest('.efi');if(!d)return;const x=it();if(!x)return alert('Select a layer first.');
+ if(d.dataset.fx)return addEffect(d.dataset.fx);snap();if(d.dataset.ai)x.ai=d.dataset.ai+'.slow.2';if(d.dataset.ao)x.ao=d.dataset.ao+'.smooth.2';if(d.dataset.al)x.al=d.dataset.al+'.3.2';paint();proAll()});
+
+/* ---------- the timeline ---------- */
+const ptb=$('#ptlB'),OUTW=390;
+const plW=()=>Math.max(300,(ptb.clientWidth-OUTW)*ptz-6);
+const pX=p=>OUTW+p*plW();
+const kshape=(a)=>a&&a[2]==='h'?'hold':Array.isArray(a&&a[2])?'ease':'lin';
+function propList(x,n){const L=[];const show=k=>!reveal||(reveal==='u'?animated(x,k):reveal===k);
+ if(open.has(n+'|tr')||reveal)PROPS.forEach(p=>{if(show(p[0]))L.push({k:p[0],label:p[1],grp:'tr'})});
+ if(x.ef&&(open.has(n+'|fx')||reveal==='u'))x.ef.forEach((e,i)=>{const D=P.EFX[e[0]];if(!D)return;const ps=D.p.map((d,j)=>({k:`e${i}.${j}`,label:d[0],c:d[2]==='c'})).filter(q=>!q.c&&show(q.k));if(!ps.length&&reveal)return;L.push({fx:i,label:D.n});ps.forEach(q=>L.push(q))});
+ return L}
+function proRows(){if(!pro)return;const W=plW(),order=[];D.items.forEach((x,n)=>order.push(n));order.sort((a,b)=>({c:0,i:1,b:2}[D.items[a].l]-{c:0,i:1,b:2}[D.items[b].l])||b-a);
+ $('#ptlIn').style.width=(OUTW+W+6)+'px';
+ const marks=P.PAGES.map(g=>`<div class="pmk ${g.k==='card'?'cv':''}" style="left:${pX(g.a)}px;width:${(g.b-g.a)*W}px">${g.n}</div>`).join('');
+ const ticks=[];const sec=W/SECS,stp=[1,2,5,10].find(s=>s*sec>=56)||10;for(let s=0;s<=SECS;s+=stp)ticks.push(`<i class="tk" style="left:${pX(s/SECS)}px"><em>${String(Math.floor(s)).padStart(2,'0')}s</em></i>`);
+ $('#pRul').innerHTML=`<div class="phd"><span>#</span><span>Layer Name</span><span>Value</span></div>${ticks.join('')}<div class="pmks">${marks}</div>`;
+ let h='',idx=0;
+ for(const n of order){const x=D.items[n],a=x.l==='c'?0:x.t0||0,b=x.l==='c'?Math.min(x.t1??1,COVER_END):x.t1??1;idx++;const opn=open.has(n+'|')||!!reveal&&(reveal!=='u'||allKeys(x).length);
+  h+=`<div class="pr lay ${n===cur?'on':''} ${hidden.has(n)?'hid':''}" data-n="${n}"><div class="po"><button class="eye" data-eye="${n}" type="button" title="Show or hide while editing">${hidden.has(n)?'◌':'◉'}</button><button class="tw ${opn?'op':''}" data-tw="${n}" type="button">▸</button><i class="lab" style="background:${LBL[x.k]||'#888'}"></i><span class="ix">${idx}</span><span class="ln">${esc(nameOf(x))}</span><em>${x.l==='b'?'Around':x.l==='c'?'Cover':'Inside'}</em></div>
+   <div class="pl2"><div class="bar" style="left:${a*W}px;width:${Math.max(6,(b-a)*W)}px;background:${LBL[x.k]||'#888'}55;border-color:${LBL[x.k]||'#888'}"><i class="ed l"></i><i class="ed r"></i></div>${x.kf&&x.kf.length&&!opn?x.kf.map(k=>`<i class="kd2 sum" style="left:${k[0]*W}px"></i>`).join(''):''}${!opn&&x.kp?allKeys(x).map(t=>`<i class="kd2 sum" style="left:${t*W}px"></i>`).join(''):''}</div></div>`;
+  if(!opn)continue;
+  const grpH=(g,label)=>reveal?'':`<div class="pr grp" data-n="${n}"><div class="po"><button class="tw ${open.has(n+'|'+g)?'op':''}" data-tg="${n}|${g}" type="button">▸</button><span class="gn">${label}</span></div><div class="pl2"></div></div>`;
+  const PL=propList(x,n),trL=PL.filter(q=>q.grp==='tr'),fxL=PL.filter(q=>q.grp!=='tr');
+  for(const q of [{head:'tr'},...trL,...(x.ef?[{head:'fx'}]:[]),...fxL]){if(q.head){h+=grpH(q.head,q.head==='tr'?'Transform':'Effects');continue}if(q.fx!=null){h+=`<div class="pr fxr" data-n="${n}"><div class="po"><b class="fxn">fx</b><span class="gn">${esc(q.label)}</span></div><div class="pl2"></div></div>`;continue}
+   const K=(x.kp&&x.kp[q.k])||[],gs=gProp&&gProp[0]===n&&gProp[1]===q.k;
+   h+=`<div class="pr prp ${gs?'gsel':''}" data-n="${n}" data-k="${q.k}"><div class="po"><button class="sw0 ${K.length?'on':''}" data-sw="${q.k}" type="button" title="Stopwatch">⏱</button><span class="pn" data-gp="${q.k}" title="Show in the graph editor">${esc(q.label)}</span><span class="pv" data-v="${q.k}"></span>${K.length?`<span class="knav"><button data-kn="-1" type="button">◂</button><button data-kn="0" type="button">◆</button><button data-kn="1" type="button">▸</button></span>`:''}</div>
+    <div class="pl2">${K.map((a,i)=>`<i class="kd2 ${kshape(a)} ${ksel.has(`${n}|${q.k}|${i}`)?'sel':''}" data-ki="${i}" style="left:${a[0]*W}px" title="${tc(a[0])}"></i>`).join('')}</div></div>`}}
+ ptb.querySelector('#ptlRows').innerHTML=h||'<p class="pnote" style="padding:10px">Add a layer from the Project panel.</p>';
+ ptb.querySelectorAll('.pr.prp').forEach(r=>{const n=+r.dataset.n,k=r.dataset.k,x=D.items[n],el=r.querySelector('[data-v]'),pb=PB[k],ed=effDef(x,k);if(!el)return;
+  const fmt=pb?pb[2]:v=>(+v).toFixed(1),parse=pb?pb[3]:s=>parseFloat(s),step=pb?pb[4]:(ed?(ed.d[3]-ed.d[2])/300:.1);el.textContent=fmt(valAt(x,k,ph));
+  scrub(el,()=>valAt(D.items[n],k,ph),v=>{const lim=ed?[ed.d[2],ed.d[3]]:k==='o'?[0,1]:k==='s'?[.02,20]:[-1e4,1e4];setProp(D.items[n],k,Math.min(lim[1],Math.max(lim[0],v)))},step,fmt,parse)});
+ proHead();graph()}
+function proHead(){if(!pro)return;const cx=it();if(cx)$$('#ctrlB [data-v]').forEach(el=>{if(el.tagName!=='SPAN')return;const k=el.dataset.v,pb=PB[k];el.textContent=pb?pb[2](valAt(cx,k,ph)):(+valAt(cx,k,ph)).toFixed(1)});$('#pTc').textContent=tc(ph);$('#pPg').textContent=pageAt(ph).n;$('#pPh').style.left=pX(ph)+'px';
+ ptb.querySelectorAll('.pr.prp [data-v]').forEach(el=>{if(el.tagName!=='SPAN')return;const r=el.closest('.pr'),x=D.items[+r.dataset.n],k=r.dataset.k,pb=PB[k];if(x)el.textContent=pb?pb[2](valAt(x,k,ph)):(+valAt(x,k,ph)).toFixed(1)})}
+function proAll(){if(!pro)return;proRows();ctrlPanel();info();frame()}
+/* picking, twirling, stopwatches and keys in the timeline */
+const pP=cx=>{const r=ptb.getBoundingClientRect();return(cx-r.left+ptb.scrollLeft-OUTW)/plW()};
+let pdrag=null;
+ptb.addEventListener('pointerdown',e=>{if(e.target.closest('.scr,.scrin'))return;const r=e.target.closest('.pr');
+ if(e.target.closest('#pRul')&&!e.target.closest('.phd')){if(playing)pause();seek(pP(e.clientX));pdrag={m:'seek'};ptb.setPointerCapture(e.pointerId);proHead();return}
+ if(!r)return;if(playing)pause();const n=+r.dataset.n,x=D.items[n];
+ const tw=e.target.closest('[data-tw]'),tg=e.target.closest('[data-tg]'),sw=e.target.closest('[data-sw]'),kn=e.target.closest('[data-kn]'),eye=e.target.closest('[data-eye]'),gp=e.target.closest('[data-gp]');
+ if(eye){hidden.has(n)?hidden.delete(n):hidden.add(n);paintItems();proRows();return}
+ if(tw){const k=n+'|';if(open.has(k))open.delete(k);else{open.add(k);if(!open.has(n+'|tr')&&!open.has(n+'|fx'))open.add(n+'|tr')}reveal=null;proRows();return}
+ if(tg){open.has(tg.dataset.tg)?open.delete(tg.dataset.tg):open.add(tg.dataset.tg);proRows();return}
+ if(cur!==n){cur=n;inspect();ctrlPanel()}
+ if(sw){stopwatch(x,sw.dataset.sw);return}
+ if(gp){gProp=[n,gp.dataset.gp];if(!gOn)toggleGraph(true);proRows();return}
+ if(kn){const k=r.dataset.k,K=x.kp[k],d=+kn.dataset.kn;if(d===0){snap();const i=K.findIndex(a=>Math.abs(a[0]-ph)<.0008);if(i>=0){K.splice(i,1);if(!K.length){delete x.kp[k];if(!Object.keys(x.kp).length)delete x.kp;setStatic(x,k,valAt(x,k,ph))}}else keyAt(x,k,valAt(x,k,ph));paint();proAll();return}
+  const t=d<0?[...K].reverse().find(a=>a[0]<ph-.0008):K.find(a=>a[0]>ph+.0008);if(t)seek(t[0]);proHead();return}
+ const kd=e.target.closest('.kd2[data-ki]'),bar=e.target.closest('.bar'),edg=e.target.closest('.ed');
+ if(kd){const id=`${n}|${r.dataset.k}|${kd.dataset.ki}`;if(!e.shiftKey&&!ksel.has(id))ksel.clear();ksel.add(id);
+  const sel=[...ksel].map(s=>{const[a,b,c]=s.split('|');const K=D.items[+a].kp[b];return{it:D.items[+a],k:b,a:K[+c],t:K[+c][0]}}).filter(q=>q.a);
+  pdrag={m:'keys',p0:pP(e.clientX),sel,before:JSON.stringify(D)};seek(+sel.find(q=>q.a===x.kp[r.dataset.k][+kd.dataset.ki]).t);ptb.setPointerCapture(e.pointerId);proRows();return}
+ if(edg&&x.l!=='c'){pdrag={m:edg.classList.contains('l')?'t0':'t1',n,before:JSON.stringify(D)};ptb.setPointerCapture(e.pointerId);return}
+ if(bar&&x.l!=='c'){pdrag={m:'bar',n,p0:pP(e.clientX),a:x.t0||0,b:x.t1??1,before:JSON.stringify(D)};ptb.setPointerCapture(e.pointerId);proRows();frame();return}
+ if(e.target.closest('.pl2')){if(!e.shiftKey)ksel.clear();seek(pP(e.clientX))}
+ proRows();frame()});
+ptb.addEventListener('pointermove',e=>{if(!pdrag)return;const p=Math.min(1,Math.max(0,pP(e.clientX)));
+ if(pdrag.m==='seek'){seek(p);proHead();return}pdrag.moved=true;
+ if(pdrag.m==='keys'){let d=p-pdrag.p0;const mn=Math.min(...pdrag.sel.map(q=>q.t)),mx=Math.max(...pdrag.sel.map(q=>q.t));d=Math.max(-mn,Math.min(1-mx,d));
+  /* snap to the playhead and the page marks */
+  for(const q of pdrag.sel){q.a[0]=+(q.t+d).toFixed(4)}const sn=[ph,...P.PAGES.map(g=>g.a)];for(const s of sn){const q=pdrag.sel[0];if(Math.abs(q.a[0]-s)*plW()<5){const dd=s-q.a[0];pdrag.sel.forEach(z=>z.a[0]=+(z.a[0]+dd).toFixed(4));break}}}
+ else{const x=D.items[pdrag.n];if(pdrag.m==='t0')x.t0=+Math.min(p,(x.t1??1)-.01).toFixed(3)||undefined;else if(pdrag.m==='t1'){x.t1=+Math.max(p,(x.t0||0)+.01).toFixed(3);if(x.t1>=1)delete x.t1}
+  else if(pdrag.m==='bar'){const d=p-pdrag.p0,len=pdrag.b-pdrag.a,a=Math.min(1-len,Math.max(0,pdrag.a+d));x.t0=+a.toFixed(3)||undefined;x.t1=+(a+len).toFixed(3);if(x.t1>=1)delete x.t1}}
+ proRows();frame()});
+ptb.addEventListener('pointerup',()=>{if(pdrag&&pdrag.moved){if(pdrag.m==='keys'){const keep=new Set(pdrag.sel.map(q=>q.a));ksel.clear();for(const q of pdrag.sel){q.it.kp[q.k].sort((a,b)=>a[0]-b[0])}
+   D.items.forEach((x,n)=>{if(x.kp)for(const k in x.kp)x.kp[k].forEach((a,i)=>{if(keep.has(a))ksel.add(`${n}|${k}|${i}`)})})}
+  hist.push(pdrag.before);fut=[];btns();save();paint();proAll()}pdrag=null});
+$('#ptz').addEventListener('input',e=>{ptz=+e.target.value;proRows()});
+$('#gsm2').addEventListener('input',e=>{D.sm=+e.target.value;$('#gsm').value=D.sm;save()});
+/* the easing of the selected keys (F9 and friends) */
+function easeSel(kind){if(!ksel.size)return alert('Select keyframes in the timeline first (Shift-click for several).');snap();
+ for(const s of ksel){const[a,b,c]=s.split('|'),K=D.items[+a].kp[b],k=K[+c];if(!k)continue;const prev=K[+c-1];
+  if(kind==='lin')k.length=2;else if(kind==='hold')k[2]='h';
+  else{const cur0=Array.isArray(k[2])?k[2]:[.33,.33,.67,.67];if(kind==='easy')k[2]=[.33,0,.67,1];if(kind==='in')k[2]=[cur0[0],cur0[1],.67,1];if(kind==='out')k[2]=[.33,0,cur0[2],cur0[3]];
+   /* easing in to a key is set on the stretch that ends at it */
+   if((kind==='in'||kind==='easy')&&prev){const pv=Array.isArray(prev[2])?prev[2]:[.33,.33,.67,.67];prev[2]=[pv[0],pv[1],.67,1]}if(kind==='in'&&Array.isArray(k[2])&&!(K[+c+1]))k.length=2}}
+ paint();proAll()}
+$$('#pEase [data-ez]').forEach(b=>b.addEventListener('click',()=>easeSel(b.dataset.ez)));
+$('#pPlay').addEventListener('click',()=>playing?pause():play());
+$('#pGraph').addEventListener('click',()=>toggleGraph(!gOn));
+function toggleGraph(on){gOn=on;$('#pGraph').classList.toggle('on',on);$('#ptl').classList.toggle('gr',on);if(on&&!gProp){const x=it();if(x){const k=x.kp?Object.keys(x.kp)[0]:'x';gProp=[cur,k||'x']}}graph()}
+
+/* ---------- the graph editor: the value of one property over time, with bezier handles ---------- */
+const gcv=$('#pGcv');let gdr=null,gmap=null;
+function graph(){if(!pro||!gOn){return}const box=gcv.parentNode.getBoundingClientRect(),dpr=devicePixelRatio||1,W=box.width,H=box.height;gcv.width=W*dpr;gcv.height=H*dpr;gcv.style.width=W+'px';gcv.style.height=H+'px';
+ const g=gcv.getContext('2d');g.scale(dpr,dpr);g.fillStyle='#1b1b1b';g.fillRect(0,0,W,H);
+ const sl=ptb.scrollLeft,X=p=>pX(p)-sl-OUTW;
+ g.strokeStyle='#2c2c2c';g.lineWidth=1;for(const pg of P.PAGES){const x=Math.round(X(pg.a))+.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+ if(!gProp||!D.items[gProp[0]]){g.fillStyle='#888';g.font='12px Arial';g.fillText('Click a property name in the timeline to see its graph.',16,28);gmap=null;return}
+ const[n,k]=gProp,x=D.items[n],K=(x.kp&&x.kp[k])||[],pb=PB[k],fmt=pb?pb[2]:v=>(+v).toFixed(1);
+ let lo=Infinity,hi=-Infinity;for(let i=0;i<=200;i++){const v=valAt(x,k,i/200);lo=Math.min(lo,v);hi=Math.max(hi,v)}K.forEach(a=>{lo=Math.min(lo,a[1]);hi=Math.max(hi,a[1])});
+ if(hi-lo<1e-6){hi+=pb?(k==='o'?.1:k==='s'?.1:k==='r'?10:.05):1;lo-=pb?(k==='o'?.1:k==='s'?.1:k==='r'?10:.05):1}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
+ const Y=v=>H-14-(v-lo)/(hi-lo)*(H-34),V=y=>lo+(H-14-y)/(H-34)*(hi-lo);gmap={X,Y,V,lo,hi,K,x,k,n};
+ g.fillStyle='#777';g.font='10px Arial';for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);g.strokeStyle='#262626';g.beginPath();g.moveTo(0,y+.5);g.lineTo(W,y+.5);g.stroke();g.fillText(fmt(v),4,y-3)}
+ g.strokeStyle='#e0a100';g.lineWidth=2;g.beginPath();for(let px=0;px<=W;px+=2){const p=(px+sl)/plW();if(p<0||p>1)continue;const y=Y(valAt(x,k,p));px?g.lineTo(px,y):g.moveTo(px,y)}g.stroke();
+ g.fillStyle='#ccc';g.font='11px Arial';g.fillText(`${nameOf(x)} › ${pb?pb[1]:(effDef(x,k)||{d:['Effect']}).d[0]}`,W-260,16);
+ /* handles for each eased stretch */
+ for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(!Array.isArray(a[2]))continue;const[x1,y1,x2,y2]=a[2],dt=b[0]-a[0],dv=b[1]-a[1];
+  const h1=[X(a[0]+x1*dt),Y(a[1]+y1*dv)],h2=[X(a[0]+x2*dt),Y(a[1]+y2*dv)];g.strokeStyle='#6aa9e9';g.lineWidth=1;g.beginPath();g.moveTo(X(a[0]),Y(a[1]));g.lineTo(...h1);g.moveTo(X(b[0]),Y(b[1]));g.lineTo(...h2);g.stroke();
+  for(const h of[h1,h2]){g.fillStyle='#6aa9e9';g.beginPath();g.arc(h[0],h[1],4,0,Math.PI*2);g.fill()}}
+ K.forEach((a,i)=>{const px=X(a[0]),py=Y(a[1]);g.fillStyle=ksel.has(`${n}|${k}|${i}`)?'#fff':'#e0a100';g.fillRect(px-4,py-4,8,8);g.strokeStyle='#111';g.strokeRect(px-4.5,py-4.5,9,9)});
+ const phx=X(ph);g.strokeStyle='#2d8ceb';g.lineWidth=1.5;g.beginPath();g.moveTo(phx,0);g.lineTo(phx,H);g.stroke()}
+gcv.addEventListener('pointerdown',e=>{if(!gmap)return;const r=gcv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,{X,Y,K,n,k}=gmap;
+ for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(!Array.isArray(a[2]))continue;const dt=b[0]-a[0],dv=b[1]-a[1];for(const w of[0,1]){const hx=X(a[0]+a[2][w*2]*dt),hy=Y(a[1]+a[2][w*2+1]*dv);if(Math.hypot(mx-hx,my-hy)<7){gdr={m:'h',i,w,before:JSON.stringify(D)};gcv.setPointerCapture(e.pointerId);return}}}
+ for(let i=0;i<K.length;i++)if(Math.hypot(mx-X(K[i][0]),my-Y(K[i][1]))<8){if(!e.shiftKey)ksel.clear();ksel.add(`${n}|${k}|${i}`);gdr={m:'k',i,before:JSON.stringify(D),a:K[i]};seek(K[i][0]);gcv.setPointerCapture(e.pointerId);proRows();return}
+ seek((mx+ptb.scrollLeft)/plW());proHead();graph()});
+gcv.addEventListener('pointermove',e=>{if(!gdr||!gmap)return;const r=gcv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,{X,Y,V,K,x,k}=gmap;gdr.moved=true;
+ if(gdr.m==='h'){const a=K[gdr.i],b=K[gdr.i+1],dt=b[0]-a[0],dv=b[1]-a[1]||1e-9,t=Math.min(1,Math.max(0,((mx+ptb.scrollLeft)/plW()-a[0])/dt)),v=(V(my)-a[1])/dv;a[2][gdr.w*2]=+t.toFixed(3);a[2][gdr.w*2+1]=+Math.max(-3,Math.min(4,v)).toFixed(3)}
+ else{const p=Math.min(1,Math.max(0,(mx+ptb.scrollLeft)/plW()));gdr.a[0]=+p.toFixed(4);gdr.a[1]=+V(my).toFixed(4);if(k==='o')gdr.a[1]=Math.min(1,Math.max(0,gdr.a[1]));K.sort((q,w)=>q[0]-w[0])}
+ paintItems();proHead();graph()});
+gcv.addEventListener('pointerup',()=>{if(gdr&&gdr.moved){hist.push(gdr.before);fut=[];btns();save();proAll()}gdr=null});
+gcv.addEventListener('dblclick',e=>{if(!gmap)return;const r=gcv.getBoundingClientRect(),mx=e.clientX-r.left,{x,k,V}=gmap;snap();const p=Math.min(1,Math.max(0,(mx+ptb.scrollLeft)/plW()));kfToKp(x);x.kp=x.kp||{};if(!x.kp[k])x.kp[k]=[];keyAt(x,k,valAt(x,k,p),p);paint();proAll()});
+ptb.addEventListener('scroll',()=>{if(gOn)graph()});
+/* ---------- pro keys ---------- */
+function proKeys(e){if(!pro)return false;const x=it(),K=e.key;
+ if(K==='F9'){e.preventDefault();easeSel(e.shiftKey?'in':e.ctrlKey||e.metaKey?'out':'easy');return true}
+ if((e.ctrlKey||e.metaKey)&&e.altKey&&K.toLowerCase()==='h'){e.preventDefault();easeSel('hold');return true}
+ if(e.ctrlKey||e.metaKey||e.altKey)return false;
+ if(K==='v'||K==='V'){setTool('v');return true}if(K==='h'||K==='H'){setTool('h');return true}
+ if(K==='Home'){e.preventDefault();seek(0);proHead();return true}if(K==='End'){e.preventDefault();seek(1);proHead();return true}
+ if(K==='PageDown'||K==='PageUp'){e.preventDefault();seek(ph+(K==='PageDown'?1:-1)*(e.shiftKey?10:1)/(SECS*FPS));proHead();return true}
+ if((K==='j'||K==='k')&&x){e.preventDefault();const ks=allKeys(x),t=K==='j'?[...ks].reverse().find(a=>a<ph-.0008):ks.find(a=>a>ph+.0008);if(t!=null)seek(t);proHead();return true}
+ const rv={p:'x',s:'s',r:'r',t:'o',u:'u'}[K.toLowerCase()];if(rv&&x){e.preventDefault();reveal=reveal===rv?null:rv;open.add(cur+'|');proRows();return true}
+ if((K==='Delete'||K==='Backspace')&&ksel.size){e.preventDefault();snap();const by={};for(const s of ksel){const[a,b,c]=s.split('|');(by[a+'|'+b]=by[a+'|'+b]||[]).push(+c)}
+  for(const key in by){const[a,b]=key.split('|'),y=D.items[+a],L=y.kp[b];by[key].sort((m,n)=>n-m).forEach(i=>L.splice(i,1));if(!L.length){const v=valAt(y,b,ph);delete y.kp[b];if(!Object.keys(y.kp).length)delete y.kp;setStatic(y,b,v)}}
+  ksel.clear();paint();proAll();return true}
+ return false}
+efpPanel();
+try{setPro(localStorage.getItem('ii-ws')!=='simple')}catch(_){setPro(true)}
+
 function all(){D=P.clean(D);paintBg();paintPaper();paintItems();bgPanel();marks();rows();inspect();btns();layers();texThumbs();save()}
 all();elCats();hpMore();
 if(document.fonts)document.fonts.ready.then(()=>frame());

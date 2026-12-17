@@ -87,8 +87,8 @@ body.x-own .btn{background:rgba(250,247,240,.95);color:#3b2a20;border-color:rgba
       if (bgC) g.drawImage(bgC, 0, 0, W, H); else { g.fillStyle = D2.bx.c || '#ddd5c7'; g.fillRect(0, 0, W, H) }
       grain(api, .02, t);
       /* how far through the scroll, followed smoothly: the design's slow motion makes every move glide */
-      const S = api.segs, total = S.length ? S[S.length - 1].a + S[S.length - 1].n : 60, p = Math.min(1, Math.max(0, U / total)), now = performance.now() / 1000, dt = Math.min(.1, now - (lastT || now)); lastT = now;
-      if (pS < 0 || api.reduce) pS = p; else pS += (p - pS) * (1 - Math.exp(-dt / (.05 + (D2.sm || 0) * .9)));
+      const S = api.segs, total = S.length ? S[S.length - 1].a + S[S.length - 1].n : 60, p = Math.min(1, Math.max(0, U / total)), now = performance.now() / 1000, dt = 1 / 60; lastT = now; /* per drawn frame, so captured videos follow the scroll the same way */
+      if (pS < 0 || api.reduce || Math.abs(p - pS) > .05) pS = p; else pS += (p - pS) * (1 - Math.exp(-dt / (.05 + (D2.sm || 0) * .9)));
       const card = document.getElementById('card'), cw = card ? card.clientWidth : 400, time = api.reduce ? 0 : now;
       for (const { el, it } of live) P.apply(el, it, P.state(it, pS, time, api.reduce ? 1e9 : now - born), cw, false);
     }

@@ -266,6 +266,45 @@
 
   /* ---------- an item at a moment ---------- */
   /* p: how far through the scroll (0..1); time: seconds of real time, for the loops */
+  /* ---------- the pro timeline: one set of keyframes per property, with bezier easing (like After Effects) ----------
+     it.kp = { x|y|s|r|o|e<i>.<j>: [[t, value, ease], ...] }; ease, for the stretch to the next key: absent = linear,
+     'h' = hold, [x1, y1, x2, y2] = a cubic bezier (as in CSS). Effects: it.ef = [[type, ...settings]], settings in EFX order. */
+  function bez(x1, y1, x2, y2, t) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const X = u => ((ax * u + bx) * u + cx) * u, Y = u => ((ay * u + by) * u + cy) * u, dX = u => (3 * ax * u + 2 * bx) * u + cx;
+    let u = t; for (let i = 0; i < 8; i++) { const e = X(u) - t, d = dX(u); if (Math.abs(e) < 1e-5) break; if (Math.abs(d) < 1e-6) break; u -= e / d }
+    if (u < 0 || u > 1 || Math.abs(X(u) - t) > 1e-3) { let a = 0, b = 1; u = t; for (let i = 0; i < 30; i++) { const v = X(u); if (Math.abs(v - t) < 1e-5) break; if (v < t) a = u; else b = u; u = (a + b) / 2 } }
+    return Y(u);
+  }
+  function prop(it, k, p, def) {
+    const K = it.kp && it.kp[k]; if (!K || !K.length) return def;
+    if (p <= K[0][0]) return K[0][1]; const L = K[K.length - 1]; if (p >= L[0]) return L[1];
+    for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1]; if (p >= a[0] && p <= b[0]) { if (a[2] === 'h') return a[1];
+      let t = (p - a[0]) / Math.max(1e-6, b[0] - a[0]); if (Array.isArray(a[2])) t = bez(a[2][0], a[2][1], a[2][2], a[2][3], t); if (it.sm) t = lerp(t, t * t * (3 - 2 * t), it.sm); return lerp(a[1], b[1], t) } }
+    return def;
+  }
+  /* effects: settings [name, default, min, max] ('c' in place of min: a colour, not keyframed) */
+  const EFX = {
+    blur: { n: 'Gaussian Blur', p: [['Blurriness', 4, 0, 40]] },
+    glow: { n: 'Glow', p: [['Radius', 8, 0, 60], ['Intensity', 1, 0, 3], ['Colour', '#fff1c4', 'c', 'c']] },
+    shadow: { n: 'Drop Shadow', p: [['Distance', 4, 0, 40], ['Direction', 135, 0, 360], ['Softness', 8, 0, 60], ['Opacity', 40, 0, 100], ['Colour', '#000000', 'c', 'c']] },
+    color: { n: 'Hue/Saturation', p: [['Hue', 0, -180, 180], ['Saturation', 100, 0, 300], ['Brightness', 100, 0, 300], ['Contrast', 100, 0, 300]] },
+    sepia: { n: 'Sepia', p: [['Amount', 60, 0, 100]] },
+    gray: { n: 'Black & White', p: [['Amount', 100, 0, 100]] },
+    invert: { n: 'Invert', p: [['Amount', 100, 0, 100]] },
+  };
+  const hexA = (h, a) => { const [r, g, b] = hx(h); return `rgba(${r},${g},${b},${clamp(a).toFixed(3)})` };
+  function fxFilter(fx, cw) {
+    if (!fx || !fx.length) return ''; const k = (cw || 400) / 400; let f = '';
+    for (const e of fx) { const [t, a, b, c, d, col] = e;
+      if (t === 'blur') f += `blur(${(a * k).toFixed(2)}px) `;
+      else if (t === 'glow') { const n = Math.max(1, Math.round(b * 2)); for (let i = 0; i < n; i++) f += `drop-shadow(0 0 ${(a * k * (i + 1) / n).toFixed(1)}px ${hexA(c || '#fff1c4', Math.min(1, b / n + .25))}) ` }
+      else if (t === 'shadow') { const r = b * Math.PI / 180; f += `drop-shadow(${(Math.cos(r) * a * k).toFixed(1)}px ${(Math.sin(r) * a * k).toFixed(1)}px ${(c * k).toFixed(1)}px ${hexA(col || '#000000', d / 100)}) ` }
+      else if (t === 'color') f += `hue-rotate(${a}deg) saturate(${b / 100}) brightness(${c / 100}) contrast(${d / 100}) `;
+      else if (t === 'sepia') f += `sepia(${a / 100}) `; else if (t === 'gray') f += `grayscale(${a / 100}) `; else if (t === 'invert') f += `invert(${a / 100}) ` }
+    return f;
+  }
+  const KPROPS = ['x', 'y', 's', 'r', 'o'];
   /* intro: seconds since the invitation opened. An entrance that starts at the very beginning (t0 = 0) plays on opening, in time,
      rather than waiting for the guest to scroll (the scroll still drives it when it is further on). */
   function state(it, p, time, intro = 1e9) {
@@ -277,21 +316,27 @@
       else if (p >= K[K.length - 1][0]) [, x, y, w, r, o] = K[K.length - 1];
       else for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1]; if (p >= a[0] && p <= b[0]) { let t = (p - a[0]) / Math.max(1e-6, b[0] - a[0]); t = EASE[a[6] || 0][2](clamp(t)); if (sm) t = lerp(t, t * t * (3 - 2 * t), sm); t = clamp(t, -.5, 1.5);
         x = lerp(a[1], b[1], t); y = lerp(a[2], b[2], t); w = lerp(a[3], b[3], t); r = lerp(a[4], b[4], t); o = lerp(a[5], b[5], t); break } } }
+    /* per-property keyframes from the pro timeline (kp) win over the older all-in-one keyframes */
+    if (it.kp) { x = prop(it, 'x', p, x); y = prop(it, 'y', p, y); r = prop(it, 'r', p, r); o = prop(it, 'o', p, o) }
+    const s = prop(it, 's', p, it.s ?? 1);
+    const fx = (it.ef || []).map((e, i) => { const D = EFX[e[0]]; return D ? [e[0], ...D.p.map((q, j) => q[3] === 'c' ? e[1 + j] : prop(it, `e${i}.${j}`, p, e[1 + j] ?? q[1]))] : null }).filter(Boolean);
     const t0 = it.t0 ?? 0, t1 = it.t1 ?? 1, st = 1 + sm * 2;
     let vis = p >= t0 - 1e-6 && p <= t1 + 1e-6;
     if (it.ai) { const A = anim(it.ai), d = (it.ad || .04) * st; let k0 = clamp((p - t0) / d); if (!t0) k0 = Math.max(k0, clamp(intro / (d * 57))); if (A && k0 < 1) { const k = A.e(k0); A.f(clamp(k, -.3, 1.3), A.s, q) } }
     if (it.ao) { const A = anim(it.ao), d = (it.od || .04) * st; if (A && p > t1 - d) { const k = A.e(clamp((t1 - p) / d)); A.f(clamp(k, -.3, 1.3), A.s, q) } }
     if (it.al) { const A = anim(it.al, 'loop'); if (A) A.f(time * A.sp * (1 - sm * .6), A.s, q) }
-    return { x, y, w, r, o: clamp(o * q.o), vis, ...q };
+    /* the animations' own turn adds to the layer's rotation */
+    return { ...q, x, y, w, r: r + q.r, o: clamp(o * q.o), vis, s, ax: it.ax ?? .5, ay: it.ay ?? .5, fx };
   }
   /* put an item's state on its element (cw: the card's width in px, for blur) */
   function apply(el, it, S, cw, ghost) {
     const st = el.style; st.left = (S.x * 100) + 'cqw'; st.top = (S.y * 100) + 'cqw'; st.width = (S.w * 100) + 'cqw';
     const persp = S.rx || S.ry ? `perspective(${(cw * 2) | 0}px) rotateX(${S.rx.toFixed(1)}deg) rotateY(${S.ry.toFixed(1)}deg) ` : '';
-    st.transform = `translate(-50%,-50%) translate(${(S.tx * 100).toFixed(3)}cqw,${(S.ty * 100).toFixed(3)}cqw) ${persp}rotate(${(S.r + 0 + (S.r === 0 ? 0 : 0)).toFixed(2)}deg) scale(${(S.sc * S.sx).toFixed(4)},${(S.sc * S.sy).toFixed(4)})${it.f ? ' scaleX(-1)' : ''}`;
+    const ax = S.ax ?? .5, ay = S.ay ?? .5, sc = S.s ?? 1; st.transformOrigin = `${ax * 100}% ${ay * 100}%`;
+    st.transform = `translate(${-ax * 100}%,${-ay * 100}%) translate(${(S.tx * 100).toFixed(3)}cqw,${(S.ty * 100).toFixed(3)}cqw) ${persp}rotate(${(S.r || 0).toFixed(2)}deg) scale(${(sc * S.sc * S.sx).toFixed(4)},${(sc * S.sc * S.sy).toFixed(4)})${it.f ? ' scaleX(-1)' : ''}`;
     st.opacity = S.vis ? S.o.toFixed(3) : ghost ? .22 : 0; st.visibility = S.vis || ghost ? 'visible' : 'hidden';
     const tint = (it.hu ? `hue-rotate(${it.hu}deg) ` : '') + (it.sa != null ? `saturate(${it.sa}) ` : '') + (it.li != null ? `brightness(${it.li}) ` : '');
-    const f = tint + (S.blur ? `blur(${(S.blur * cw / 100).toFixed(1)}px) ` : '') + (S.br !== 1 ? `brightness(${S.br.toFixed(3)})` : ''); st.filter = f || 'none';
+    const f = tint + fxFilter(S.fx, cw) + (S.blur ? `blur(${(S.blur * cw / 100).toFixed(1)}px) ` : '') + (S.br !== 1 ? `brightness(${S.br.toFixed(3)})` : ''); st.filter = f.trim() || 'none';
     st.clipPath = S.clip || 'none';
   }
 
@@ -355,6 +400,16 @@
       if (it.t0) q.t0 = num(it.t0, 0, 1, 0, 3); if (it.t1 != null && +it.t1 < 1) q.t1 = num(it.t1, 0, 1, 1, 3);
       if (anim(it.ai)) { q.ai = it.ai; if (it.ad) q.ad = num(it.ad, .005, .5, .04, 3) } if (anim(it.ao)) { q.ao = it.ao; if (it.od) q.od = num(it.od, .005, .5, .04, 3) }
       if (anim(it.al, 'loop')) q.al = it.al; if (it.sm) q.sm = num(it.sm, 0, 1, 0, 2);
+      if (it.s != null && +it.s !== 1) q.s = num(it.s, .02, 20, 1, 3); if (it.ax != null && +it.ax !== .5) q.ax = num(it.ax, -2, 3, .5, 3); if (it.ay != null && +it.ay !== .5) q.ay = num(it.ay, -2, 3, .5, 3);
+      if (Array.isArray(it.ef) && it.ef.length) { q.ef = it.ef.slice(0, 6).filter(e => Array.isArray(e) && EFX[e[0]]).map(e => [e[0], ...EFX[e[0]].p.map((d, j) => d[2] === 'c' ? (col(e[1 + j]) || d[1]) : num(e[1 + j], d[2], d[3], d[1], 2))]); if (!q.ef.length) delete q.ef }
+      if (it.kp && typeof it.kp === 'object') { const kp = {}; let n = 0;
+        for (const k of Object.keys(it.kp)) { if (n >= 16) break; const m = /^e(\d)\.(\d)$/.exec(k); let lo = -1e4, hi = 1e4;
+          if (KPROPS.includes(k)) [lo, hi] = { x: [-2, 3], y: [-2, 3.5], s: [.02, 20], r: [-7200, 7200], o: [0, 1] }[k];
+          else if (m && q.ef && q.ef[+m[1]] && EFX[q.ef[+m[1]][0]].p[+m[2]] && EFX[q.ef[+m[1]][0]].p[+m[2]][2] !== 'c') { const d = EFX[q.ef[+m[1]][0]].p[+m[2]]; lo = d[2]; hi = d[3] } else continue;
+          const K = (Array.isArray(it.kp[k]) ? it.kp[k] : []).slice(0, 40).filter(Array.isArray).map(a => { const z = [num(a[0], 0, 1, 0, 4), num(a[1], lo, hi, 0, 4)];
+            if (a[2] === 'h') z.push('h'); else if (Array.isArray(a[2]) && a[2].length === 4) z.push(a[2].map((v, i) => num(v, i % 2 ? -3 : 0, i % 2 ? 4 : 1, 0, 3))); return z }).sort((a, b) => a[0] - b[0]);
+          if (K.length) { kp[k] = K; n++ } }
+        if (n) q.kp = kp }
       if (Array.isArray(it.kf) && it.kf.length) q.kf = it.kf.slice(0, 24).filter(Array.isArray).map(k => [num(k[0], 0, 1, 0, 3), num(k[1], -2, 3, .5), num(k[2], -2, 3.5, .5), num(k[3], .02, 3, .3), num(k[4], -720, 720, 0, 1), num(k[5], 0, 1, 1, 2), num(k[6], 0, EASE.length - 1, 1, 0)]).sort((a, b) => a[0] - b[0]);
       if (q.kf && !q.kf.length) delete q.kf;
       o.items.push(q);
@@ -419,5 +474,5 @@
   const PAGES = (() => { const L = [['card', 'Cover', 3.6], ['open', 'Bismillah', 6.5], ['invite', 'Invitation', 5.5], ['couple', 'Couple', 9], ['date', 'Date', 5.5], ['time', 'Time', 5.5], ['venue', 'Venue', 6.5], ['verse', 'Verse', 7], ['end', 'Ending', 8]];
     const T = L.reduce((s, x) => s + x[2], 0); let a = 0; return L.map(([k, n, d]) => { const o = { k, n, a: a / T, b: (a + d) / T }; a += d; return o }) })();
 
-  window.OWNP = { TEX, HP, HPB, hpName, edged, isPhoto, TONES, EDGES, PATS, CLOTHS, EASE, STR, SPD, IN, LOOP, PRESETS, PAGES, LIMIT, paper, paperCount, background, drawPattern, cloth, anim, animCount, state, apply, node, clean, size, loadFont, family, fontOk, clamp, lerp, rng };
+  window.OWNP = { EFX, KPROPS, bez, prop, fxFilter, TEX, HP, HPB, hpName, edged, isPhoto, TONES, EDGES, PATS, CLOTHS, EASE, STR, SPD, IN, LOOP, PRESETS, PAGES, LIMIT, paper, paperCount, background, drawPattern, cloth, anim, animCount, state, apply, node, clean, size, loadFont, family, fontOk, clamp, lerp, rng };
 })();
