@@ -157,27 +157,9 @@ html body .whead .tsearch input{height:58px!important;font-size:17px!important;p
 .wrow{display:flex;gap:var(--wg,12px)}
 .wt{position:relative;display:block;flex:calc(var(--a) * 100) 1 0;height:var(--h,240px);border-radius:10px;overflow:hidden;background:var(--bg2);text-decoration:none;color:#fff;box-shadow:0 0 0 1px rgba(30,25,15,.06);transition:box-shadow .2s,transform .2s}
 .wt[hidden]{display:none}
-.prem{margin:26px 0 8px}.prem[hidden]{display:none}
-.prem-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}.ptitle{font:700 24px Montserrat,'Helvetica Neue',Arial,sans-serif;margin:0;letter-spacing:-.01em;color:var(--ink)}
-.prem-note{color:var(--muted);font-size:14px}
 .ptag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px;border-radius:999px;background:linear-gradient(135deg,#7a1520,#3a0710);color:#f1dcae;font:700 11px Montserrat,'Helvetica Neue',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 2px 8px rgba(58,7,16,.25)}
 .ptag svg{width:12px;height:12px;fill:#e2c27c}
-.prem-row{display:grid;gap:16px}
-.pcard{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(30,25,15,.05),0 14px 34px rgba(30,25,15,.10)}
-.pcard[hidden]{display:none}
-.pimg{position:relative;min-height:260px;background:#33050a}.pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.pimg .ptag{position:absolute;left:14px;top:14px}
-.pimg .pplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(40,6,12,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;display:grid;place-items:center;transition:transform .2s,background .2s}
-.pimg .pplay svg{width:20px;height:20px;fill:#fff;margin-left:4px}.pimg .pplay:hover{transform:translate(-50%,-50%) scale(1.06);background:rgba(122,21,32,.7)}
-.ptxt{padding:24px 24px 22px;display:flex;flex-direction:column;gap:10px}
-.ptxt h4{margin:0;font:700 24px/1.15 Montserrat,'Helvetica Neue',Arial,sans-serif;color:var(--ink)}
-.ptxt p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
-.ptxt ul{margin:2px 0 0;padding:0;list-style:none;display:grid;gap:6px}
-.ptxt li{position:relative;padding-left:20px;font-size:14.5px;color:var(--ink)}.ptxt li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:50%;background:#9b2a35}
-.pprice{display:flex;align-items:baseline;gap:8px;margin-top:4px}.pprice b{font:700 26px Montserrat,'Helvetica Neue',Arial,sans-serif;color:var(--ink)}.pprice small{color:var(--muted);font-size:13px}
-.pact{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:6px}.pact .btn{border-radius:10px}
 .wt .ptag{position:absolute;z-index:2;left:10px;top:10px;height:22px;font-size:10px;padding:0 9px}
-@media(max-width:760px){.pcard{grid-template-columns:1fr}.pimg{min-height:0;aspect-ratio:4/3}.ptxt{padding:18px 18px 18px}.ptxt h4{font-size:21px}}
 .wmore{position:relative;z-index:2;display:flex;justify-content:center;margin-top:22px}.wmore button[hidden]{display:none}
 /* the next row peeks out and fades into the page, with Show all designs over the fade */
 .wrow.wpeek{height:calc(var(--h)*.62);overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 45%,transparent 100%);mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 45%,transparent 100%)}
@@ -263,10 +245,6 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
    <div class="wfilters" id="wfilters"></div>
   </div>
  </div>
- <section class="prem" id="prem" aria-labelledby="premH" hidden>
-  <div class="prem-h"><span class="ptag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>Premium</span><h3 class="ptitle" id="premH">Premium designs</h3><span class="prem-note">Our most detailed invitations, with a 3D opening and a full page for your day.</span></div>
-  <div class="prem-row" id="premRow"></div>
- </section>
  <div class="tinfo"><span id="tshow" aria-live="polite"></span><button id="treset" type="button" hidden>Clear filters</button></div>
  <div class="sh"><h3 class="wtitle">Templates</h3><span id="tcount"></span></div>
  <div class="wall" id="tgrid"></div>
@@ -368,14 +346,6 @@ $('#tgrid').innerHTML=MIX.map((t,i)=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.
  ${t.premium?'<span class="ptag">Premium</span>':''}<button class="bdg pl" type="button" data-eng="${esc(t.engine)}" aria-label="Preview ${esc(t.name)}">${PLAY}</button><span class="bdg pz">${esc(PRICE(t))}</span>
  <span class="ov" aria-hidden="true"><b>${esc(t.name)}</b><span>${esc(PRICE(t))}</span></span></div>`}).join('')+
  `<a class="wt custom own" style="--a:.75" data-a=".75" data-hay="custom own design" href="${esc(waLink||('mailto:'+(SITE.email||'')))}" ${waLink?'target="_blank" rel="noopener"':''}><span><i class="mk" aria-hidden="true"></i><b>Your own design</b><small>Tell us your idea, colours or a card you have. We design it just for you.</small><em>${waLink?'Ask on WhatsApp':'Email us'}</em></span></a>`;
-/* Premium: the premium designs, shown large above the wall while they fit the search, filters and occasion */
-const PREM=TP.filter(t=>t.premium);
-$('#premRow').innerHTML=PREM.map(t=>{const [d,f]=INFO[t.id]||[t.sub,[]];return `<article class="pcard" data-id="${esc(t.id)}">
- <div class="pimg"><img src="${esc(t.thumb)}" alt="${esc(t.name)} invitation" loading="lazy" width="800" height="600"><span class="ptag">Premium</span><button class="pplay" type="button" data-eng="${esc(t.engine)}" aria-label="Watch ${esc(t.name)}">${PLAY}</button></div>
- <div class="ptxt"><h4>${esc(t.name)}</h4><p>${esc(d)}</p><ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
- <div class="pprice"><b class="ppz">${esc(PRICE(t))}</b><small>one price, your own link for ${esc(SITE.days||30)} days</small></div>
- <div class="pact"><a class="btn primary pgo" href="${encodeURIComponent(t.id)}.html">Customize this design</a><button class="btn light pwatch" type="button" data-eng="${esc(t.engine)}">Watch it</button></div></div></article>`}).join('');
-function premSync(){let any=false;$('#premRow').querySelectorAll('.pcard').forEach(p=>{const c=wall.querySelector(`.wt[data-id="${CSS.escape(p.dataset.id)}"]`),on=!!c&&!c.hidden&&!c.dataset.nofit;p.hidden=!on;if(on){any=true;p.querySelector('.ppz').textContent=c.querySelector('.pz').textContent;p.querySelector('.pgo').href=c.querySelector('.cover').getAttribute('href')}});$('#prem').hidden=!any||!PREM.length}
 /* lay the visible tiles out in rows of even height that fill the width */
 const wall=$('#tgrid');let wallAll=false;
 function layout(){const tiles=[...wall.querySelectorAll('.wt')].filter(t=>!t.hidden),W=wall.clientWidth;if(!W)return;
@@ -420,7 +390,7 @@ let lw=0;new ResizeObserver(()=>{if(wall.clientWidth!==lw){lw=wall.clientWidth;l
   $('#wtabs').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===st.k));drawF();
   const any=terms.length||st.k!=='all'||st.s!=='all'||st.m||st.p,kind={all:'templates',inv:'animated invitations',std:'save the date cards'}[st.k];
   $('#tshow').innerHTML=q.value.trim()?`Showing <b>${shown}</b> results for ‘${esc(q.value.trim())}’`:any?`Showing <b>${shown}</b> ${kind}`:'';
-  $('#treset').hidden=!any;qx.hidden=!q.value;$('#tempty').hidden=shown>0;own.hidden=false;premSync();
+  $('#treset').hidden=!any;qx.hidden=!q.value;$('#tempty').hidden=shown>0;own.hidden=false;
   {const on=window.OCC&&typeof OCH!=='undefined'&&OCH!=='wedding'?OCC.byId(OCH):null;$('.wtitle').textContent=on?`${on.name} ${{all:'designs',inv:'invitations',std:'Save the Date cards'}[st.k]}`:{all:'Templates',inv:'Animated invitations',std:'Save the Date cards'}[st.k]}wallAll=false;layout()};
  /* the occasion: designs that fit it, its price, and links that open the designer with it */
  const OC=window.OCC;let OCH='wedding';
@@ -444,9 +414,6 @@ let lw=0;new ResizeObserver(()=>{if(wall.clientWidth!==lw){lw=wall.clientWidth;l
 {const dlg=$('#wprev'),fr=$('#wpframe');
  wall.addEventListener('click',e=>{const b=e.target.closest('.pl');if(!b)return;e.preventDefault();e.stopPropagation();const t=b.closest('.wt'),[ep,eh]=b.dataset.eng.split('#');
   fr.src=`${ep}?embed=1#${eh?eh+',embed':'embed'}`;$('#wpname').textContent=t.querySelector('.ov b').textContent;$('#wpprice').textContent=t.querySelector('.pz').textContent;$('#wpgo').href=t.querySelector('.cover').getAttribute('href');
-  if(dlg.showModal)dlg.showModal();else location.href=$('#wpgo').href});
- $('#premRow').addEventListener('click',e=>{const b=e.target.closest('[data-eng]');if(!b)return;e.preventDefault();const p=b.closest('.pcard'),[ep,eh]=b.dataset.eng.split('#');
-  fr.src=`${ep}?embed=1#${eh?eh+',embed':'embed'}`;$('#wpname').textContent=p.querySelector('h4').textContent;$('#wpprice').textContent=p.querySelector('.ppz').textContent;$('#wpgo').href=p.querySelector('.pgo').getAttribute('href');
   if(dlg.showModal)dlg.showModal();else location.href=$('#wpgo').href});
  const shut=()=>{dlg.close()};$('#wpclose').addEventListener('click',shut);dlg.addEventListener('click',e=>{if(e.target===dlg)shut()});dlg.addEventListener('close',()=>{fr.src='about:blank'})}
 }
