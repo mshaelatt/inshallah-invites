@@ -158,7 +158,7 @@
   ];
 
   /* designs that tell a couple's story (two passes, two cups, a beach story) only fit couple occasions */
-  var COUPLE_ONLY = ['boarding', 'cafe', 'std-tidal'];
+  var COUPLE_ONLY = ['boarding', 'cafe', 'std-tidal', 'ivory-arch'];
   var fits = function (occ, tplId) { var o = typeof occ === 'string' ? byId(occ) : occ; return !o || o.who === 'two' || COUPLE_ONLY.indexOf(tplId) < 0; };
   var byId = function (id) { for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; };
   /* the blessing block for an engine: null = the engine's own (marriage), {show:false} = none */

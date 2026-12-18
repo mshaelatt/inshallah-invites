@@ -18,6 +18,8 @@ var P=[
  [/^(.+) (designs|invitations|Save the Date cards)$/,function(m){return D[m[1]]?name(m[2])+' '+D[m[1]]:null}],
  [/^Customize (.+) for (.+), (.+)$/,function(m){return 'خصّص '+name(m[1])+' لمناسبة '+name(m[2])+'، '+m[3]}],
  [/^Preview (.+)$/,function(m){return 'معاينة '+name(m[1])}],
+ [/^Watch (.+)$/,function(m){return D[m[1]]?'شاهد '+name(m[1]):null}],
+ [/^one price, your own link for (\d+) days$/,function(m){return 'سعر واحد، ورابطكم الخاص لمدة '+m[1]+' يومًا'}],
  [/^was (.+)$/,function(m){return 'كان '+m[1]}],
  [/^✓ (.+) is available$/,function(m){return '✓ '+m[1]+' متاح'}],
  [/^(.+) is taken\. Try another\.$/,function(m){return m[1]+' محجوز. جرّب عنوانًا آخر.'}],

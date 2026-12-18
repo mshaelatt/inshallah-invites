@@ -28,7 +28,8 @@ window.SITE = {
    api/_lib.js, so keep the two in step. The page first guesses from the visitor's time zone (remembered after
    that), then asks /api/quote once per visit; if the guess was wrong it reloads with the right price. */
 /* was: the old price shown struck through beside the standard price (not on business events) */
-window.ZONES = { IN: { currency: "₹", price: 199, biz: 499, was: 499 }, AE: { currency: "AED ", price: 19, biz: 49, was: 49 }, XX: { currency: "$", price: 8, biz: 15, was: 49 } };
+/* premium: templates marked premium in templates.js (keep in step with PREMIUM in api/_lib.js) */
+window.ZONES = { IN: { currency: "₹", price: 199, biz: 499, was: 499, premium: 299 }, AE: { currency: "AED ", price: 19, biz: 49, was: 49, premium: 39 }, XX: { currency: "$", price: 8, biz: 15, was: 49, premium: 15 } };
 (function () {
   var S = window.SITE, Z = window.ZONES, z = "", tz = "";
   try { z = localStorage.getItem("ii-zone") || ""; } catch (e) {}
@@ -40,12 +41,13 @@ window.ZONES = { IN: { currency: "₹", price: 199, biz: 499, was: 499 }, AE: { 
   /* a template's price for this visitor (per-template prices in templates.js apply in India) */
   window.iiPrice = function (t, occ) {
     var o = occ && window.OCC ? OCC.byId(occ) : null;
+    if (t && t.premium) return o && o.tier === "biz" ? Math.max(Z[S.zone].biz, Z[S.zone].premium) : Z[S.zone].premium;   /* premium templates */
     if (o && o.tier === "biz") return Z[S.zone].biz;   /* business events (occasions.js tier) */
     return S.zone === "IN" && t && t.price ? +t.price : S.price;
   };
   /* wherever the standard price is shown, the old price goes in front of it, struck through */
   (function () {
-    if (/^\/(i|t|b|k|g|m|v|n|c|j|r|w|e|h|s|x)\//.test(location.pathname)) return;   /* not inside the invitations themselves */
+    if (/^\/(i|t|b|k|g|m|v|n|c|j|r|w|e|h|s|x|a)\//.test(location.pathname)) return;   /* not inside the invitations themselves */
     var SEL = '[data-site="price"],.pz,.ov span,#wpprice,a small';
     function strike() {
       var zz = Z[S.zone], P = zz.currency + zz.price, W = zz.currency + zz.was;

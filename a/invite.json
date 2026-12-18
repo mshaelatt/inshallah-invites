@@ -1,0 +1,139 @@
+{
+  "meta": {
+    "title": "Zayd & Amira · Wedding invitation",
+    "description": "Join us for the Nikah of Zayd & Amira, Friday 15 January 2027, Calicut"
+  },
+  "theme": {
+    "velvet": "#540a10",
+    "velvetDeep": "#33050a",
+    "velvetLight": "#7a1520",
+    "paper": "#f7efe2",
+    "ivory": "#f3e8d6",
+    "gold": "#d4b277",
+    "maroon": "#6e0f18",
+    "leaf": "#5d7a4e",
+    "text": "#3a1a1a",
+    "muted": "#8b6a5c"
+  },
+  "images": {
+    "archFrame": "assets/arch-frame.webp",
+    "archFrameSmall": "assets/arch-frame-900.webp",
+    "archCloth": "assets/arch-cloth.webp",
+    "archClothSmall": "assets/arch-cloth-900.webp",
+    "archFlowers": "assets/arch-flowers.webp",
+    "archFlowersSmall": "assets/arch-flowers-900.webp",
+    "archBloom": "assets/arch-bloom.json",
+    "couple": "assets/couple.webp",
+    "coupleSmall": "assets/couple-560.webp",
+    "drape": "assets/drape.webp",
+    "floralLeft": "assets/floral-left.webp",
+    "floralRight": "assets/floral-right.webp"
+  },
+  "opening": {
+    "bismillah": "بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "guestPrefix": "Dear",
+    "guestDefault": "Honoured Guest"
+  },
+  "couple": {
+    "groom": {
+      "name": "Zayd",
+      "fullName": "Zayd Yusuf",
+      "parents": "Son of Yusuf & Khadija"
+    },
+    "bride": {
+      "name": "Amira",
+      "fullName": "Amira Ibrahim",
+      "parents": "Daughter of Ibrahim & Safiya"
+    },
+    "hashtag": "#ZaydWedsAmira"
+  },
+  "hero": {
+    "lead": "Together with their families",
+    "venueLine": "Al Noor Convention Centre · Calicut"
+  },
+  "date": {
+    "iso": "2027-01-15T16:00:00+05:30",
+    "display": "Friday, 15 January 2027",
+    "short": "15 · 01 · 2027",
+    "hijri": ""
+  },
+  "verse": {
+    "arabic": "وَمِنْ ءَايَٰتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
+    "translation": "And among His signs is that He created for you spouses from among yourselves so that you may find tranquillity in them, and He placed between you affection and mercy.",
+    "reference": "Surah Ar-Rum · 30:21",
+    "eyebrow": "From the Holy Quran"
+  },
+  "welcome": {
+    "title": "Bismillah, we begin",
+    "text": "With the blessings of Allah ﷻ, we would be honoured to have you with us as we begin our journey of faith, love and companionship. Join us beneath the flowers for an evening with the people we love most.",
+    "photo": "assets/couple-560.webp",
+    "eyebrow": "Our story"
+  },
+  "calendar": {
+    "eyebrow": "Mark your calendar",
+    "title": "Save the Date",
+    "note": "Friday · Nikah, 4:00 PM"
+  },
+  "countdown": {
+    "title": "Until the Nikah",
+    "doneText": "Alhamdulillah — today is the day!",
+    "eyebrow": "Counting down"
+  },
+  "venue": {
+    "eyebrow": "Join us at",
+    "title": "The Venue",
+    "name": "Al Noor Convention Centre",
+    "address": "Calicut",
+    "dateDisplay": "Friday, 15 January 2027",
+    "time": "Nikah 4:00 PM – 9:00 PM",
+    "start": "2027-01-15T16:00:00+05:30",
+    "end": "2027-01-15T21:00:00+05:30",
+    "map": "https://maps.google.com/?q=Al+Noor+Convention+Centre+Calicut"
+  },
+  "programme": {
+    "title": "Programme",
+    "items": [
+      {
+        "time": "4:00 PM",
+        "title": "Guests arrive",
+        "icon": "arrive"
+      },
+      {
+        "time": "4:30 PM",
+        "title": "Nikah ceremony",
+        "icon": "rings"
+      },
+      {
+        "time": "6:15 PM",
+        "title": "Maghrib prayer",
+        "icon": "moon"
+      },
+      {
+        "time": "6:45 PM",
+        "title": "Photos in the garden",
+        "icon": "camera"
+      },
+      {
+        "time": "7:30 PM",
+        "title": "Walima dinner",
+        "icon": "dinner"
+      },
+      {
+        "time": "8:45 PM",
+        "title": "Dessert & farewell",
+        "icon": "cake"
+      }
+    ],
+    "eyebrow": "On the wedding day"
+  },
+  "closing": {
+    "dua": "بَارَكَ ٱللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
+    "translation": "May Allah bless you both, shower His blessings upon you, and join you together in goodness.",
+    "note": "Jazakum Allahu khairan for being part of our story.",
+    "from": "With love, the families of Zayd & Amira",
+    "eyebrow": "With love & duas"
+  },
+  "music": {
+    "src": ""
+  }
+}

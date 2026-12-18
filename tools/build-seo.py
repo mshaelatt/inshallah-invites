@@ -80,7 +80,7 @@ def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg', extra_j
 </main>
 {FOOT}
 <script>/* show the visitor's own price outside India (site.js sets it by country) */
-(function(){{var S=window.SITE,Z=window.ZONES;if(!S||S.zone==='IN')return;var p=S.currency+S.price,q=S.currency+((Z&&Z[S.zone]&&Z[S.zone].biz)||S.price),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())if(/₹(199|499)/.test(n.nodeValue))n.nodeValue=n.nodeValue.split('₹199').join(p).split('₹499').join(q)}})();</script>
+(function(){{var S=window.SITE,Z=window.ZONES;if(!S||S.zone==='IN')return;var p=S.currency+S.price,q=S.currency+((Z&&Z[S.zone]&&Z[S.zone].biz)||S.price),r=S.currency+((Z&&Z[S.zone]&&Z[S.zone].premium)||S.price),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode())if(/₹(199|299|499)/.test(n.nodeValue))n.nodeValue=n.nodeValue.split('₹199').join(p).split('₹299').join(r).split('₹499').join(q)}})();</script>
 {extra_js}
 </body>
 </html>
@@ -176,6 +176,12 @@ TEMPLATES = [
          intro='A palace of mirrors at night. One candle is lit and thousands of mirror pieces glint around your invitation, set on dark glass inside a silver arch.',
          scenes=['Mirrored doors open as a candle is lit, then the Bismillah', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
+    dict(id='ivory-arch', name='Ivory Arch', file='ivory-arch', price=299, engine='/a/', make='/ivory-arch.html', thumb='/assets/tpl-ivory-arch.webp',
+         title='Ivory Arch · Premium 3D Velvet Curtain Nikah Invitation',
+         desc='A premium Muslim wedding invitation: a 3D red velvet curtain parts to the bride and groom under a blooming ivory arch, with rose petals, a calendar, countdown, venue and programme.',
+         intro='Our premium invitation is a full page for your day. A red velvet curtain moves under your guest\'s finger and parts to the bride and groom under an ivory arch, its flowers blooming as rose petals fall.',
+         scenes=['A 3D velvet curtain that ripples under the finger and opens with a swipe or a tap', 'The Bismillah and your names, written in', 'The bride and groom under the arch as its flowers bloom and red rose petals fall', 'Quran 30:21', 'Your story with both names and your parents\' names, on frosted glass', 'A desk calendar with your date ringed', 'A live countdown', 'The venue, with directions and Add to calendar', 'The programme of the day and a closing du\'a'],
+         change=['Your own invitation wording, story and closing words', 'The programme of the day, one line each', 'Your names, date, times and venue', 'Your song']),
 ]
 
 
@@ -209,15 +215,15 @@ def template_page(t):
 def templates_index():
     cards = ''.join(f'<a href="/templates/{t["file"]}.html"><img src="{t["thumb"]}" alt="{E(t["name"])} invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>{E(t["desc"])}</small></a>' for t in TEMPLATES)
     body = f"""<h1>Animated Muslim wedding invitation templates</h1>
-<p class="lead">Fourteen animated invitations for your Nikah, Walima or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
+<p class="lead">Fifteen animated invitations for your Nikah, Walima or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
 <div class="grid">{cards}</div>
 <h2>Which one should I choose?</h2>
-<ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li><li><b>Swaying Garden</b> for soft, illustrated florals.</li><li><b>Moonlit Clouds</b> for a dreamy night sky.</li><li><b>Embossed Ivory</b> for classic ivory and gold.</li><li><b>Minimal Type</b> for clean, modern typography.</li><li><b>Calligrapher's Desk</b> for a hand-written, manuscript feel.</li><li><b>Jaali Light</b> for Mughal marble and soft sunlight.</li><li><b>Night Jasmine</b> for a fragrant, floral night.</li><li><b>Velvet &amp; Wax</b> for a couture box with gold foil and a wax seal.</li><li><b>Ebru Marbling</b> for colourful Ottoman marbling.</li><li><b>Sheesh Mahal</b> for a candlelit palace of mirrors.</li></ul>
+<ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li><li><b>Swaying Garden</b> for soft, illustrated florals.</li><li><b>Moonlit Clouds</b> for a dreamy night sky.</li><li><b>Embossed Ivory</b> for classic ivory and gold.</li><li><b>Minimal Type</b> for clean, modern typography.</li><li><b>Calligrapher's Desk</b> for a hand-written, manuscript feel.</li><li><b>Jaali Light</b> for Mughal marble and soft sunlight.</li><li><b>Night Jasmine</b> for a fragrant, floral night.</li><li><b>Velvet &amp; Wax</b> for a couture box with gold foil and a wax seal.</li><li><b>Ebru Marbling</b> for colourful Ottoman marbling.</li><li><b>Sheesh Mahal</b> for a candlelit palace of mirrors.</li><li><b>Ivory Arch</b>, our premium design, for a 3D velvet curtain opening onto a blooming floral arch.</li></ul>
 <h2>Save the date cards</h2><p>Announcing the date first? See all <a href="/save-the-date/">{len(STD)} animated save the date cards</a>, from letterpress cotton and Carrara marble to watercolour florals, each at ₹199.</p>
 <p>Not sure what to write? Start with our <a href="/guides/">wording guides</a>.</p>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/templates/{t["file"]}.html', 'name': t['name']} for i, t in enumerate(TEMPLATES)]}]
     return page('/templates/', 'Animated Muslim Wedding Invitation Templates · Nikah, Walima | Inshallah Invites',
-                'Fourteen animated Muslim wedding invitation templates, from The Letter and a 3D Café to Swaying Garden and Embossed Ivory. Your names, date, venue and song, shared as a link on WhatsApp.',
+                'Fifteen animated Muslim wedding invitation templates, from The Letter and a 3D Café to Swaying Garden and Embossed Ivory. Your names, date, venue and song, shared as a link on WhatsApp.',
                 body, ld, [('Home', '/'), ('Templates', '/templates/')])
 
 
@@ -310,7 +316,7 @@ def hub():
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in HUB_FAQ]},
           {'@context': 'https://schema.org', '@type': 'Product', 'name': 'Online wedding invitation', 'description': 'Animated digital wedding invitations and save the date cards for Muslim weddings, shared as a link.',
            'image': SITE + '/assets/share.jpg', 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital wedding invitation',
-           'offers': {'@type': 'AggregateOffer', 'lowPrice': '199', 'highPrice': '199', 'priceCurrency': 'INR', 'offerCount': str(len(TEMPLATES) + len(STD)), 'availability': 'https://schema.org/InStock'}}]
+           'offers': {'@type': 'AggregateOffer', 'lowPrice': '199', 'highPrice': str(max(t['price'] for t in TEMPLATES)), 'priceCurrency': 'INR', 'offerCount': str(len(TEMPLATES) + len(STD)), 'availability': 'https://schema.org/InStock'}}]
     return page('/wedding-invitations/', f'Online Wedding Invitations · Digital Wedding Invitation Cards & E-Invites for Nikah | {BRAND}',
                 f'Animated online wedding invitations and e-invite cards for Muslim weddings: Nikah, Walima and reception invitations and {len(STD)} save the date cards with your names, venue and song, shared on WhatsApp. ₹199.',
                 body, ld, [('Home', '/'), ('Wedding invitations', '/wedding-invitations/')])
@@ -340,7 +346,7 @@ def occ_page(o):
     v = OCC_VERSES.get(o['verse'])
     names = 'both names and both families' if o['who'] == 'two' else f'{o["p"][1].lower()}, {o["p"][3].lower()}'
     make = f'/letter.html?occ={o["id"]}'
-    tcards = ''.join(f'<a href="{t["make"]}?occ={o["id"]}"><img src="{t["thumb"]}" alt="{E(t["name"])} {E(low)} invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>₹{pr}</small></a>'
+    tcards = ''.join(f'<a href="{t["make"]}?occ={o["id"]}"><img src="{t["thumb"]}" alt="{E(t["name"])} {E(low)} invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>₹{max(pr, t["price"])}</small></a>'
                      for t in TEMPLATES if occ_fits(o, t['id']))
     scards = ''.join((f'<a href="/{t["id"]}.html?occ={o["id"]}"><img src="/{t["thumb"]}" alt="{E(t["name"])} {E(low)} card" loading="lazy" width="640" height="480">'
                       f'<span>{E(t["name"])}</span><small>₹{pr}</small></a>') for t in [x for x in STD if occ_fits(o, x['id'])][:8])

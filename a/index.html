@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Wedding invitation</title>
+  <meta name="description" content="">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#540a10">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <meta property="og:type" content="website"><meta property="og:title" content="You are invited to our wedding"><meta property="og:description" content="Open to see your invitation, with the date, time and venue."><meta property="og:image" content="https://inshallahinvites.com/assets/icon-180.png">
+  <link rel="preload" as="image" href="assets/arch-flowers-900.webp" media="(max-width: 959px)">
+  <link rel="preload" as="image" href="assets/couple-560.webp" media="(max-width: 959px)">
+  <link rel="preload" as="image" href="assets/arch-flowers.webp" media="(min-width: 960px)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="../site.js"></script><script src="../lang-packs.js"></script><script src="../languages.js"></script><script src="../faith.js"></script><script src="/count.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+
+  <!-- Liquid Glass refraction (used where the browser supports SVG backdrop filters) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="7" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="2.5" result="soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <!-- ============ OPENING: ivory silk curtains on velvet ============ -->
+  <div class="opening" id="opening" role="button" tabindex="0" aria-label="Open invitation">
+    <!-- warm light that blooms from behind as the curtain lifts -->
+    <div class="opening__glow" aria-hidden="true"></div>
+    <!-- CSS velvet curtain: shown until the 3D curtain loads (and if it can't) -->
+    <div class="silk silk--left"></div>
+    <div class="silk silk--right"></div>
+    <img class="opening__floral opening__floral--left" data-img="floralLeft" data-bloom alt="" aria-hidden="true">
+    <img class="opening__floral opening__floral--right" data-img="floralRight" data-bloom alt="" aria-hidden="true">
+
+  </div>
+
+
+
+  <main class="page" id="page">
+
+    <!-- ============ HERO: couple under the floral arch ============ -->
+    <section class="hero" id="top">
+      <div class="petals" aria-hidden="true"></div>
+      <div class="hero__text">
+        <p class="arabic hero__bismillah reveal ink ink--rtl ink--gold" data-bind="opening.bismillah" dir="rtl" lang="ar"></p>
+        <p class="eyebrow reveal track-in" data-bind="hero.lead"></p>
+        <h1 class="hero__names script reveal names-write">
+          <span class="ink ink--name ink--first" data-bind="couple.groom.name"></span>
+          <span class="amp">&amp;</span>
+          <span class="ink ink--name ink--second" data-bind="couple.bride.name"></span>
+        </h1>
+      </div>
+
+      <div class="stage reveal">
+        <div class="stage__glow"></div>
+        <div class="stage__floor"></div>
+        <img class="stage__couple" data-img="couple" alt="The couple">
+        <!-- red petals that sweep down over the couple and reveal them -->
+        <div class="reveal-petals" aria-hidden="true"></div>
+        <div class="stage__arch" aria-hidden="true">
+          <img class="stage__frame" data-img="archFrame" alt="">
+          <img class="stage__cloth" data-img="archCloth" alt="">
+          <!-- flower clusters bloom here one by one (built by script.js) -->
+          <div class="bloom" id="bloom"></div>
+          <img class="stage__flowers" data-img="archFlowers" alt="">
+        </div>
+      </div>
+
+      <div class="hero__info reveal">
+        <p class="hero__date" data-bind="date.display"></p>
+        <p class="hero__hijri" data-bind="date.hijri"></p>
+        <p class="hero__venue" data-bind="hero.venueLine"></p>
+        <a class="pill" href="#date">Save the Date</a>
+      </div>
+    </section>
+
+    <!-- ============ 1. VERSE ============ -->
+    <section class="section verse">
+      <img class="drape-divider reveal" data-img="drape" alt="" aria-hidden="true">
+      <header class="head reveal">
+        <p class="eyebrow" data-bind="verse.eyebrow"></p>
+      </header>
+      <p class="arabic verse__arabic reveal" data-bind="verse.arabic" dir="rtl" lang="ar"></p>
+      <p class="verse__translation reveal" data-bind="verse.translation"></p>
+      <p class="verse__ref reveal" data-bind="verse.reference"></p>
+    </section>
+
+    <!-- ============ 2. OUR STORY (liquid glass) ============ -->
+    <section class="section welcome" id="story">
+      <div class="glass-scene">
+        <img class="glass-scene__floral glass-scene__floral--a" data-img="floralLeft" data-bloom alt="" aria-hidden="true">
+        <img class="glass-scene__floral glass-scene__floral--b" data-img="floralRight" data-bloom alt="" aria-hidden="true">
+        <div class="glass glass--story reveal">
+          <div class="arch-photo" id="welcomePhoto"></div>
+          <div class="welcome__body">
+            <header class="head">
+              <p class="eyebrow" data-bind="welcome.eyebrow"></p>
+              <h2 class="title" data-bind="welcome.title"></h2>
+            </header>
+            <p class="body-text body-text--light" data-bind="welcome.text"></p>
+            <div class="couple">
+              <div class="person">
+                <p class="person__role">The Groom</p>
+                <h3 class="script person__name" data-bind="couple.groom.fullName"></h3>
+                <p class="person__parents" data-bind="couple.groom.parents"></p>
+              </div>
+              <span class="couple__amp" aria-hidden="true">&amp;</span>
+              <div class="person person--bride">
+                <p class="person__role">The Bride</p>
+                <h3 class="script person__name" data-bind="couple.bride.fullName"></h3>
+                <p class="person__parents" data-bind="couple.bride.parents"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. SAVE THE DATE (desk calendar) ============ -->
+    <section class="section save-date" id="date">
+      <header class="head reveal">
+        <p class="eyebrow" data-bind="calendar.eyebrow"></p>
+        <h2 class="title" data-bind="calendar.title"></h2>
+      </header>
+      <div class="calendar reveal" id="calendar">
+        <div class="calendar__rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="calendar__head">
+          <p class="calendar__month" id="calMonth"></p>
+          <p class="calendar__year" id="calYear"></p>
+        </div>
+        <div class="calendar__page">
+          <div class="calendar__week" id="calWeek"></div>
+          <div class="calendar__days" id="calDays"></div>
+        </div>
+        <p class="calendar__note" data-bind="calendar.note"></p>
+      </div>
+    </section>
+
+    <!-- ============ 4. COUNTDOWN ============ -->
+    <section class="section countdown">
+      <header class="head reveal">
+        <p class="eyebrow" data-bind="countdown.eyebrow"></p>
+        <h2 class="title" data-bind="countdown.title"></h2>
+      </header>
+      <div class="countdown__grid reveal" id="countdown">
+        <div class="tick"><span id="cd-days">00</span><small>Days</small></div>
+        <div class="tick"><span id="cd-hours">00</span><small>Hours</small></div>
+        <div class="tick"><span id="cd-mins">00</span><small>Minutes</small></div>
+        <div class="tick"><span id="cd-secs">00</span><small>Seconds</small></div>
+      </div>
+      <p class="countdown__done" id="cd-done" hidden></p>
+    </section>
+
+    <!-- ============ 5. VENUE (single, liquid glass) ============ -->
+    <section class="section venue" id="venue">
+      <img class="drape-divider reveal" data-img="drape" alt="" aria-hidden="true">
+      <header class="head reveal">
+        <p class="eyebrow" data-bind="venue.eyebrow"></p>
+        <h2 class="title" data-bind="venue.title"></h2>
+      </header>
+      <div class="glass-scene glass-scene--venue">
+        <img class="glass-scene__floral glass-scene__floral--c" data-img="floralLeft" data-bloom alt="" aria-hidden="true">
+        <img class="glass-scene__floral glass-scene__floral--d" data-img="floralRight" data-bloom alt="" aria-hidden="true">
+        <article class="glass glass--venue reveal">
+          <p class="venue__name script" data-bind="venue.name"></p>
+          <p class="venue__address" data-bind="venue.address"></p>
+          <div class="ornament" aria-hidden="true"><i></i></div>
+          <dl class="venue__details">
+            <div><dt>Date</dt><dd data-bind="venue.dateDisplay"></dd></div>
+            <div><dt>Time</dt><dd data-bind="venue.time"></dd></div>
+          </dl>
+          <div class="venue__actions">
+            <a class="glass-btn" id="venueMap" target="_blank" rel="noopener">Open in Maps</a>
+            <a class="glass-btn" id="venueCal" target="_blank" rel="noopener">Add to Calendar</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 6. PROGRAMME ============ -->
+    <section class="section programme" id="programme">
+      <header class="head reveal">
+        <p class="eyebrow" data-bind="programme.eyebrow"></p>
+        <h2 class="title" data-bind="programme.title"></h2>
+      </header>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <!-- ============ 7. CLOSING ============ -->
+    <footer class="section closing">
+      <img class="drape-divider reveal" data-img="drape" alt="" aria-hidden="true">
+      <header class="head reveal">
+        <p class="eyebrow" data-bind="closing.eyebrow"></p>
+      </header>
+      <p class="arabic closing__dua reveal ink ink--rtl" data-bind="closing.dua" dir="rtl" lang="ar"></p>
+      <p class="closing__translation reveal" data-bind="closing.translation"></p>
+      <div class="ornament reveal" aria-hidden="true"><i></i></div>
+      <p class="closing__note reveal" data-bind="closing.note"></p>
+      <p class="script closing__names reveal names-write">
+        <span class="ink ink--name ink--first" data-bind="couple.groom.name"></span>
+        <span class="amp">&amp;</span>
+        <span class="ink ink--name ink--second" data-bind="couple.bride.name"></span>
+      </p>
+      <p class="closing__date reveal" data-bind="date.short"></p>
+      <p class="closing__from reveal" data-bind="closing.from"></p>
+      <p class="closing__hashtag reveal" data-bind="couple.hashtag"></p>
+      <div class="closing__florals" aria-hidden="true">
+        <img class="closing__floral closing__floral--l" data-img="floralLeft" alt="" data-bloom>
+        <img class="closing__floral closing__floral--r" data-img="floralRight" alt="" data-bloom>
+      </div>
+    </footer>
+
+  </main>
+
+  <button class="music" id="musicBtn" type="button" aria-label="Play or pause music" hidden>
+    <span class="music__bars"><i></i><i></i><i></i></span>
+  </button>
+  <audio id="bgm" loop preload="none"></audio>
+
+  <script type="importmap">
+    { "imports": { "three": "../k/vendor/three.module.min.js" } }
+  </script>
+  <script src="script.js"></script>
+  <script type="module" src="curtain3d.js"></script>
+</body>
+</html>
