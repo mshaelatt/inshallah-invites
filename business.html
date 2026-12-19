@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Business · Inshallah Invites</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="manifest" href="/partner.webmanifest"><link rel="apple-touch-icon" href="/assets/app/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Business">
+<script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}</script>
+<meta name="theme-color" content="#dddbd7">
+<script src="site.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--on:#fff;--bar:rgba(255,255,255,.95);--field:#cfccc5;--bg:#dddbd7;--card:#fff;--card2:#ebeae6;--line:#cdc9c1;--ink:#25261f;--muted:#4f5340;--dim:#7c725f;--acc:#53583e;--acc2:#43472f;--accsoft:#e7e8de;--brown:#593b1f;
+ --free:#eef0e6;--hold:#f3c969;--holdsoft:#fdf0d5;--conf:#53583e;--confsoft:#e2e6d3;--blk:#9a948a;--good:#1f7a45;--goodsoft:#e6f4ea;--bad:#b3261e;--badsoft:#fbe9e7;
+ --head:Montserrat,"Helvetica Neue",Helvetica,Arial,sans-serif;--ui:"Helvetica Neue",Helvetica,Arial,sans-serif;--shadow:0 1px 2px rgba(30,25,15,.05),0 6px 22px rgba(30,25,15,.06);--shadow2:0 20px 60px rgba(30,25,15,.22)}
+html[data-theme=dark]{color-scheme:dark;--bg:#161711;--card:#1d1f17;--card2:#25271e;--line:#33352a;--ink:#ecebe6;--muted:#bdb8aa;--dim:#908a7a;--acc:#aea38e;--acc2:#c4baa6;--accsoft:#2a2c20;--on:#161711;--bar:rgba(22,20,17,.94);--field:#3a3c30;--brown:#c9a27a;
+ --free:#23261c;--hold:#b88a2c;--holdsoft:#2e2414;--conf:#aea38e;--confsoft:#2f3125;--blk:#5d5a52;--good:#7fd3a0;--goodsoft:#16281d;--bad:#ff9a8f;--badsoft:#2e1715;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);--shadow2:0 20px 60px rgba(0,0,0,.6)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
+a{color:var(--brown)}[hidden]{display:none!important}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid rgba(83,88,62,.45);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.01em}
+.btn{background:var(--acc);color:var(--on);border:1px solid var(--acc);padding:10px 16px;font:600 14px var(--head);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;white-space:nowrap;box-shadow:0 1px 2px rgba(30,25,15,.08)}
+.btn:hover{background:var(--acc2)}.btn:disabled{opacity:.55;cursor:default}
+.btn.l{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.l:hover{background:var(--card2)}
+.btn.s{padding:6px 11px;font-size:12.5px;border-radius:8px}.btn.d{background:var(--card);color:var(--bad);border-color:var(--line)}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+input,select,textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--field);padding:10px 12px;font:inherit;font-size:16px;border-radius:10px;min-width:0}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(83,88,62,.15)}
+label.f{display:block;font:600 12.5px var(--head);color:var(--muted);margin:12px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.card h2 .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.small{font-size:13px}.empty{color:var(--dim);padding:6px 0;margin:0}
+.err{color:var(--bad);min-height:1.2em;margin:8px 0 0;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;font:600 11.5px var(--head);border-radius:999px;white-space:nowrap}
+.st-confirmed{background:var(--confsoft);color:var(--acc2)}.st-hold{background:var(--holdsoft);color:#8a5a00}.st-enquiry{background:var(--card2);color:var(--muted)}.st-blocked{background:var(--card2);color:var(--dim)}.st-cancelled{background:var(--badsoft);color:var(--bad)}
+html[data-theme=dark] .st-hold{color:#e7c27a}
+.p-due{background:var(--badsoft);color:var(--bad)}.p-paid{background:var(--goodsoft);color:var(--good)}
+/* layout: sidebar on desktop, bottom tabs on phones */
+.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:18px 14px;border-right:1px solid var(--line);background:var(--bar)}
+.brand{display:flex;align-items:center;gap:10px;font:800 15.5px var(--head);color:var(--ink);text-decoration:none;padding:4px 8px 14px}
+.brand .mk{width:22px;height:28px;flex:none;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+.brand small{display:block;font:600 11.5px var(--head);color:var(--acc)}
+nav.side button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:10px 12px;border-radius:10px;font:600 14px var(--head);color:var(--muted);cursor:pointer;text-align:left}
+nav.side button svg,.tabs button svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.side button:hover{background:var(--card2);color:var(--ink)}nav.side button.on{background:var(--accsoft);color:var(--acc2)}
+aside .foot{margin-top:auto;display:grid;gap:8px}
+.planchip{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;cursor:pointer}
+.planchip b{display:block;font:700 13px var(--head)}.planchip span{font-size:12px;color:var(--dim)}
+.planchip.warn{border-color:#e2b24a;background:var(--holdsoft)}.planchip.bad{border-color:var(--bad);background:var(--badsoft)}
+main{min-width:0;padding:22px 28px 90px;max-width:1180px;width:100%}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:24px;margin:0;font-weight:800}.top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.mode{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--head);cursor:pointer}
+.mode svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.9;stroke-linecap:round}
+.tabs{display:none}
+.grid{display:grid;gap:14px}.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.mt{margin-top:14px}
+.tile .l{font:600 12.5px var(--head);color:var(--muted)}.tile .n{font:800 25px/1.2 var(--head);margin:6px 0 2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.tile .s{font-size:12.5px;color:var(--dim)}
+.banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:14px;margin-bottom:16px;border:1px solid var(--line);background:var(--card)}
+.banner.warn{background:var(--holdsoft);border-color:#e2b24a}.banner.bad{background:var(--badsoft);border-color:var(--bad)}.banner .sp{margin-left:auto}
+.hero{padding:22px 24px;border-radius:18px;background:radial-gradient(40% 90% at 8% 0%,rgba(240,206,160,.45),transparent 70%),radial-gradient(40% 90% at 96% 10%,rgba(174,163,142,.35),transparent 70%),var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.hero h2{font-size:22px;margin:0 0 4px}.hero p{margin:0;color:var(--muted)}.hero .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+html[data-theme=dark] .hero{background:var(--card)}
+/* lists */
+.list{display:grid}.li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.li:last-child{border-bottom:0}.li:hover{background:var(--card2)}
+.dt{width:50px;text-align:center;border-radius:10px;background:var(--card2);padding:5px 0;font:700 11px/1.1 var(--head);color:var(--muted)}.dt b{display:block;font-size:19px;color:var(--ink)}
+.li .t b{font:600 14.5px var(--head)}.li .t .small{color:var(--dim)}.li .r{text-align:right;font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:6px 12px;border-radius:999px;font:600 12.5px var(--head);cursor:pointer}
+.chip.on{background:var(--accsoft);border-color:var(--acc);color:var(--acc2)}
+.seg{display:inline-flex;background:var(--card2);border-radius:12px;padding:3px;gap:2px}.seg button{border:0;background:none;color:var(--muted);font:600 13px var(--head);padding:8px 12px;border-radius:9px;cursor:pointer}.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font:600 11.5px var(--head);color:var(--muted);text-align:left;padding:8px;background:var(--card2);white-space:nowrap}th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}tr.click{cursor:pointer}tr.click:hover td{background:var(--card2)}
+.scroll{overflow:auto}
+/* calendar */
+.calhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.calhead h2{margin:0;font-size:19px;min-width:170px}
+.iconb{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}.iconb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .wd{font:700 11px var(--head);color:var(--dim);text-align:center;padding:2px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+.day{position:relative;min-height:104px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:left;transition:box-shadow .15s,transform .15s}
+.day:hover{box-shadow:var(--shadow);transform:translateY(-1px)}.day.out{opacity:.38}.day.past{background:var(--card2)}
+.day .n{font:700 13px var(--head);display:flex;justify-content:space-between;align-items:center}.day.today .n b{background:var(--acc);color:var(--on);border-radius:999px;padding:1px 7px}
+.ses{display:block;border-radius:6px;padding:3px 6px;font:600 11px/1.25 var(--head);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:var(--free);color:var(--dim);border:1px dashed transparent}
+.ses.confirmed{background:var(--conf);color:var(--on)}.ses.hold{background:var(--hold);color:#3b2a06}.ses.blocked{background:var(--blk);color:#fff}.ses.full{flex:1}
+.ses.free{border-color:var(--line);background:transparent}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:12px}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(29,28,26,.42);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--bg);z-index:41;box-shadow:var(--shadow2);transform:translateX(104%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--bar)}.dh h3{margin:0;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db{flex:1;overflow:auto;padding:4px 18px 18px}.df{display:flex;gap:8px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bar);flex-wrap:wrap}
+.df .sp{margin-left:auto;display:flex;gap:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin-top:12px}
+.sec h4{font:700 13px var(--head);margin:12px 0 0;color:var(--ink);display:flex;align-items:center;gap:8px}.sec h4 .sp{margin-left:auto}
+.opts{display:flex;gap:6px;flex-wrap:wrap}.opt{flex:1;min-width:80px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 8px;font:600 13px var(--head);cursor:pointer;color:var(--muted);text-align:center}
+.opt.on{border-color:var(--acc);background:var(--accsoft);color:var(--acc2)}.opt small{display:block;font:500 11px var(--ui);color:var(--dim)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.sum div{background:var(--card2);border-radius:10px;padding:8px 10px}.sum span{display:block;font:600 11px var(--head);color:var(--muted)}.sum b{font:800 17px var(--head);font-variant-numeric:tabular-nums}
+.pay{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.pay:last-child{border-bottom:0}
+.x{border:0;background:none;color:var(--dim);cursor:pointer;font-size:18px;line-height:1;padding:4px 6px;border-radius:6px}.x:hover{background:var(--card2);color:var(--bad)}
+.slot{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:10px}
+.slot .w{width:86px;flex:none;font:700 13px var(--head)}.slot .w small{display:block;font:500 11.5px var(--ui);color:var(--dim)}.slot .b{flex:1;min-width:0}.slot .acts{display:flex;gap:6px;flex-wrap:wrap}
+.copy{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:10px;padding:6px 6px 6px 12px;font:600 13px var(--ui);overflow-wrap:anywhere}.copy span{flex:1;min-width:0}
+.meter{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}.meter i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-size:14px;max-width:92vw;box-shadow:var(--shadow2)}
+#login{max-width:420px;margin:12vh auto;padding:0 16px}#login .card{padding:26px}#login h1{font-size:24px;margin:0 0 6px}
+.switch{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}.switch input{width:auto;margin-top:3px;accent-color:var(--acc)}
+.rows input{margin-bottom:6px}
+@media(max-width:1000px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){
+ .shell{grid-template-columns:1fr}aside{display:none}
+ main{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}.top h1{font-size:21px}
+ .two{grid-template-columns:1fr}
+ .tabs{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow2);padding:6px;justify-content:space-around}
+ .tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 10.5px var(--head);color:var(--dim);padding:6px 2px;border-radius:14px;cursor:pointer}
+ .tabs button.on{color:var(--acc2);background:var(--accsoft)}
+ .tabs .fab{flex:none;width:54px;height:54px;margin-top:-22px;border-radius:18px;background:var(--acc);color:var(--on);box-shadow:0 8px 20px rgba(83,88,62,.45)}.tabs .fab svg{width:24px;height:24px}
+ .day{min-height:62px;padding:4px;border-radius:10px;gap:3px}.day .n{font-size:12px}.ses{font-size:0;padding:0;height:9px;border-radius:4px;border:0}.ses.free{background:var(--free);border:0}.ses.full{flex:none;height:21px}
+ .cal{gap:4px}.drawer{width:100vw;top:auto;height:94vh;border-radius:20px 20px 0 0;transform:translateY(104%)}.drawer.on{transform:none}
+ .hero{padding:18px}.hero .acts{margin-left:0}
+ table.cards thead{display:none}table.cards,table.cards tbody{display:block}table.cards tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}table.cards td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 2px;text-align:right}table.cards td::before{content:attr(data-l);color:var(--muted);font:600 12px var(--head);text-align:left}
+}
+@media(max-width:420px){.g3{grid-template-columns:1fr 1fr}.sum b{font-size:15px}}
+@media print{aside,.tabs,.top .sp,.tools,.noprint,.scrim,.drawer,.banner{display:none!important}.shell{display:block}main{padding:0}.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="login" hidden><div class="card">
+ <a class="brand" href="/" style="padding:0 0 16px"><i class="mk" aria-hidden="true"></i><span>Inshallah Invites<small>Business</small></span></a>
+ <h1>Sign in to your business</h1><p class="muted" style="margin:0">For venues, auditoriums, convention centres, banquet halls and event teams. Use the id and password we gave you.</p>
+ <form id="lf"><label class="f" for="pid">Business id</label><input id="pid" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. al-noor-hall">
+  <label class="f" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <div style="margin-top:16px"><button class="btn" id="lbtn" style="width:100%">Sign in</button></div><p class="err" id="lerr"></p></form>
+ <p class="muted small" style="margin:10px 0 0">No account yet? <a href="#" id="askWa">Ask us on WhatsApp</a> for a free month.</p>
+</div></div>
+
+<div class="shell" id="app" hidden>
+ <aside>
+  <a class="brand" href="/"><i class="mk" aria-hidden="true"></i><span id="sideName">Inshallah Invites<small>Business</small></span></a>
+  <nav class="side" id="side"></nav>
+  <div class="foot"><button class="planchip" id="planChip" type="button"></button><button class="mode" id="modeBtn" type="button"></button></div>
+ </aside>
+ <main>
+  <div class="top"><h1 id="title">Home</h1><span class="sp" id="topActs"></span></div>
+  <div id="planBanner"></div>
+
+  <!-- HOME -->
+  <section data-v="home">
+   <div class="hero"><div><h2 id="hi">Assalamu alaikum</h2><p id="hiSub"></p></div><div class="acts"><button class="btn" data-new="booking"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New booking</button><button class="btn l" data-new="block">Block a date</button><button class="btn l" data-go="share">Share your calendar</button></div></div>
+   <div class="grid k4 mt" id="kpis"></div>
+   <div class="grid two mt">
+    <div class="card"><h2>Coming up<span class="sp"><button class="btn l s" data-go="calendar">Calendar</button></span></h2><div class="list" id="upcoming"></div></div>
+    <div class="card"><h2>Balances to collect<span class="sp" id="dueTotal"></span></h2><div class="list" id="dues"></div></div>
+   </div>
+   <div class="card mt"><h2>Money in, last 6 months<span class="sp"><button class="btn l s" data-go="reports">Reports</button></span></h2><div class="chart" id="homeChart"></div></div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section data-v="calendar" hidden>
+   <div class="card">
+    <div class="calhead"><button class="iconb" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="calTitle"></h2><button class="iconb" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button class="btn l s" id="calToday">Today</button><span style="margin-left:auto" class="chips" id="spaceChips"></span></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend"><span><i style="background:var(--conf)"></i>Booked</span><span><i style="background:var(--hold)"></i>On hold</span><span><i style="background:var(--blk)"></i>Blocked</span><span><i style="border:1px dashed var(--line)"></i>Free</span><span class="dim">Tap a day to book, hold or block a session.</span></div>
+   </div>
+  </section>
+
+  <!-- BOOKINGS -->
+  <section data-v="bookings" hidden>
+   <div class="card">
+    <div class="tools"><input type="search" id="bq" placeholder="Search name, phone, event…" style="flex:1;min-width:200px"><div class="chips" id="bfilt"></div></div>
+    <div class="scroll" id="blist"></div>
+   </div>
+  </section>
+
+  <!-- ACCOUNTS -->
+  <section data-v="accounts" hidden>
+   <div class="tools"><div class="seg" id="accRange"></div><span id="accCustom" hidden><input type="date" id="accFrom" style="width:auto"> – <input type="date" id="accTo" style="width:auto"></span></div>
+   <div class="grid k4" id="accTiles"></div>
+   <div class="grid two mt">
+    <div class="card"><h2>Money in<span class="sp"><button class="btn l s" data-csv="in">CSV</button></span></h2><div class="scroll" id="accIn" style="max-height:520px"></div></div>
+    <div class="card"><h2>Expenses<span class="sp"><button class="btn s" id="addExp">+ Expense</button><button class="btn l s" data-csv="out">CSV</button></span></h2><div class="scroll" id="accOut" style="max-height:520px"></div></div>
+   </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section data-v="reports" hidden>
+   <div class="tools"><div class="seg" id="repRange"></div><span id="repCustom" hidden><input type="date" id="repFrom" style="width:auto"> – <input type="date" id="repTo" style="width:auto"></span><span style="margin-left:auto" class="seg" id="repBy"></span></div>
+   <div class="card" style="margin-bottom:14px"><h2 id="repTitle" style="margin:0"></h2><p class="muted small" style="margin:4px 0 0" id="repSub"></p></div>
+   <div class="grid k4" id="repTiles"></div>
+   <div class="card mt"><h2>Sales and money in</h2><div class="chart" id="repChart"></div></div>
+   <div class="grid two mt">
+    <div class="card"><h2>By event</h2><div id="repEvent"></div></div>
+    <div class="card"><h2 id="repSpaceH">By hall</h2><div id="repSpace"></div></div>
+    <div class="card"><h2>How customers paid</h2><div id="repMethod"></div></div>
+    <div class="card"><h2>Expenses by kind</h2><div id="repExp"></div></div>
+   </div>
+   <div class="card mt"><h2>Bookings in this period<span class="sp"><button class="btn l s" data-csv="rep">CSV</button></span></h2><div class="scroll" id="repList"></div></div>
+  </section>
+
+  <!-- SAVE THE DATE -->
+  <section data-v="cards" hidden>
+   <div class="hero"><div><h2>Save the Date cards for your customers</h2><p>Make a card for any couple who books with you. While you are signed in, cards in your plan cost nothing.</p></div><div class="acts"><a class="btn" href="/save-the-date/" target="_blank" rel="noopener">Make a Save the Date</a><a class="btn l" href="/#templates" target="_blank" rel="noopener">Animated invitations</a></div></div>
+   <div class="grid two mt"><div class="card"><h2>This month</h2><div id="cardMeter"></div></div><div class="card"><h2>How it works</h2><ol class="small muted" style="margin:0;padding-left:18px;line-height:1.7"><li>Pick a design and fill in the couple's names, date and your venue.</li><li>Choose their address, for example <i>zayd-amira.inshallahinvites.com</i>.</li><li>At the last step the price shows as included. Share the link with the couple.</li></ol></div></div>
+   <div class="card mt"><h2>Cards you have made</h2><div class="scroll" id="cardList"></div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-v="settings" hidden>
+   <div class="grid two">
+    <div class="card"><h2>Your business</h2>
+     <label class="f" for="sName">Name shown to customers</label><input id="sName" maxlength="80">
+     <div class="g2"><div><label class="f" for="sType">Kind</label><select id="sType"></select></div><div><label class="f" for="sCity">City</label><input id="sCity" maxlength="60"></div></div>
+     <label class="f" for="sAddr">Address</label><input id="sAddr" maxlength="200">
+     <div class="g2"><div><label class="f" for="sPhone">Phone / WhatsApp</label><input id="sPhone" maxlength="20" inputmode="tel"></div><div><label class="f" for="sEmail">Email</label><input id="sEmail" maxlength="120" type="email"></div></div>
+     <label class="f" for="sAbout">A line about you (on your public calendar)</label><textarea id="sAbout" maxlength="600"></textarea>
+     <div style="margin-top:12px"><button class="btn" data-save="profile">Save</button></div></div>
+    <div class="card"><h2>Halls and teams</h2><p class="muted small" style="margin:0">Each one has its own calendar. A venue with two halls, or an events company with two teams, can take two events at the same time.</p>
+     <div class="rows" id="spaceRows" style="margin-top:10px"></div><button class="btn l s" id="addSpace">+ Add a hall or team</button>
+     <h2 style="margin-top:18px">Sessions</h2>
+     <div class="g3"><div><label class="f">First session</label><input id="amL" maxlength="30"></div><div><label class="f">From</label><input id="amF" type="time"></div><div><label class="f">To</label><input id="amT" type="time"></div></div>
+     <div class="g3"><div><label class="f">Second session</label><input id="pmL" maxlength="30"></div><div><label class="f">From</label><input id="pmF" type="time"></div><div><label class="f">To</label><input id="pmT" type="time"></div></div>
+     <label class="f" for="sTypes">Kinds of events (one per line)</label><textarea id="sTypes"></textarea>
+     <div style="margin-top:12px"><button class="btn" data-save="halls">Save</button></div></div>
+    <div class="card" id="shareCard"><h2>Your public calendar</h2><p class="muted small" style="margin:0">Customers see which sessions are free, with your name and a WhatsApp button. They never see who booked or any amounts.</p>
+     <label class="switch"><input type="checkbox" id="pubOn"><span><b>Share my calendar</b><br><span class="small muted">Anyone with the link can see free dates</span></span></label>
+     <label class="switch"><input type="checkbox" id="pubHolds"><span><b>Show holds as "on hold"</b><br><span class="small muted">Off shows them as booked</span></span></label>
+     <div class="copy" style="margin-top:8px"><span id="pubUrl"></span><button class="btn l s" id="pubCopy">Copy</button><a class="btn l s" id="pubOpen" target="_blank" rel="noopener">Open</a></div>
+     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn l s" id="pubWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn s" data-save="public">Save</button></div></div>
+    <div class="card" id="planCard"><h2>Your plan</h2><div id="planBox"></div></div>
+    <div class="card"><h2>Password</h2><form id="pwForm"><label class="f" for="pwOld" style="margin-top:0">Current password</label><input id="pwOld" type="password" autocomplete="current-password"><label class="f" for="pwNew">New password (8 or more characters)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8"><div style="margin-top:12px"><button class="btn" id="pwBtn">Save new password</button></div><p class="err" id="pwErr"></p></form></div>
+    <div class="card"><h2>This device</h2><p class="muted small" style="margin:0 0 12px">Signed in as <b id="whoId"></b>.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mode" id="modeBtn2" type="button"></button><button class="btn l" id="out">Sign out</button></div></div>
+   </div>
+  </section>
+ </main>
+</div>
+<nav class="tabs" id="tabs" hidden></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="dh"><h3 id="dTitle"></h3><button class="iconb" id="dClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="db" id="dBody"></div><div class="df" id="dFoot"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],SITE=window.SITE||{},K='partnerSession';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>(n<0?'−':'')+'₹'+Math.abs(Math.round(n||0)).toLocaleString('en-IN');
+const today=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
+const addD=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const fmt=(d,o)=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',Object.assign({day:'numeric',month:'short',year:'numeric',timeZone:'UTC'},o||{})):'–';
+const MON=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
+const tok=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}};
+const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3200)};
+const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',bookings:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',accounts:'<path d="M3 7h18v12H3z"/><path d="M16 13h2M3 7l3-4h12l3 4"/>',reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',cards:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const VIEWS=[['home','Home'],['calendar','Calendar'],['bookings','Bookings'],['accounts','Accounts'],['reports','Reports & sales'],['cards','Save the Date'],['settings','Settings']];
+const ST={enquiry:'Enquiry',hold:'On hold',confirmed:'Confirmed',blocked:'Blocked',cancelled:'Cancelled'};
+const METH={cash:'Cash',upi:'UPI',card:'Card',bank:'Bank transfer',cheque:'Cheque',other:'Other'},KIND={advance:'Advance',part:'Part payment',final:'Final payment',refund:'Refund'};
+const PHONE=matchMedia('(max-width:860px)');let J=null,D=null,VIEW='home',CM=today().slice(0,7),SPACE=0;
+
+/* ---------- talking to the server ---------- */
+async function api(a,body){const r=await fetch('/api/stats'+(body?'':'?a='+a),{method:body?'POST':'GET',cache:'no-store',headers:{'Content-Type':'application/json','x-partner-key':tok()},body:body?JSON.stringify({a,...body}):undefined}),j=await r.json().catch(()=>({}));
+ if(r.status===401){out(j.error);throw new Error(j.error||'Please sign in again.')}if(!r.ok){const e=new Error(j.error||'Something went wrong. Please try again.');e.code=r.status;throw e}return j}
+async function busy(btn,fn){const was=btn&&btn.innerHTML;if(btn){btn.disabled=true}try{return await fn()}catch(e){toast(e.message);return null}finally{if(btn){btn.disabled=false;btn.innerHTML=was}}}
+
+/* ---------- sign-in ---------- */
+const wa=String(SITE.whatsapp||'').replace(/\D/g,'');$('#askWa').href=wa?`https://wa.me/${wa}?text=${encodeURIComponent('Assalamu alaikum! I would like a business account for my venue on Inshallah Invites.')}`:'mailto:'+(SITE.email||'');
+function out(msg){try{localStorage.removeItem(K);localStorage.removeItem('partnerName');localStorage.removeItem('partnerKind')}catch(e){}$('#app').hidden=true;$('#tabs').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||''}
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
+ try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({partner:$('#pid').value.trim().toLowerCase(),pass:$('#pw').value})}),j=await r.json();
+  if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(K,j.token);localStorage.setItem('partnerName',j.name||'')}catch(er){}$('#pw').value='';
+  if(j.kind!=='business'){location.href='/partner.html';return}load()}
+ catch(er){$('#lerr').textContent=er.message}finally{$('#lbtn').disabled=false}});
+$('#out').onclick=()=>out();
+
+/* ---------- loading ---------- */
+async function load(){if(!tok())return out();
+ try{J=await api('biz')}catch(e){if(e.code===403){location.replace('/partner.html');return}if(tok())out(e.message||'Could not load your account.');return}
+ D=J.data;$('#login').hidden=true;$('#app').hidden=false;$('#tabs').hidden=false;try{localStorage.setItem('partnerName',J.me.name);localStorage.setItem('partnerKind','business')}catch(e){}
+ nav();render();const h=(location.hash||'').slice(1);if(VIEWS.some(v=>v[0]===h))show(h)}
+function setData(d){if(d){D=d;J.data=d}render()}
+const S=()=>D.settings,SP=()=>S().spaces;
+
+/* ---------- navigation ---------- */
+function nav(){$('#side').innerHTML=VIEWS.map(([k,l])=>`<button data-go="${k}" class="${k===VIEW?'on':''}">${svg(k)}${l}</button>`).join('');
+ const T=[['home','Home'],['calendar','Calendar'],['+',''],['bookings','Bookings'],['more','More']];
+ $('#tabs').innerHTML=T.map(([k,l])=>k==='+'?`<button class="fab" data-new="booking" aria-label="New booking">${svg('plus')}</button>`:`<button data-go="${k}" class="${k===VIEW||(k==='more'&&['accounts','reports','cards','settings'].includes(VIEW))?'on':''}">${svg(k)}${l}</button>`).join('')}
+function show(v){if(v==='more'){openMore();return}if(v==='share'){show('settings');setTimeout(()=>$('#shareCard').scrollIntoView({behavior:'smooth',block:'center'}),60);return}
+ VIEW=v;$$('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);$('#title').textContent=(VIEWS.find(x=>x[0]===v)||[])[1]||'';nav();
+ $('#topActs').innerHTML=v==='bookings'||v==='calendar'?`<button class="btn" data-new="booking">${svg('plus')}New booking</button>`:v==='reports'?'<button class="btn l" id="printRep">Print or save as PDF</button>':v==='accounts'?'<button class="btn l" data-new="expense">+ Expense</button>':'';
+ const pr=$('#printRep');if(pr)pr.onclick=()=>print();
+ try{history.replaceState(null,'','#'+v)}catch(e){}scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();closeDrawer();show(g.dataset.go)}
+ const n=e.target.closest('[data-new]');if(n){e.preventDefault();const k=n.dataset.new;if(k==='expense')editExpense();else editBooking(null,{status:k==='block'?'blocked':'confirmed'})}});
+
+/* ---------- money helpers ---------- */
+const paidOf=b=>(b.payments||[]).reduce((s,x)=>s+(x.kind==='refund'?-x.amount:x.amount),0);
+const dueOf=b=>b.status==='cancelled'||b.status==='blocked'||b.status==='enquiry'?0:Math.max(0,(+b.total||0)-paidOf(b));
+const live=b=>b.status==='confirmed'||b.status==='hold';
+const sesL=k=>k==='full'?'Full day':(S().sessions[k]||{}).label||k;
+const sesT=k=>k==='full'?`${S().sessions.am.from}–${S().sessions.pm.to}`:`${S().sessions[k].from}–${S().sessions[k].to}`;
+const who=b=>b.status==='blocked'?(b.notes||'Blocked'):(b.customer&&b.customer.name)||'—';
+const pillSt=b=>`<span class="pill st-${b.status}">${ST[b.status]}</span>`;
+const holding=b=>['hold','confirmed','blocked'].includes(b.status)&&!(b.status==='hold'&&b.holdUntil&&b.holdUntil<today());
+
+/* ---------- render everything ---------- */
+function render(){if(!J)return;const P=J.plan;
+ $('#sideName').innerHTML=`${esc(S().venueName||J.me.name)}<small>Business</small>`;$('#whoId').textContent=J.me.id;
+ const chip=$('#planChip');chip.className='planchip'+(P.state==='locked'?' bad':P.state==='due'||(P.state==='trial'&&P.daysLeft<=7)?' warn':'');
+ chip.innerHTML=P.state==='trial'?`<b>Free trial</b><span>${P.daysLeft} day${P.daysLeft===1?'':'s'} left · then ₹${P.fee}/month</span>`:P.state==='active'?`<b>Monthly plan on</b><span>${P.sub&&P.sub.nextCharge?'Next payment '+fmt(P.sub.nextCharge,{year:undefined}):'₹'+P.fee+' a month'}</span>`:P.state==='free'?'<b>Free plan</b><span>Given by Inshallah Invites</span>':P.state==='due'?'<b>Payment due</b><span>Please check your autopay</span>':'<b>Plan ended</b><span>Start your plan to add bookings</span>';
+ chip.onclick=()=>{show('settings');setTimeout(()=>$('#planCard').scrollIntoView({behavior:'smooth',block:'center'}),60)};
+ $('#planBanner').innerHTML=P.state==='locked'?`<div class="banner bad"><div><b>Your free month has ended.</b> Your calendar and accounts are safe. Start the monthly plan to keep adding bookings and keep your public calendar online.</div><span class="sp"><button class="btn" data-sub="start">Start monthly plan · ₹${P.fee}</button></span></div>`
+  :P.state==='due'?`<div class="banner warn"><div><b>Your monthly payment did not go through.</b> We will try again. Please check your card or UPI autopay.</div></div>`
+  :P.state==='trial'&&P.daysLeft<=7&&!(P.sub&&['authenticated','active'].includes(P.sub.status))?`<div class="banner warn"><div><b>${P.daysLeft} day${P.daysLeft===1?'':'s'} left in your free month.</b> Set up the monthly plan now; the first ₹${P.fee} is taken only when the trial ends.</div><span class="sp"><button class="btn" data-sub="start">Set up monthly plan</button></span></div>`:'';
+ renderHome();renderCal();renderBookings();renderAccounts();renderReports();renderCards();renderSettings()}
+
+/* ---------- HOME ---------- */
+function renderHome(){const t=today(),m=t.slice(0,7),B=D.bookings;
+ const h=new Date(Date.now()+19800000).getUTCHours();$('#hi').textContent=`${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${S().venueName||J.me.name}`;
+ const next=B.filter(b=>live(b)&&b.date>=t).sort((a,b)=>a.date.localeCompare(b.date)||a.session.localeCompare(b.session));
+ const todayN=next.filter(b=>b.date===t).length;
+ $('#hiSub').textContent=todayN?`${todayN} event${todayN>1?'s':''} today. ${next.length-todayN} more coming up.`:next.length?`Next event: ${who(next[0])}, ${fmt(next[0].date,{weekday:'long',year:undefined})}.`:'Your calendar is open. Add your first booking.';
+ const inM=B.filter(b=>live(b)&&b.date.startsWith(m)),inn=allPays().filter(x=>x.date.startsWith(m)),coll=inn.reduce((s,x)=>s+x.signed,0);
+ const due=B.reduce((s,b)=>s+dueOf(b),0),enq=B.filter(b=>b.status==='enquiry'&&b.date>=t).length;
+ $('#kpis').innerHTML=[['Events this month',inM.length,`${rs(inM.reduce((s,b)=>s+(+b.total||0),0))} booked`],['Money in this month',rs(coll),`${inn.length} payment${inn.length===1?'':'s'}`],['To collect',rs(due),`from ${B.filter(b=>dueOf(b)>0).length} bookings`],['Open enquiries',enq,`${next.length} upcoming bookings`]]
+  .map(([l,n,s])=>`<div class="card tile"><div class="l">${l}</div><div class="n">${esc(n)}</div><div class="s">${esc(s)}</div></div>`).join('');
+ $('#upcoming').innerHTML=next.length?next.slice(0,7).map(b=>rowB(b)).join(''):'<p class="empty">Nothing booked yet. Tap <b>New booking</b> to add one.</p>';
+ const dues=B.filter(b=>dueOf(b)>0).sort((a,b)=>a.date.localeCompare(b.date));$('#dueTotal').innerHTML=due?`<b>${rs(due)}</b>`:'';
+ $('#dues').innerHTML=dues.length?dues.slice(0,7).map(b=>rowB(b,true)).join(''):'<p class="empty">Every booking is fully paid. 🎉</p>';
+ const keys=[];for(let i=5;i>=0;i--){const d=new Date(t+'T00:00:00Z');d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-i);keys.push(d.toISOString().slice(0,7))}
+ $('#homeChart').innerHTML=bars(keys.map(k=>({k,lab:new Date(k+'-01T00:00:00Z').toLocaleDateString('en-IN',{month:'short',timeZone:'UTC'}),a:allPays().filter(x=>x.date.startsWith(k)).reduce((s,x)=>s+x.signed,0),b:D.expenses.filter(x=>x.date.startsWith(k)).reduce((s,x)=>s+x.amount,0)})),['Money in','Expenses'],['#3fa46a','#c98a5a'])}
+function rowB(b,showDue){const d=new Date(b.date+'T00:00:00Z');return `<div class="li" data-b="${b.id}"><div class="dt">${d.toLocaleDateString('en-IN',{month:'short',timeZone:'UTC'})}<b>${d.getUTCDate()}</b></div><div class="t"><b>${esc(who(b))}</b><div class="small">${esc([b.event,sesL(b.session),SP().length>1?b.space:''].filter(Boolean).join(' · '))}</div></div><div class="r">${showDue?`<b>${rs(dueOf(b))}</b><div class="small dim">due</div>`:pillSt(b)}</div></div>`}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-b]');if(r){const b=D.bookings.find(x=>x.id===r.dataset.b);if(b)editBooking(b)}});
+
+/* ---------- CALENDAR ---------- */
+function renderCal(){const sp=SP();if(SPACE>=sp.length)SPACE=0;
+ $('#spaceChips').innerHTML=sp.length>1?sp.map((n,i)=>`<button class="chip ${i===SPACE?'on':''}" data-sp="${i}">${esc(n)}</button>`).join(''):'';
+ $('#calTitle').textContent=MON(CM+'-01');const first=CM+'-01',fw=new Date(first+'T00:00:00Z').getUTCDay(),start=addD(first,-fw),t=today(),space=sp[SPACE];
+ const by={};D.bookings.filter(b=>b.space===space&&holding(b)).forEach(b=>{(by[b.date]=by[b.date]||[]).push(b)});
+ let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="wd">${w}</div>`).join('');
+ for(let i=0;i<42;i++){const d=addD(start,i),L=by[d]||[],full=L.find(b=>b.session==='full'),am=L.find(b=>b.session==='am'),pm=L.find(b=>b.session==='pm');
+  const cell=x=>x?`<span class="ses ${x.status}${x.session==='full'?' full':''}" title="${esc(sesL(x.session)+': '+who(x))}">${esc(who(x))}</span>`:'';
+  const inner=full?cell(full):`${am?cell(am):`<span class="ses free">${esc(sesL('am'))}</span>`}${pm?cell(pm):`<span class="ses free">${esc(sesL('pm'))}</span>`}`;
+  h+=`<button class="day${d.slice(0,7)!==CM?' out':''}${d<t?' past':''}${d===t?' today':''}" data-day="${d}" aria-label="${fmt(d,{weekday:'long'})}"><span class="n"><b>${+d.slice(8)}</b></span>${inner}</button>`;
+  if(i>=34&&addD(start,i+1).slice(0,7)!==CM&&i%7===6)break}
+ $('#cal').innerHTML=h}
+$('#calPrev').onclick=()=>{CM=addD(CM+'-01',-1).slice(0,7);renderCal()};$('#calNext').onclick=()=>{CM=addD(CM+'-28',7).slice(0,7);renderCal()};$('#calToday').onclick=()=>{CM=today().slice(0,7);renderCal()};
+$('#spaceChips').addEventListener('click',e=>{const c=e.target.closest('[data-sp]');if(c){SPACE=+c.dataset.sp;renderCal()}});
+$('#cal').addEventListener('click',e=>{const c=e.target.closest('[data-day]');if(c)openDay(c.dataset.day)});
+let sx=0;$('#cal').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('#cal').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)(dx<0?$('#calNext'):$('#calPrev')).click()},{passive:true});
+function openDay(d){const space=SP()[SPACE],L=D.bookings.filter(b=>b.date===d&&b.space===space&&b.status!=='cancelled');
+ const hold=L.filter(holding),full=hold.find(b=>b.session==='full');
+ const slot=k=>{const b=full||hold.find(x=>x.session===k);if(b&&full&&k==='pm')return '';
+  const lab=full?'Full day':sesL(k),time=full?sesT('full'):sesT(k);
+  return `<div class="slot"><div class="w">${esc(lab)}<small>${esc(time)}</small></div><div class="b">${b?`<b>${esc(who(b))}</b> ${pillSt(b)}<div class="small dim">${esc([b.event,b.guests?b.guests+' guests':'',b.status!=='blocked'&&+b.total?`${rs(paidOf(b))} of ${rs(b.total)} paid`:''].filter(Boolean).join(' · '))}</div>`:'<span class="dim">Free</span>'}</div><div class="acts">${b?`<button class="btn l s" data-b="${b.id}">Open</button>`:`<button class="btn s" data-book="${k}">Book</button><button class="btn l s" data-hold="${k}">Hold</button><button class="btn l s" data-blk="${k}">Block</button>`}</div></div>`};
+ const free=!hold.length;
+ const others=L.filter(b=>!holding(b));
+ drawer(`${fmt(d,{weekday:'long'})}${SP().length>1?' · '+space:''}`,`${slot('am')}${slot('pm')}${free?`<div class="slot"><div class="w">Full day<small>${esc(sesT('full'))}</small></div><div class="b"><span class="dim">Both sessions free</span></div><div class="acts"><button class="btn s" data-book="full">Book</button><button class="btn l s" data-hold="full">Hold</button><button class="btn l s" data-blk="full">Block</button></div></div>`:''}
+  ${others.length?`<div class="sec"><h4>Enquiries for this day</h4><div class="list">${others.map(b=>rowB(b)).join('')}</div></div>`:''}`,'<button class="btn l" data-close>Close</button>');
+ $('#dBody').onclick=e=>{const k=e.target.closest('[data-book],[data-hold],[data-blk]');if(!k)return;const s=k.dataset.book||k.dataset.hold||k.dataset.blk;editBooking(null,{date:d,session:s,space,status:k.dataset.book?'confirmed':k.dataset.hold?'hold':'blocked'})}}
+
+/* ---------- the booking editor ---------- */
+let EB=null;
+function editBooking(b,pre){const isNew=!b;EB=JSON.parse(JSON.stringify(b||Object.assign({id:'',date:today(),session:'full',space:SP()[SPACE]||SP()[0],status:'confirmed',customer:{name:'',phone:'',email:''},event:S().eventTypes[0]||'',guests:0,total:0,notes:'',payments:[]},pre||{})));
+ const blk=()=>EB.status==='blocked';
+ const draw=()=>{const paid=paidOf(EB),bal=Math.max(0,(+EB.total||0)-paid);
+  $('#dBody').innerHTML=`
+  <div class="sec"><h4>What</h4>
+   <div class="opts" style="margin-top:10px" id="eSt">${['confirmed','hold','enquiry','blocked'].concat(isNew?[]:['cancelled']).map(k=>`<button type="button" class="opt ${EB.status===k?'on':''}" data-st="${k}">${ST[k]}<small>${{confirmed:'Takes the date',hold:'Keeps it for now',enquiry:'Just asking',blocked:'No customer',cancelled:'Frees the date'}[k]}</small></button>`).join('')}</div>
+   ${EB.status==='hold'?`<label class="f" for="eHold">Hold until</label><input id="eHold" type="date" value="${esc(EB.holdUntil||addD(today(),3))}">`:''}
+  </div>
+  <div class="sec"><h4>When</h4>
+   <div class="g2"><div><label class="f" for="eDate">Date</label><input id="eDate" type="date" value="${esc(EB.date)}"></div>${SP().length>1?`<div><label class="f" for="eSpace">Hall or team</label><select id="eSpace">${SP().map(s=>`<option ${s===EB.space?'selected':''}>${esc(s)}</option>`).join('')}</select></div>`:'<div></div>'}</div>
+   <label class="f">Session</label><div class="opts" id="eSes">${['am','pm','full'].map(k=>`<button type="button" class="opt ${EB.session===k?'on':''}" data-se="${k}">${esc(sesL(k))}<small>${esc(sesT(k))}</small></button>`).join('')}</div>
+  </div>
+  ${blk()?`<div class="sec"><h4>Why is it blocked?</h4><label class="f" for="eNotes">Note</label><input id="eNotes" maxlength="200" placeholder="e.g. Maintenance, private use" value="${esc(EB.notes)}"></div>`:`
+  <div class="sec"><h4>Customer${EB.customer.phone?`<span class="sp"><a class="btn l s" target="_blank" rel="noopener" href="${waLink(EB.customer.phone,waText(EB))}">WhatsApp</a><a class="btn l s" href="tel:${esc(EB.customer.phone)}">Call</a></span>`:''}</h4>
+   <label class="f" for="eName">Name</label><input id="eName" maxlength="80" autocomplete="off" value="${esc(EB.customer.name)}" placeholder="Who is booking">
+   <div class="g2"><div><label class="f" for="ePhone">Phone</label><input id="ePhone" inputmode="tel" maxlength="20" value="${esc(EB.customer.phone)}"></div><div><label class="f" for="eEmail">Email</label><input id="eEmail" type="email" maxlength="120" value="${esc(EB.customer.email)}"></div></div>
+   <div class="g2"><div><label class="f" for="eEvent">Event</label><input id="eEvent" list="eTypes" maxlength="40" value="${esc(EB.event)}"><datalist id="eTypes">${S().eventTypes.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div><div><label class="f" for="eGuests">Guests</label><input id="eGuests" type="number" min="0" inputmode="numeric" value="${EB.guests||''}"></div></div>
+   <label class="f" for="eNotes">Notes</label><textarea id="eNotes" maxlength="1000" placeholder="Menu, decoration, special requests…">${esc(EB.notes)}</textarea>
+  </div>
+  <div class="sec"><h4>Money</h4>
+   <label class="f" for="eTotal">Total amount (₹)</label><input id="eTotal" type="number" min="0" inputmode="decimal" value="${EB.total||''}" placeholder="Hall rent, catering, decoration…">
+   <div class="sum"><div><span>Total</span><b>${rs(EB.total)}</b></div><div><span>Paid</span><b style="color:var(--good)">${rs(paid)}</b></div><div><span>Balance</span><b style="color:${bal?'var(--bad)':'var(--good)'}">${rs(bal)}</b></div></div>
+   <h4 style="margin-top:14px">Payments</h4>
+   <div id="ePays">${EB.payments.length?EB.payments.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="pay"><div><b>${x.kind==='refund'?'−':''}${rs(x.amount)}</b> <span class="pill ${x.kind==='refund'?'p-due':'p-paid'}">${KIND[x.kind]}</span><div class="small dim">${fmt(x.date)} · ${METH[x.method]}${x.note?' · '+esc(x.note):''}</div></div><span></span><button type="button" class="x" data-rmp="${x.id}" aria-label="Remove payment">×</button></div>`).join(''):'<p class="empty small">No payments yet. Add the advance below.</p>'}</div>
+   <div class="g2" style="margin-top:6px"><div><label class="f" for="pA">Amount (₹)</label><input id="pA" type="number" min="0" inputmode="decimal" placeholder="${bal?Math.round(bal):''}"></div><div><label class="f" for="pD">Date</label><input id="pD" type="date" value="${today()}"></div></div>
+   <div class="g2"><div><label class="f" for="pK">Type</label><select id="pK">${Object.entries(KIND).map(([k,v])=>`<option value="${k}" ${k===(EB.payments.length?(bal&&bal<=+EB.total/2?'final':'part'):'advance')?'selected':''}>${v}</option>`).join('')}</select></div><div><label class="f" for="pM">Paid by</label><select id="pM">${Object.entries(METH).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div></div>
+   <div style="margin-top:10px"><button type="button" class="btn l" id="pAdd">+ Add payment</button></div>
+  </div>`}
+  <p class="err" id="eErr"></p>`;
+  $('#dFoot').innerHTML=`${isNew?'':`<button class="btn d" id="eDel">Delete</button>${!blk()?'<button class="btn l" id="eRec">Receipt</button>':''}`}<span class="sp"><button class="btn l" data-close>Cancel</button><button class="btn" id="eSave">${isNew?(blk()?'Block':EB.status==='enquiry'?'Save enquiry':EB.status==='hold'?'Hold this date':'Save booking'):'Save'}</button></span>`;
+  wire()};
+ const pull=()=>{const v=id=>{const e=$('#'+id);return e?e.value:undefined};if(v('eDate')!==undefined)EB.date=v('eDate');if(v('eSpace')!==undefined)EB.space=v('eSpace');if(v('eHold')!==undefined)EB.holdUntil=v('eHold');
+  if(v('eName')!==undefined){EB.customer={name:v('eName').trim(),phone:v('ePhone').trim(),email:v('eEmail').trim()};EB.event=v('eEvent').trim();EB.guests=+v('eGuests')||0;EB.total=+v('eTotal')||0}
+  if(v('eNotes')!==undefined)EB.notes=v('eNotes')};
+ const wire=()=>{
+  $('#eSt').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;pull();EB.status=b.dataset.st;draw()};
+  $('#eSes').onclick=e=>{const b=e.target.closest('[data-se]');if(!b)return;pull();EB.session=b.dataset.se;draw()};
+  const t=$('#eTotal');if(t)t.oninput=()=>{pull();const paid=paidOf(EB),bal=Math.max(0,EB.total-paid);const s=$('.sum');if(s)s.innerHTML=`<div><span>Total</span><b>${rs(EB.total)}</b></div><div><span>Paid</span><b style="color:var(--good)">${rs(paid)}</b></div><div><span>Balance</span><b style="color:${bal?'var(--bad)':'var(--good)'}">${rs(bal)}</b></div>`};
+  const pa=$('#pAdd');if(pa)pa.onclick=()=>{const a=+$('#pA').value;if(!(a>0)){$('#pA').focus();return}pull();EB.payments.push({id:Math.random().toString(16).slice(2,12),date:$('#pD').value||today(),amount:a,kind:$('#pK').value,method:$('#pM').value,note:''});draw();toast('Payment added. Press Save to keep it.')};
+  $('#dBody').onclick=e=>{const r=e.target.closest('[data-rmp]');if(r){pull();EB.payments=EB.payments.filter(x=>x.id!==r.dataset.rmp);draw()}};
+  $('#eSave').onclick=async e=>{pull();$('#eErr').textContent='';const pend=$('#pA')&&+$('#pA').value;if(pend>0){EB.payments.push({id:Math.random().toString(16).slice(2,12),date:$('#pD').value||today(),amount:pend,kind:$('#pK').value,method:$('#pM').value,note:''})}
+   await busy(e.target,async()=>{try{const j=await api('biz.booking',{booking:EB});setData(j.data);closeDrawer();toast(EB.status==='blocked'?'Blocked.':EB.status==='enquiry'?'Enquiry saved.':isNew?'Booking saved.':'Saved.')}catch(er){$('#eErr').textContent=er.message;if(pend>0)EB.payments.pop()}})};
+  const del=$('#eDel');if(del)del.onclick=async e=>{if(!confirm(EB.status==='blocked'?'Unblock this session?':'Delete this booking and its payments? To keep the record, set it to Cancelled instead.'))return;await busy(e.target,async()=>{const j=await api('biz.booking.del',{id:EB.id});setData(j.data);closeDrawer();toast('Deleted.')})};
+  const rec=$('#eRec');if(rec)rec.onclick=()=>{pull();receipt(EB)}};
+ drawer(isNew?(pre&&pre.status==='blocked'?'Block a date':pre&&pre.status==='hold'?'Hold a date':'New booking'):(EB.status==='blocked'?'Blocked session':who(EB)),'','');draw();
+ setTimeout(()=>{const n=$('#eName');if(isNew&&n)n.focus()},280)}
+const waLink=(ph,txt)=>{let d=String(ph||'').replace(/\D/g,'');if(d.length===10)d='91'+d;return `https://wa.me/${d}?text=${encodeURIComponent(txt)}`};
+const waText=b=>`Assalamu alaikum ${b.customer.name||''}! This is ${S().venueName}. Your ${b.event||'event'} is ${b.status==='hold'?'on hold':'booked'} for ${fmt(b.date,{weekday:'long'})}, ${sesL(b.session)} (${sesT(b.session)})${SP().length>1?' in '+b.space:''}.${+b.total?` Total ${rs(b.total)}, paid ${rs(paidOf(b))}, balance ${rs(Math.max(0,b.total-paidOf(b)))}.`:''} Thank you!`;
+function receipt(b){const w=open('','_blank');if(!w){toast('Allow pop-ups to print the receipt.');return}const paid=paidOf(b);
+ w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt · ${esc(who(b))}</title><style>body{font:14px/1.5 "Helvetica Neue",Arial,sans-serif;color:#25261f;max-width:680px;margin:40px auto;padding:0 20px}h1{font:800 22px Montserrat,Arial;margin:0}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}td.r,th.r{text-align:right}.tot td{font-weight:700}.m{color:#6b6a62}</style></head><body>
+ <h1>${esc(S().venueName)}</h1><div class="m">${esc([S().address,S().city,S().phone].filter(Boolean).join(' · '))}</div>
+ <h2 style="margin:26px 0 4px;font-size:16px">Booking receipt</h2><div class="m">Printed ${fmt(today())}</div>
+ <table><tr><td>Customer</td><td>${esc(b.customer.name)}${b.customer.phone?' · '+esc(b.customer.phone):''}</td></tr><tr><td>Event</td><td>${esc(b.event||'')}${b.guests?' · '+b.guests+' guests':''}</td></tr><tr><td>Date</td><td>${fmt(b.date,{weekday:'long'})} · ${esc(sesL(b.session))} (${esc(sesT(b.session))})${SP().length>1?' · '+esc(b.space):''}</td></tr><tr><td>Status</td><td>${ST[b.status]}</td></tr></table>
+ <table><tr><th>Date</th><th>Payment</th><th>Paid by</th><th class="r">Amount</th></tr>${(b.payments||[]).map(x=>`<tr><td>${fmt(x.date)}</td><td>${KIND[x.kind]}</td><td>${METH[x.method]}</td><td class="r">${x.kind==='refund'?'−':''}${rs(x.amount)}</td></tr>`).join('')}
+ <tr class="tot"><td colspan="3">Total</td><td class="r">${rs(b.total)}</td></tr><tr class="tot"><td colspan="3">Paid</td><td class="r">${rs(paid)}</td></tr><tr class="tot"><td colspan="3">Balance</td><td class="r">${rs(Math.max(0,b.total-paid))}</td></tr></table>
+ <p class="m" style="margin-top:30px">Thank you for choosing ${esc(S().venueName)}.</p><script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
+
+/* ---------- drawer ---------- */
+function drawer(title,body,foot){$('#dTitle').textContent=title;$('#dBody').innerHTML=body;$('#dFoot').innerHTML=foot;$('#dBody').onclick=null;$('#scrim').classList.add('on');$('#drawer').classList.add('on');document.body.style.overflow='hidden'}
+function closeDrawer(){$('#scrim').classList.remove('on');$('#drawer').classList.remove('on');document.body.style.overflow=''}
+$('#scrim').onclick=closeDrawer;$('#dClose').onclick=closeDrawer;document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeDrawer()});addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+function openMore(){drawer('More',`<div class="list">${[['accounts','Accounts','Money in, expenses, balances'],['reports','Reports & sales','Weekly, monthly, yearly'],['cards','Save the Date','Cards for your customers'],['settings','Settings','Halls, sessions, public calendar, plan']].map(([k,l,s])=>`<div class="li" data-go="${k}"><div class="dt" style="display:grid;place-items:center;height:42px">${svg(k)}</div><div class="t"><b>${l}</b><div class="small">${s}</div></div><div class="r dim">›</div></div>`).join('')}</div>`,'<button class="btn l" data-close>Close</button>')}
+
+/* ---------- BOOKINGS ---------- */
+let BF='upcoming';
+const BFS=[['upcoming','Upcoming'],['due','Balance due'],['enquiry','Enquiries'],['hold','On hold'],['past','Past'],['cancelled','Cancelled'],['all','All']];
+function renderBookings(){const t=today(),q=$('#bq').value.trim().toLowerCase();
+ $('#bfilt').innerHTML=BFS.map(([k,l])=>`<button class="chip ${k===BF?'on':''}" data-bf="${k}">${l}</button>`).join('');
+ let L=D.bookings.filter(b=>b.status!=='blocked');
+ L=L.filter(b=>BF==='all'?true:BF==='upcoming'?live(b)&&b.date>=t:BF==='past'?live(b)&&b.date<t:BF==='due'?dueOf(b)>0:b.status===BF);
+ if(q)L=L.filter(b=>[b.customer.name,b.customer.phone,b.customer.email,b.event,b.notes,b.space].join(' ').toLowerCase().includes(q));
+ L.sort((a,b)=>BF==='past'||BF==='all'||BF==='cancelled'?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+ $('#blist').innerHTML=L.length&&PHONE.matches?`<div class="list">${L.map(b=>rowB(b,dueOf(b)>0)).join('')}</div><p class="small muted" style="margin:10px 0 0">${L.length} booking${L.length===1?'':'s'} · ${rs(L.reduce((s,b)=>s+dueOf(b),0))} to collect</p>`:L.length?`<table class="cards"><thead><tr><th>Date</th><th>Customer</th><th>Event</th>${SP().length>1?'<th>Hall</th>':''}<th>Status</th><th class="r">Total</th><th class="r">Paid</th><th class="r">Balance</th></tr></thead><tbody>${L.map(b=>`<tr class="click" data-b="${b.id}"><td data-l="Date"><b>${fmt(b.date,{year:b.date.slice(0,4)===t.slice(0,4)?undefined:'numeric'})}</b><div class="small dim">${esc(sesL(b.session))}</div></td><td data-l="Customer">${esc(who(b))}<div class="small dim">${esc(b.customer.phone||'')}</div></td><td data-l="Event">${esc(b.event||'')}${b.guests?`<div class="small dim">${b.guests} guests</div>`:''}</td>${SP().length>1?`<td data-l="Hall">${esc(b.space)}</td>`:''}<td data-l="Status">${pillSt(b)}</td><td data-l="Total" class="r">${rs(b.total)}</td><td data-l="Paid" class="r">${rs(paidOf(b))}</td><td data-l="Balance" class="r">${dueOf(b)?`<span class="pill p-due">${rs(dueOf(b))}</span>`:b.status==='confirmed'&&+b.total?'<span class="pill p-paid">Paid</span>':'–'}</td></tr>`).join('')}</tbody></table>
+  <p class="small muted" style="margin:10px 0 0">${L.length} booking${L.length===1?'':'s'} · ${rs(L.reduce((s,b)=>s+(+b.total||0),0))} total · ${rs(L.reduce((s,b)=>s+dueOf(b),0))} to collect</p>`:`<p class="empty">${q?'No booking matches your search.':'No bookings here yet.'}</p>`}
+$('#bfilt').addEventListener('click',e=>{const c=e.target.closest('[data-bf]');if(c){BF=c.dataset.bf;renderBookings()}});$('#bq').addEventListener('input',renderBookings);
+
+/* ---------- money in, across every booking ---------- */
+const allPays=()=>D.bookings.flatMap(b=>(b.payments||[]).map(x=>({...x,signed:x.kind==='refund'?-x.amount:x.amount,b})));
+
+/* ---------- periods ---------- */
+const RANGES=[['week','This week'],['month','This month'],['last','Last month'],['year','This year'],['custom','Custom']];
+function period(k,from,to){const t=today(),d=new Date(t+'T00:00:00Z');
+ if(k==='week'){const wd=(d.getUTCDay()+6)%7;return [addD(t,-wd),addD(t,6-wd),'This week']}
+ if(k==='month')return [t.slice(0,7)+'-01',addD(addD(t.slice(0,7)+'-28',7).slice(0,7)+'-01',-1),MON(t)];
+ if(k==='last'){const f=addD(t.slice(0,7)+'-01',-1).slice(0,7)+'-01';return [f,addD(t.slice(0,7)+'-01',-1),MON(f)]}
+ if(k==='year')return [t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31',t.slice(0,4)];
+ return [from||t,to||t,`${fmt(from||t)} – ${fmt(to||t)}`]}
+function segs(el,cur,fn){el.innerHTML=RANGES.map(([k,l])=>`<button class="${k===cur?'on':''}" data-r="${k}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('[data-r]');if(b)fn(b.dataset.r)}}
+
+/* ---------- ACCOUNTS ---------- */
+let AR='month';
+function renderAccounts(){segs($('#accRange'),AR,k=>{AR=k;if(k==='custom'&&!$('#accFrom').value){$('#accFrom').value=today().slice(0,7)+'-01';$('#accTo').value=today()}renderAccounts()});$('#accCustom').hidden=AR!=='custom';
+ const [f,t]=period(AR,$('#accFrom').value,$('#accTo').value),inR=x=>x.date>=f&&x.date<=t;
+ const P=allPays().filter(inR).sort((a,b)=>b.date.localeCompare(a.date)),E=D.expenses.filter(inR).sort((a,b)=>b.date.localeCompare(a.date));
+ const inn=P.filter(x=>x.kind!=='refund').reduce((s,x)=>s+x.amount,0),ref=P.filter(x=>x.kind==='refund').reduce((s,x)=>s+x.amount,0),ex=E.reduce((s,x)=>s+x.amount,0),adv=P.filter(x=>x.kind==='advance').reduce((s,x)=>s+x.amount,0);
+ $('#accTiles').innerHTML=[['Money in',rs(inn),`${P.length} payment${P.length===1?'':'s'} · ${rs(adv)} advances`],['Refunds',rs(ref),'paid back'],['Expenses',rs(ex),`${E.length} entr${E.length===1?'y':'ies'}`],['Net',rs(inn-ref-ex),'money in − refunds − expenses']].map(([l,n,s])=>`<div class="card tile"><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`).join('');
+ $('#accIn').innerHTML=P.length?`<table class="cards"><thead><tr><th>Date</th><th>From</th><th>Type</th><th class="r">Amount</th></tr></thead><tbody>${P.map(x=>`<tr class="click" data-b="${x.b.id}"><td data-l="Date">${fmt(x.date,{year:undefined})}</td><td data-l="From">${esc(who(x.b))}<div class="small dim">${esc(x.b.event||'')} · ${fmt(x.b.date,{year:undefined})}</div></td><td data-l="Type">${KIND[x.kind]}<div class="small dim">${METH[x.method]}</div></td><td data-l="Amount" class="r"><b style="color:${x.kind==='refund'?'var(--bad)':'var(--good)'}">${x.kind==='refund'?'−':''}${rs(x.amount)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No payments in this period. Add payments inside each booking.</p>';
+ $('#accOut').innerHTML=E.length?`<table class="cards"><thead><tr><th>Date</th><th>For</th><th class="r">Amount</th></tr></thead><tbody>${E.map(x=>`<tr class="click" data-ex="${x.id}"><td data-l="Date">${fmt(x.date,{year:undefined})}</td><td data-l="For">${esc(x.category)}<div class="small dim">${esc(x.note||'')}${x.note?' · ':''}${METH[x.method]}</div></td><td data-l="Amount" class="r"><b>${rs(x.amount)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No expenses in this period.</p>'}
+['accFrom','accTo'].forEach(id=>$('#'+id).addEventListener('change',renderAccounts));
+$('#addExp').onclick=()=>editExpense();$('#accOut').addEventListener('click',e=>{const r=e.target.closest('[data-ex]');if(r)editExpense(D.expenses.find(x=>x.id===r.dataset.ex))});
+const EXC=['Staff wages','Electricity','Water','Generator & fuel','Cleaning','Decoration','Catering','Repairs','Rent','Marketing','Tax','Other'];
+function editExpense(x){const isNew=!x;x=x||{id:'',date:today(),amount:'',category:'Electricity',method:'cash',note:''};
+ drawer(isNew?'New expense':'Expense',`<div class="sec"><div class="g2"><div><label class="f" for="xA">Amount (₹)</label><input id="xA" type="number" min="0" inputmode="decimal" value="${esc(x.amount)}"></div><div><label class="f" for="xD">Date</label><input id="xD" type="date" value="${esc(x.date)}"></div></div>
+  <label class="f" for="xC">For</label><input id="xC" list="xCs" maxlength="40" value="${esc(x.category)}"><datalist id="xCs">${[...new Set([...EXC,...D.expenses.map(e=>e.category)])].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <div class="g2"><div><label class="f" for="xM">Paid by</label><select id="xM">${Object.entries(METH).map(([k,v])=>`<option value="${k}" ${k===x.method?'selected':''}>${v}</option>`).join('')}</select></div><div><label class="f" for="xN">Note</label><input id="xN" maxlength="160" value="${esc(x.note)}"></div></div><p class="err" id="xErr"></p></div>`,
+  `${isNew?'':'<button class="btn d" id="xDel">Delete</button>'}<span class="sp"><button class="btn l" data-close>Cancel</button><button class="btn" id="xSave">Save</button></span>`);
+ setTimeout(()=>$('#xA').focus(),280);
+ $('#xSave').onclick=e=>busy(e.target,async()=>{try{const j=await api('biz.expense',{expense:{id:x.id,amount:+$('#xA').value,date:$('#xD').value,category:$('#xC').value,method:$('#xM').value,note:$('#xN').value}});setData(j.data);closeDrawer();toast('Expense saved.')}catch(er){$('#xErr').textContent=er.message}});
+ const dl=$('#xDel');if(dl)dl.onclick=e=>{if(confirm('Delete this expense?'))busy(e.target,async()=>{const j=await api('biz.expense.del',{id:x.id});setData(j.data);closeDrawer();toast('Deleted.')})}}
+
+/* ---------- REPORTS & SALES ---------- */
+let RR='month',RB='auto';
+function renderReports(){segs($('#repRange'),RR,k=>{RR=k;if(k==='custom'&&!$('#repFrom').value){$('#repFrom').value=addD(today(),-89);$('#repTo').value=today()}renderReports()});$('#repCustom').hidden=RR!=='custom';
+ const [f,t,name]=period(RR,$('#repFrom').value,$('#repTo').value),days=Math.round((Date.parse(t)-Date.parse(f))/864e5)+1;
+ const by=RB==='auto'?(days<=31?'day':days<=120?'week':'month'):RB;
+ $('#repBy').innerHTML=[['auto','Auto'],['day','Days'],['week','Weeks'],['month','Months']].map(([k,l])=>`<button class="${k===RB?'on':''}" data-by="${k}">${l}</button>`).join('');
+ $('#repBy').onclick=e=>{const b=e.target.closest('[data-by]');if(b){RB=b.dataset.by;renderReports()}};
+ const inR=d=>d>=f&&d<=t,B=D.bookings.filter(b=>inR(b.date)),LB=B.filter(live),P=allPays().filter(x=>inR(x.date)),E=D.expenses.filter(x=>inR(x.date));
+ const booked=LB.reduce((s,b)=>s+(+b.total||0),0),inn=P.reduce((s,x)=>s+x.signed,0),ex=E.reduce((s,x)=>s+x.amount,0),due=LB.reduce((s,b)=>s+dueOf(b),0);
+ const cap=days*SP().length*2,used=LB.reduce((s,b)=>s+(b.session==='full'?2:1),0),occ=cap?Math.round(used/cap*100):0;
+ const newB=D.bookings.filter(b=>inR(String(b.createdAt).slice(0,10))&&b.status!=='blocked');
+ $('#repTitle').textContent=`Report · ${name}`;$('#repSub').textContent=`${fmt(f)} to ${fmt(t)} · ${S().venueName}`;
+ $('#repTiles').innerHTML=[['Events',LB.length,`${occ}% of sessions booked`],['Sales (booked value)',rs(booked),`${newB.length} new booking${newB.length===1?'':'s'} made`],['Money in',rs(inn),`${rs(due)} still to collect`],['Profit',rs(inn-ex),`${rs(ex)} expenses`]]
+  .map(([l,n,s])=>`<div class="card tile"><div class="l">${l}</div><div class="n">${esc(n)}</div><div class="s">${esc(s)}</div></div>`).join('');
+ const key=d=>by==='month'?d.slice(0,7):by==='week'?(()=>{const x=new Date(d+'T00:00:00Z');return addD(d,-((x.getUTCDay()+6)%7))})():d;
+ const keys=[];let c=key(f);while(c<=t&&keys.length<400){keys.push(c);c=by==='month'?addD(c+'-28',7).slice(0,7):addD(c,by==='week'?7:1)}
+ const lab=k=>by==='month'?new Date(k+'-01T00:00:00Z').toLocaleDateString('en-IN',{month:'short',timeZone:'UTC'}):fmt(k,{year:undefined,month:by==='day'&&keys.length>14?undefined:'short'}).replace(/\s.*/,s=>by==='day'&&keys.length>14?'':s);
+ const sum=(L,fn,v)=>{const o={};L.forEach(x=>{const k=key(fn(x));o[k]=(o[k]||0)+v(x)});return o};
+ const A=sum(LB,b=>b.date,b=>+b.total||0),Bm=sum(P,x=>x.date,x=>x.signed),Cx=sum(E,x=>x.date,x=>x.amount);
+ $('#repChart').innerHTML=bars(keys.map(k=>({k,lab:lab(k),a:A[k]||0,b:Bm[k]||0,c:Cx[k]||0})),['Sales (event date)','Money in','Expenses']);
+ const tbl=(rows,head)=>rows.length?`<table><thead><tr>${head.map((h,i)=>`<th class="${i?'r':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${i?'r':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="empty">Nothing in this period.</p>';
+ const grp=(L,kf,vf)=>{const o={};L.forEach(x=>{const k=kf(x)||'Other';o[k]=o[k]||[0,0];o[k][0]++;o[k][1]+=vf(x)});return Object.entries(o).sort((a,b)=>b[1][1]-a[1][1])};
+ $('#repEvent').innerHTML=tbl(grp(LB,b=>b.event,b=>+b.total||0).map(([k,[n,v]])=>[esc(k),n,rs(v)]),['Event','Events','Sales']);
+ $('#repSpaceH').textContent=SP().length>1?'By hall or team':'By session';
+ $('#repSpace').innerHTML=SP().length>1?tbl(SP().map(s=>{const L=LB.filter(b=>b.space===s),u=L.reduce((a,b)=>a+(b.session==='full'?2:1),0);return [esc(s),L.length,`${days?Math.round(u/(days*2)*100):0}%`,rs(L.reduce((a,b)=>a+(+b.total||0),0))]}),['Hall','Events','Booked','Sales'])
+  :tbl(['am','pm','full'].map(k=>{const L=LB.filter(b=>b.session===k);return [esc(sesL(k)),L.length,rs(L.reduce((a,b)=>a+(+b.total||0),0))]}),['Session','Events','Sales']);
+ $('#repMethod').innerHTML=tbl(grp(P,x=>METH[x.method],x=>x.signed).map(([k,[n,v]])=>[esc(k),n,rs(v)]),['Paid by','Payments','Amount']);
+ $('#repExp').innerHTML=tbl(grp(E,x=>x.category,x=>x.amount).map(([k,[n,v]])=>[esc(k),n,rs(v)]),['For','Entries','Amount']);
+ const RL=B.filter(b=>b.status!=='blocked').sort((a,b)=>a.date.localeCompare(b.date));REP=RL;
+ $('#repList').innerHTML=RL.length?`<table class="cards"><thead><tr><th>Date</th><th>Customer</th><th>Event</th><th>Status</th><th class="r">Total</th><th class="r">Paid</th><th class="r">Balance</th></tr></thead><tbody>${RL.map(b=>`<tr class="click" data-b="${b.id}"><td data-l="Date">${fmt(b.date,{year:undefined})} <span class="small dim">${esc(sesL(b.session))}</span></td><td data-l="Customer">${esc(who(b))}</td><td data-l="Event">${esc(b.event||'')}</td><td data-l="Status">${pillSt(b)}</td><td data-l="Total" class="r">${rs(b.total)}</td><td data-l="Paid" class="r">${rs(paidOf(b))}</td><td data-l="Balance" class="r">${rs(dueOf(b))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No bookings in this period.</p>'}
+let REP=[];['repFrom','repTo'].forEach(id=>$('#'+id).addEventListener('change',renderReports));
+/* bar chart: up to three series side by side */
+function bars(rows,names,cols){cols=cols||['var(--acc)','#3fa46a','#c98a5a'];const n=names.length,W=760,H=190,pad=44,bw=(W-pad)/Math.max(1,rows.length),mx=Math.max(1,...rows.flatMap(r=>[r.a,r.b,r.c||0].slice(0,n)));
+ const nice=v=>v>=1e5?(v/1e5).toFixed(v>=1e6?0:1)+'L':v>=1e3?Math.round(v/1e3)+'k':Math.round(v);
+ let g=`<svg viewBox="0 0 ${W} ${H+26}" role="img" aria-label="${names.join(', ')}">`;[0,.5,1].forEach(f=>{const y=H-f*(H-14);g+=`<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" ${f?'stroke-dasharray="3 4"':''}/><text x="${pad-6}" y="${y+4}" font-size="10.5" text-anchor="end" fill="var(--dim)">${nice(mx*f)}</text>`});
+ const every=Math.ceil(rows.length/12);
+ rows.forEach((r,i)=>{const vals=[r.a,r.b,r.c||0].slice(0,n),gw=bw*.74,w=gw/n,x0=pad+i*bw+bw*.13;
+  g+=`<g><title>${esc(r.lab||r.k)}: ${names.map((nm,j)=>nm+' '+rs(vals[j])).join(', ')}</title>${vals.map((v,j)=>{const h=v/mx*(H-14);return h>0?`<rect x="${x0+j*w}" y="${H-h}" width="${Math.max(1,w-1.5)}" height="${h}" rx="2" fill="${cols[j]}"/>`:''}).join('')}<rect x="${pad+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/></g>`;
+  if(i%every===0)g+=`<text x="${pad+i*bw+bw/2}" y="${H+17}" font-size="10.5" text-anchor="middle" fill="var(--dim)">${esc(r.lab)}</text>`});
+ const tot=names.map((nm,j)=>rows.reduce((s,r)=>s+([r.a,r.b,r.c||0][j]),0));
+ return g+'</svg>'+`<div class="lg">${names.map((nm,j)=>`<span><i style="background:${cols[j]}"></i>${nm}: <b>${rs(tot[j])}</b></span>`).join('')}</div>`}
+
+/* ---------- CSV ---------- */
+document.addEventListener('click',e=>{const c=e.target.closest('[data-csv]');if(!c)return;const k=c.dataset.csv,q=v=>`"${String(v??'').replace(/"/g,'""')}"`;let rows,name;
+ if(k==='in'){const [f,t]=period(AR,$('#accFrom').value,$('#accTo').value);rows=[['Date','Customer','Phone','Event','Event date','Type','Paid by','Amount']].concat(allPays().filter(x=>x.date>=f&&x.date<=t).map(x=>[x.date,x.b.customer.name,x.b.customer.phone,x.b.event,x.b.date,KIND[x.kind],METH[x.method],x.signed]));name=`money-in-${f}-to-${t}`}
+ else if(k==='out'){const [f,t]=period(AR,$('#accFrom').value,$('#accTo').value);rows=[['Date','For','Paid by','Note','Amount']].concat(D.expenses.filter(x=>x.date>=f&&x.date<=t).map(x=>[x.date,x.category,METH[x.method],x.note,x.amount]));name=`expenses-${f}-to-${t}`}
+ else{const [f,t]=period(RR,$('#repFrom').value,$('#repTo').value);rows=[['Event date','Session','Hall','Customer','Phone','Event','Guests','Status','Total','Paid','Balance']].concat(REP.map(b=>[b.date,sesL(b.session),b.space,b.customer.name,b.customer.phone,b.event,b.guests,ST[b.status],b.total,paidOf(b),dueOf(b)]));name=`bookings-${f}-to-${t}`}
+ const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+
+/* ---------- SAVE THE DATE ---------- */
+function renderCards(){const n=J.plan.cardsPerMonth,u=J.cardsUsed,left=Math.max(0,n-u);
+ $('#cardMeter').innerHTML=n?`<div style="display:flex;justify-content:space-between;font:700 15px var(--head);margin-bottom:8px"><span>${u} of ${n} used</span><span class="${left?'':'dim'}">${left} left</span></div><div class="meter"><i style="width:${Math.min(100,u/n*100)}%"></i></div><p class="small muted" style="margin:10px 0 0">${J.plan.open?`Your plan includes ${n} Save the Date cards each month. After that, cards are at the usual price.`:'Start your monthly plan to use the cards in your plan.'} The count starts again on the 1st.</p>`:'<p class="small muted" style="margin:0">Your plan has no Save the Date cards included. You can still make cards at the usual price. Ask us to add cards to your plan.</p>';
+ const C=J.cards||[];$('#cardList').innerHTML=C.length?`<table class="cards"><thead><tr><th>Made</th><th>Address</th><th>Couple</th><th class="r">Price</th></tr></thead><tbody>${C.map(c=>`<tr><td data-l="Made">${fmt(String(c.at).slice(0,10))}</td><td data-l="Address"><a href="https://${esc(c.slug)}.${esc(J.domain)}" target="_blank" rel="noopener"><b>${esc(c.slug)}</b></a></td><td data-l="Couple">${esc(c.couple)}</td><td data-l="Price" class="r">${c.free?'<span class="pill p-paid">In plan</span>':rs(c.amount)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">The cards you make while signed in are listed here.</p>'}
+
+/* ---------- SETTINGS ---------- */
+let SPS=[];
+function renderSettings(){const s=S();
+ $('#sName').value=s.venueName;$('#sType').innerHTML=Object.entries(J.types).map(([k,v])=>`<option value="${k}" ${k===s.bizType?'selected':''}>${esc(v)}</option>`).join('');$('#sCity').value=s.city;$('#sAddr').value=s.address;$('#sPhone').value=s.phone;$('#sEmail').value=s.email;$('#sAbout').value=s.about;
+ SPS=s.spaces.map(n=>({n,was:n}));drawSpaces();
+ ['am','pm'].forEach(k=>{$('#'+k+'L').value=s.sessions[k].label;$('#'+k+'F').value=s.sessions[k].from;$('#'+k+'T').value=s.sessions[k].to});$('#sTypes').value=s.eventTypes.join('\n');
+ $('#pubOn').checked=s.publicOn;$('#pubHolds').checked=s.showHolds;$('#pubUrl').textContent=J.publicUrl;$('#pubOpen').href=J.publicUrl;
+ $('#pubWa').href=`https://wa.me/?text=${encodeURIComponent(`See which dates are free at ${s.venueName}: ${J.publicUrl}`)}`;
+ planBox()}
+function drawSpaces(){$('#spaceRows').innerHTML=SPS.map((x,i)=>`<div style="display:flex;gap:6px"><input data-spi="${i}" value="${esc(x.n)}" maxlength="50" placeholder="e.g. Main hall"><button type="button" class="x" data-spx="${i}" aria-label="Remove" ${SPS.length<2?'hidden':''}>×</button></div>`).join('')}
+$('#spaceRows').addEventListener('input',e=>{const i=e.target.dataset.spi;if(i!=null)SPS[+i].n=e.target.value});
+$('#spaceRows').addEventListener('click',e=>{const b=e.target.closest('[data-spx]');if(b){SPS.splice(+b.dataset.spx,1);drawSpaces()}});
+$('#addSpace').onclick=()=>{SPS.push({n:'',was:''});drawSpaces();const l=$$('#spaceRows input');l[l.length-1].focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;const k=b.dataset.save;let set={},rename={};
+ if(k==='profile')set={venueName:$('#sName').value,bizType:$('#sType').value,city:$('#sCity').value,address:$('#sAddr').value,phone:$('#sPhone').value,email:$('#sEmail').value,about:$('#sAbout').value};
+ if(k==='halls'){const L=SPS.map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);if(!L.length){toast('Keep at least one hall or team.');return}L.forEach(x=>{if(x.was&&x.was!==x.n)rename[x.was]=x.n});
+  set={spaces:L.map(x=>x.n),sessions:{am:{label:$('#amL').value,from:$('#amF').value,to:$('#amT').value},pm:{label:$('#pmL').value,from:$('#pmF').value,to:$('#pmT').value}},eventTypes:$('#sTypes').value.split('\n')}}
+ if(k==='public')set={publicOn:$('#pubOn').checked,showHolds:$('#pubHolds').checked};
+ busy(b,async()=>{const j=await api('biz.settings',{settings:set,rename});setData(j.data);toast('Saved.')})});
+$('#pubCopy').onclick=async()=>{try{await navigator.clipboard.writeText(J.publicUrl);toast('Link copied.')}catch(e){toast(J.publicUrl)}};
+function planBox(){const P=J.plan,sub=P.sub,on=sub&&['authenticated','active'].includes(sub.status);
+ const line=P.state==='trial'?`Free trial until <b>${fmt(P.trialEnd)}</b> (${P.daysLeft} day${P.daysLeft===1?'':'s'} left).`:P.state==='active'?'Your monthly plan is on.':P.state==='free'?'Your account is free, given by Inshallah Invites.':P.state==='due'?'Your last monthly payment did not go through. Razorpay will try again.':'Your plan has ended. Your data is safe.';
+ $('#planBox').innerHTML=`<p style="margin:0 0 10px">${line}</p>
+  <table><tbody><tr><td>Price</td><td class="r"><b>₹${P.fee} a month</b></td></tr><tr><td>Save the Date cards included</td><td class="r">${P.cardsPerMonth||'–'} a month</td></tr>
+  ${sub?`<tr><td>Autopay</td><td class="r">${on?(sub.cancelAtEnd?'Stops at the end of this month':'<span class="pill p-paid">On</span>'):esc(sub.status==='created'?'Not finished':sub.status)}</td></tr>${sub.nextCharge&&on&&!sub.cancelAtEnd?`<tr><td>Next payment</td><td class="r">${fmt(sub.nextCharge)}</td></tr>`:''}${sub.paidTill?`<tr><td>Paid until</td><td class="r">${fmt(sub.paidTill)}</td></tr>`:''}`:''}</tbody></table>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${P.state==='free'?'':on&&!sub.cancelAtEnd?'<button class="btn l" data-sub="cancel">Stop monthly plan</button>':`<button class="btn" data-sub="start">${P.state==='trial'?'Set up monthly plan':'Start monthly plan'} · ₹${P.fee}</button>`}</div>
+  <p class="small muted" style="margin:10px 0 0">${P.state==='trial'&&!on?`Setting it up now takes nothing extra: your bank or UPI app only approves the autopay today, and the first ₹${P.fee} is taken when your trial ends.`:'Payments are made by Razorpay with card or UPI autopay. You can stop at any time; your plan runs until the end of the month you paid for.'}</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;b.dataset.sub==='cancel'?stopPlan(b):startPlan(b)});
+const loadScript=src=>new Promise((ok,no)=>{if(window.Razorpay)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+function startPlan(btn){busy(btn,async()=>{const j=await api('sub.start',{});await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+ await new Promise((ok,no)=>{const rz=new Razorpay({key:j.key,subscription_id:j.subscription,name:SITE.brand||'Inshallah Invites',description:`Business plan · ₹${j.fee} a month${j.startsOn?' from '+fmt(j.startsOn):''}`,prefill:{name:j.name,email:j.email||undefined,contact:j.phone||undefined},theme:{color:'#53583e'},
+  handler:async r=>{try{const v=await api('sub.verify',{payment:r.razorpay_payment_id,subscription:r.razorpay_subscription_id,signature:r.razorpay_signature});J.plan=v.plan;render();toast('Your monthly plan is on. Thank you!');ok()}catch(er){no(er)}},modal:{ondismiss:()=>ok()}});rz.on('payment.failed',x=>no(new Error((x.error&&x.error.description)||'The payment did not go through.')));rz.open()});
+ load()})}
+function stopPlan(btn){if(!confirm('Stop your monthly plan? It keeps running until the end of the month you have paid for. Your data stays safe.'))return;busy(btn,async()=>{const j=await api('sub.cancel',{});J.plan=j.plan;render();toast('Your plan will stop at the end of this month.')})}
+$('#pwForm').addEventListener('submit',e=>{e.preventDefault();$('#pwErr').textContent='';busy($('#pwBtn'),async()=>{try{await api('password',{old:$('#pwOld').value,new:$('#pwNew').value});$('#pwOld').value='';$('#pwNew').value='';toast('Your password is changed.')}catch(er){$('#pwErr').textContent=er.message}})});
+
+/* ---------- Morning / Night (shared with the website) ---------- */
+{const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>';
+ const d=document.documentElement,bs=[$('#modeBtn'),$('#modeBtn2')],draw=()=>{const n=d.getAttribute('data-theme')==='dark';bs.forEach(b=>{b.innerHTML=(n?SUN:MOON)+(n?'Morning':'Night')})};
+ draw();bs.forEach(b=>b.addEventListener('click',()=>{const v=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',v);try{localStorage.setItem('ii-mode',v)}catch(e){}draw();render()}))}
+
+PHONE.addEventListener('change',()=>{if(D)render()});
+load();
+}
+</script>
+</body>
+</html>

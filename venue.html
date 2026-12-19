@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Available dates · Inshallah Invites</title>
+<meta name="description" content="See which dates and sessions are free, and ask for a booking on WhatsApp.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="theme-color" content="#dddbd7">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="site.js"></script>
+<script src="count.js" defer></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}a{color:var(--link)}
+:root{--freec:#1f7a45;--frees:#e6f4ea;--holds:#fdf0d5;--holdc:#8a5a00;--bk:#ebeae6;--bkc:#8b8579;--head:Montserrat,"Helvetica Neue",Arial,sans-serif}
+html[data-theme=dark]{--freec:#7fd3a0;--frees:#16281d;--holds:#2e2414;--holdc:#e7c27a;--bk:#25271e;--bkc:#7c776d}
+header.hdr{display:flex;align-items:center;gap:12px;max-width:980px;margin:0 auto;padding:14px 18px}
+.vbrand{display:flex;align-items:center;gap:9px;font:700 14px var(--head);color:var(--ink);text-decoration:none;margin-right:auto}
+.vbrand .mk{width:20px;height:26px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+main{max-width:980px;margin:0 auto;padding:6px 18px 60px}
+.vbox{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(30,25,15,.05),0 10px 30px rgba(30,25,15,.07);padding:22px}
+.vhero{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.vhero h1{font:800 clamp(24px,4vw,34px)/1.15 var(--head);margin:0;letter-spacing:-.02em}.vhero .k{font:600 13px var(--head);color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.vhero p{margin:6px 0 0;color:var(--muted)}.vhero .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.vb{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:11px 16px;font:600 14px var(--head);text-decoration:none;border:1px solid var(--acc);background:var(--acc);color:var(--on,#fff);cursor:pointer}
+.vb.l{background:var(--card);color:var(--ink);border-color:var(--line)}.vb svg{width:17px;height:17px;fill:currentColor}
+.head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 12px}.head h2{font:800 20px var(--head);margin:0 8px;min-width:170px;text-align:center}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}.ib:disabled{opacity:.35;cursor:default}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.vchip{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:7px 13px;border-radius:999px;font:600 13px var(--head);cursor:pointer}.vchip.on{background:var(--accsoft);border-color:var(--acc);color:var(--acc2)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{font:700 11px var(--head);color:var(--soft);text-align:center;text-transform:uppercase;letter-spacing:.06em;padding-bottom:2px}
+.day{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px;min-height:92px;display:flex;flex-direction:column;gap:4px}
+.day.out{visibility:hidden}.day.past{opacity:.42}.day .n{font:700 13px var(--head)}.day.today .n span{background:var(--acc);color:var(--on,#fff);border-radius:999px;padding:1px 7px}
+.s{display:flex;justify-content:space-between;gap:4px;border:0;border-radius:7px;padding:4px 6px;font:600 11px/1.2 var(--head);text-align:left;width:100%}
+html body a.s,html body .next a{text-decoration:none}.s.free{background:var(--frees);color:var(--freec);cursor:pointer}.s.free:hover{outline:2px solid var(--freec)}.s.b{background:var(--bk);color:var(--bkc)}.s.h{background:var(--holds);color:var(--holdc)}
+.s em{font-style:normal;opacity:.85}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:12px}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.next{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
+.next a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink)}
+.next a:hover{border-color:var(--freec)}.next b{font:700 14px var(--head)}.next small{display:block;color:var(--soft);font-size:12.5px}.next span{color:var(--freec);font:700 12.5px var(--head)}
+.vfoot{text-align:center;color:var(--soft);font-size:13px;margin-top:26px}.vfoot a{color:var(--soft)}
+.msg{text-align:center;padding:60px 20px}.msg h1{font:800 24px var(--head)}
+@media(max-width:640px){main{padding:4px 10px 40px}.vbox{padding:16px;border-radius:16px}.vhero .acts{margin-left:0;width:100%}.vhero .acts .vb{flex:1;justify-content:center}
+ .cal{gap:3px}.day{min-height:70px;padding:4px;border-radius:9px}.s{padding:3px 4px;font-size:9.5px;justify-content:center}.s em{display:none}.head h2{font-size:17px;min-width:0;flex:1}.chips{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="hdr"><a class="vbrand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites</a></header>
+<main>
+ <div id="msg" class="msg" hidden></div>
+ <div id="page" hidden>
+  <section class="vbox vhero"><div><div class="k" id="vType"></div><h1 id="vName"></h1><p id="vWhere"></p><p id="vAbout"></p></div>
+   <div class="acts"><a class="vb" id="vWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>Ask on WhatsApp</a><a class="vb l" id="vCall">Call</a></div></section>
+  <section class="vbox" style="margin-top:14px">
+   <div class="head" style="margin-top:0"><button class="ib" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="mon"></h2><button class="ib" id="next" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="chips" id="spaces"></div></div>
+   <div class="cal" id="cal"></div>
+   <div class="legend"><span><i style="background:var(--frees);outline:1px solid var(--freec)"></i>Free, tap to ask</span><span><i style="background:var(--holds)"></i>On hold</span><span><i style="background:var(--bk)"></i>Booked</span><span id="times"></span></div>
+  </section>
+  <section class="vbox" style="margin-top:14px"><h2 style="font:800 18px var(--head);margin:0">Next free dates</h2><div class="next" id="nextFree"></div></section>
+ </div>
+ <p class="vfoot">Calendar by <a href="/">Inshallah Invites</a> · animated invitations and Save the Date cards</p>
+</main>
+<script>
+{const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const id=new URLSearchParams(location.search).get('v')||'';let V=null,M='',SP=0;
+ const add=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+ const fmt=(d,o)=>new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',Object.assign({weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'},o||{}));
+ const phone=()=>{let d=String(V.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;return d};
+ const ask=(d,k)=>`https://wa.me/${phone()}?text=${encodeURIComponent(`Assalamu alaikum! Is ${k==='full'?'the full day':'the '+V.sessions[k].label.toLowerCase()+' session'} on ${fmt(d)}${V.spaces.length>1?' in '+V.spaces[SP]:''} available at ${V.name}?`)}`;
+ function fail(t,s){$('#msg').hidden=false;$('#msg').innerHTML=`<h1>${esc(t)}</h1><p class="muted">${esc(s)}</p>`}
+ async function go(){if(!id)return fail('No calendar here','Please check the link you were sent.');
+  try{const r=await fetch('/api/stats?a=avail&v='+encodeURIComponent(id)),j=await r.json();if(!r.ok)return fail('This calendar is not available',j.error||'Please check the link you were sent.');V=j}catch(e){return fail('Could not load the calendar','Please check your connection and try again.')}
+  document.title=`${V.name} · Available dates`;M=V.today.slice(0,7);$('#page').hidden=false;
+  $('#vType').textContent=V.type||'';$('#vName').textContent=V.name;$('#vWhere').textContent=[V.address,V.city].filter(Boolean).join(', ');$('#vAbout').textContent=V.about||'';$('#vAbout').hidden=!V.about;
+  const ph=phone();$('#vWa').hidden=!ph;$('#vCall').hidden=!ph;if(ph){$('#vWa').href=`https://wa.me/${ph}?text=${encodeURIComponent(`Assalamu alaikum! I would like to ask about a booking at ${V.name}.`)}`;$('#vCall').href='tel:+'+ph}
+  $('#times').textContent=`${V.sessions.am.label} ${V.sessions.am.from}–${V.sessions.am.to} · ${V.sessions.pm.label} ${V.sessions.pm.from}–${V.sessions.pm.to}`;
+  $('#spaces').innerHTML=V.spaces.length>1?V.spaces.map((s,i)=>`<button class="vchip${i?'':' on'}" data-sp="${i}">${esc(s)}</button>`).join(''):'';draw()}
+ function state(d){const T=V.taken.filter(x=>x[0]===d&&x[1]===SP),f=T.find(x=>x[2]==='full');return {am:f||T.find(x=>x[2]==='am'),pm:f||T.find(x=>x[2]==='pm')}}
+ function draw(){const first=M+'-01',fw=new Date(first+'T00:00:00Z').getUTCDay(),days=new Date(Date.UTC(+M.slice(0,4),+M.slice(5),0)).getUTCDate();
+  $('#mon').textContent=new Date(first+'T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});$('#prev').disabled=M<=V.today.slice(0,7);$('#next').disabled=M>=add(V.today,700).slice(0,7);
+  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="day out"></div>'.repeat(fw);
+  for(let i=1;i<=days;i++){const d=M+'-'+String(i).padStart(2,'0'),past=d<V.today,st=state(d);
+   const cell=k=>{const x=st[k],L=V.sessions[k].label;if(past)return `<span class="s b">${esc(L)}</span>`;if(x)return `<span class="s ${x[3]==='h'?'h':'b'}">${esc(L)}<em>${x[3]==='h'?'hold':'booked'}</em></span>`;return `<a class="s free" href="${ask(d,k)}" target="_blank" rel="noopener" aria-label="Ask about the ${esc(L)} of ${fmt(d)}">${esc(L)}<em>free</em></a>`};
+   h+=`<div class="day${past?' past':''}${d===V.today?' today':''}"><div class="n"><span>${i}</span></div>${cell('am')}${cell('pm')}</div>`}
+  $('#cal').innerHTML=h;
+  const out=[];for(let d=V.today;out.length<8&&d<=add(V.today,365);d=add(d,1)){const st=state(d);if(!st.am&&!st.pm)out.push([d,'full']);else{if(!st.am)out.push([d,'am']);if(!st.pm&&out.length<8)out.push([d,'pm'])}}
+  $('#nextFree').innerHTML=out.map(([d,k])=>`<a href="${ask(d,k)}" target="_blank" rel="noopener"><div><b>${fmt(d,{weekday:'short',year:undefined})}</b><small>${k==='full'?'Whole day free':esc(V.sessions[k].label)+' free'}</small></div><span>Ask ›</span></a>`).join('')||'<p class="muted">No free dates in the next year.</p>'}
+ $('#prev').onclick=()=>{M=add(M+'-01',-1).slice(0,7);draw()};$('#next').onclick=()=>{M=add(M+'-28',7).slice(0,7);draw()};
+ $('#spaces').addEventListener('click',e=>{const c=e.target.closest('[data-sp]');if(!c)return;SP=+c.dataset.sp;$('#spaces').querySelectorAll('.vchip').forEach(x=>x.classList.toggle('on',x===c));draw()});
+ go()}
+</script>
+</body>
+</html>

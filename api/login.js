@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     const p = (await readStore('partners', [])).find(x => x.id === id);
     if (!p || !p.loginOn || p.status === 'ended' || !hashOk(String(pass || ''), p.passHash)) { if (p) await loginLog(p.id, req, false); await new Promise(r => setTimeout(r, 900)); return send(res, 401, { error: 'Wrong collaborator id or password.' }); }
     await loginLog(p.id, req, true);
-    return send(res, 200, { token: makePartnerToken(p.id), name: p.name, id: p.id, days: 30 });
+    return send(res, 200, { token: makePartnerToken(p.id), name: p.name, id: p.id, days: 30, kind: p.kind === 'business' ? 'business' : 'creator' });
   }
   const ok = typeof user === 'string' && typeof pass === 'string' && user.trim().toLowerCase() === ADMIN_USER && await passOk(pass);
   if (!ok) { await new Promise(r => setTimeout(r, 900)); return send(res, 401, { error: 'Wrong username or password.' }); }

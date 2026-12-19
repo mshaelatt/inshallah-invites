@@ -127,16 +127,17 @@ const rs=n=>'₹'+Math.round(n||0).toLocaleString('en-IN'),fmtD=d=>d?new Date(St
 const tok=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}};
 const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3500)};
 const wa=String(SITE.whatsapp||'').replace(/\D/g,'');$('#askWa').href=wa?`https://wa.me/${wa}?text=${encodeURIComponent('Assalamu alaikum! I would like a collaborator account for Inshallah Invites.')}`:'mailto:'+(SITE.email||'');
-function out(msg){try{localStorage.removeItem(K);localStorage.removeItem('partnerName')}catch(e){}$('#app').hidden=true;$('#hdrR').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||''}
+function out(msg){try{localStorage.removeItem(K);localStorage.removeItem('partnerName');localStorage.removeItem('partnerKind')}catch(e){}$('#app').hidden=true;$('#hdrR').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||''}
 let PUSH={refresh(){},off:async()=>{}};addEventListener('DOMContentLoaded',()=>{if(window.IIPush){PUSH=IIPush({btn:$('#pushBtn'),api:(a,b)=>post(a,b||{}),toast});if(tok()&&!$('#app').hidden)PUSH.refresh()}});
 $('#out').onclick=async()=>{await PUSH.off().catch(()=>{});out()};
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({partner:$('#pid').value.trim().toLowerCase(),pass:$('#pw').value})}),j=await r.json();
-  if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(K,j.token);localStorage.setItem('partnerName',j.name||'')}catch(er){}$('#pw').value='';load()}
+  if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(K,j.token);localStorage.setItem('partnerName',j.name||'');localStorage.setItem('partnerKind',j.kind||'')}catch(er){}$('#pw').value='';if(j.kind==='business'){location.href='/business.html';return}load()}
  catch(er){$('#lerr').textContent=er.message}finally{$('#lbtn').disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy==='ref'?$('#ref').textContent:b.dataset.copy;try{await navigator.clipboard.writeText(t);toast('Copied: '+t)}catch(er){toast(t)}});
 async function load(){if(!tok())return out();
  let j;try{const r=await fetch('/api/stats?a=me',{headers:{'x-partner-key':tok()},cache:'no-store'});j=await r.json();if(r.status===401)return out(j.error);if(!r.ok)throw new Error(j.error)}catch(e){out(e.message||'Could not load your account.');return}
+ if(j.me.kind==='business'){try{localStorage.setItem('partnerKind','business')}catch(e){}location.replace('/business.html');return}try{localStorage.setItem('partnerKind','creator')}catch(e){}
  $('#login').hidden=true;$('#app').hidden=false;$('#hdrR').hidden=false;$('#who').textContent=j.me.name;PUSH.refresh();try{localStorage.setItem('partnerName',j.me.name)}catch(e){}
  const D=j.deal,L=j.ledger||[],spent=L.reduce((s,x)=>s+(+x.amount||0),0);
  $('#hi').textContent=`Assalamu alaikum, ${j.me.name}`;

@@ -7,6 +7,7 @@ import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
+import { bizControl, bizRead, planOf, cardsUsed, BIZ_TYPES } from './_biz.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -173,6 +174,10 @@ function cleanPartners(raw) {
     loginOn: !!p.loginOn, discountPct: Math.max(0, Math.min(100, Math.round(+p.discountPct || 0))), freePages: Math.max(0, Math.min(1000, Math.round(+p.freePages || 0))),
     passHash: typeof p.passHash === 'string' && p.passHash.startsWith('scrypt$') ? p.passHash : '',
     notes: s(p.notes, 1000),
+    kind: p.kind === 'business' ? 'business' : 'creator', bizType: BIZ_TYPES[p.bizType] ? p.bizType : '',
+    trialEnd: /^\d{4}-\d{2}-\d{2}$/.test(p.trialEnd || '') ? p.trialEnd : '', cardsPerMonth: Math.max(0, Math.min(1000, Math.round(+p.cardsPerMonth || 0))),
+    planOverride: p.planOverride === 'free' ? 'free' : '',
+    ...(p.sub && typeof p.sub === 'object' && p.sub.id ? { sub: p.sub } : {}),
     payouts: (Array.isArray(p.payouts) ? p.payouts : []).slice(0, 300).map(x => ({ date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : istDay(), amount: Math.max(0, +x.amount || 0), note: s(x.note, 200) })),
   })).filter(p => p.name);
 }
@@ -195,6 +200,7 @@ export async function partnerControl(req, res, p) {
   const a = String((req.query || {}).a || (req.body || {}).a || 'me'), body = req.method === 'POST' ? (req.body || {}) : {}, perm = permsOf(p);
   const no = () => send(res, 403, { error: 'Your account does not have this option. Please contact us.' });
   try {
+    if (a === 'biz' || a.startsWith('biz.') || a.startsWith('sub.')) return bizControl(req, res, p, a, body);
     if (a === 'activity') { if (!perm.activity) return no(); return send(res, 200, { logins: (await loginsOf(p.id)).map(({ ua, ...x }) => x) }); }
     if (a === 'password') {
       if (!perm.password) return no();
@@ -243,7 +249,7 @@ export async function partnerControl(req, res, p) {
     const commission = uses.reduce((s, u) => s + (p.commType === 'flat' ? (u.free ? 0 : p.commValue) : u.amount * p.commValue / 100), 0);
     const paidOut = (p.payouts || []).reduce((s, x) => s + (+x.amount || 0), 0);
     return send(res, 200, {
-      me: { id: p.id, name: p.name, handle: p.handle, status: p.status, since: p.since }, perms: perm, codeMaxPct: p.codeMaxPct || 10,
+      me: { id: p.id, name: p.name, handle: p.handle, status: p.status, since: p.since, kind: p.kind === 'business' ? 'business' : 'creator' }, perms: perm, codeMaxPct: p.codeMaxPct || 10,
       requests: (await readStore('requests', [])).filter(r => r.pid === p.id).slice(0, 50),
       deal: { discountPct: p.discountPct || 0, freePages: p.freePages || 0, freeLeft: Math.max(0, (p.freePages || 0) - usedFree), commType: p.commType, commValue: p.commValue,
         sample: [['letter', 'The Letter'], ['garden', 'Swaying Garden'], ['std-cotton', 'Save the Date']].map(([t, n]) => { const b = priceFor(t); return { name: n, base: b, price: Math.max(0, b - Math.round(b * (p.discountPct || 0) / 100)) }; }) },
@@ -351,7 +357,7 @@ export async function control(req, res) {
       case 'partners.save': {
         /* the browser never sees password hashes: keep each collaborator's from the stored copy */
         const old = Object.fromEntries((await readStore('partners', [])).map(p => [p.id, p]));
-        const p = cleanPartners((Array.isArray(body.partners) ? body.partners : []).map(x => ({ ...x, passHash: (old[x.id] || {}).passHash || '' })));
+        const p = cleanPartners((Array.isArray(body.partners) ? body.partners : []).map(x => ({ ...x, passHash: (old[x.id] || {}).passHash || '', sub: (old[x.id] || {}).sub })));
         await writeStore('partners', p);
         return send(res, 200, { ok: true, partners: p.map(safePartner) });
       }
@@ -371,7 +377,16 @@ export async function control(req, res) {
         const p = (await readStore('partners', [])).find(x => x.id === (q.id || body.id));
         if (!p) return send(res, 404, { error: 'No such collaborator.' });
         const [ledger, invites, uses, logins, reqs] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id), loginsOf(p.id), readStore('requests', [])]);
-        return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses, logins, requests: reqs.filter(r => r.pid === p.id) });
+        let biz = null;
+        if (p.kind === 'business') {
+          const d = await bizRead(p).catch(() => null), month = istDay().slice(0, 7), today = istDay();
+          const B = d ? d.bookings.filter(b => b.status !== 'cancelled') : [];
+          biz = { plan: planOf(p), cardsUsed: await cardsUsed(p, ledger), venue: d ? d.settings.venueName : '', spaces: d ? d.settings.spaces.length : 0,
+            bookings: B.filter(b => b.status !== 'blocked').length, upcoming: B.filter(b => b.date >= today && b.status !== 'blocked').length,
+            collectedMonth: B.reduce((s2, b) => s2 + (b.payments || []).filter(x => String(x.date).startsWith(month)).reduce((t, x) => t + (x.kind === 'refund' ? -x.amount : x.amount), 0), 0),
+            publicUrl: `https://${ENV.domain}/venue.html?v=${p.id}` };
+        }
+        return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses, logins, requests: reqs.filter(r => r.pid === p.id), biz });
       }
       case 'admin.password': {
         if (!(await passOk(String(body.current || '')))) { await new Promise(r => setTimeout(r, 900)); return send(res, 400, { error: 'Your current password is not right.' }); }

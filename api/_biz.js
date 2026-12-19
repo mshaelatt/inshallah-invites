@@ -1,0 +1,297 @@
+// Business accounts (business.html): venues, auditoriums, convention centres, banquet halls and event teams.
+// A business account is a collaborator account (admin/partners-*.json) with kind: 'business'. It adds:
+//   - a calendar of bookings by session (morning, evening or full day) for each hall or team,
+//   - the money for each booking (total, advance and every later payment) and the business's own expenses,
+//   - a public availability page (venue.html?v=<id>) that shows only which sessions are free,
+//   - a monthly allowance of Save the Date cards made while signed in (cardsPerMonth, see partnerQuote in _lib.js),
+//   - a 30-day trial, then a Razorpay subscription of BIZ_FEE rupees a month (plan made once and kept in admin/bizplan).
+// Each business's data is one JSON file in Blob under bizdata/<id>/ (the newest copy wins).
+// Reached through api/stats.js: partnerControl() hands every "biz.*" and "sub.*" action here, and the public
+// availability read (?a=avail) needs no sign-in.
+import crypto from 'node:crypto';
+import { list, put, del } from '@vercel/blob';
+import { ENV, send, rzp, readStore, writeStore, istDay, ledgerOf } from './_lib.js';
+
+export const BIZ_FEE = 1000;                       // rupees a month after the trial
+export const TRIAL_DAYS = 30;
+const GRACE = 3 * 864e5;                           // days a failed renewal keeps the account open
+const DAY = 864e5;
+export const BIZ_TYPES = { venue: 'Venue', auditorium: 'Auditorium', convention: 'Convention centre', banquet: 'Banquet hall', events: 'Event management', team: 'Event team', other: 'Other' };
+const STATUSES = ['enquiry', 'hold', 'confirmed', 'blocked', 'cancelled'];
+const BLOCKS = new Set(['hold', 'confirmed', 'blocked']);      // these take the session off the public calendar
+const METHODS = ['cash', 'upi', 'card', 'bank', 'cheque', 'other'];
+const KINDS = ['advance', 'part', 'final', 'refund'];
+const SESSIONS = ['am', 'pm', 'full'];
+
+/* ---------- the business's data ---------- */
+const s = (v, n = 120) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+const sl = (v, n = 2000) => String(v ?? '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n);
+const dOk = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && !isNaN(Date.parse(v + 'T00:00:00Z'));
+const tOk = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || ''));
+const amt = v => Math.max(0, Math.min(1e9, Math.round((+v || 0) * 100) / 100));
+const rid = () => crypto.randomBytes(5).toString('hex');
+
+export const defaultSettings = p => ({
+  venueName: p.name || '', bizType: BIZ_TYPES[p.bizType] ? p.bizType : 'venue', city: p.city || '', address: '', phone: p.phone || '', email: p.email || '', about: '',
+  spaces: ['Main hall'],
+  sessions: { am: { label: 'Morning', from: '08:00', to: '15:00' }, pm: { label: 'Evening', from: '16:00', to: '23:00' } },
+  eventTypes: ['Wedding', 'Nikah', 'Walima', 'Reception', 'Engagement', 'Birthday', 'Conference', 'Other'],
+  publicOn: true, showHolds: true,
+});
+function cleanSettings(raw, p) {
+  const d = defaultSettings(p), r = raw && typeof raw === 'object' ? raw : {};
+  const ses = k => { const x = (r.sessions || {})[k] || {}; return { label: s(x.label, 30) || d.sessions[k].label, from: tOk(x.from) ? x.from : d.sessions[k].from, to: tOk(x.to) ? x.to : d.sessions[k].to }; };
+  const spaces = [...new Set((Array.isArray(r.spaces) ? r.spaces : d.spaces).map(x => s(x, 50)).filter(Boolean))].slice(0, 20);
+  const types = [...new Set((Array.isArray(r.eventTypes) ? r.eventTypes : d.eventTypes).map(x => s(x, 40)).filter(Boolean))].slice(0, 40);
+  return {
+    venueName: s(r.venueName ?? d.venueName, 80) || d.venueName, bizType: BIZ_TYPES[r.bizType] ? r.bizType : d.bizType, city: s(r.city ?? d.city, 60),
+    address: s(r.address, 200), phone: s(r.phone ?? d.phone, 20), email: s(r.email ?? d.email, 120), about: sl(r.about, 600),
+    spaces: spaces.length ? spaces : d.spaces, sessions: { am: ses('am'), pm: ses('pm') }, eventTypes: types.length ? types : d.eventTypes,
+    publicOn: r.publicOn !== false, showHolds: r.showHolds !== false,
+  };
+}
+function cleanBooking(b, set) {
+  const pays = (Array.isArray(b.payments) ? b.payments : []).slice(0, 200).map(x => ({
+    id: s(x.id, 12).replace(/[^a-f0-9]/g, '') || rid(), date: dOk(x.date) ? x.date : istDay(), amount: amt(x.amount),
+    method: METHODS.includes(x.method) ? x.method : 'cash', kind: KINDS.includes(x.kind) ? x.kind : 'part', note: s(x.note, 120),
+  })).filter(x => x.amount > 0);
+  const c = b.customer || {};
+  return {
+    id: s(b.id, 12).replace(/[^a-f0-9]/g, '') || rid(),
+    date: b.date, session: SESSIONS.includes(b.session) ? b.session : 'full',
+    space: set.spaces.includes(b.space) ? b.space : set.spaces[0],
+    status: STATUSES.includes(b.status) ? b.status : 'confirmed',
+    holdUntil: dOk(b.holdUntil) ? b.holdUntil : '',
+    customer: { name: s(c.name, 80), phone: s(c.phone, 20), email: s(c.email, 120) },
+    event: s(b.event, 40), guests: Math.max(0, Math.min(100000, Math.round(+b.guests || 0))),
+    total: amt(b.total), notes: sl(b.notes, 1000), payments: pays,
+    createdAt: s(b.createdAt, 30) || new Date().toISOString(), updatedAt: new Date().toISOString(),
+  };
+}
+function cleanExpense(x) {
+  return { id: s(x.id, 12).replace(/[^a-f0-9]/g, '') || rid(), date: dOk(x.date) ? x.date : istDay(), amount: amt(x.amount), category: s(x.category, 40) || 'Other', method: METHODS.includes(x.method) ? x.method : 'cash', note: s(x.note, 160) };
+}
+
+const prefix = id => `bizdata/${String(id).replace(/[^a-z0-9-]/g, '')}/`;
+export async function bizRead(p) {
+  try {
+    const { blobs } = await list({ prefix: prefix(p.id) });
+    if (blobs.length) {
+      blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+      const r = await fetch(blobs[0].url, { cache: 'no-store' });
+      if (r.ok) { const d = await r.json(); return { settings: cleanSettings(d.settings, p), bookings: Array.isArray(d.bookings) ? d.bookings : [], expenses: Array.isArray(d.expenses) ? d.expenses : [], v: +d.v || 0 }; }
+    }
+  } catch (e) { console.error('biz read', p.id, String(e.message || e).slice(0, 200)); throw new Error('Could not load your data just now. Please try again.'); }
+  return { settings: defaultSettings(p), bookings: [], expenses: [], v: 0 };
+}
+async function bizWrite(p, data) {
+  const old = (await list({ prefix: prefix(p.id) })).blobs.map(b => b.url);
+  data.v = (+data.v || 0) + 1;
+  await put(`${prefix(p.id)}data.json`, JSON.stringify(data), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
+  /* keep the newest few copies as a safety net; older ones go */
+  const keep = 3;
+  if (old.length >= keep) {
+    const { blobs } = await list({ prefix: prefix(p.id) });
+    blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+    const drop = blobs.slice(keep).map(b => b.url);
+    if (drop.length) await del(drop).catch(() => {});
+  }
+  return data;
+}
+
+/* two bookings clash when they are on the same day, in the same hall, and one is a full day or both are the same session */
+const clash = (a, b) => a.date === b.date && a.space === b.space && (a.session === 'full' || b.session === 'full' || a.session === b.session);
+const sesName = (set, k) => k === 'full' ? 'Full day' : (set.sessions[k] || {}).label || k;
+const dayName = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+/* a hold past its hold-until date no longer keeps the session */
+const holding = (b, today) => BLOCKS.has(b.status) && !(b.status === 'hold' && b.holdUntil && b.holdUntil < today);
+
+/* ---------- the plan: trial, subscription, open or locked ---------- */
+export function planOf(p) {
+  const now = Date.now(), sub = p.sub || {};
+  const trialEnd = Date.parse(`${dOk(p.trialEnd) ? p.trialEnd : istDay(Date.parse((p.since || istDay()) + 'T00:00:00+05:30') + TRIAL_DAYS * DAY)}T23:59:59+05:30`);
+  const paidTill = (+sub.currentEnd || 0) * 1000;
+  const mandate = ['authenticated', 'active'].includes(sub.status);                 // card or UPI autopay is set up
+  const inTrial = now <= trialEnd;
+  let state;
+  if (p.planOverride === 'free') state = 'free';                                      // the owner gives this account away
+  else if (inTrial) state = 'trial';
+  else if (mandate || paidTill > now) state = 'active';
+  else if (sub.status === 'pending' || (paidTill && now < paidTill + GRACE)) state = 'due';
+  else state = 'locked';
+  return {
+    state, open: state !== 'locked', trialEnd: istDay(trialEnd), daysLeft: Math.max(0, Math.ceil((trialEnd - now) / DAY)),
+    fee: BIZ_FEE, cardsPerMonth: Math.max(0, Math.round(+p.cardsPerMonth || 0)),
+    sub: sub.id ? { status: sub.status || '', paidTill: paidTill ? istDay(paidTill) : '', nextCharge: sub.chargeAt ? istDay(sub.chargeAt * 1000) : '', cancelAtEnd: !!sub.cancelAtEnd } : null,
+    canPay: !!(ENV.rzpId && ENV.rzpSecret),
+  };
+}
+/* Save the Date cards made this month (India time) from the business's own account, included in the plan */
+export async function cardsUsed(p, ledger) {
+  const month = istDay().slice(0, 7), L = ledger || await ledgerOf(p.id);
+  return L.filter(e => e.free && String(e.tpl || '').startsWith('std-') && istDay(Date.parse(e.at)).slice(0, 7) === month).length;
+}
+
+/* ---------- Razorpay subscription ---------- */
+async function planId() {
+  if (process.env.RAZORPAY_BIZ_PLAN) return process.env.RAZORPAY_BIZ_PLAN;
+  const have = await readStore('bizplan', {});
+  if (have.id && +have.amount === BIZ_FEE) return have.id;
+  const r = await rzp('plans', { method: 'POST', body: JSON.stringify({ period: 'monthly', interval: 1, item: { name: 'Inshallah Invites Business', amount: BIZ_FEE * 100, currency: 'INR', description: 'Monthly plan for venues and event teams' }, notes: { kind: 'business' } }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.id) { console.error('plan', r.status, JSON.stringify(j).slice(0, 300)); throw new Error('Monthly payments are not ready yet. Please contact us.'); }
+  await writeStore('bizplan', { id: j.id, amount: BIZ_FEE, at: new Date().toISOString() });
+  return j.id;
+}
+async function savePartner(id, fn) {
+  const all = await readStore('partners', []), me = all.find(x => x.id === id);
+  if (!me) return null;
+  fn(me); await writeStore('partners', all); return me;
+}
+const subFields = e => ({ id: e.id, status: e.status, currentEnd: e.current_end || 0, chargeAt: e.charge_at || 0, at: new Date().toISOString() });
+/* ask Razorpay for the subscription's state (also used when the dashboard opens, so a missed webhook does no harm) */
+export async function refreshSub(p, force) {
+  const sub = p.sub || {};
+  if (!sub.id || !ENV.rzpId || !ENV.rzpSecret) return p;
+  if (!force && sub.at && Date.now() - Date.parse(sub.at) < 6 * 3600e3) return p;
+  try {
+    const r = await rzp(`subscriptions/${encodeURIComponent(sub.id)}`);
+    if (!r.ok) return p;
+    const e = await r.json(), f = subFields(e);
+    const me = await savePartner(p.id, x => { x.sub = { ...(x.sub || {}), ...f, cancelAtEnd: (x.sub || {}).cancelAtEnd && e.status === 'active' }; });
+    return me || p;
+  } catch { return p; }
+}
+/* the webhook (api/webhook.js) passes subscription.* events here */
+export async function subscriptionEvent(ev) {
+  const e = ev && ev.payload && ev.payload.subscription && ev.payload.subscription.entity;
+  const pid = e && e.notes && e.notes.pid;
+  if (!e || !pid) return { ignored: true };
+  const me = await savePartner(String(pid), x => {
+    if (x.sub && x.sub.id && x.sub.id !== e.id && ['active', 'authenticated'].includes(x.sub.status) && !['active', 'authenticated'].includes(e.status)) return;   // an old one ending does not undo a newer one
+    x.sub = { ...(x.sub || {}), ...subFields(e), cancelAtEnd: (x.sub || {}).cancelAtEnd && e.status === 'active' };
+  });
+  if (me && ['subscription.halted', 'subscription.pending'].includes(ev.event)) {
+    const { notifyPartner } = await import('./_push.js');
+    await notifyPartner(me.id, { title: 'Your monthly payment did not go through', body: 'Please check your card or UPI autopay so your calendar stays open.', url: '/business.html#settings', tag: 'sub-due' }).catch(() => {});
+  }
+  return { ok: !!me };
+}
+
+/* ---------- public availability (venue.html), no sign-in ---------- */
+export async function publicAvail(req, res) {
+  const id = String((req.query || {}).v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  const p = id && (await readStore('partners', [])).find(x => x.id === id);
+  const plan = p && planOf(p);
+  if (!p || p.kind !== 'business' || !p.loginOn || p.status === 'ended' || !plan.open) return send(res, 404, { error: 'This calendar is not available.' });
+  const d = await bizRead(p);
+  if (!d.settings.publicOn) return send(res, 404, { error: 'This calendar is not shared.' });
+  const today = istDay(), last = istDay(Date.now() + 730 * DAY), S = d.settings;
+  const taken = d.bookings.filter(b => b.date >= today && b.date <= last && holding(b, today))
+    .map(b => [b.date, S.spaces.indexOf(b.space), b.session, b.status === 'confirmed' || b.status === 'blocked' || !S.showHolds ? 'b' : 'h']);
+  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
+  return send(res, 200, {
+    name: S.venueName, type: BIZ_TYPES[S.bizType], city: S.city, address: S.address, about: S.about,
+    phone: S.phone, spaces: S.spaces, sessions: S.sessions, today, taken,
+  });
+}
+
+/* ---------- the business dashboard's actions ---------- */
+export async function bizControl(req, res, p, a, body) {
+  if (p.kind !== 'business') return send(res, 403, { error: 'This is not a business account.' });
+  if (a === 'biz') {
+    p = await refreshSub(p);
+    const [d, ledger] = await Promise.all([bizRead(p), ledgerOf(p.id)]);
+    const plan = planOf(p);
+    return send(res, 200, {
+      me: { id: p.id, name: p.name, city: p.city }, plan, cardsUsed: await cardsUsed(p, ledger),
+      cards: ledger.filter(e => String(e.tpl || '').startsWith('std-')).map(e => ({ slug: e.slug, couple: e.couple || '', tpl: e.tpl, at: e.at, free: !!e.free, amount: +e.amount || 0 })),
+      data: d, types: BIZ_TYPES, publicUrl: `https://${ENV.domain}/venue.html?v=${p.id}`, domain: ENV.domain,
+    });
+  }
+  if (a === 'sub.start' || a === 'sub.verify' || a === 'sub.cancel') return subAction(req, res, p, a, body);
+  /* everything below changes data, which needs an open plan */
+  if (!planOf(p).open) return send(res, 402, { error: 'Your free trial has ended. Start your monthly plan to keep adding bookings. Your data is safe.' });
+  const d = await bizRead(p), today = istDay();
+  if (a === 'biz.booking') {
+    const raw = body.booking || {};
+    if (!dOk(raw.date)) return send(res, 400, { error: 'Choose a date for this booking.' });
+    const old = d.bookings.find(b => b.id === raw.id);
+    const b = cleanBooking({ ...raw, createdAt: old ? old.createdAt : '' }, d.settings);
+    if (b.status !== 'blocked' && !b.customer.name) return send(res, 400, { error: 'Add the customer\'s name.' });
+    if (holding(b, today)) {
+      const other = d.bookings.find(x => x.id !== b.id && holding(x, today) && clash(x, b));
+      if (other) return send(res, 409, { error: `${sesName(d.settings, other.session)} on ${dayName(other.date)}${d.settings.spaces.length > 1 ? ' in ' + other.space : ''} is already ${other.status === 'blocked' ? 'blocked' : other.status === 'hold' ? 'on hold' : 'booked'}${other.customer && other.customer.name ? ' for ' + other.customer.name : ''}.`, clash: other.id });
+    }
+    d.bookings = [b, ...d.bookings.filter(x => x.id !== b.id)].slice(0, 6000);
+    await bizWrite(p, d);
+    return send(res, 200, { ok: true, booking: b, data: d });
+  }
+  if (a === 'biz.booking.del') {
+    const n = d.bookings.length; d.bookings = d.bookings.filter(x => x.id !== String(body.id || ''));
+    if (n === d.bookings.length) return send(res, 404, { error: 'That booking is not there any more.' });
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  }
+  if (a === 'biz.expense') {
+    const x = cleanExpense(body.expense || {});
+    if (!(x.amount > 0)) return send(res, 400, { error: 'Enter the amount.' });
+    d.expenses = [x, ...d.expenses.filter(e => e.id !== x.id)].slice(0, 6000);
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  }
+  if (a === 'biz.expense.del') {
+    d.expenses = d.expenses.filter(e => e.id !== String(body.id || ''));
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  }
+  if (a === 'biz.settings') {
+    const set = cleanSettings({ ...d.settings, ...(body.settings || {}) }, p);
+    /* a hall that still has bookings cannot disappear: its bookings would lose their place on the calendar */
+    const gone = d.settings.spaces.filter(x => !set.spaces.includes(x));
+    const used = gone.filter(x => d.bookings.some(b => b.space === x && b.status !== 'cancelled' && b.date >= today));
+    if (used.length) return send(res, 409, { error: `${used.join(', ')} still ${used.length > 1 ? 'have' : 'has'} upcoming bookings. Move or cancel them first, or rename it instead.` });
+    const renamed = body.rename && typeof body.rename === 'object' ? body.rename : {};
+    for (const [from, to] of Object.entries(renamed)) if (set.spaces.includes(to)) d.bookings.forEach(b => { if (b.space === from) b.space = to; });
+    d.settings = set;
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  }
+  return send(res, 400, { error: 'Unknown action.' });
+}
+
+async function subAction(req, res, p, a, body) {
+  if (!ENV.rzpId || !ENV.rzpSecret) return send(res, 503, { error: 'Monthly payments are not set up yet. Please contact us.' });
+  try {
+    if (a === 'sub.start') {
+      const plan = planOf(p);
+      if (plan.state === 'free') return send(res, 400, { error: 'Your account is free, there is nothing to pay.' });
+      let sub = p.sub || {};
+      if (sub.id && ['active', 'authenticated'].includes(sub.status)) return send(res, 409, { error: 'Your monthly plan is already on.' });
+      /* a subscription made earlier but never paid is reused */
+      if (sub.id && sub.status === 'created') {
+        const r = await rzp(`subscriptions/${encodeURIComponent(sub.id)}`), e = r.ok ? await r.json() : null;
+        if (e && e.status === 'created') return send(res, 200, { key: ENV.rzpId, subscription: e.id, name: p.name, email: p.email || '', phone: p.phone || '', fee: BIZ_FEE, startsOn: plan.state === 'trial' ? plan.trialEnd : '' });
+      }
+      const start = plan.state === 'trial' ? Math.floor(Date.parse(plan.trialEnd + 'T23:59:59+05:30') / 1000) + 60 : 0;
+      const r = await rzp('subscriptions', { method: 'POST', body: JSON.stringify({ plan_id: await planId(), total_count: 120, quantity: 1, customer_notify: 1, ...(start > Date.now() / 1000 + 600 ? { start_at: start } : {}), notes: { pid: p.id, kind: 'business' } }) });
+      const e = await r.json().catch(() => ({}));
+      if (!r.ok || !e.id) { console.error('sub create', r.status, JSON.stringify(e).slice(0, 300)); return send(res, 502, { error: (e.error && e.error.description) || 'Could not start the monthly plan just now. Please try again.' }); }
+      await savePartner(p.id, x => { x.sub = subFields(e); });
+      return send(res, 200, { key: ENV.rzpId, subscription: e.id, name: p.name, email: p.email || '', phone: p.phone || '', fee: BIZ_FEE, startsOn: start ? plan.trialEnd : '' });
+    }
+    if (a === 'sub.verify') {
+      const sid = String(body.subscription || ''), pay = String(body.payment || ''), sig = String(body.signature || '');
+      if (!p.sub || p.sub.id !== sid) return send(res, 400, { error: 'This payment is not for your plan.' });
+      const want = crypto.createHmac('sha256', ENV.rzpSecret).update(`${pay}|${sid}`).digest('hex');
+      if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return send(res, 400, { error: 'The payment could not be checked. If money left your account, contact us.' });
+      const me = await refreshSub(p, true);
+      return send(res, 200, { ok: true, plan: planOf(me) });
+    }
+    if (a === 'sub.cancel') {
+      const sub = p.sub || {};
+      if (!sub.id || !['active', 'authenticated'].includes(sub.status)) return send(res, 400, { error: 'There is no monthly plan to stop.' });
+      const r = await rzp(`subscriptions/${encodeURIComponent(sub.id)}/cancel`, { method: 'POST', body: JSON.stringify({ cancel_at_cycle_end: sub.status === 'active' ? 1 : 0 }) });
+      if (!r.ok) { const e = await r.json().catch(() => ({})); return send(res, 502, { error: (e.error && e.error.description) || 'Could not stop the plan just now.' }); }
+      await savePartner(p.id, x => { x.sub = { ...(x.sub || {}), cancelAtEnd: true, at: '' }; });
+      const me = await refreshSub({ ...p, sub: { ...sub, at: '' } }, true);
+      return send(res, 200, { ok: true, plan: planOf(me) });
+    }
+  } catch (e) { console.error('sub', a, String(e.message || e).slice(0, 300)); return send(res, 500, { error: String(e.message || 'Something went wrong.') }); }
+}

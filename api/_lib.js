@@ -185,10 +185,16 @@ export async function loginsOf(id, n = 60) {
 export async function partnerQuote(p, tpl, zone = 'IN', occ = '') {
   if (!permsOf(p).create) return { error: 'Your collaborator account cannot make pages just now. Please contact us.' };
   const base = priceFor(tpl, zone, occ), currency = (ZONES[zone] || ZONES.IN).code;
+  /* a business account: Save the Date cards are included up to its monthly allowance while its plan is open */
+  if (p.kind === 'business' && String(tpl).startsWith('std-') && +p.cardsPerMonth > 0) {
+    const { planOf, cardsUsed } = await import('./_biz.js');
+    const plan = planOf(p), used = await cardsUsed(p);
+    if (plan.open && used < plan.cardsPerMonth) return { price: 0, base, off: base, code: '', label: `Included in your plan (${plan.cardsPerMonth - used} of ${plan.cardsPerMonth} left this month)`, partner: p.id, currency };
+  }
   const used = p.freePages > 0 ? (await ledgerOf(p.id)).filter(e => e.free).length : 0;
   if (p.freePages > 0 && used < p.freePages) return { price: 0, base, off: base, code: '', label: `Free page (${p.freePages - used} of ${p.freePages} left)`, partner: p.id, currency };
   const pct = Math.max(0, Math.min(100, +p.discountPct || 0)), price = Math.max(0, base - Math.round(base * pct / 100));
-  return { price, base, off: base - price, code: '', label: pct ? `Collaborator price, ${pct}% off` : 'Collaborator price', partner: p.id, currency };
+  return { price, base, off: base - price, code: '', label: p.kind === 'business' ? (pct ? `Your business price, ${pct}% off` : 'Usual price') : pct ? `Collaborator price, ${pct}% off` : 'Collaborator price', partner: p.id, currency };
 }
 
 /* ---------- discount and redeem codes ----------

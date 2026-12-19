@@ -156,6 +156,25 @@ Each paid order adds `invites/<address>.json` to GitHub, and Vercel redeploys (a
 100 deploys a day. The code is in `api/` (order.js, confirm.js, webhook.js, song.js). The design is kept in Blob under `pending/` until
 payment, and each published file records its Razorpay order ID so the same order is never published twice. Test with Razorpay Test keys first.
 
+## Business accounts (venues, halls and event teams)
+
+A business account is a collaborator account of the kind **Business**. Make one in the admin panel (Collaborators →
+**+ Add business**), then **Create account** on its page to get the id and password to send them. They sign in at
+`business.html`: a calendar by session (morning, evening or full day) for each hall or team, bookings with the customer,
+total, advance and later payments, expenses, weekly / monthly / yearly reports with CSV and print, and Save the Date
+cards for their customers (the number a month you set is included; after that the usual price). Their public calendar
+is `venue.html?v=<id>`: free and taken sessions only, with a WhatsApp button, never names or amounts.
+
+The first month is free (the **Free trial until** date). Then ₹1000 a month by Razorpay autopay (card or UPI mandate):
+1. Razorpay → Subscriptions must be on for your account (ask Razorpay support if the menu is missing).
+2. Razorpay → Webhooks → on the same webhook as above, also tick `subscription.activated`, `subscription.charged`,
+   `subscription.pending`, `subscription.halted`, `subscription.cancelled` and `subscription.completed`.
+3. Nothing else: the ₹1000 monthly plan is made in Razorpay the first time a business starts it (kept in Blob under
+   `admin/bizplan`). To use a plan of your own instead, put its id in the Vercel variable `RAZORPAY_BIZ_PLAN`.
+A business can set up autopay during the trial; the first ₹1000 is taken when the trial ends. If a renewal fails, the
+account stays open for 3 more days; after that it is read-only (data kept) until they pay. **Free plan** on their admin
+page turns the fee off. The fee is `BIZ_FEE` in `api/_biz.js`.
+
 ## Status videos and the WhatsApp agent
 
 **Status / Story video.** Every paid invitation gets a free 1080×1920, 60 fps video (under 59 s and under 15.4 MB, with the couple's song) sent to their WhatsApp and email about 20 minutes after it goes live. It is made by the GitHub workflow *Invitation video* (`.github/workflows/video.yml`, using `tools/render_video.py`), started by the site after publishing. For orders you publish by hand, press **Send their Status video** on `admin.html` (sign in on `insights.html` first). To make one yourself without sending it: GitHub → Actions → Invitation video → Run workflow, enter the address and leave *job* empty; the video is kept on the run page for 7 days.

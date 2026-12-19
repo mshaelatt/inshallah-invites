@@ -235,6 +235,15 @@
       ]
     },
     {
+      "source": "/business.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         {

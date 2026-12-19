@@ -17,7 +17,7 @@ if(!document.getElementById('ii-fonts')&&h){
 var LK='ii-lang',lg='en',lq=/[?&]lang=(ar|en)(&|$)/.exec(location.search);
 try{if(lq)localStorage.setItem(LK,lq[1]);if(localStorage.getItem(LK)==='ar')lg='ar'}catch(e){if(lq&&lq[1]==='ar')lg='ar'}
 var hn=location.hostname.toLowerCase(),
-    AROK=!(/\.inshallahinvites\.com$/.test(hn)&&!/^www\./.test(hn))&&!/^\/(invitations|templates|guides|save-the-date|wedding-invitations)(\/|$)/.test(location.pathname);
+    AROK=!(/\.inshallahinvites\.com$/.test(hn)&&!/^www\./.test(hn))&&!/^\/(invitations|templates|guides|save-the-date|wedding-invitations)(\/|$)/.test(location.pathname)&&!/^\/venue(\.html)?$/.test(location.pathname);
 if(lg==='ar'&&AROK&&h){d.lang='ar';d.dir='rtl';d.setAttribute('data-ar-wait','');
  var hs=document.createElement('style');hs.textContent='html[data-ar-wait] body{opacity:0}';h.appendChild(hs);
  var af=document.createElement('link');af.rel='stylesheet';af.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap';h.appendChild(af);
@@ -45,11 +45,11 @@ function add(){if(document.querySelector('.theme-tg'))return;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 window.siteTheme={get:function(){return t},set:set};
 /* a signed-in collaborator (partner.html) sees who they are working as, on every public page */
-var pn='';try{if(localStorage.getItem('partnerSession'))pn=localStorage.getItem('partnerName')||'Collaborator'}catch(e){}
+var pn='',pk='';try{if(localStorage.getItem('partnerSession')){pn=localStorage.getItem('partnerName')||'Collaborator';pk=localStorage.getItem('partnerKind')||''}}catch(e){}
 if(pn){var bar=function(){if(document.getElementById('ii-pbar'))return;var b=document.createElement('div');b.id='ii-pbar';
  b.style.cssText='position:relative;z-index:300;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;align-items:center;padding:8px 14px;background:#25261f;color:#fff;font:600 13.5px Montserrat,"Helvetica Neue",Arial,sans-serif';
- var t=document.createElement('span');t.textContent='Collaborator account: '+pn+'. Pages you make are saved to your account.';b.appendChild(t);
- var a=document.createElement('a');a.href='/partner.html';a.textContent='Your dashboard';a.style.cssText='color:#d9cfb8;text-decoration:underline';b.appendChild(a);
+ var t=document.createElement('span');t.textContent=pk==='business'?'Business account: '+pn+'. Save the Date cards in your plan are free.':'Collaborator account: '+pn+'. Pages you make are saved to your account.';b.appendChild(t);
+ var a=document.createElement('a');a.href=pk==='business'?'/business.html':'/partner.html';a.textContent='Your dashboard';a.style.cssText='color:#d9cfb8;text-decoration:underline';b.appendChild(a);
  document.body.insertBefore(b,document.body.firstChild)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bar);else bar()}
 })();
