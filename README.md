@@ -164,6 +164,9 @@ A business account is a collaborator account of the kind **Business**. Make one 
 total, advance and later payments, expenses, weekly / monthly / yearly reports with CSV and print, and Save the Date
 cards for their customers (the number a month you set is included; after that the usual price). Their public calendar
 is `venue.html?v=<id>`: free and taken sessions only, with a WhatsApp button, never names or amounts.
+From any confirmed booking they can also make a free Save the Date code for that customer (one card, any Save the
+Date design, until the event day, counted in their monthly cards) and send the link on WhatsApp; the customer makes the
+card themselves and the code is filled in at checkout.
 
 The first month is free (the **Free trial until** date). Then ₹1000 a month by Razorpay autopay (card or UPI mandate):
 1. Razorpay → Subscriptions must be on for your account (ask Razorpay support if the menu is missing).

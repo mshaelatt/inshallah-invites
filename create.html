@@ -505,11 +505,14 @@ document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.cl
   ap.disabled=true;st.textContent='Checking…';
   try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c,template,occ:OCCID})}),j=await r.json();
    if(!r.ok)throw new Error(j.error||'This code is not valid.');CODE={...j,occ:typeof OCCID==='undefined'?'':OCCID,tpl:template};st.className='status ok';window.countStep&&countStep('code',{code:j.code,tpl:template});
-   st.textContent=j.price>0?`${j.code} applied · ${j.label}. You pay ${money(j.price)}.`:`${j.code} applied · your invitation is free.`}
+   st.textContent=j.price>0?`${j.code} applied · ${j.label}. You pay ${money(j.price)}.`:/^a gift/.test(j.label||'')?`${j.code} applied · ${j.label}. Your card is free.`:`${j.code} applied · your invitation is free.`}
   catch(e){CODE=null;st.className='status bad';st.textContent=e.message||String(e)}
   ap.disabled=false;showPrice()};
  ap.addEventListener('click',apply);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();apply()}});
- inp.addEventListener('input',()=>{if(CODE){CODE=null;st.textContent='';st.className='status';showPrice()}})}}
+ inp.addEventListener('input',()=>{if(CODE){CODE=null;st.textContent='';st.className='status';showPrice()}});
+ /* a Save the Date code from a venue (the link they sent, kept by theme.js) is filled in and checked */
+ try{const q=new URLSearchParams(location.search).get('code'),k=JSON.parse(localStorage.getItem('ii-code')||'null'),c=String(q||(k&&k.c)||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'');
+  if(c&&/^std-/.test(template)&&!localStorage.getItem('partnerSession')){$('#codeBox').hidden=false;$('#codeOpen').hidden=true;inp.value=c;setTimeout(apply,800)}}catch(e){}}}
 partnerPrice();
 /* UPI: works with no setup beyond your UPI ID; you check the payment and publish from admin.html */
 async function upiPay(o){const box=$('#upiBox');box.hidden=false;
@@ -532,7 +535,7 @@ async function autoPay(o){const btn=$('#payBtn'),err=$('#payErr'),label=btn.inne
   if(window.tidalUpload&&template==='std-tidal')await tidalUpload(o.s,btn);
   if(CODE&&CODE.price===0){btn.textContent='Publishing your invitation…';
    const r=await fetch('/api/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE.code,ptok:CODE.partner?PTOK:undefined,vid:window.countVid&&countVid()})}),k=await r.json();
-   if(!r.ok)throw new Error(k.error||'The code could not be used.');liveLink=k.link;window.countStep&&countStep('paid',{tpl:template,amt:0,code:CODE.code,slug:o.s});
+   if(!r.ok)throw new Error(k.error||'The code could not be used.');liveLink=k.link;try{const kc=JSON.parse(localStorage.getItem('ii-code')||'null');if(kc&&kc.c===CODE.code)localStorage.removeItem('ii-code')}catch(e){}window.countStep&&countStep('paid',{tpl:template,amt:0,code:CODE.code,slug:o.s});
    showDone(`Code accepted. Your invitation goes live in about two minutes${k.mailed?' and the link is in your email':''}. It stays live until ${k.until}.`,k.link);return}
   btn.textContent='Starting payment…';
   const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE&&CODE.price>0&&!CODE.partner?CODE.code:'',ptok:CODE&&CODE.partner?PTOK:undefined,vid:window.countVid&&countVid()})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');

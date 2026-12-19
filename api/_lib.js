@@ -208,6 +208,9 @@ export const codeList = async () => {
   try { const o = JSON.parse(process.env.DISCOUNT_CODES || '{}'); for (const k in o) out[k.trim().toUpperCase()] = o[k]; } catch {}
   const saved = await readStore('codes', {});
   for (const k in saved) out[k.trim().toUpperCase()] = saved[k];
+  /* codes a business made for one of its customers' Save the Date (api/_biz.js), kept apart so neither store overwrites the other */
+  const biz = await readStore('bizcodes', {});
+  for (const k in biz) if (!out[k]) out[k] = biz[k];
   for (const k in out) if (out[k] && out[k].disabled) delete out[k];
   return out;
 };
@@ -221,18 +224,20 @@ export async function quote(raw, tpl, partner, zone = 'IN', occ = '') {
   const c = (await codeList())[code];
   if (!c) return { error: 'This code is not valid.' };
   if (c.until && Date.now() > new Date(`${c.until}T23:59:59+05:30`).getTime()) return { error: 'This code has expired.' };
-  if (Array.isArray(c.tpl) && c.tpl.length && !c.tpl.includes(tpl)) return { error: 'This code does not work for this template.' };
-  if (c.max && await usesOf(code) >= c.max) return { error: 'This code has been fully used.' };
+  if (Array.isArray(c.tpl) && c.tpl.length && !c.tpl.some(t => t === tpl || (t.endsWith('*') && String(tpl).startsWith(t.slice(0, -1))))) return { error: c.tpl.length === 1 && c.tpl[0] === 'std-*' ? 'This code is for a Save the Date card. Please pick a Save the Date design.' : 'This code does not work for this template.' };
+  if (c.max && await usesOf(code) >= c.max) return { error: c.biz ? 'This code has already been used for a card.' : 'This code has been fully used.' };
   /* a rupee amount off (off) is scaled to the visitor's currency */
   const flat = zone === 'IN' && !BIZ.has(String(occ)) ? +c.off || 0 : Math.round((+c.off || 0) * base / inrFor(tpl));
   let price = base - (c.pct ? Math.round(base * Math.min(100, +c.pct) / 100) : Math.min(base, flat));
   price = Math.max(0, Math.round(price));
-  return { price, base, off: base - price, code, label: c.pct ? `${+c.pct}% off` : `${money(base - price, zone)} off`, currency };
+  return { price, base, off: base - price, code, label: c.biz && price === 0 ? `a gift from ${c.from || 'your venue'}` : c.pct ? `${+c.pct}% off` : `${money(base - price, zone)} off`, currency };
 }
 export const markUsed = (code, ref, slug, more = {}) => code ? Promise.all([put(`codes/${code}/${String(ref).replace(/[^\w-]/g, '')}.json`, JSON.stringify({ code, ref, slug, at: new Date().toISOString(), ...more }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('code use not recorded', code, String(e.message || e).slice(0, 200))), pushCodeSale(code, slug, more.amount, more.currency)]) : null;
 /* tell the collaborator who owns a code that it was just used (push notification on partner.html) */
 async function pushCodeSale(code, slug, amount, cur) {
   try {
+    const bc = (await readStore('bizcodes', {}))[code];
+    if (bc && bc.biz) { const { bizCodeUsed } = await import('./_biz.js'); return bizCodeUsed(code, slug); }
     let c = (await readStore('codes', {}))[code];
     if (!c) { try { c = JSON.parse(process.env.DISCOUNT_CODES || '{}')[code] || Object.entries(JSON.parse(process.env.DISCOUNT_CODES || '{}')).find(([k]) => k.toUpperCase() === code)?.[1]; } catch {} }
     if (!c || !c.partner) return;

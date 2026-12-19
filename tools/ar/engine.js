@@ -33,6 +33,8 @@ var P=[
  [/^Search (\d+) fonts$/,function(m){return 'ابحث في '+m[1]+' خطًا'}],
  [/^About (\d) minutes left$/,function(m){return 'بقي نحو '+m[1]+' دقائق'}],
  [/^Creating as (.+)$/,function(m){return 'تُنشئ باسم '+m[1]}],
+ [/^Your code (\S+) is ready\. Pick any Save the Date design and it is applied at the last step\.$/,function(m){return 'رمزك '+m[1]+' جاهز. اختر أي تصميم لحفظ التاريخ وسيُطبَّق في الخطوة الأخيرة.'}],
+ [/^(\S+) applied · a gift from (.+)\. Your card is free\.$/,function(m){return 'تم تطبيق '+m[1]+' · هدية من '+m[2]+'. بطاقتك مجانية.'}],
  [/^Business account: (.+)\. Save the Date cards in your plan are free\.$/,function(m){return 'حساب أعمال: '+m[1]+'. بطاقات حفظ التاريخ المشمولة في باقتك مجانية.'}],
  [/^Collaborator account: (.+)\. Pages you make are saved to your account\.$/,function(m){return 'حساب شريك: '+m[1]+'. الصفحات التي تنشئها تُحفظ في حسابك.'}],
  [/^Make your (.+) online · (.+)$/,function(m){var t=m[1],best='';for(var i=0;i<NAMES.length;i++){var n=NAMES[i];if(t.indexOf(n)===0&&n.length>best.length)best=n}

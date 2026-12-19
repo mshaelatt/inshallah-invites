@@ -127,9 +127,44 @@ export function planOf(p) {
   };
 }
 /* Save the Date cards made this month (India time) from the business's own account, included in the plan */
-export async function cardsUsed(p, ledger) {
-  const month = istDay().slice(0, 7), L = ledger || await ledgerOf(p.id);
-  return L.filter(e => e.free && String(e.tpl || '').startsWith('std-') && istDay(Date.parse(e.at)).slice(0, 7) === month).length;
+/* (codes made for customers this month count too, used or not, until they are cancelled) */
+export async function cardsUsed(p, ledger, codes) {
+  const month = istDay().slice(0, 7), L = ledger || await ledgerOf(p.id), C = codes || await bizCodes(p);
+  return L.filter(e => e.free && String(e.tpl || '').startsWith('std-') && istDay(Date.parse(e.at)).slice(0, 7) === month).length
+    + C.filter(c => String(c.issued || '').slice(0, 7) === month).length;
+}
+
+/* ---------- Save the Date codes for a confirmed booking's customer ----------
+   One code per booking, in Blob admin/bizcodes: 100% off, one use, any Save the Date design (tpl std-*), valid until the
+   event day. The customer gets a link (save-the-date/?code=…); theme.js keeps the code and the designer fills it in.
+   When it is used, pushCodeSale (in _lib.js) calls bizCodeUsed, which records the card's address and tells the business. */
+export async function bizCodes(p) {
+  const all = await readStore('bizcodes', {});
+  return Object.entries(all).filter(([, c]) => c.biz === p.id).map(([code, c]) => ({ code, ...c }));
+}
+const SAFE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode(set, taken) {
+  const word = String(set.venueName || 'VENUE').toUpperCase().normalize('NFKD').replace(/[^A-Z0-9 ]/g, '').split(/\s+/).filter(w => !['THE', 'AL', 'EL'].includes(w))[0] || 'VENUE';
+  for (let i = 0; i < 20; i++) {
+    const c = `${word.slice(0, 8)}-${Array.from({ length: 5 }, () => SAFE[crypto.randomInt(SAFE.length)]).join('')}`;
+    if (!taken[c]) return c;
+  }
+  return `STD-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+}
+async function revokeCodes(p, bookingIds) {
+  const all = await readStore('bizcodes', {});
+  let n = 0;
+  for (const [k, c] of Object.entries(all)) if (c.biz === p.id && bookingIds.includes(c.booking) && !c.used) { delete all[k]; n++; }
+  if (n) await writeStore('bizcodes', all);
+  return n;
+}
+export async function bizCodeUsed(code, slug) {
+  const all = await readStore('bizcodes', {}), c = all[code];
+  if (!c || c.used) return;
+  c.used = { slug, at: new Date().toISOString() };
+  await writeStore('bizcodes', all);
+  const { notifyPartner } = await import('./_push.js');
+  await notifyPartner(c.biz, { title: `${c.customer || 'Your customer'} made their Save the Date`, body: `${slug}.${ENV.domain}`, url: '/business.html#cards', tag: `code-${slug}` }).catch(() => {});
 }
 
 /* ---------- Razorpay subscription ---------- */
@@ -201,10 +236,10 @@ export async function bizControl(req, res, p, a, body) {
   if (p.kind !== 'business') return send(res, 403, { error: 'This is not a business account.' });
   if (a === 'biz') {
     p = await refreshSub(p);
-    const [d, ledger] = await Promise.all([bizRead(p), ledgerOf(p.id)]);
+    const [d, ledger, codes] = await Promise.all([bizRead(p), ledgerOf(p.id), bizCodes(p)]);
     const plan = planOf(p);
     return send(res, 200, {
-      me: { id: p.id, name: p.name, city: p.city }, plan, cardsUsed: await cardsUsed(p, ledger),
+      me: { id: p.id, name: p.name, city: p.city }, plan, cardsUsed: await cardsUsed(p, ledger, codes), codes,
       cards: ledger.filter(e => String(e.tpl || '').startsWith('std-')).map(e => ({ slug: e.slug, couple: e.couple || '', tpl: e.tpl, at: e.at, free: !!e.free, amount: +e.amount || 0 })),
       data: d, types: BIZ_TYPES, publicUrl: `https://${ENV.domain}/venue.html?v=${p.id}`, domain: ENV.domain,
     });
@@ -213,6 +248,30 @@ export async function bizControl(req, res, p, a, body) {
   /* everything below changes data, which needs an open plan */
   if (!planOf(p).open) return send(res, 402, { error: 'Your free trial has ended. Start your monthly plan to keep adding bookings. Your data is safe.' });
   const d = await bizRead(p), today = istDay();
+  if (a === 'biz.code') {
+    const b = d.bookings.find(x => x.id === String(body.id || ''));
+    if (!b) return send(res, 404, { error: 'That booking is not there any more.' });
+    const codes = await bizCodes(p), have = codes.find(c => c.booking === b.id);
+    if (have) return send(res, 200, { ok: true, code: have, codes });
+    if (b.status !== 'confirmed') return send(res, 400, { error: 'Confirm the booking first. Save the Date codes are for confirmed bookings.' });
+    if (b.date < today) return send(res, 400, { error: 'This event has already happened.' });
+    const plan = planOf(p), used = await cardsUsed(p, null, codes);
+    if (!plan.cardsPerMonth) return send(res, 400, { error: 'Your plan has no Save the Date cards. Ask us to add them.' });
+    if (used >= plan.cardsPerMonth) return send(res, 400, { error: `You have used all ${plan.cardsPerMonth} Save the Date cards in your plan this month. They start again on the 1st.` });
+    const all = await readStore('bizcodes', {}), code = newCode(d.settings, all);
+    all[code] = { pct: 100, max: 1, tpl: ['std-*'], until: b.date, biz: p.id, partner: p.id, booking: b.id, customer: b.customer.name, from: d.settings.venueName, issued: today, note: `Save the Date for ${b.customer.name}, ${b.date}` };
+    await writeStore('bizcodes', all);
+    const mine = Object.entries(all).filter(([, c]) => c.biz === p.id).map(([k, c]) => ({ code: k, ...c }));
+    return send(res, 200, { ok: true, code: { code, ...all[code] }, codes: mine, cardsUsed: used + 1 });
+  }
+  if (a === 'biz.code.del') {
+    const all = await readStore('bizcodes', {}), c = all[String(body.code || '')];
+    if (!c || c.biz !== p.id) return send(res, 404, { error: 'That code is not there any more.' });
+    if (c.used) return send(res, 400, { error: 'This code has been used, so it stays.' });
+    delete all[String(body.code)]; await writeStore('bizcodes', all);
+    const codes = await bizCodes(p);
+    return send(res, 200, { ok: true, codes, cardsUsed: await cardsUsed(p, null, codes) });
+  }
   if (a === 'biz.booking') {
     const raw = body.booking || {};
     if (!dOk(raw.date)) return send(res, 400, { error: 'Choose a date for this booking.' });
@@ -225,12 +284,13 @@ export async function bizControl(req, res, p, a, body) {
     }
     d.bookings = [b, ...d.bookings.filter(x => x.id !== b.id)].slice(0, 6000);
     await bizWrite(p, d);
+    if (b.status !== 'confirmed') await revokeCodes(p, [b.id]);
     return send(res, 200, { ok: true, booking: b, data: d });
   }
   if (a === 'biz.booking.del') {
     const n = d.bookings.length; d.bookings = d.bookings.filter(x => x.id !== String(body.id || ''));
     if (n === d.bookings.length) return send(res, 404, { error: 'That booking is not there any more.' });
-    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+    await bizWrite(p, d); await revokeCodes(p, [String(body.id || '')]); return send(res, 200, { ok: true, data: d });
   }
   if (a === 'biz.expense') {
     const x = cleanExpense(body.expense || {});
