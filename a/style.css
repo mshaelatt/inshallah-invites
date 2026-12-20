@@ -191,6 +191,8 @@ a { color: inherit; }
   65%      { rotate: -.3deg; }
 }
 .opening.has-3d .silk { display: none; }
+/* slide motion: the curtain takes longer, so the opening fades a little later */
+html[data-motion=slide] .opening { transition-delay: 4.7s, 5.6s; }
 
 /* ---------- sheer net curtain: the arch glows softly through the fabric ---------- */
 .opening__behind { display: none; }

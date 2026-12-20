@@ -27,6 +27,11 @@ let renderer, scene, camera, clock, dust;
 let SHEER = document.documentElement.dataset.curtain === "sheer" || /(^#|[#&,])sheer\b/.test(location.hash);
 let sheerTint = [0.88, 0.86, 0.82];
 const mats = [], lights = {};
+/* opening motion: "slide" (the default: panels slide apart on the rail
+   with a gentle sway that settles, then are gathered into the tiebacks; a draped top swag stays put) or "gather" (the first
+   motion: panels part and gather at the tiebacks), kept with html[data-motion=gather] or #gather in the address. */
+const SLIDE = !(document.documentElement.dataset.motion === "gather" || /(^#|[#&,])gather\b/.test(location.hash));
+if (SLIDE) document.documentElement.dataset.motion = "slide";
 /* video capture (#capture): the page's own clock (window.__vt) drives the curtain, one frame per call */
 const CAPTURE = /(^#|[#&,])capture\b/.test(location.hash);
 const now = () => (CAPTURE ? window.__vt || 0 : clock.getElapsedTime());
@@ -42,7 +47,10 @@ const shared = {                     // uniforms shared by both velvet panels
   uPress:  { value: new THREE.Vector4(0, 0, 0, 1.1) },
   uHover:  { value: new THREE.Vector4(0, 0, 0, 1.3) },   // xy = finger/mouse, z = strength, w = radius
   uVel:    { value: new THREE.Vector2(0, 0) },           // finger velocity (scene units / s)
-  uSheer:  { value: 0 }                                  // 1 = sheer net: folds seen edge-on look thicker
+  uSheer:  { value: 0 },
+  uMode:   { value: SLIDE ? 1 : 0 },                     // 1 = slide, then tie back
+  uSlide:  { value: 0 },                                 // slide along the rail (0–1)
+  uSway:   { value: 0 }                                  // the leading edges swing and settle                                  // 1 = sheer net: folds seen edge-on look thicker
 };
 let ripIdx = 0;
 /* hover state: the curtain follows the finger or mouse as it moves over it */
@@ -160,6 +168,31 @@ function panelGeometry(x0, x1, side, folds = 15) {
   return g;
 }
 
+/* a draped swag across the top: deepest in the middle, with soft horizontal folds that follow the drape */
+function swagGeometry() {
+  const nx = 160, nv = 40, W = 6.4, top = 7.0;
+  const pos = [], uv = [], idx = [];
+  for (let j = 0; j <= nv; j++) {
+    const v = j / nv;
+    for (let i = 0; i <= nx; i++) {
+      const u = i / nx, x = -W + u * 2 * W, r = x / W;
+      const depth = 0.55 + 0.95 * (1 - r * r);
+      const y = top - v * depth;
+      const z = 0.5 + 0.28 * Math.sin(Math.PI * v) * (1 - 0.6 * r * r) + 0.07 * Math.cos(v * Math.PI * 6) * (0.4 + 0.6 * v);
+      pos.push(x, y, z); uv.push(u, 1 - v);
+    }
+  }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nx; i++) {
+    const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 2, d = a + nx + 1;
+    idx.push(a, c, b, a, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
 function cylinderBetween(a, b, radius, mat, seg = 32) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
   const len = A.distanceTo(B);
@@ -181,7 +214,7 @@ function rope(points, radius, mat) {
    ========================================================= */
 const VERTEX_HEADER = /* glsl */ `
   attribute float aSide;
-  uniform float uTime, uOpen, uGust, uJiggle;
+  uniform float uTime, uOpen, uGust, uJiggle, uMode, uSlide, uSway;
   uniform vec4  uRip[6];         // ripples: xy = point, z = start time, w = strength
   uniform vec4  uPress;          // xy = finger on curtain, z = depth, w = radius
   uniform vec4  uHover;          // xy = finger / mouse, z = strength, w = radius
@@ -249,6 +282,21 @@ const VERTEX_HEADER = /* glsl */ `
   // panels part and gather to their outer edge, pinched at the tiebacks
   vec3 openAt(vec3 p) {
     float low = lowAt(p.y);
+    if (uMode > 0.5) {
+      // slide: the whole panel bunches toward its outer edge on the rail, then is pinched into the tieback
+      float pinch = exp(-pow((p.y - 3.75) / 0.9, 2.0));
+      float tie = uOpen * uOpen * (3.0 - 2.0 * uOpen);
+      float g = uSlide * 0.6 + tie * (0.14 + 0.14 * pinch);
+      float edge = aSide * 6.0;
+      float dist = abs(p.x - edge);
+      vec3 q = p;
+      q.x = edge - aSide * dist * (1.0 - g);
+      q.z = p.z * (1.0 + 1.4 * g) + 0.22 * tie * (1.0 - 0.6 * pinch);
+      q.x += aSide * tie * 0.35 * smoothstep(3.6, 0.6, p.y) * (dist / 6.0);
+      // the free (leading) edge and the hem swing a little as the panel travels, then settle
+      q.x += aSide * uSway * (0.35 + 0.65 * low) * (1.0 - dist / 6.0) * 6.0;
+      return q;
+    }
     float e = clamp(uOpen * 1.25 - low * 0.25, 0.0, 1.0);    // hem trails the rail
     e = e * e * (3.0 - 2.0 * e);
     float pinch = exp(-pow((p.y - 3.75) / 0.9, 2.0));
@@ -317,13 +365,17 @@ function setSheer(on, tint) {
 }
 window.__curtainSheer = setSheer;
 
-function injectVelvet(material) {
+/* the velvet's own values, kept so the sheer option can switch back */
+function keepVelvet(material) {
   material.userData.velvet = {
     color: material.color.clone(), sheen: material.sheen, sheenRoughness: material.sheenRoughness,
     sheenColor: material.sheenColor.clone(), roughness: material.roughness, bumpMap: material.bumpMap,
     bumpScale: material.bumpScale, envMapIntensity: material.envMapIntensity
   };
   mats.push(material);
+}
+function injectVelvet(material) {
+  keepVelvet(material);
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
     shader.vertexShader = VERTEX_HEADER + shader.vertexShader
@@ -458,6 +510,14 @@ function buildScene() {
     }
   }
 
+  if (SLIDE) {
+    const swagMat = makeVelvet(colourMap, fibreMap);
+    keepVelvet(swagMat);
+    const swag = new THREE.Mesh(swagGeometry(), swagMat);
+    swag.frustumCulled = false;
+    scene.add(swag);
+  }
+
   // lighting (warm key, cool fill, warm rear rim, front velvet lift + a stage spot)
   const key = new THREE.DirectionalLight(new THREE.Color(1.0, 0.72, 0.58), 1.7);
   key.position.set(...B2T(-5, -7, 9));
@@ -520,7 +580,15 @@ function frame() {
   const idleShiver = 0.35 * Math.pow(Math.max(0, Math.sin(time * 1.8)), 14);
 
   shared.uTime.value = reduceMotion ? 0 : time;
-  shared.uOpen.value = eOpen;
+  if (SLIDE) {
+    // slide along the rail 0.3–3.8 s (ease in-out cubic), sway that settles, then gather into the tiebacks 3.6–5.2 s
+    const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const sl = Math.max(ease(phase(t, 0.3, 3.8)), opened ? 0 : touch.drag * 0.55);
+    shared.uSlide.value = sl;
+    const st = t - 0.3;
+    shared.uSway.value = reduceMotion || openStart < 0 ? 0 : 0.035 * Math.sin(st * Math.PI * 2 * 1.5) * Math.exp(-st * 0.9) * Math.min(1, st * 2);
+    shared.uOpen.value = phase(t, 3.6, 5.2);
+  } else shared.uOpen.value = eOpen;
   shared.uGust.value = reduceMotion ? 0 : gustAt(time) + 0.8 * Math.sin(Math.PI * eOpen);
   shared.uJiggle.value = reduceMotion ? 0 : tapShiver + idleShiver;
 
@@ -541,7 +609,7 @@ function frame() {
 
   renderer.render(scene, camera);
 
-  if (opened && t > 4.6 && !finished) {
+  if (opened && t > (SLIDE ? 5.8 : 4.6) && !finished) {
     finished = true;
     renderer.setAnimationLoop(null);
     renderer.dispose();

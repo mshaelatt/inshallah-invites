@@ -99,12 +99,15 @@
   const iconFor = (t) => (ICON_WORDS.find(([, re]) => re.test(t)) || ["default"])[0];
 
   /* the site's settings -> this page's data */
+  /* the bride and groom the couple chose (arch.couple); "classic" or none keeps the page's own couple */
+  const COUPLES = ["muslim", "lehenga", "saree", "south-indian", "bengali", "pakistani", "gulf", "chinese", "japanese", "korean", "thai", "african", "persian", "turkish", "greek", "moroccan", "royal"];
   function fromCfg(c, base) {
     if (window.inviteLang && c && !c.__lng) { try { Object.defineProperty(c, "__lng", { value: 1 }); inviteLang(c); } catch (e) {} }
     const d = JSON.parse(JSON.stringify(base));
     const g = c.groom || {}, b = c.bride || {}, e = c.event || {}, v = c.venue || {}, i = c.intro || {}, a = c.arch || {};
     const short = (p, def) => String(p.short || String(p.name || "").trim().split(/\s+/)[0] || def).trim();
     d.solo = !!c.solo;
+    if (a.couple && COUPLES.includes(a.couple) && d.images) d.images.couple = d.images.coupleSmall = `assets/couples/${a.couple}.webp`;
     d.couple.groom = { name: short(g, d.couple.groom.name), fullName: g.name || d.couple.groom.fullName, parents: g.parents != null ? String(g.parents).trim() : d.couple.groom.parents };
     d.couple.bride = d.solo ? { name: "", fullName: "", parents: "" }
       : { name: short(b, d.couple.bride.name), fullName: b.name || d.couple.bride.fullName, parents: b.parents != null ? String(b.parents).trim() : d.couple.bride.parents };
@@ -383,7 +386,7 @@
     if (!CAPTURE) window.scrollTo(0, 0);
     playMusic();
     later(() => $$(".hero .reveal").forEach((el, i) => later(() => el.classList.add("in"), i * 160)), 1100);
-    later(() => opening.remove(), 4500);
+    later(() => opening.remove(), document.documentElement.dataset.motion === "slide" ? 6500 : 4500);
     if (BUILDER) try { parent.postMessage({ type: "opened" }, ORIGIN); } catch (e) {}
   }
 
