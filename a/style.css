@@ -191,6 +191,18 @@ a { color: inherit; }
   65%      { rotate: -.3deg; }
 }
 .opening.has-3d .silk { display: none; }
+
+/* ---------- a chosen flower arch (arch.frame) in place of the ivory arch ---------- */
+.stage__arch2, .ob-arch2 { display: none; }
+.stage.has-frame .stage__arch, .opening__behind.has-frame .ob-frame,
+.opening__behind.has-frame .ob-cloth, .opening__behind.has-frame .ob-flowers { display: none; }
+.stage.has-frame .stage__arch2, html[data-curtain=sheer] .opening__behind.has-frame .ob-arch2 {
+  display: block; position: absolute; z-index: 1;
+  left: 50%; bottom: 0; height: 100%; width: auto; max-width: none;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+}
+.opening__behind.has-frame .ob-couple { z-index: 2; }
 /* slide motion: the curtain takes longer, so the opening fades a little later */
 html[data-motion=slide] .opening { transition-delay: 4.7s, 5.6s; }
 

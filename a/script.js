@@ -125,7 +125,8 @@
       let st = document.getElementById("lookCss");
       if (!st) { st = document.createElement("style"); st.id = "lookCss"; document.head.appendChild(st); }
       st.textContent = `.page,.opening{background:radial-gradient(ellipse 90% 45% at 50% 0%,rgba(${L.spot},.38),transparent 70%),linear-gradient(90deg,rgba(0,0,0,.45),transparent 18%,transparent 82%,rgba(0,0,0,.45)),url("${dir}velvet.webp") 0 0/320px 320px repeat,var(--velvet)}`
-        + `.petal,.petal-shower .rose i,.reveal-petals .rp i{background-image:url("${dir}petals.webp")!important}`;
+        + `.petal,.petal-shower .rose i,.reveal-petals .rp i{background-image:url("${dir}petals.webp")!important}`
+        + `.glass--story .arch-photo{background:radial-gradient(ellipse at 50% 35%,${L.theme.velvetLight},${L.theme.velvetDeep} 70%)}`;
       document.documentElement.dataset.curtain = "sheer";
       window.__archLook = { tint: L.tint, trim: L.trim };
       if (window.__curtainSheer) window.__curtainSheer(true, L.tint);
@@ -136,12 +137,29 @@
   // a look named in the address applies before anything is drawn (homepage and designer previews)
   if (lookOf(null)) { document.documentElement.dataset.curtain = "sheer"; window.__archLook = { tint: LOOKS[lookOf(null)].tint, trim: LOOKS[lookOf(null)].trim }; }
 
+  /* the flower arch the couple chose (arch.frame): one of the owner's six arches, its flowers in the look's colours */
+  const FRAMES = ["triangle", "circle", "octagon", "square", "rounded", "diamond"];
+  function applyFrame(d) {
+    const f = FRAMES.includes(d.frame) ? d.frame : "";
+    const src = f ? `assets/arches/${f}/${LOOK || "classic"}.webp` : "";
+    [[".stage", "stage__arch2"], [".opening__behind", "ob-arch2"]].forEach(([sel, cls]) => {
+      const box = $(sel);
+      if (!box) return;
+      box.classList.toggle("has-frame", !!f);
+      let im = box.querySelector("." + cls);
+      if (!f) { if (im) im.remove(); return; }
+      if (!im) { im = document.createElement("img"); im.className = cls; im.alt = ""; im.decoding = "async"; box.prepend(im); }
+      if (im.getAttribute("src") !== src) im.src = src;
+    });
+  }
+
   function fromCfg(c, base) {
     if (window.inviteLang && c && !c.__lng) { try { Object.defineProperty(c, "__lng", { value: 1 }); inviteLang(c); } catch (e) {} }
     const d = JSON.parse(JSON.stringify(base));
     const g = c.groom || {}, b = c.bride || {}, e = c.event || {}, v = c.venue || {}, i = c.intro || {}, a = c.arch || {};
     const short = (p, def) => String(p.short || String(p.name || "").trim().split(/\s+/)[0] || def).trim();
     d.solo = !!c.solo;
+    d.frame = a.frame || "";
     if (a.couple && COUPLES.includes(a.couple) && d.images) d.images.couple = d.images.coupleSmall = `assets/couples/${a.couple}.webp`;
     d.couple.groom = { name: short(g, d.couple.groom.name), fullName: g.name || d.couple.groom.fullName, parents: g.parents != null ? String(g.parents).trim() : d.couple.groom.parents };
     d.couple.bride = d.solo ? { name: "", fullName: "", parents: "" }
@@ -469,15 +487,13 @@
 
   function renderWelcome(d) {
     const box = $("#welcomePhoto");
-    if (box.dataset.done) return;
-    box.dataset.done = "1";
-    const photo = get(d, "welcome.photo");
-    if (photo) {
-      const img = new Image();
-      img.loading = CAPTURE ? "eager" : "lazy"; img.decoding = "async";
-      img.src = photo; img.alt = "";
-      box.appendChild(img);
-    }
+    let photo = get(d, "welcome.photo");
+    // the sample photo is the couple: show the same bride and groom as under the arch (the look's, or the one chosen)
+    if (!photo || /^assets\/couple(-560)?\.webp$/.test(photo)) photo = (d.images && (d.images.coupleSmall || d.images.couple)) || photo;
+    let img = box.querySelector("img");
+    if (!photo) { if (img) img.remove(); return; }
+    if (!img) { img = new Image(); img.loading = CAPTURE ? "eager" : "lazy"; img.decoding = "async"; img.alt = ""; box.appendChild(img); }
+    if (img.getAttribute("src") !== photo) img.src = photo;
   }
 
   function renderOptional(d) {
@@ -726,6 +742,7 @@
     if (cfg === false) return;
     const d = applyLook(cfg ? fromCfg(cfg, DEMO) : JSON.parse(JSON.stringify(DEMO)), lookOf(cfg));
     applyImages(d);
+    applyFrame(d);
     render(d);
     buildBloom(d);
     bloomFlorals();
@@ -742,7 +759,7 @@
       addEventListener("message", (e) => {
         if ((e.origin !== location.origin && e.source !== parent) || !e.data) return;
         const m = e.data;
-        if (m.type === "cfg" && m.cfg) { const nd = applyLook(fromCfg(m.cfg, DEMO), lookOf(m.cfg)); applyImages(nd); render(nd); }
+        if (m.type === "cfg" && m.cfg) { const nd = applyLook(fromCfg(m.cfg, DEMO), lookOf(m.cfg)); applyImages(nd); applyFrame(nd); render(nd); }
         if (m.type === "goto") gotoScene(m.i);
         if (m.type === "play") { if (!opened) openInvite(); window.scrollTo({ top: 0, behavior: "instant" }); setTimeout(() => setAuto(true), opened ? 600 : 4200); }
         if (m.type === "pause") setAuto(false);

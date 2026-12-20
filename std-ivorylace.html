@@ -43,7 +43,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 .scenes button.play{background:var(--ink);color:#fff}
 .fab{display:none}
 .tpls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.cpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.cplb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 10px;border-radius:12px;border:2px solid transparent;background:linear-gradient(180deg,#5a0f18,#3a070e);color:#f6e9d6;font:600 12px/1.2 Montserrat,Helvetica,Arial,sans-serif;cursor:pointer;text-align:center}.cplb img{height:96px;width:auto;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}.cplb[aria-checked=true]{border-color:var(--acc,#53583E);box-shadow:0 0 0 3px rgba(83,88,62,.25)}.cplb:focus-visible{outline:2px solid var(--acc,#53583E);outline-offset:2px}
+.cpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.cplb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 10px;border-radius:12px;border:2px solid transparent;background:linear-gradient(180deg,#5a0f18,#3a070e);color:#f6e9d6;font:600 12px/1.2 Montserrat,Helvetica,Arial,sans-serif;cursor:pointer;text-align:center}.cplb img{height:96px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}.cplb[aria-checked=true]{border-color:var(--acc,#53583E);box-shadow:0 0 0 3px rgba(83,88,62,.25)}.cplb:focus-visible{outline:2px solid var(--acc,#53583E);outline-offset:2px}
 .tpl{border:0;background:var(--bg2);border-radius:22px;padding:10px 10px 14px;cursor:pointer;text-align:left;color:var(--ink);font:600 16px/1.25 var(--ui);outline:3px solid transparent;outline-offset:2px}
 .tpl img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 60%;border-radius:16px;display:block;margin-bottom:10px;background:#1a0f08}
 .tpl small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:3px}
@@ -201,6 +201,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
   </section>
 
   <section class="panel" data-for="ivory-arch arch-*" data-step="1" aria-labelledby="sCp" hidden><h2 id="sCp">Bride &amp; groom</h2><p class="sub">Choose the wedding clothes of the couple standing under the arch.</p><input type="hidden" id="iaCouple" data-k="arch.couple" value=""><div class="cpl" id="cpl" role="radiogroup" aria-label="Bride and groom"></div></section>
+  <section class="panel" data-for="ivory-arch arch-*" data-step="1" aria-labelledby="sFr" hidden><h2 id="sFr">Flower arch</h2><p class="sub">Choose the arch the couple stands under. Its flowers take the colours of your design.</p><input type="hidden" id="iaFrame" data-k="arch.frame" value=""><div class="cpl" id="frl" role="radiogroup" aria-label="Flower arch"></div></section>
   <section class="panel" data-for="ivory-arch arch-*" data-step="3" aria-labelledby="sIA" hidden><h2 id="sIA">Our story &amp; programme</h2><p class="sub">A few lines for the Our story card, and the plan of the day, one line each, the time first (for example 4:30 PM - Nikah ceremony). Leave the programme empty to hide it.</p>
    <div class="f"><label for="iaStory">Our story</label><textarea data-noar id="iaStory" data-k="arch.story" data-go="9" rows="3" maxlength="400" placeholder="A few words about the two of you">With the blessings of Allah ﷻ, we would be honoured to have you with us as we begin our journey of faith, love and companionship. Join us beneath the flowers for an evening with the people we love most.</textarea></div>
    <div class="f"><label for="iaProg">Programme</label><textarea data-noar id="iaProg" data-k="arch.programme" data-go="10" rows="6" maxlength="600">4:00 PM - Guests arrive
@@ -357,6 +358,12 @@ au.addEventListener('play',mBtn);au.addEventListener('pause',mBtn);
 $('#mHere').addEventListener('click',()=>{$('#mStart').value=Math.floor(au.currentTime);$('#mAt').textContent=fmt(au.currentTime);push(true)});
 $('#mRemove').addEventListener('click',()=>{au.pause();song=null;$('#song').value='';$('#mBox').hidden=true;push(true)});
 const post=m=>{try{frame.contentWindow.postMessage(m,(location.origin==='null'?'*':location.origin))}catch(_){}};
+/* Ivory Arch: the flower arch picker (arch.frame; the pictures are in a/assets/arches) */
+(()=>{const box=$('#frl'),inp=$('#iaFrame');if(!box||!inp)return;const L=[['','Ivory arch'],['triangle','Wooden triangle'],['circle','Gold circle'],['octagon','Gold octagon'],['square','Wooden square'],['rounded','Rounded arch'],['diamond','Black diamond']];
+ box.innerHTML=L.map(([id,n])=>`<button type="button" class="cplb" role="radio" data-f="${id}"><img src="a/assets/arches/t/${id||'ivory'}.webp" alt="" loading="lazy"><span>${n}</span></button>`).join('');
+ const mark=()=>{box.querySelectorAll('.cplb').forEach(b=>b.setAttribute('aria-checked',b.dataset.f===inp.value?'true':'false'))};
+ box.addEventListener('click',e=>{const b=e.target.closest('.cplb');if(!b)return;inp.value=b.dataset.f;mark();inp.dispatchEvent(new Event('input'));post({type:'goto',i:1})});
+ inp.addEventListener('change',mark);setTimeout(mark,400);mark()})();
 /* Ivory Arch: the bride and groom picker (arch.couple; the pictures are in a/assets/couples) */
 (()=>{const box=$('#cpl'),inp=$('#iaCouple');if(!box||!inp)return;const L=[['classic','Classic'],['muslim','Muslim wedding'],['lehenga','Lehenga'],['saree','Indian saree'],['south-indian','South Indian'],['bengali','Bengali'],['pakistani','Pakistani'],['gulf','Arabic Gulf'],['chinese','Chinese'],['japanese','Japanese'],['korean','Korean'],['thai','Thai'],['african','African'],['persian','Persian'],['turkish','Turkish'],['greek','Greek'],['moroccan','Moroccan'],['royal','European royal']];
  box.innerHTML=L.map(([id,n])=>`<button type="button" class="cplb" role="radio" data-c="${id}"><img src="a/assets/couples/t/${id}.webp" alt="" loading="lazy"><span>${n}</span></button>`).join('');

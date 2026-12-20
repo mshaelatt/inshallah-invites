@@ -27,10 +27,10 @@ let renderer, scene, camera, clock, dust;
 let SHEER = document.documentElement.dataset.curtain === "sheer" || /(^#|[#&,])sheer\b/.test(location.hash);
 let sheerTint = (window.__archLook && window.__archLook.tint) || [0.88, 0.86, 0.82];
 const mats = [], lights = {};
-/* opening motion: "slide" (the default: panels slide apart on the rail
-   with a gentle sway that settles, then are gathered into the tiebacks; a draped top swag stays put) or "gather" (the first
-   motion: panels part and gather at the tiebacks), kept with html[data-motion=gather] or #gather in the address. */
-const SLIDE = !(document.documentElement.dataset.motion === "gather" || /(^#|[#&,])gather\b/.test(location.hash));
+/* opening motion: "gather" (the default: panels part and gather at the tiebacks) or "slide" (panels slide apart on the rail
+   with a gentle sway that settles, then are gathered into the tiebacks; a draped top swag stays put),
+   kept with html[data-motion=slide] or #slide in the address. */
+const SLIDE = document.documentElement.dataset.motion === "slide" || /(^#|[#&,])slide\b/.test(location.hash);
 if (SLIDE) document.documentElement.dataset.motion = "slide";
 /* video capture (#capture): the page's own clock (window.__vt) drives the curtain, one frame per call */
 const CAPTURE = /(^#|[#&,])capture\b/.test(location.hash);
