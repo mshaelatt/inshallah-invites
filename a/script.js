@@ -101,6 +101,41 @@
   /* the site's settings -> this page's data */
   /* the bride and groom the couple chose (arch.couple); "classic" or none keeps the page's own couple */
   const COUPLES = ["muslim", "lehenga", "saree", "south-indian", "bengali", "pakistani", "gulf", "chinese", "japanese", "korean", "thai", "african", "persian", "turkish", "greek", "moroccan", "royal"];
+  /* the premium looks (looks.js): a template arch-<id> or #arch-<id> in the address picks one */
+  const LOOKS = window.ARCH_LOOKS || {};
+  const lookOf = (c) => {
+    const id = (c && /^arch-([a-z]+)$/.test(c.template || "") ? c.template : (location.hash.match(/arch-[a-z]+/) || [""])[0]).replace(/^arch-/, "");
+    return LOOKS[id] ? id : "";
+  };
+  const LOOK_IMGS = ["archFrame", "archCloth", "archFlowers", "couple", "drape", "floralLeft", "floralRight"];
+  const LOOK_FILE = { archFrame: "arch-frame", archCloth: "arch-cloth", archFlowers: "arch-flowers", couple: "couple", drape: "drape", floralLeft: "floral-left", floralRight: "floral-right" };
+  let LOOK = "";
+  function applyLook(d, id) {
+    if (!id || !LOOKS[id]) return d;
+    const L = LOOKS[id], dir = `assets/looks/${id}/`;
+    d.images = d.images || {};
+    LOOK_IMGS.forEach((k) => {
+      if (k === "couple" && d.images.couple && /^assets\/couples\//.test(d.images.couple)) return;   // a chosen bride & groom stays
+      d.images[k] = dir + LOOK_FILE[k] + ".webp";
+      if (["archFrame", "archCloth", "archFlowers", "couple"].includes(k)) d.images[k + "Small"] = dir + LOOK_FILE[k] + (k === "couple" ? "-560" : "-900") + ".webp";
+    });
+    d.theme = Object.assign({}, d.theme, L.theme);
+    if (LOOK !== id) {
+      LOOK = id;
+      let st = document.getElementById("lookCss");
+      if (!st) { st = document.createElement("style"); st.id = "lookCss"; document.head.appendChild(st); }
+      st.textContent = `.page,.opening{background:radial-gradient(ellipse 90% 45% at 50% 0%,rgba(${L.spot},.38),transparent 70%),linear-gradient(90deg,rgba(0,0,0,.45),transparent 18%,transparent 82%,rgba(0,0,0,.45)),url("${dir}velvet.webp") 0 0/320px 320px repeat,var(--velvet)}`
+        + `.petal,.petal-shower .rose i,.reveal-petals .rp i{background-image:url("${dir}petals.webp")!important}`;
+      document.documentElement.dataset.curtain = "sheer";
+      window.__archLook = { tint: L.tint, trim: L.trim };
+      if (window.__curtainSheer) window.__curtainSheer(true, L.tint);
+      if (window.__curtainTrim) window.__curtainTrim(L.trim);
+    }
+    return d;
+  }
+  // a look named in the address applies before anything is drawn (homepage and designer previews)
+  if (lookOf(null)) { document.documentElement.dataset.curtain = "sheer"; window.__archLook = { tint: LOOKS[lookOf(null)].tint, trim: LOOKS[lookOf(null)].trim }; }
+
   function fromCfg(c, base) {
     if (window.inviteLang && c && !c.__lng) { try { Object.defineProperty(c, "__lng", { value: 1 }); inviteLang(c); } catch (e) {} }
     const d = JSON.parse(JSON.stringify(base));
@@ -222,7 +257,9 @@
       el.loading = aboveFold || CAPTURE ? "eager" : "lazy";
       if (aboveFold && "fetchPriority" in el) el.fetchPriority = "high";
       const small = imgs[key + "Small"], sz = SIZES[key];
+      if (el.getAttribute("src") === src) return;      // unchanged: no reload
       if (small && sz) { el.srcset = `${small} ${sz.small}w, ${src} ${sz.big}w`; el.sizes = sz.sizes; }
+      else el.removeAttribute("srcset");
       el.src = src;
     });
   }
@@ -687,7 +724,7 @@
       return;
     }
     if (cfg === false) return;
-    const d = cfg ? fromCfg(cfg, DEMO) : DEMO;
+    const d = applyLook(cfg ? fromCfg(cfg, DEMO) : JSON.parse(JSON.stringify(DEMO)), lookOf(cfg));
     applyImages(d);
     render(d);
     buildBloom(d);
@@ -705,7 +742,7 @@
       addEventListener("message", (e) => {
         if ((e.origin !== location.origin && e.source !== parent) || !e.data) return;
         const m = e.data;
-        if (m.type === "cfg" && m.cfg) render(fromCfg(m.cfg, DEMO));
+        if (m.type === "cfg" && m.cfg) { const nd = applyLook(fromCfg(m.cfg, DEMO), lookOf(m.cfg)); applyImages(nd); render(nd); }
         if (m.type === "goto") gotoScene(m.i);
         if (m.type === "play") { if (!opened) openInvite(); window.scrollTo({ top: 0, behavior: "instant" }); setTimeout(() => setAuto(true), opened ? 600 : 4200); }
         if (m.type === "pause") setAuto(false);

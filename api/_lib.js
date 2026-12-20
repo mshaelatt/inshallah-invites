@@ -77,7 +77,7 @@ export function cleanConfig(c) {
   delete out.activeFrom; delete out.activeUntil; delete out.contact; delete out.partner; delete out.pausedUntil; delete out.adminNote;
   /* photos on the beach cards: only ones stored in our Blob store are published */
   if (out.beach && typeof out.beach === 'object') for (const v of Object.values(out.beach)) if (v && typeof v === 'object' && 'photo' in v && !blobUrlOk(v.photo)) delete v.photo;
-  if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal', 'calligraphy', 'jaali', 'jasmine', 'velvet', 'ebru', 'sheesh', 'ivory-arch'].includes(out.template) && !/^(std|x)-[a-z0-9-]{2,30}$/.test(String(out.template))) out.template = 'letter';
+  if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal', 'calligraphy', 'jaali', 'jasmine', 'velvet', 'ebru', 'sheesh', 'ivory-arch'].includes(out.template) && !/^(std|x|arch)-[a-z0-9-]{2,30}$/.test(String(out.template))) out.template = 'letter';
   return out;
 }
 
@@ -109,13 +109,13 @@ export const blobUrlOk = u => typeof u === 'string' && /^https:\/\/[a-z0-9.-]+\.
 /* Publish a paid order. Called by /api/confirm (the customer's browser) and by /api/webhook (Razorpay), whichever comes
    first; the second call finds the file already written for the same order and simply returns the link. */
 /* templates that cost more or less than the standard price (keep in step with templates.js) */
-export const PRICES = { letter: 199, typewriter: 199, boarding: 199, cafe: 199, garden: 199, moonlit: 199, ivory: 199, minimal: 199, calligraphy: 199, jaali: 199, jasmine: 199, velvet: 199, ebru: 199, sheesh: 199, 'ivory-arch': 299 };
+export const PRICES = { letter: 199, typewriter: 199, boarding: 199, cafe: 199, garden: 199, moonlit: 199, ivory: 199, minimal: 199, calligraphy: 199, jaali: 199, jasmine: 199, velvet: 199, ebru: 199, sheesh: 199, 'ivory-arch': 299, 'arch-emerald': 299, 'arch-blush': 299, 'arch-navy': 299, 'arch-crimson': 299, 'arch-lavender': 299, 'arch-peach': 299, 'arch-blackgold': 299, 'arch-pearl': 299, 'arch-marigold': 299, 'arch-plum': 299 };
 /* save the date cards (std-…) are 199 */
 const inrFor = t => PRICES[t] || (/^(std|x)-[a-z0-9-]{2,30}$/.test(String(t)) ? 199 : ENV.price);
 /* price by country: India pays in rupees, the UAE in dirhams, everyone else in US dollars. Keep in step with ZONES in site.js. */
 export const ZONES = { IN: { code: 'INR', sym: '₹', price: 199, biz: 499, premium: 299 }, AE: { code: 'AED', sym: 'AED ', price: 19, biz: 49, premium: 39 }, XX: { code: 'USD', sym: '$', price: 8, biz: 15, premium: 15 } };
 /* premium templates pay the premium price in every country (keep in step with premium: true in templates.js) */
-export const PREMIUM = new Set(['ivory-arch']);
+export const PREMIUM = new Set(['ivory-arch', 'arch-emerald', 'arch-blush', 'arch-navy', 'arch-crimson', 'arch-lavender', 'arch-peach', 'arch-blackgold', 'arch-pearl', 'arch-marigold', 'arch-plum']);
 /* business events pay the biz price: the occasions with tier 'biz' in occasions.js (keep in step) */
 export const BIZ = new Set(['conference', 'meetup', 'hackathon', 'workshop', 'launch', 'opening', 'gala', 'expo']);
 export const zoneOf = cc => { cc = String(cc || '').toUpperCase(); return cc === 'IN' ? 'IN' : cc === 'AE' ? 'AE' : 'XX'; };

@@ -25,7 +25,7 @@ const CENTER = new THREE.Vector3(0, 3.5, 0);
 let renderer, scene, camera, clock, dust;
 /* curtain style: velvet (the default) or a sheer net curtain (html[data-curtain=sheer], or #sheer in the address) */
 let SHEER = document.documentElement.dataset.curtain === "sheer" || /(^#|[#&,])sheer\b/.test(location.hash);
-let sheerTint = [0.88, 0.86, 0.82];
+let sheerTint = (window.__archLook && window.__archLook.tint) || [0.88, 0.86, 0.82];
 const mats = [], lights = {};
 /* opening motion: "slide" (the default: panels slide apart on the rail
    with a gentle sway that settles, then are gathered into the tiebacks; a draped top swag stays put) or "gather" (the first
@@ -364,6 +364,8 @@ function setSheer(on, tint) {
   }
 }
 window.__curtainSheer = setSheer;
+/* the tiebacks' metal (gold, silver, rose gold) as linear rgb */
+window.__curtainTrim = (rgb) => { if (lights.gold && rgb) lights.gold.color = lin(...rgb); };
 
 /* the velvet's own values, kept so the sheer option can switch back */
 function keepVelvet(material) {
@@ -497,6 +499,8 @@ function buildScene() {
   // (no valance, rail or piping across the top: the pleated velvet runs to the top of the screen)
   const gold = goldMat();
 
+  lights.gold = gold;
+  if (window.__archLook && window.__archLook.trim) gold.color = lin(...window.__archLook.trim);
   // gold rope tiebacks and tassels
   for (const s of [-1, 1]) {
     const x = s * 5.25;

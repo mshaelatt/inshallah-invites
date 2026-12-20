@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the template pages (templates/*.html), the wording guides (guides/*.html) and sitemap.xml.
 Edit the content below, then run:  python3 tools/build-seo.py"""
-import json, html, datetime, pathlib, subprocess
+import json, html, datetime, pathlib, subprocess, os
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://inshallahinvites.com'
@@ -183,6 +183,27 @@ TEMPLATES = [
          scenes=['A 3D velvet curtain that ripples under the finger and opens with a swipe or a tap', 'The Bismillah and your names, written in', 'The bride and groom under the arch as its flowers bloom and red rose petals fall', 'Quran 30:21', 'Your story with both names and your parents\' names, on frosted glass', 'A desk calendar with your date ringed', 'A live countdown', 'The venue, with directions and Add to calendar', 'The programme of the day and a closing du\'a'],
          change=['Your own invitation wording, story and closing words', 'The programme of the day, one line each', 'Your names, date, times and venue', 'Your song']),
 ]
+
+# the Ivory Arch premium looks (ids arch-...), read from templates.js
+def _arch_looks():
+    import json as _j, subprocess as _sp
+    T = _j.loads(_sp.run(['node', '-e', "global.window={};require('./templates.js');console.log(JSON.stringify(window.INVITE_TEMPLATES))"],
+                         cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), capture_output=True, text=True).stdout)
+    out = []
+    for t in T:
+        if not t['id'].startswith('arch-') or not t.get('enabled', True):
+            continue
+        n = t['name']
+        out.append(dict(id=t['id'], name=n, file=t['id'], price=299, engine='/a/#' + t['id'], make=f"/{t['id']}.html", thumb=f"/{t['thumb']}",
+            title=f'{n} · Premium Nikah Invitation with a Sheer Net Curtain',
+            desc=f'A premium Muslim wedding invitation in the {n} colours: {t["sub"][0].lower() + t["sub"][1:]}, then a calendar, countdown, venue and programme.',
+            intro=f'One of our premium invitations, a full page for your day. {t["sub"]}, as its flowers bloom and petals fall.',
+            scenes=['A sheer net curtain that slides open along its rail and is tied back', 'The Bismillah and your names, written in', 'The bride and groom under the flower arch as petals fall', 'Quran 30:21', "Your story with both names and your parents' names, on frosted glass", 'A desk calendar with your date ringed', 'A live countdown', 'The venue, with directions and Add to calendar', "The programme of the day and a closing du'a"],
+            change=['The bride and groom: 18 wedding styles to choose from', 'Your own invitation wording, story and closing words', 'The programme of the day, one line each', 'Your names, date, times and venue', 'Your song']))
+    return out
+
+
+TEMPLATES += _arch_looks()
 
 
 def template_page(t):
