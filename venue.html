@@ -14,8 +14,8 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}a{color:var(--link)}
-:root{--freec:#1f7a45;--frees:#e6f4ea;--holds:#fdf0d5;--holdc:#8a5a00;--bk:#ebeae6;--bkc:#8b8579;--head:Montserrat,"Helvetica Neue",Arial,sans-serif}
-html[data-theme=dark]{--freec:#7fd3a0;--frees:#16281d;--holds:#2e2414;--holdc:#e7c27a;--bk:#25271e;--bkc:#7c776d}
+:root{--freec:#1f7a45;--frees:#e3f3e8;--holds:#f8dc8c;--holdc:#5c3d00;--bk:#c62828;--bkc:#fff;--pa:#ebeae6;--pac:#8b8579;--head:Montserrat,"Helvetica Neue",Arial,sans-serif}
+html[data-theme=dark]{--freec:#7fd3a0;--frees:#16281d;--holds:#d9a63a;--holdc:#2b1d02;--bk:#b3362f;--bkc:#fff;--pa:#25271e;--pac:#7c776d}
 header.hdr{display:flex;align-items:center;gap:12px;max-width:980px;margin:0 auto;padding:14px 18px}
 .vbrand{display:flex;align-items:center;gap:9px;font:700 14px var(--head);color:var(--ink);text-decoration:none;margin-right:auto}
 .vbrand .mk{width:20px;height:26px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
@@ -34,9 +34,9 @@ main{max-width:980px;margin:0 auto;padding:6px 18px 60px}
 .wd{font:700 11px var(--head);color:var(--soft);text-align:center;text-transform:uppercase;letter-spacing:.06em;padding-bottom:2px}
 .day{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px;min-height:92px;display:flex;flex-direction:column;gap:4px}
 .day.out{visibility:hidden}.day.past{opacity:.42}.day .n{font:700 13px var(--head)}.day.today .n span{background:var(--acc);color:var(--on,#fff);border-radius:999px;padding:1px 7px}
-.s{display:flex;justify-content:space-between;gap:4px;border:0;border-radius:7px;padding:4px 6px;font:600 11px/1.2 var(--head);text-align:left;width:100%}
-html body a.s,html body .next a{text-decoration:none}.s.free{background:var(--frees);color:var(--freec);cursor:pointer}.s.free:hover{outline:2px solid var(--freec)}.s.b{background:var(--bk);color:var(--bkc)}.s.h{background:var(--holds);color:var(--holdc)}
-.s em{font-style:normal;opacity:.85}
+.s{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;border-radius:7px;padding:4px 6px;font:600 11px/1.2 var(--head);text-align:left;width:100%}
+html body a.s,html body .next a{text-decoration:none}.s.free{background:var(--frees);color:var(--freec);cursor:pointer}.s.free:hover{outline:2px solid var(--freec)}.s.b{background:var(--bk);color:var(--bkc)}.s.h{background:var(--holds);color:var(--holdc)}.s.p{background:var(--pa);color:var(--pac)}
+.s em{font:800 8.5px/1 var(--head);font-style:normal;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:2px 5px;background:rgba(255,255,255,.3)}.s.free em{background:rgba(31,122,69,.14)}.s.h em{background:rgba(255,255,255,.5)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:12px}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 .next{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:12px}
 .next a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink)}
@@ -44,7 +44,7 @@ html body a.s,html body .next a{text-decoration:none}.s.free{background:var(--fr
 .vfoot{text-align:center;color:var(--soft);font-size:13px;margin-top:26px}.vfoot a{color:var(--soft)}
 .msg{text-align:center;padding:60px 20px}.msg h1{font:800 24px var(--head)}
 @media(max-width:640px){main{padding:4px 10px 40px}.vbox{padding:16px;border-radius:16px}.vhero .acts{margin-left:0;width:100%}.vhero .acts .vb{flex:1;justify-content:center}
- .cal{gap:3px}.day{min-height:70px;padding:4px;border-radius:9px}.s{padding:3px 4px;font-size:9.5px;justify-content:center}.s em{display:none}.head h2{font-size:17px;min-width:0;flex:1}.chips{margin-left:0;width:100%}}
+ .cal{gap:3px}.day{min-height:70px;padding:4px;border-radius:9px}.s{padding:3px 2px;font-size:0;align-items:center}.s em{background:none!important;padding:0;font-size:9px;letter-spacing:0;text-transform:none}.s.p{font-size:9.5px}.head h2{font-size:17px;min-width:0;flex:1}.chips{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -57,7 +57,7 @@ html body a.s,html body .next a{text-decoration:none}.s.free{background:var(--fr
   <section class="vbox" style="margin-top:14px">
    <div class="head" style="margin-top:0"><button class="ib" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="mon"></h2><button class="ib" id="next" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="chips" id="spaces"></div></div>
    <div class="cal" id="cal"></div>
-   <div class="legend"><span><i style="background:var(--frees);outline:1px solid var(--freec)"></i>Free, tap to ask</span><span><i style="background:var(--holds)"></i>On hold</span><span><i style="background:var(--bk)"></i>Booked</span><span id="times"></span></div>
+   <div class="legend"><span><i style="background:var(--frees);outline:1px solid var(--freec)"></i>Available, tap to ask</span><span><i style="background:var(--holds)"></i>On hold</span><span><i style="background:var(--bk)"></i>Booked</span><span id="times"></span></div>
   </section>
   <section class="vbox" style="margin-top:14px"><h2 style="font:800 18px var(--head);margin:0">Next free dates</h2><div class="next" id="nextFree"></div></section>
  </div>
@@ -83,7 +83,7 @@ html body a.s,html body .next a{text-decoration:none}.s.free{background:var(--fr
   $('#mon').textContent=new Date(first+'T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});$('#prev').disabled=M<=V.today.slice(0,7);$('#next').disabled=M>=add(V.today,700).slice(0,7);
   let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="day out"></div>'.repeat(fw);
   for(let i=1;i<=days;i++){const d=M+'-'+String(i).padStart(2,'0'),past=d<V.today,st=state(d);
-   const cell=k=>{const x=st[k],L=V.sessions[k].label;if(past)return `<span class="s b">${esc(L)}</span>`;if(x)return `<span class="s ${x[3]==='h'?'h':'b'}">${esc(L)}<em>${x[3]==='h'?'hold':'booked'}</em></span>`;return `<a class="s free" href="${ask(d,k)}" target="_blank" rel="noopener" aria-label="Ask about the ${esc(L)} of ${fmt(d)}">${esc(L)}<em>free</em></a>`};
+   const cell=k=>{const x=st[k],L=V.sessions[k].label;if(past)return `<span class="s p">${esc(L)}</span>`;if(x)return `<span class="s ${x[3]==='h'?'h':'b'}">${esc(L)}<em>${x[3]==='h'?'Hold':'Booked'}</em></span>`;return `<a class="s free" href="${ask(d,k)}" target="_blank" rel="noopener" aria-label="Ask about the ${esc(L)} of ${fmt(d)}">${esc(L)}<em>Available</em></a>`};
    h+=`<div class="day${past?' past':''}${d===V.today?' today':''}"><div class="n"><span>${i}</span></div>${cell('am')}${cell('pm')}</div>`}
   $('#cal').innerHTML=h;
   const out=[];for(let d=V.today;out.length<8&&d<=add(V.today,365);d=add(d,1)){const st=state(d);if(!st.am&&!st.pm)out.push([d,'full']);else{if(!st.am)out.push([d,'am']);if(!st.pm&&out.length<8)out.push([d,'pm'])}}

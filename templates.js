@@ -1,6 +1,6 @@
 /* TEMPLATES. Each template is its own engine folder. To add one later: build its engine (like t/index.html),
    add an entry here, and give it a thumbnail in assets/. Couples' files say which template they use ("template").
-   premium: true puts a template in the Premium row on the homepage at the premium price (ZONES in site.js).
+   premium: true sells a template at the premium price (ZONES in site.js) and puts it first on the homepage wall with a Premium tag.
    tags, mood and keys (extra search words) feed the homepage search and filters (styles: savedate, luxury, classic, heritage, floral, modern, night, 3d, travel). */
 window.INVITE_TEMPLATES = [
  {id:"letter", keys:"envelope wax seal kraft cards printed", tags:["classic"], mood:"light", name:"The Letter", sub:"Envelope, wax seal and printed cards on a desk", engine:"i/index.html", thumb:"assets/tpl-letter.webp", enabled:true},

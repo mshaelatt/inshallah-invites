@@ -192,6 +192,29 @@ a { color: inherit; }
 }
 .opening.has-3d .silk { display: none; }
 
+/* ---------- sheer net curtain: the arch glows softly through the fabric ---------- */
+.opening__behind { display: none; }
+html[data-curtain=sheer] .opening__behind {
+  display: block;
+  position: absolute; z-index: 0; pointer-events: none;
+  --stage-w: min(132vw, 860px);
+  width: var(--stage-w); aspect-ratio: 1400 / 960;
+  left: 50%; top: 56%;
+  transform: translate(-50%, -50%);
+  filter: blur(2.4px) saturate(.85) brightness(1.06);
+  opacity: .85;
+}
+html[data-curtain=sheer] .opening__behind img { position: absolute; inset: 0; width: 100%; height: 100%; }
+html[data-curtain=sheer] .opening__behind .ob-couple {
+  inset: auto; left: 50%; bottom: 2.5%; height: 76%; width: auto; max-width: none; transform: translateX(-46%);
+}
+/* daylight behind the net */
+html[data-curtain=sheer] .opening > .opening__glow { opacity: .55; }
+html[data-curtain=sheer] .opening__floral { opacity: 0; }
+@media (min-width: 960px) {
+  html[data-curtain=sheer] .opening__behind { --stage-w: 55vw; }
+}
+
 .curtain3d {
   position: absolute; inset: 0;
   width: 100%; height: 100%;

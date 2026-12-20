@@ -1,7 +1,8 @@
 // Business accounts (business.html): venues, auditoriums, convention centres, banquet halls and event teams.
 // A business account is a collaborator account (admin/partners-*.json) with kind: 'business'. It adds:
 //   - a calendar of bookings by session (morning, evening or full day) for each hall or team,
-//   - the money for each booking (total, advance and every later payment) and the business's own expenses,
+//   - the money for each booking (total, advance and every later payment, each into a cash, bank or UPI account, with a receipt number),
+//   - full accounts: other income, expenses and vendor bills (paid or still owed), transfers between accounts, GST and tax invoices,
 //   - a public availability page (venue.html?v=<id>) that shows only which sessions are free,
 //   - a monthly allowance of Save the Date cards made while signed in (cardsPerMonth, see partnerQuote in _lib.js),
 //   - a 30-day trial, then a Razorpay subscription of BIZ_FEE rupees a month (plan made once and kept in admin/bizplan).
@@ -37,7 +38,16 @@ export const defaultSettings = p => ({
   sessions: { am: { label: 'Morning', from: '08:00', to: '15:00' }, pm: { label: 'Evening', from: '16:00', to: '23:00' } },
   eventTypes: ['Wedding', 'Nikah', 'Walima', 'Reception', 'Engagement', 'Birthday', 'Conference', 'Other'],
   publicOn: true, showHolds: true,
+  /* accounts */
+  accounts: [{ id: 'cash', name: 'Cash', type: 'cash', opening: 0 }, { id: 'bank', name: 'Bank account', type: 'bank', opening: 0 }],
+  openingDate: '',
+  incomeCats: ['Shop rent', 'Parking', 'Catering', 'Decoration', 'Sound & lights', 'Other income'],
+  expenseCats: ['Staff wages', 'Electricity', 'Water', 'Generator & fuel', 'Cleaning', 'Decoration', 'Catering', 'Repairs', 'Rent', 'Marketing', 'Bank charges', 'Tax', 'Other'],
+  budgets: {},
+  gst: { on: false, gstin: '', rate: 18, legalName: '', state: '', sac: '997212' },
+  invPrefix: 'INV', rcptPrefix: 'RCPT', invNote: '',
 });
+export const ACC_TYPES = { cash: 'Cash', bank: 'Bank', upi: 'UPI / wallet', card: 'Card', other: 'Other' };
 function cleanSettings(raw, p) {
   const d = defaultSettings(p), r = raw && typeof raw === 'object' ? raw : {};
   const ses = k => { const x = (r.sessions || {})[k] || {}; return { label: s(x.label, 30) || d.sessions[k].label, from: tOk(x.from) ? x.from : d.sessions[k].from, to: tOk(x.to) ? x.to : d.sessions[k].to }; };
@@ -48,13 +58,45 @@ function cleanSettings(raw, p) {
     address: s(r.address, 200), phone: s(r.phone ?? d.phone, 20), email: s(r.email ?? d.email, 120), about: sl(r.about, 600),
     spaces: spaces.length ? spaces : d.spaces, sessions: { am: ses('am'), pm: ses('pm') }, eventTypes: types.length ? types : d.eventTypes,
     publicOn: r.publicOn !== false, showHolds: r.showHolds !== false,
+    ...cleanMoney(r, d),
   };
 }
-function cleanBooking(b, set) {
-  const pays = (Array.isArray(b.payments) ? b.payments : []).slice(0, 200).map(x => ({
-    id: s(x.id, 12).replace(/[^a-f0-9]/g, '') || rid(), date: dOk(x.date) ? x.date : istDay(), amount: amt(x.amount),
-    method: METHODS.includes(x.method) ? x.method : 'cash', kind: KINDS.includes(x.kind) ? x.kind : 'part', note: s(x.note, 120),
-  })).filter(x => x.amount > 0);
+function cleanMoney(r, d) {
+  const accs = [], seen = new Set();
+  for (const a of (Array.isArray(r.accounts) && r.accounts.length ? r.accounts : d.accounts).slice(0, 20)) {
+    const id = s(a.id, 20).toLowerCase().replace(/[^a-z0-9-]/g, '') || rid();
+    if (seen.has(id)) continue; seen.add(id);
+    accs.push({ id, name: s(a.name, 40) || 'Account', type: ACC_TYPES[a.type] ? a.type : 'other', opening: Math.round((+a.opening || 0) * 100) / 100, ...(a.closed ? { closed: true } : {}) });
+  }
+  const cats = (v, def) => { const L = [...new Set((Array.isArray(v) ? v : def).map(x => s(x, 40)).filter(Boolean))].slice(0, 60); return L.length ? L : def; };
+  const g = r.gst || {}, budgets = {};
+  for (const [k, v] of Object.entries(r.budgets || {})) if (+v > 0) budgets[s(k, 40)] = amt(v);
+  return {
+    accounts: accs.length ? accs : d.accounts, openingDate: dOk(r.openingDate) ? r.openingDate : '',
+    incomeCats: cats(r.incomeCats, d.incomeCats), expenseCats: cats(r.expenseCats, d.expenseCats), budgets,
+    gst: { on: !!g.on, gstin: s(g.gstin, 15).toUpperCase().replace(/[^0-9A-Z]/g, ''), rate: [0, 5, 12, 18, 28].includes(+g.rate) ? +g.rate : 18,
+      legalName: s(g.legalName, 100), state: s(g.state, 40), sac: s(g.sac, 10).replace(/[^0-9]/g, '') || '997212' },
+    invPrefix: s(r.invPrefix, 10).replace(/[^A-Za-z0-9-]/g, '') || 'INV', rcptPrefix: s(r.rcptPrefix, 10).replace(/[^A-Za-z0-9-]/g, '') || 'RCPT', invNote: sl(r.invNote, 400),
+  };
+}
+/* Indian financial year of a date: 2026-27 runs 1 April 2026 to 31 March 2027 */
+const fyOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 4 ? `${y}-${String(y + 1).slice(2)}` : `${y - 1}-${String(y).slice(2)}`; };
+function nextNo(data, kind, date) {
+  const fy = fyOf(date), k = `${kind}${fy}`;
+  data.seq = data.seq || {};
+  data.seq[k] = (+data.seq[k] || 0) + 1;
+  return `${kind === 'inv' ? data.settings.invPrefix : data.settings.rcptPrefix}/${fy}/${String(data.seq[k]).padStart(4, '0')}`;
+}
+/* where a payment went when the venue did not say: cash to the first cash account, anything else to the first other one */
+const accFor = (set, method) => { const A = set.accounts.filter(a => !a.closed); return ((method === 'cash' ? A.find(a => a.type === 'cash') : A.find(a => a.type !== 'cash')) || A[0] || {}).id || 'cash'; };
+function cleanBooking(b, set, old) {
+  const accIds = set.accounts.map(a => a.id), was = Object.fromEntries(((old && old.payments) || []).map(x => [x.id, x]));
+  const pays = (Array.isArray(b.payments) ? b.payments : []).slice(0, 200).map(x => {
+    const method = METHODS.includes(x.method) ? x.method : 'cash', id = s(x.id, 12).replace(/[^a-f0-9]/g, '') || rid();
+    return { id, date: dOk(x.date) ? x.date : istDay(), amount: amt(x.amount), method, kind: KINDS.includes(x.kind) ? x.kind : 'part', note: s(x.note, 120),
+      acc: accIds.includes(x.acc) ? x.acc : accFor(set, method), no: (was[id] && was[id].no) || '' };
+  }).filter(x => x.amount > 0);
+  const inv = old && old.invoice ? old.invoice : null, iv = b.invoice || {};
   const c = b.customer || {};
   return {
     id: s(b.id, 12).replace(/[^a-f0-9]/g, '') || rid(),
@@ -65,12 +107,32 @@ function cleanBooking(b, set) {
     customer: { name: s(c.name, 80), phone: s(c.phone, 20), email: s(c.email, 120) },
     event: s(b.event, 40), guests: Math.max(0, Math.min(100000, Math.round(+b.guests || 0))),
     total: amt(b.total), notes: sl(b.notes, 1000), payments: pays,
+    /* the GST rate is kept on the booking, so changing the rate later does not change old invoices */
+    tax: inv ? +inv.rate || 0 : set.gst.on ? set.gst.rate : 0,
+    bill: { gstin: s((b.bill || {}).gstin, 15).toUpperCase().replace(/[^0-9A-Z]/g, ''), address: s((b.bill || {}).address, 200), inter: !!(b.bill || {}).inter },
+    ...(inv ? { invoice: { ...inv, note: iv.note != null ? sl(iv.note, 300) : inv.note || '' } } : {}),
     createdAt: s(b.createdAt, 30) || new Date().toISOString(), updatedAt: new Date().toISOString(),
   };
 }
-function cleanExpense(x) {
-  return { id: s(x.id, 12).replace(/[^a-f0-9]/g, '') || rid(), date: dOk(x.date) ? x.date : istDay(), amount: amt(x.amount), category: s(x.category, 40) || 'Other', method: METHODS.includes(x.method) ? x.method : 'cash', note: s(x.note, 160) };
+/* one entry in the books that is not a booking payment:
+   income (shop rent, parking…), expense (a bill or a purchase) or transfer (between the business's own accounts).
+   An income or expense can still be owed: status 'unpaid' with a due date; paying it sets status 'paid', paidOn and acc. */
+function cleanTxn(x, set) {
+  const type = ['income', 'expense', 'transfer'].includes(x.type) ? x.type : 'expense', accIds = set.accounts.map(a => a.id);
+  const method = METHODS.includes(x.method) ? x.method : 'cash';
+  const unpaid = type !== 'transfer' && x.status === 'unpaid';
+  const o = {
+    id: s(x.id, 12).replace(/[^a-f0-9]/g, '') || rid(), type, date: dOk(x.date) ? x.date : istDay(), amount: amt(x.amount),
+    acc: accIds.includes(x.acc) ? x.acc : accFor(set, method), method,
+    category: type === 'transfer' ? '' : s(x.category, 40) || 'Other', party: s(x.party, 80), note: s(x.note, 200), ref: s(x.ref, 40),
+    gst: type === 'transfer' ? 0 : Math.min(amt(x.gst), amt(x.amount)),
+    status: unpaid ? 'unpaid' : 'paid', due: unpaid && dOk(x.due) ? x.due : '', paidOn: unpaid ? '' : dOk(x.paidOn) ? x.paidOn : '',
+  };
+  if (type === 'transfer') { o.toAcc = accIds.includes(x.toAcc) && x.toAcc !== o.acc ? x.toAcc : ''; }
+  return o;
 }
+/* the old expense list becomes expense entries */
+const fromOldExpense = (x, set) => cleanTxn({ ...x, type: 'expense', status: 'paid' }, set);
 
 const prefix = id => `bizdata/${String(id).replace(/[^a-z0-9-]/g, '')}/`;
 export async function bizRead(p) {
@@ -79,10 +141,15 @@ export async function bizRead(p) {
     if (blobs.length) {
       blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
       const r = await fetch(blobs[0].url, { cache: 'no-store' });
-      if (r.ok) { const d = await r.json(); return { settings: cleanSettings(d.settings, p), bookings: Array.isArray(d.bookings) ? d.bookings : [], expenses: Array.isArray(d.expenses) ? d.expenses : [], v: +d.v || 0 }; }
+      if (r.ok) {
+        const d = await r.json(), settings = cleanSettings(d.settings, p);
+        const txns = Array.isArray(d.txns) ? d.txns : [];
+        if (Array.isArray(d.expenses) && d.expenses.length) txns.push(...d.expenses.map(x => fromOldExpense(x, settings)));
+        return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, v: +d.v || 0 };
+      }
     }
   } catch (e) { console.error('biz read', p.id, String(e.message || e).slice(0, 200)); throw new Error('Could not load your data just now. Please try again.'); }
-  return { settings: defaultSettings(p), bookings: [], expenses: [], v: 0 };
+  return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, v: 0 };
 }
 async function bizWrite(p, data) {
   const old = (await list({ prefix: prefix(p.id) })).blobs.map(b => b.url);
@@ -276,7 +343,9 @@ export async function bizControl(req, res, p, a, body) {
     const raw = body.booking || {};
     if (!dOk(raw.date)) return send(res, 400, { error: 'Choose a date for this booking.' });
     const old = d.bookings.find(b => b.id === raw.id);
-    const b = cleanBooking({ ...raw, createdAt: old ? old.createdAt : '' }, d.settings);
+    const b = cleanBooking({ ...raw, createdAt: old ? old.createdAt : '' }, d.settings, old);
+    /* every payment taken (not a refund) gets the next receipt number of its financial year */
+    b.payments.forEach(x => { if (!x.no && x.kind !== 'refund') x.no = nextNo(d, 'rcpt', x.date); });
     if (b.status !== 'blocked' && !b.customer.name) return send(res, 400, { error: 'Add the customer\'s name.' });
     if (holding(b, today)) {
       const other = d.bookings.find(x => x.id !== b.id && holding(x, today) && clash(x, b));
@@ -292,15 +361,32 @@ export async function bizControl(req, res, p, a, body) {
     if (n === d.bookings.length) return send(res, 404, { error: 'That booking is not there any more.' });
     await bizWrite(p, d); await revokeCodes(p, [String(body.id || '')]); return send(res, 200, { ok: true, data: d });
   }
-  if (a === 'biz.expense') {
-    const x = cleanExpense(body.expense || {});
+  if (a === 'biz.txn' || a === 'biz.expense') {
+    const raw = a === 'biz.expense' ? { ...(body.expense || {}), type: 'expense' } : body.txn || {};
+    const x = cleanTxn(raw, d.settings);
     if (!(x.amount > 0)) return send(res, 400, { error: 'Enter the amount.' });
-    d.expenses = [x, ...d.expenses.filter(e => e.id !== x.id)].slice(0, 6000);
+    if (x.type === 'transfer' && !x.toAcc) return send(res, 400, { error: 'Choose the account the money went to.' });
+    d.txns = [x, ...d.txns.filter(e => e.id !== x.id)].slice(0, 20000);
+    await bizWrite(p, d); return send(res, 200, { ok: true, txn: x, data: d });
+  }
+  if (a === 'biz.txn.del' || a === 'biz.expense.del') {
+    const n = d.txns.length; d.txns = d.txns.filter(e => e.id !== String(body.id || ''));
+    if (n === d.txns.length) return send(res, 404, { error: 'That entry is not there any more.' });
     await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
   }
-  if (a === 'biz.expense.del') {
-    d.expenses = d.expenses.filter(e => e.id !== String(body.id || ''));
-    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  if (a === 'biz.invoice') {
+    /* a booking's tax invoice gets its number once, from the invoice series of its financial year */
+    const b = d.bookings.find(x => x.id === String(body.id || ''));
+    if (!b) return send(res, 404, { error: 'That booking is not there any more.' });
+    if (b.status === 'blocked' || b.status === 'enquiry') return send(res, 400, { error: 'Confirm the booking before making its invoice.' });
+    if (!(+b.total > 0)) return send(res, 400, { error: 'Add the total amount first.' });
+    if (!b.invoice) {
+      const date = dOk(body.date) ? body.date : today;
+      b.invoice = { no: nextNo(d, 'inv', date), date, rate: d.settings.gst.on ? d.settings.gst.rate : 0, gst: !!d.settings.gst.on, total: +b.total, inter: !!(b.bill || {}).inter, note: '' };
+      b.tax = b.invoice.rate;
+      await bizWrite(p, d);
+    }
+    return send(res, 200, { ok: true, booking: b, data: d });
   }
   if (a === 'biz.settings') {
     const set = cleanSettings({ ...d.settings, ...(body.settings || {}) }, p);
@@ -308,6 +394,9 @@ export async function bizControl(req, res, p, a, body) {
     const gone = d.settings.spaces.filter(x => !set.spaces.includes(x));
     const used = gone.filter(x => d.bookings.some(b => b.space === x && b.status !== 'cancelled' && b.date >= today));
     if (used.length) return send(res, 409, { error: `${used.join(', ')} still ${used.length > 1 ? 'have' : 'has'} upcoming bookings. Move or cancel them first, or rename it instead.` });
+    const goneAcc = d.settings.accounts.filter(x => !set.accounts.some(y => y.id === x.id));
+    const usedAcc = goneAcc.filter(x => d.txns.some(t => t.acc === x.id || t.toAcc === x.id) || d.bookings.some(b => (b.payments || []).some(y => y.acc === x.id)));
+    if (usedAcc.length) return send(res, 409, { error: `${usedAcc.map(x => x.name).join(', ')} already ${usedAcc.length > 1 ? 'have' : 'has'} entries. Close it instead of removing it.` });
     const renamed = body.rename && typeof body.rename === 'object' ? body.rename : {};
     for (const [from, to] of Object.entries(renamed)) if (set.spaces.includes(to)) d.bookings.forEach(b => { if (b.space === from) b.space = to; });
     d.settings = set;

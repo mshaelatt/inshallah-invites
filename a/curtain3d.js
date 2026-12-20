@@ -23,6 +23,10 @@ const FRAME_W = 12.6, FRAME_H = 6.36;
 const CENTER = new THREE.Vector3(0, 3.5, 0);
 
 let renderer, scene, camera, clock, dust;
+/* curtain style: velvet (the default) or a sheer net curtain (html[data-curtain=sheer], or #sheer in the address) */
+let SHEER = document.documentElement.dataset.curtain === "sheer" || /(^#|[#&,])sheer\b/.test(location.hash);
+let sheerTint = [0.88, 0.86, 0.82];
+const mats = [], lights = {};
 /* video capture (#capture): the page's own clock (window.__vt) drives the curtain, one frame per call */
 const CAPTURE = /(^#|[#&,])capture\b/.test(location.hash);
 const now = () => (CAPTURE ? window.__vt || 0 : clock.getElapsedTime());
@@ -37,7 +41,8 @@ const shared = {                     // uniforms shared by both velvet panels
   uRip:    { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -99, 0)) },  // up to 6 ripples at once
   uPress:  { value: new THREE.Vector4(0, 0, 0, 1.1) },
   uHover:  { value: new THREE.Vector4(0, 0, 0, 1.3) },   // xy = finger/mouse, z = strength, w = radius
-  uVel:    { value: new THREE.Vector2(0, 0) }            // finger velocity (scene units / s)
+  uVel:    { value: new THREE.Vector2(0, 0) },           // finger velocity (scene units / s)
+  uSheer:  { value: 0 }                                  // 1 = sheer net: folds seen edge-on look thicker
 };
 let ripIdx = 0;
 /* hover state: the curtain follows the finger or mouse as it moves over it */
@@ -259,7 +264,66 @@ const VERTEX_HEADER = /* glsl */ `
   }
 `;
 
+/* a fine woven net: threads opaque, the gaps between them see-through (used as alpha and bump) */
+function netTexture() {
+  const n = 128, c = document.createElement("canvas");
+  c.width = c.height = n;
+  const ctx = c.getContext("2d"), img = ctx.createImageData(n, n);
+  const row = Array.from({ length: n }, () => 0.94 + Math.random() * 0.12);   // slubs: some weft threads a little thicker
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const tx = x % 4 < 2, ty = y % 4 < 2;
+    let v = tx && ty ? 0.9 : tx || ty ? 0.8 * row[y] : 0.62;
+    v = Math.min(1, v + (Math.random() - 0.5) * 0.05);
+    const i = (y * n + x) * 4, o = Math.round(v * 255);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = o; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(90, 60);
+  return tex;
+}
+let netTex = null;
+/* switch both panels between velvet and sheer net (colour as linear rgb) */
+function setSheer(on, tint) {
+  SHEER = !!on;
+  if (tint) sheerTint = tint;
+  document.documentElement.dataset.curtain = SHEER ? "sheer" : "velvet";
+  if (!mats.length) return;
+  if (SHEER && !netTex) netTex = netTexture();
+  for (const m of mats) {
+    const v = m.userData.velvet;
+    if (SHEER) {
+      m.color = lin(...sheerTint);
+      m.sheen = 0.3; m.sheenRoughness = 0.6; m.sheenColor = lin(1, 0.98, 0.95);
+      m.roughness = 0.75;
+      m.transparent = true; m.opacity = 0.74; m.alphaMap = netTex; m.depthWrite = false;
+      m.bumpMap = netTex; m.bumpScale = 0.04;
+      m.envMapIntensity = 0.5;
+    } else {
+      m.color = v.color.clone(); m.sheen = v.sheen; m.sheenRoughness = v.sheenRoughness; m.sheenColor = v.sheenColor.clone();
+      m.roughness = v.roughness; m.transparent = false; m.opacity = 1; m.alphaMap = null; m.depthWrite = true;
+      m.bumpMap = v.bumpMap; m.bumpScale = v.bumpScale; m.envMapIntensity = v.envMapIntensity;
+    }
+    m.needsUpdate = true;
+  }
+  shared.uSheer.value = SHEER ? 1 : 0;
+  if (lights.rim) {
+    lights.rim.color.set(SHEER ? new THREE.Color(1.0, 0.92, 0.84) : new THREE.Color(1.0, 0.30, 0.16));
+    lights.hemi.color.set(SHEER ? 0xfff2e6 : 0x6a2028);
+    lights.hemi.groundColor.set(SHEER ? 0x40302a : 0x100306);
+    lights.hemi.intensity = SHEER ? 0.7 : 0.32;
+  }
+}
+window.__curtainSheer = setSheer;
+
 function injectVelvet(material) {
+  material.userData.velvet = {
+    color: material.color.clone(), sheen: material.sheen, sheenRoughness: material.sheenRoughness,
+    sheenColor: material.sheenColor.clone(), roughness: material.roughness, bumpMap: material.bumpMap,
+    bumpScale: material.bumpScale, envMapIntensity: material.envMapIntensity
+  };
+  mats.push(material);
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
     shader.vertexShader = VERTEX_HEADER + shader.vertexShader
@@ -276,6 +340,13 @@ function injectVelvet(material) {
         transformed.z += _D;
         transformed.x += _D * 0.3;
         transformed.xy += lateralAt(position.xy);
+      `);
+    shader.fragmentShader = "uniform float uSheer;\n" + shader.fragmentShader.replace("#include <normal_fragment_maps>", `
+        #include <normal_fragment_maps>
+        if (uSheer > 0.5) {
+          float edge = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+          diffuseColor.a = clamp(diffuseColor.a * (0.78 + 0.85 * edge * edge), 0.0, 1.0);
+        }
       `);
   };
 }
@@ -397,7 +468,10 @@ function buildScene() {
   const lift = new THREE.DirectionalLight(new THREE.Color(1.0, 0.85, 0.75), 0.6);
   lift.position.set(...B2T(0, -9, 3.0));
   // (no stage spotlight: even, soft light across the velvet)
-  scene.add(key, fill, rim, lift, new THREE.HemisphereLight(0x6a2028, 0x100306, 0.32));
+  lights.rim = rim;
+  lights.hemi = new THREE.HemisphereLight(0x6a2028, 0x100306, 0.32);
+  scene.add(key, fill, rim, lift, lights.hemi);
+  if (SHEER) setSheer(true);
 
   // (no gold dust over the curtain)
 }

@@ -168,6 +168,14 @@ From any confirmed booking they can also make a free Save the Date code for that
 Date design, until the event day, counted in their monthly cards) and send the link on WhatsApp; the customer makes the
 card themselves and the code is filled in at checkout.
 
+**Accounts.** Each business keeps full books in the Accounts tab: cash, bank and UPI accounts with opening balances, a
+day book with running balances, booking payments (each with a receipt number), other income (shop rent, catering…),
+vendor bills that can wait with a due date and be marked paid, transfers, monthly budgets, and statements (profit and
+loss, cash flow, balances, GST summary) with CSV and print. GST is off unless the business turns it on in Settings →
+GST and invoices (GSTIN, rate, SAC); then booking totals include GST and each booking can print a numbered tax invoice
+(CGST + SGST, or IGST when chosen). Numbers run by financial year (`INV/2026-27/0001`). The GST figures are a helper,
+not tax filing: the business should confirm its rate, SAC and returns with its accountant.
+
 The first month is free (the **Free trial until** date). Then ₹1000 a month by Razorpay autopay (card or UPI mandate):
 1. Razorpay → Subscriptions must be on for your account (ask Razorpay support if the menu is missing).
 2. Razorpay → Webhooks → on the same webhook as above, also tick `subscription.activated`, `subscription.charged`,
