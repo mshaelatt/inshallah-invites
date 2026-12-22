@@ -1,0 +1,120 @@
+{
+  "template": "std-lapis",
+  "lang": "en",
+  "style": "normal",
+  "lighting": "dark",
+  "tw": {
+    "look": "vintage",
+    "body": "mint",
+    "paper": "parchment",
+    "edge": "torn",
+    "ink": "charcoal",
+    "names": "same",
+    "bg": "linen",
+    "welcome": "We are welcoming you to the wedding of"
+  },
+  "bp": {
+    "colours": "navy",
+    "lounge": "golden",
+    "cards": "on",
+    "flight": "",
+    "gate": "Nikah",
+    "seat": "Forever",
+    "cls": "First"
+  },
+  "music": {},
+  "fonts": {
+    "names": {},
+    "text": {}
+  },
+  "cafe": {
+    "name": "",
+    "word": "Café"
+  },
+  "look": {
+    "size": "100"
+  },
+  "std": {
+    "mono": "",
+    "note": "Invitation to follow",
+    "time2": "",
+    "dress": "",
+    "hosts": "",
+    "rsvp": ""
+  },
+  "groom": {
+    "ar": "",
+    "name": "ASHIF AHAMMED",
+    "short": "Asif",
+    "parents": "son of Musthafa and Salma",
+    "home": "Madala house"
+  },
+  "bride": {
+    "ar": "",
+    "name": "Sheyma",
+    "short": "Shyma",
+    "parents": "daughter of Abdulla & Amina",
+    "home": "Pudhukkudi house"
+  },
+  "beach": {
+    "motion": "on",
+    "mark": "ring",
+    "line1": "",
+    "badge": "",
+    "quote": "",
+    "subnote": "",
+    "t1": "",
+    "t2": "",
+    "t3": "",
+    "t4": "",
+    "coords": "",
+    "attire": "",
+    "heading": "",
+    "n1": "",
+    "n2": "",
+    "n3": "",
+    "msg": "",
+    "sign": "",
+    "duaAr": "",
+    "duaTr": "",
+    "duaEn": "",
+    "verseAr": "",
+    "verseTr": "",
+    "verseEn": "",
+    "verseRef": ""
+  },
+  "monogram": "A&S",
+  "event": {
+    "label": "Reception",
+    "date": "2027-02-05",
+    "start": "16:00",
+    "end": "21:00",
+    "tz": "+05:30"
+  },
+  "venue": {
+    "name": "ALANKAR",
+    "place": "Perinthalmanna",
+    "landmark": "Near SBI bank",
+    "mapLink": ""
+  },
+  "intro": {
+    "line1": "With the blessings of Almighty Allah",
+    "line2": "We invite you to the wedding reception of"
+  },
+  "closing": {
+    "english": "Your presence honours us, and with you our joy is complete."
+  },
+  "ending": "إن شاء الله",
+  "arch": {
+    "couple": "",
+    "frame": "",
+    "story": "With the blessings of Allah ﷻ, we would be honoured to have you with us as we begin our journey of faith, love and companionship. Join us beneath the flowers for an evening with the people we love most.",
+    "programme": "4:00 PM - Guests arrive\n4:30 PM - Nikah ceremony\n6:15 PM - Maghrib prayer\n6:45 PM - Photos in the garden\n7:30 PM - Walima dinner\n8:45 PM - Dessert & farewell"
+  },
+  "occ": "wedding",
+  "faith": "islamic",
+  "activeFrom": "2026-12-22",
+  "activeUntil": "2027-01-21",
+  "orderId": "partner-shas-8314700c",
+  "partner": "shas"
+}
