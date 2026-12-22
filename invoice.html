@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Invoice</title>
+<style>
+body{font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#25261f;background:#fff;margin:0;display:grid;place-items:center;min-height:100vh;padding:24px;box-sizing:border-box;text-align:center}
+.m{color:#6b6a62;max-width:420px}
+</style>
+</head>
+<body>
+<p class="m" id="msg">Opening your invoice…</p>
+<script src="bizdoc.js"></script>
+<script>
+/* The invoice a venue sends its customer on WhatsApp: invoice.html?v=<business>&k=<private key> */
+(async function () {
+  const q = new URLSearchParams(location.search), v = q.get('v') || '', k = q.get('k') || '';
+  const fail = t => { document.getElementById('msg').textContent = t; };
+  if (!v || !k) return fail('This invoice link is not complete. Please ask the venue to send it again.');
+  try {
+    const r = await fetch(`/api/stats?a=inv&v=${encodeURIComponent(v)}&k=${encodeURIComponent(k)}`, { cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.booking) return fail(j.error || 'This invoice is not available. Please ask the venue for a new link.');
+    const html = BIZDOC.invoice(j.booking, j.settings, { bar: true });
+    document.open(); document.write(html); document.close();
+  } catch (e) { fail('Could not open the invoice. Please check your connection and try again.'); }
+})();
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@
 <script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}</script>
 <meta name="theme-color" content="#dddbd7">
 <script src="site.js"></script>
+<script src="bizdoc.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -223,6 +224,13 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
      <div class="g2"><div><label class="f" for="sPhone">Phone / WhatsApp</label><input id="sPhone" maxlength="20" inputmode="tel"></div><div><label class="f" for="sEmail">Email</label><input id="sEmail" maxlength="120" type="email"></div></div>
      <label class="f" for="sAbout">A line about you (on your public calendar)</label><textarea id="sAbout" maxlength="600"></textarea>
      <div style="margin-top:12px"><button class="btn" data-save="profile">Save</button></div></div>
+    <div class="card" id="msgCard"><h2>Venue details for customers</h2><p class="muted small" style="margin:0">Sent with every WhatsApp message to a customer: the booking confirmation, the invoice and the Save the Date. Your name and address above are used too.</p>
+     <label class="switch" style="margin-top:10px"><input type="checkbox" id="mOn"><span><b>Add my venue details to messages</b></span></label>
+     <label class="f" for="mMap">Google Maps link</label><input id="mMap" maxlength="300" inputmode="url" placeholder="https://maps.app.goo.gl/…">
+     <label class="f" for="mPh">Contact number for customers</label><input id="mPh" maxlength="20" inputmode="tel" placeholder="Your phone above, if empty">
+     <label class="f" for="mNote">Details we always send</label><textarea id="mNote" maxlength="800" rows="5" placeholder="Parking for 200 cars. Please arrive 30 minutes early. Balance to be paid 7 days before the event."></textarea>
+     <p class="small muted" style="margin:12px 0 4px">How the booking confirmation looks:</p><pre id="mPrev" class="small" style="white-space:pre-wrap;margin:0;padding:10px 12px;border-radius:10px;background:var(--field);font:inherit;max-height:260px;overflow:auto"></pre>
+     <div style="margin-top:12px"><button class="btn" data-save="msg">Save</button></div></div>
     <div class="card"><h2>Halls and teams</h2><p class="muted small" style="margin:0">Each one has its own calendar. A venue with two halls, or an events company with two teams, can take two events at the same time.</p>
      <div class="rows" id="spaceRows" style="margin-top:10px"></div><button class="btn l s" id="addSpace">+ Add a hall or team</button>
      <h2 style="margin-top:18px">Sessions</h2>
@@ -312,7 +320,7 @@ function nav(){$('#side').innerHTML=VIEWS.map(([k,l])=>`<button data-go="${k}" c
 function show(v){if(v==='more'){openMore();return}if(v==='share'){show('settings');setTimeout(()=>$('#shareCard').scrollIntoView({behavior:'smooth',block:'center'}),60);return}
  VIEW=v;$$('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);$('#title').textContent=(VIEWS.find(x=>x[0]===v)||[])[1]||'';nav();
  $('#topActs').innerHTML=v==='bookings'||v==='calendar'?`<button class="btn" data-new="booking">${svg('plus')}New booking</button>`:v==='reports'?'<button class="btn l" id="printRep">Print or save as PDF</button>':v==='accounts'?'<button class="btn" data-new="income">+ Income</button><button class="btn" data-new="expense">+ Expense</button><button class="btn l" data-new="transfer">Transfer</button>':'';
- const pr=$('#printRep');if(pr)pr.onclick=()=>print();
+ const pr=$('#printRep');if(pr)pr.onclick=()=>printView(($('#repTitle')||{}).textContent||'Report '+today());
  try{history.replaceState(null,'','#'+v)}catch(e){}scrollTo(0,0)}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();closeDrawer();show(g.dataset.go)}
  const n=e.target.closest('[data-new]');if(n){e.preventDefault();const k=n.dataset.new;if(k==='expense'||k==='income'||k==='transfer')editTxn(null,{type:k});else editBooking(null,{status:k==='block'?'blocked':'confirmed'})}});
@@ -416,7 +424,7 @@ function editBooking(b,pre){const isNew=!b;EB=JSON.parse(JSON.stringify(b||Objec
    <label class="f" for="pAcc">Into</label><select id="pAcc">${ACCS().filter(a=>!a.closed).map(a=>`<option value="${a.id}" ${a.id===accDef('cash')?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
    <div style="margin-top:10px"><button type="button" class="btn l" id="pAdd">+ Add payment</button></div>
   </div>
-  ${!isNew&&EB.status==='confirmed'?`<div class="sec" id="stdBox">${stdBox(EB)}</div>`:''}`}
+  ${!isNew&&EB.status==='confirmed'?`<div class="sec" id="sendBox">${sendBox(EB)}</div><div class="sec" id="stdBox">${stdBox(EB)}</div>`:''}`}
   <p class="err" id="eErr"></p>`;
   $('#dFoot').innerHTML=`${isNew?'':`<button class="btn d" id="eDel">Delete</button>${!blk()&&EB.status!=='enquiry'?`<button class="btn l" id="eInv">${EB.invoice?'Invoice '+esc(EB.invoice.no.split('/').pop()):'Invoice'}</button><button class="btn l" id="eRec">Statement</button>`:''}`}<span class="sp"><button class="btn l" data-close>Cancel</button><button class="btn" id="eSave">${isNew?(blk()?'Block':EB.status==='enquiry'?'Save enquiry':EB.status==='hold'?'Hold this date':'Save booking'):'Save'}</button></span>`;
   wire()};
@@ -432,10 +440,10 @@ function editBooking(b,pre){const isNew=!b;EB=JSON.parse(JSON.stringify(b||Objec
   $('#dBody').onclick=e=>{const r=e.target.closest('[data-rmp]');if(r){const x=EB.payments.find(y=>y.id===r.dataset.rmp);if(x&&x.no&&!confirm(`Remove payment ${x.no}? Its receipt number will not be used again.`))return;pull();EB.payments=EB.payments.filter(x=>x.id!==r.dataset.rmp);draw()}
    const rc=e.target.closest('[data-rcpt]');if(rc){const saved=D.bookings.find(b=>b.id===EB.id),x=saved&&(saved.payments||[]).find(y=>y.id===rc.dataset.rcpt);if(x)receiptFor(saved,x);else toast('Save the booking first.')}};
   $('#eSave').onclick=async e=>{pull();$('#eErr').textContent='';const pend=$('#pA')&&+$('#pA').value;if(pend>0){EB.payments.push({id:Math.random().toString(16).slice(2,12),date:$('#pD').value||today(),amount:pend,kind:$('#pK').value,method:$('#pM').value,acc:$('#pAcc').value,note:''})}
-   await busy(e.target,async()=>{try{const j=await api('biz.booking',{booking:EB});setData(j.data);closeDrawer();toast(EB.status==='blocked'?'Blocked.':EB.status==='enquiry'?'Enquiry saved.':isNew?'Booking saved.':'Saved.')}catch(er){$('#eErr').textContent=er.message;if(pend>0)EB.payments.pop()}})};
+   await busy(e.target,async()=>{try{const j=await api('biz.booking',{booking:EB});if(j.codes){J.codes=j.codes;J.cardsUsed=j.cardsUsed}setData(j.data);closeDrawer();if(j.auto){sendSheet(j.booking,j.auto);return}toast(EB.status==='blocked'?'Blocked.':EB.status==='enquiry'?'Enquiry saved.':isNew?'Booking saved.':'Saved.')}catch(er){$('#eErr').textContent=er.message;if(pend>0)EB.payments.pop()}})};
   const del=$('#eDel');if(del)del.onclick=async e=>{if(!confirm(EB.status==='blocked'?'Unblock this session?':'Delete this booking and its payments? To keep the record, set it to Cancelled instead.'))return;await busy(e.target,async()=>{const j=await api('biz.booking.del',{id:EB.id});setData(j.data);closeDrawer();toast('Deleted.')})};
   const rec=$('#eRec');if(rec)rec.onclick=()=>{pull();receipt(EB)};
-  const inv=$('#eInv');if(inv)inv.onclick=async e=>{const saved=D.bookings.find(b=>b.id===EB.id);if(!saved)return;if(!saved.invoice&&!confirm(`Make invoice for ${rs(saved.total)}${gstOn()?' including '+S().gst.rate+'% GST':''}? It gets the next invoice number. Save any changes to the booking first.`))return;await invoiceFor(saved,e.target);const s2=D.bookings.find(b=>b.id===EB.id);if(s2&&s2.invoice){EB.invoice=s2.invoice;draw()}};wireStd(EB)};
+  const inv=$('#eInv');if(inv)inv.onclick=async e=>{const saved=D.bookings.find(b=>b.id===EB.id);if(!saved)return;if(!saved.invoice&&!confirm(`Make invoice for ${rs(saved.total)}${gstOn()?' including '+S().gst.rate+'% GST':''}? It gets the next invoice number. Save any changes to the booking first.`))return;await invoiceFor(saved,e.target);const s2=D.bookings.find(b=>b.id===EB.id);if(s2&&s2.invoice){EB.invoice=s2.invoice;draw()}};wireStd(EB);wireSend(EB.id)};
  drawer(isNew?(pre&&pre.status==='blocked'?'Block a date':pre&&pre.status==='hold'?'Hold a date':'New booking'):(EB.status==='blocked'?'Blocked session':who(EB)),'','');draw();
  setTimeout(()=>{const n=$('#eName');if(isNew&&n)n.focus()},280)}
 /* ---------- a Save the Date for the booking's customer ---------- */
@@ -455,15 +463,53 @@ function wireStd(b){const box=$('#stdBox');if(!box)return;const redraw=()=>{box.
  const cp=$('#stdCopy');if(cp)cp.onclick=async()=>{const c=codeOf(b);try{await navigator.clipboard.writeText(stdText(b,c));toast('Message with the link copied.')}catch(er){toast(stdUrl(c))}};
  const dl=$('#stdDel');if(dl)dl.onclick=e=>{if(!confirm('Cancel this code? The customer will not be able to use it, and it goes back to your plan for this month.'))return;busy(e.target,async()=>{try{const j=await api('biz.code.del',{code:codeOf(b).code});J.codes=j.codes;J.cardsUsed=j.cardsUsed;redraw();renderCards();toast('Code cancelled.')}catch(er){$('#stdErr').textContent=er.message}})}}
 const waLink=(ph,txt)=>{let d=String(ph||'').replace(/\D/g,'');if(d.length===10)d='91'+d;return `https://wa.me/${d}?text=${encodeURIComponent(txt)}`};
-const waText=b=>`Assalamu alaikum ${b.customer.name||''}! This is ${S().venueName}. Your ${b.event||'event'} is ${b.status==='hold'?'on hold':'booked'} for ${fmt(b.date,{weekday:'long'})}, ${sesL(b.session)} (${sesT(b.session)})${SP().length>1?' in '+b.space:''}.${+b.total?` Total ${rs(b.total)}, paid ${rs(paidOf(b))}, balance ${rs(Math.max(0,b.total-paidOf(b)))}.`:''} Thank you!`;
-function receipt(b){const w=open('','_blank');if(!w){toast('Allow pop-ups to print the receipt.');return}const paid=paidOf(b);
- w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt · ${esc(who(b))}</title><style>body{font:14px/1.5 "Helvetica Neue",Arial,sans-serif;color:#25261f;max-width:680px;margin:40px auto;padding:0 20px}h1{font:800 22px Montserrat,Arial;margin:0}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}td.r,th.r{text-align:right}.tot td{font-weight:700}.m{color:#6b6a62}</style></head><body>
+const invUrl=b=>b.key&&b.invoice?`https://${DOM()}/invoice.html?v=${encodeURIComponent(J.me.id)}&k=${encodeURIComponent(b.key)}`:'';
+/* ---------- WhatsApp messages to the customer (tap to send from the venue's own WhatsApp) ---------- */
+const hiTo=b=>`Assalamu alaikum ${b.customer.name||''}!`;
+/* the venue's details from Settings, added to the messages */
+const venueInfo=()=>{const s=S();if(s.msgVenue===false)return '';const L=[],ad=[s.address,s.city].filter(Boolean).join(', '),ph=s.custPhone||s.phone;
+ L.push(`Venue: ${s.venueName}${ad?', '+ad:''}`);if(s.mapUrl)L.push(`Location: ${s.mapUrl}`);if(ph)L.push(`Contact: ${ph}`);if(s.custNote)L.push('',s.custNote);return '\n\n'+L.join('\n')};
+const bookLine=b=>{const ok=b.status==='confirmed';return `This is ${S().venueName}. Your ${b.event||'event'} is ${b.status==='hold'?'on hold':ok?'confirmed':'booked'} for ${fmt(b.date,{weekday:'long'})}, ${sesL(b.session)} (${sesT(b.session)})${SP().length>1?' in '+b.space:''}.${b.guests?` Guests: ${b.guests}.`:''}${+b.total?`\nTotal ${rs(b.total)}, paid ${rs(paidOf(b))}, balance ${rs(Math.max(0,b.total-paidOf(b)))}.`:''}`};
+const invPart=b=>{const u=invUrl(b);if(!u)return '';const T=taxOf(b),G=b.invoice.gst&&T.rate>0,g=S().gst||{};
+ return `Your ${G?'tax invoice':'invoice'} ${b.invoice.no}${G?` (amount ${rs(T.taxable)} + GST ${T.rate}% ${rs(T.gst)} = ${rs(T.total)}${g.gstin?', GSTIN '+g.gstin:''})`:''}:\n${u}`};
+const stdPart=b=>{const c=codeOf(b);return c&&!c.used?`Our gift for your ${b.event||'event'}: make your own animated Save the Date card for free. Choose any design and add your names:\n${stdUrl(c)}\nYour code ${c.code} is applied at the last step.`:''};
+const msgBook=b=>`${hiTo(b)} ${bookLine(b)}${venueInfo()}\n\nThank you!`;
+const msgInv=b=>`${hiTo(b)} This is ${S().venueName}. ${invPart(b)}\n${+b.total?`Paid ${rs(paidOf(b))}, balance ${rs(Math.max(0,b.total-paidOf(b)))}. `:''}You can view, download or print it from the link.\n\nThank you!`;
+const msgStd=b=>`${hiTo(b)} This is ${S().venueName}. ${stdPart(b)}\nShare your card's link with your guests.\n\nThank you!`;
+/* everything at once: the booking, the invoice, the Save the Date and the venue details */
+const waText=b=>{const ok=b.status==='confirmed',inv=ok?invPart(b):'',st=ok?stdPart(b):'';
+ return `${hiTo(b)} ${bookLine(b)}${inv?'\n\n'+inv:''}${st?'\n\n'+st:''}${venueInfo()}\n\nThank you!`};
+const waOpen=(b,t)=>b.customer.phone?waLink(b.customer.phone,t):`https://wa.me/?text=${encodeURIComponent(t)}`;
+/* the send buttons on a confirmed booking: makes the invoice or the code first when it is missing */
+function sendBox(b){const c=codeOf(b),G=(S().gst||{}).on;
+ return `<h4>Send to ${esc(b.customer.name||'the customer')} on WhatsApp</h4><p class="small muted" style="margin:6px 0 10px">Opens ${b.customer.phone?'their chat':'WhatsApp'} with the message ready; you press Send.${b.customer.phone?'':' Add their phone number to go straight to their chat.'}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn s" data-send="all">Everything</button><button type="button" class="btn l s" data-send="book">Booking confirmation</button>${+b.total?`<button type="button" class="btn l s" data-send="inv">${G?'GST invoice':'Invoice'}</button>`:''}${c||(J.plan.open&&J.plan.cardsPerMonth)?`<button type="button" class="btn l s" data-send="std">Save the Date</button>`:''}</div><p class="err" id="sendErr"></p>`}
+function wireSend(id){const box=$('#sendBox');if(!box)return;box.onclick=async e=>{const k=e.target.closest('[data-send]');if(!k)return;const kind=k.dataset.send;$('#sendErr').textContent='';
+ let b=D.bookings.find(x=>x.id===id);if(!b)return;const w=open('','_blank');
+ try{
+  if((kind==='inv'||(kind==='all'&&+b.total))&&!(b.invoice&&b.key)){const j=await api('biz.invoice',{id});setData(j.data);b=j.booking;if(EB&&EB.id===id){EB.invoice=b.invoice;EB.key=b.key}}
+  if((kind==='std'||kind==='all')&&!codeOf(b)&&J.plan.open&&J.plan.cardsPerMonth){try{const j=await api('biz.code',{id});J.codes=j.codes;if(j.cardsUsed!=null)J.cardsUsed=j.cardsUsed;const sb=$('#stdBox');if(sb){sb.innerHTML=stdBox(b);wireStd(b)}}catch(er){if(kind==='std')throw er}}
+  const t=kind==='book'?msgBook(b):kind==='inv'?msgInv(b):kind==='std'?msgStd(b):waText(b);
+  if(w)w.location.href=waOpen(b,t);else location.href=waOpen(b,t)}
+ catch(er){if(w)w.close();$('#sendErr').textContent=er.message}}}
+/* after a booking is confirmed: what was made, and the message ready to send */
+function sendSheet(b,auto){const ph=b.customer.phone,c=codeOf(b),msg=waText(b);
+ drawer('Booking confirmed',`<div class="sec"><h4>${esc(b.customer.name||'Customer')} · ${fmt(b.date,{weekday:'short'})}</h4>
+  <p class="small" style="margin:8px 0 0">${b.invoice?`✓ Invoice <b>${esc(b.invoice.no)}</b> made`:`– No invoice yet${auto&&auto.invoiceWhy?': '+esc(auto.invoiceWhy):''}`}</p>
+  <p class="small" style="margin:4px 0 0">${c?`✓ Save the Date code <b>${esc(c.code)}</b> made`:auto&&auto.codeWhy?'– '+esc(auto.codeWhy):'– No Save the Date code (not in your plan)'}</p></div>
+  <div class="sec"><h4>Message to ${esc(b.customer.name||'the customer')}</h4><textarea id="sMsg" rows="11" style="width:100%">${esc(msg)}</textarea>
+  ${ph?'':'<p class="small muted" style="margin:8px 0 0">There is no phone number on this booking. Use Share to choose the chat, or add their number to the booking.</p>'}</div>`,
+  `<button class="btn l" data-close>Later</button><span class="sp">${ph?'':`<button class="btn l" id="sShare">Share…</button>`}<button class="btn" id="sSend">Send on WhatsApp</button></span>`);
+ const go=()=>{open(waOpen(b,$('#sMsg').value),'_blank','noopener');closeDrawer()};
+ $('#sSend').onclick=go;const sh=$('#sShare');if(sh)sh.onclick=go}
+function receipt(b){const paid=paidOf(b);
+ docOut('Receipt '+who(b),`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt · ${esc(who(b))}</title><style>body{font:14px/1.5 "Helvetica Neue",Arial,sans-serif;color:#25261f;max-width:680px;margin:40px auto;padding:0 20px}h1{font:800 22px Montserrat,Arial;margin:0}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}td.r,th.r{text-align:right}.tot td{font-weight:700}.m{color:#6b6a62}</style></head><body>
  <h1>${esc(S().venueName)}</h1><div class="m">${esc([S().address,S().city,S().phone].filter(Boolean).join(' · '))}</div>
  <h2 style="margin:26px 0 4px;font-size:16px">Booking receipt</h2><div class="m">Printed ${fmt(today())}</div>
  <table><tr><td>Customer</td><td>${esc(b.customer.name)}${b.customer.phone?' · '+esc(b.customer.phone):''}</td></tr><tr><td>Event</td><td>${esc(b.event||'')}${b.guests?' · '+b.guests+' guests':''}</td></tr><tr><td>Date</td><td>${fmt(b.date,{weekday:'long'})} · ${esc(sesL(b.session))} (${esc(sesT(b.session))})${SP().length>1?' · '+esc(b.space):''}</td></tr><tr><td>Status</td><td>${ST[b.status]}</td></tr></table>
  <table><tr><th>Date</th><th>Payment</th><th>Paid by</th><th class="r">Amount</th></tr>${(b.payments||[]).map(x=>`<tr><td>${fmt(x.date)}</td><td>${KIND[x.kind]}</td><td>${METH[x.method]}</td><td class="r">${x.kind==='refund'?'−':''}${rs(x.amount)}</td></tr>`).join('')}
  <tr class="tot"><td colspan="3">Total</td><td class="r">${rs(b.total)}</td></tr><tr class="tot"><td colspan="3">Paid</td><td class="r">${rs(paid)}</td></tr><tr class="tot"><td colspan="3">Balance</td><td class="r">${rs(Math.max(0,b.total-paid))}</td></tr></table>
- <p class="m" style="margin-top:30px">Thank you for choosing ${esc(S().venueName)}.</p><script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
+ <p class="m" style="margin-top:30px">Thank you for choosing ${esc(S().venueName)}.</p><script>setTimeout(()=>print(),300)<\/script></body></html>`)}
 
 /* ---------- drawer ---------- */
 function drawer(title,body,foot){$('#dTitle').textContent=title;$('#dBody').innerHTML=body;$('#dFoot').innerHTML=foot;$('#dBody').onclick=null;$('#scrim').classList.add('on');$('#drawer').classList.add('on');document.body.style.overflow='hidden'}
@@ -542,7 +588,7 @@ $('#accBody').addEventListener('click',e=>{
  const pay=e.target.closest('[data-pay]');if(pay){e.stopPropagation();payTxn(TX().find(x=>x.id===pay.dataset.pay));return}
  const t=e.target.closest('[data-tx]');if(t){editTxn(TX().find(x=>x.id===t.dataset.tx));return}
  const nw=e.target.closest('[data-nt]');if(nw){editTxn(null,{type:nw.dataset.nt,status:nw.dataset.st||'paid'});return}
- if(e.target.closest('#accPrint'))print();if(e.target.closest('#accCsv'))accCSV()});
+ if(e.target.closest('#accPrint'))printView('Accounts '+today());if(e.target.closest('#accCsv'))accCSV()});
 
 function accOverview(){const T=today(),m=T.slice(0,7),M=moves(),A=ACCS().filter(a=>!a.closed),tot=sum(A,a=>balance(a.id,null,M));
  const MM=M.filter(x=>x.date.startsWith(m)&&x.kind!=='tr'),inn=sum(MM.filter(x=>x.amt>0),x=>x.amt),out=-sum(MM.filter(x=>x.amt<0),x=>x.amt);
@@ -621,6 +667,22 @@ function accStatements(f,t,name){const G=gstOn(),SS=[['pl','Profit & loss'],['ca
 function taxOf(b){const I=b.invoice,r=+((I&&I.rate)??b.tax)||0,T=+(I&&I.total!=null?I.total:b.total)||0,tx=r2(T*100/(100+r)),g=r2(T-tx),inter=I&&I.inter!=null?!!I.inter:!!(b.bill&&b.bill.inter);return {rate:r,total:T,taxable:tx,gst:g,cgst:inter?0:r2(g/2),sgst:inter?0:r2(g-r2(g/2)),igst:inter?g:0}}
 const invoices=(f,t)=>D.bookings.filter(b=>b.invoice&&b.invoice.gst&&b.invoice.date>=f&&b.invoice.date<=t).map(b=>({...taxOf(b),no:b.invoice.no,date:b.invoice.date,b})).sort((a,b)=>a.no.localeCompare(b.no));
 
+/* ---------- files out: a download, or the phone's share sheet (a Home Screen app on iPhone cannot download) ---------- */
+const APPMODE=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,TOUCH=matchMedia('(pointer: coarse)').matches;
+function fileOut(name,type,text){const file=new File([text],name,{type});
+ if((APPMODE||TOUCH)&&navigator.canShare&&navigator.share){let ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
+  if(ok){navigator.share({files:[file],title:name}).catch(e=>{if(!e||e.name!=='AbortError')saveLink(file,name)});return}}
+ saveLink(file,name)}
+function saveLink(file,name){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const csvOut=(name,rows)=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;fileOut(name+'.csv','text/csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'))};
+/* a printable page: printed here, or in a Home Screen app (where printing does nothing) shared as a file to open, print or save as PDF */
+function docOut(title,html){if(APPMODE){fileOut(title.replace(/[^\w .-]+/g,'-').replace(/\s+/g,' ').trim()+'.html','text/html',html);return}
+ const w=open('','_blank');if(!w){toast('Allow pop-ups to print.');return}w.document.write(html);w.document.close()}
+function printView(name){if(!APPMODE){print();return}
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n'),m=$('main').cloneNode(true);
+ m.querySelectorAll('[hidden],.tools,.noprint,button,.drawer,.scrim,.top .sp').forEach(e=>e.remove());
+ docOut(name,`<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title><style>${css}</style></head><body><div class="shell" style="display:block"><main>${m.innerHTML}</main></div></body></html>`)}
+
 /* ---------- CSV of what is on screen ---------- */
 function accCSV(){const [f,t]=period(AR,$('#accFrom').value,$('#accTo').value);let rows,name;
  if(AV==='daybook'||AV==='overview'||AV==='money'){const M=moves().filter(m=>m.date>=f&&m.date<=t&&(AF==='all'||m.acc===AF));rows=[['Date','Particulars','Details','Account','In','Out']].concat(M.map(m=>[m.date,m.what,m.sub,accName(m.acc),m.amt>0?r2(m.amt):'',m.amt<0?r2(-m.amt):'']));name='day-book'}
@@ -628,7 +690,7 @@ function accCSV(){const [f,t]=period(AR,$('#accFrom').value,$('#accTo').value);l
  else if(AV==='expenses'){rows=[['Date','For','Vendor','Bill no','Status','Due','Paid on','Paid from','Amount','GST in it','Note']].concat(TX().filter(x=>x.type==='expense'&&((x.paidOn||x.date)>=f&&(x.paidOn||x.date)<=t||x.status==='unpaid')).map(x=>[x.date,x.category,x.party,x.ref,x.status==='unpaid'?'To pay':'Paid',x.due,x.paidOn,x.status==='unpaid'?'':accName(x.acc),x.amount,x.gst,x.note]));name='expenses'}
  else if(SV==='gst'){rows=[['Invoice','Date','Customer','Customer GSTIN','Taxable','CGST','SGST','IGST','Total']].concat(invoices(f,t).map(x=>[x.no,x.date,who(x.b),(x.b.bill||{}).gstin||'',x.taxable,x.cgst,x.sgst,x.igst,x.total]));name='gst-invoices'}
  else{const P=plOf(f,t);rows=[['Profit and loss',`${f} to ${t}`],[],['Income','']].concat(Object.entries(P.inc).map(([k,v])=>[k,r2(v)]),[['Total income',r2(P.ti)],[],['Expenses','']],Object.entries(P.exp).map(([k,v])=>[k,r2(v)]),[['Total expenses',r2(P.te)],[],[P.net>=0?'Net profit':'Net loss',r2(Math.abs(P.net))]]);name='profit-and-loss'}
- const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${name}-${f}-to-${t}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+ csvOut(`${name}-${f}-to-${t}`,rows)}
 
 /* ---------- the entry editor: income, expense, bill, transfer ---------- */
 function editTxn(x,pre){const isNew=!x;x=Object.assign({id:'',type:'expense',date:today(),amount:'',acc:accDef('cash'),toAcc:'',method:'cash',category:'',party:'',note:'',ref:'',gst:0,status:'paid',due:''},x||{},pre||{});
@@ -666,20 +728,15 @@ function words(n){const a=['','One','Two','Three','Four','Five','Six','Seven','E
  const r=Math.floor(n),p=Math.round((n-r)*100);let s='',v=r;const parts=[[1e7,'Crore'],[1e5,'Lakh'],[1e3,'Thousand']];
  for(const [d,w] of parts){if(v>=d){s+=(s?' ':'')+(d===1e7?words(Math.floor(v/d)).replace(/ Rupees.*$/,''):two(Math.floor(v/d)))+' '+w;v%=d}}
  if(v)s+=(s?' ':'')+three(v);return `${s||'Zero'} Rupees${p?' and '+two(p)+' Paise':''} Only`}
-function paper(title,body){const w=open('','_blank');if(!w){toast('Allow pop-ups to print.');return}const s=S(),g=s.gst||{};
- w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:13.5px/1.5 "Helvetica Neue",Arial,sans-serif;color:#25261f;max-width:760px;margin:34px auto;padding:0 22px}h1{font:800 21px Montserrat,Arial;margin:0}.m{color:#6b6a62}.hd{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #25261f;padding-bottom:12px;margin-bottom:16px}.tt{font:800 15px Montserrat,Arial;letter-spacing:.06em;text-transform:uppercase;text-align:right}table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:7px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{background:#f2f1ed;font-size:12px}.r{text-align:right}.tot td{font-weight:700}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}.box{border:1px solid #ddd;border-radius:8px;padding:10px 12px}.sig{margin-top:46px;text-align:right}@media print{body{margin:0 auto}}</style></head><body>
+function paper(title,body){const s=S(),g=s.gst||{};
+ docOut(title,`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:13.5px/1.5 "Helvetica Neue",Arial,sans-serif;color:#25261f;max-width:760px;margin:34px auto;padding:0 22px}h1{font:800 21px Montserrat,Arial;margin:0}.m{color:#6b6a62}.hd{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #25261f;padding-bottom:12px;margin-bottom:16px}.tt{font:800 15px Montserrat,Arial;letter-spacing:.06em;text-transform:uppercase;text-align:right}table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:7px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{background:#f2f1ed;font-size:12px}.r{text-align:right}.tot td{font-weight:700}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}.box{border:1px solid #ddd;border-radius:8px;padding:10px 12px}.sig{margin-top:46px;text-align:right}@media print{body{margin:0 auto}}</style></head><body>
  <div class="hd"><div><h1>${esc(g.legalName||s.venueName)}</h1><div class="m">${esc([s.address,s.city].filter(Boolean).join(', '))}${s.phone?'<br>'+esc(s.phone):''}${s.email?' · '+esc(s.email):''}${g.on&&g.gstin?`<br><b>GSTIN ${esc(g.gstin)}</b>${g.state?' · '+esc(g.state):''}`:''}</div></div><div class="tt">${esc(title)}</div></div>${body}
- <div class="sig">For ${esc(g.legalName||s.venueName)}<br><br><br><span class="m">Authorised signatory</span></div><script>setTimeout(()=>print(),350)<\/script></body></html>`);w.document.close()}
+ <div class="sig">For ${esc(g.legalName||s.venueName)}<br><br><br><span class="m">Authorised signatory</span></div><script>setTimeout(()=>print(),350)<\/script></body></html>`)}
 function receiptFor(b,x){paper('Receipt',`<div class="two"><div><b>Receipt no.</b> ${esc(x.no||'–')}<br><b>Date</b> ${fmt(x.date)}</div><div class="r"><b>Booking</b> ${fmt(b.date,{weekday:'short'})} · ${esc(sesL(b.session))}${SP().length>1?'<br>'+esc(b.space):''}</div></div>
  <p style="margin-top:18px">Received with thanks from <b>${esc(b.customer.name)}</b> the sum of <b>${rs2(x.amount)}</b> (${esc(words(x.amount))}) by ${esc(METH[x.method])} as <b>${esc(KIND[x.kind].toLowerCase())}</b> for ${esc(b.event||'the event')} on ${fmt(b.date,{weekday:'long'})}.</p>
  <table><tr><td>Total for the booking</td><td class="r">${rs2(b.total)}</td></tr><tr><td>Received so far, with this payment</td><td class="r">${rs2(sum((b.payments||[]).filter(y=>y.date<x.date||y.date===x.date),y=>y.kind==='refund'?-y.amount:y.amount))}</td></tr><tr class="tot"><td>Balance</td><td class="r">${rs2(Math.max(0,b.total-sum((b.payments||[]).filter(y=>y.date<=x.date),y=>y.kind==='refund'?-y.amount:y.amount)))}</td></tr></table>`)}
 async function invoiceFor(b,btn){if(!b.invoice){const j=await busy(btn,()=>api('biz.invoice',{id:b.id}));if(!j)return;setData(j.data);b=j.booking;if(EB&&EB.id===b.id){EB.invoice=b.invoice;EB.tax=b.tax}}
- const T=taxOf(b),g=S().gst||{},I=b.invoice,G=I.gst&&T.rate>0,paid=paidOf(b);
- paper(G?'Tax invoice':'Invoice',`<div class="two"><div class="box"><b>Bill to</b><br>${esc(b.customer.name)}${b.bill&&b.bill.address?'<br>'+esc(b.bill.address):''}${b.customer.phone?'<br>'+esc(b.customer.phone):''}${b.bill&&b.bill.gstin?`<br>GSTIN ${esc(b.bill.gstin)}`:''}</div><div class="box"><b>Invoice no.</b> ${esc(I.no)}<br><b>Date</b> ${fmt(I.date)}${G?`<br><b>Place of supply</b> ${esc(b.bill&&b.bill.inter?'Outside '+(g.state||'the state'):(g.state||'Within the state'))}`:''}</div></div>
- <table><tr><th>Description</th>${G?'<th>SAC</th>':''}<th class="r">Amount</th></tr><tr><td>${esc(b.event||'Event')} · venue hire${SP().length>1?' ('+esc(b.space)+')':''}<br><span class="m">${fmt(b.date,{weekday:'long'})} · ${esc(sesL(b.session))} (${esc(sesT(b.session))})${b.guests?' · '+b.guests+' guests':''}</span></td>${G?`<td>${esc(g.sac||'')}</td>`:''}<td class="r">${rs2(G?T.taxable:T.total)}</td></tr>
- ${G?(T.igst?`<tr><td colspan="2" class="r">IGST ${T.rate}%</td><td class="r">${rs2(T.igst)}</td></tr>`:`<tr><td colspan="2" class="r">CGST ${T.rate/2}%</td><td class="r">${rs2(T.cgst)}</td></tr><tr><td colspan="2" class="r">SGST ${T.rate/2}%</td><td class="r">${rs2(T.sgst)}</td></tr>`):''}
- <tr class="tot"><td ${G?'colspan="2"':''}>Total</td><td class="r">${rs2(T.total)}</td></tr><tr><td ${G?'colspan="2"':''}>Received</td><td class="r">${rs2(paid)}</td></tr><tr class="tot"><td ${G?'colspan="2"':''}>Balance due</td><td class="r">${rs2(Math.max(0,T.total-paid))}</td></tr></table>
- <p><b>Amount in words:</b> ${esc(words(T.total))}</p>${S().invNote?`<p class="m">${esc(S().invNote)}</p>`:''}`)}
+ docOut(BIZDOC.title(b),BIZDOC.invoice(b,S(),{print:true}))}
 
 /* ---------- REPORTS & SALES ---------- */
 let RR='month',RB='auto';
@@ -726,7 +783,7 @@ function bars(rows,names,cols){cols=cols||['var(--acc)','#3fa46a','#c98a5a'];con
 /* ---------- CSV ---------- */
 document.addEventListener('click',e=>{const c=e.target.closest('[data-csv]');if(!c)return;const k=c.dataset.csv,q=v=>`"${String(v??'').replace(/"/g,'""')}"`;let rows,name;
  if(k==='rep'){const [f,t]=period(RR,$('#repFrom').value,$('#repTo').value);rows=[['Event date','Session','Hall','Customer','Phone','Event','Guests','Status','Total','Paid','Balance']].concat(REP.map(b=>[b.date,sesL(b.session),b.space,b.customer.name,b.customer.phone,b.event,b.guests,ST[b.status],b.total,paidOf(b),dueOf(b)]));name=`bookings-${f}-to-${t}`}
- const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+ if(rows)csvOut(name,rows)});
 
 /* ---------- SAVE THE DATE ---------- */
 function renderCards(){const n=J.plan.cardsPerMonth,u=J.cardsUsed,left=Math.max(0,n-u);
@@ -737,8 +794,13 @@ function renderCards(){const n=J.plan.cardsPerMonth,u=J.cardsUsed,left=Math.max(
 
 /* ---------- SETTINGS ---------- */
 let SPS=[];
+function msgPrev(){const el=$('#mPrev');if(!el)return;const real=S(),tmp=Object.assign({},real,{msgVenue:$('#mOn').checked,mapUrl:$('#mMap').value.trim(),custPhone:$('#mPh').value.trim(),custNote:$('#mNote').value.trim()});
+ const b={customer:{name:'Zayd'},event:(real.eventTypes||[])[0]||'Wedding',date:addD(today(),45),session:'pm',space:SP()[0],status:'confirmed',guests:300,total:80000,payments:[{amount:30000,kind:'advance'}]};
+ D.settings=tmp;try{el.textContent=msgBook(b)}finally{D.settings=real}}
+document.addEventListener('input',e=>{if(e.target.closest('#msgCard'))msgPrev()});document.addEventListener('change',e=>{if(e.target.closest('#msgCard'))msgPrev()});
 function renderSettings(){const s=S();
  $('#sName').value=s.venueName;$('#sType').innerHTML=Object.entries(J.types).map(([k,v])=>`<option value="${k}" ${k===s.bizType?'selected':''}>${esc(v)}</option>`).join('');$('#sCity').value=s.city;$('#sAddr').value=s.address;$('#sPhone').value=s.phone;$('#sEmail').value=s.email;$('#sAbout').value=s.about;
+ $('#mOn').checked=s.msgVenue!==false;$('#mMap').value=s.mapUrl||'';$('#mPh').value=s.custPhone||'';$('#mNote').value=s.custNote||'';msgPrev();
  SPS=s.spaces.map(n=>({n,was:n}));drawSpaces();
  ['am','pm'].forEach(k=>{$('#'+k+'L').value=s.sessions[k].label;$('#'+k+'F').value=s.sessions[k].from;$('#'+k+'T').value=s.sessions[k].to});$('#sTypes').value=s.eventTypes.join('\n');
  ACR=(s.accounts||[]).map(a=>({...a}));drawAccs();$('#openD').value=s.openingDate||'';
@@ -764,6 +826,7 @@ $('#spaceRows').addEventListener('input',e=>{const i=e.target.dataset.spi;if(i!=
 $('#spaceRows').addEventListener('click',e=>{const b=e.target.closest('[data-spx]');if(b){SPS.splice(+b.dataset.spx,1);drawSpaces()}});
 $('#addSpace').onclick=()=>{SPS.push({n:'',was:''});drawSpaces();const l=$$('#spaceRows input');l[l.length-1].focus()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;const k=b.dataset.save;let set={},rename={};
+ if(k==='msg'){const m=$('#mMap').value.trim();if(m&&!/^https?:\/\/\S+$/i.test(m)){toast('The map link should start with https://');return}set={msgVenue:$('#mOn').checked,mapUrl:m,custPhone:$('#mPh').value.trim(),custNote:$('#mNote').value}}
  if(k==='profile')set={venueName:$('#sName').value,bizType:$('#sType').value,city:$('#sCity').value,address:$('#sAddr').value,phone:$('#sPhone').value,email:$('#sEmail').value,about:$('#sAbout').value};
  if(k==='halls'){const L=SPS.map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);if(!L.length){toast('Keep at least one hall or team.');return}L.forEach(x=>{if(x.was&&x.was!==x.n)rename[x.was]=x.n});
   set={spaces:L.map(x=>x.n),sessions:{am:{label:$('#amL').value,from:$('#amF').value,to:$('#amT').value},pm:{label:$('#pmL').value,from:$('#pmF').value,to:$('#pmT').value}},eventTypes:$('#sTypes').value.split('\n')}}

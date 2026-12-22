@@ -58,6 +58,9 @@ function cleanSettings(raw, p) {
     address: s(r.address, 200), phone: s(r.phone ?? d.phone, 20), email: s(r.email ?? d.email, 120), about: sl(r.about, 600),
     spaces: spaces.length ? spaces : d.spaces, sessions: { am: ses('am'), pm: ses('pm') }, eventTypes: types.length ? types : d.eventTypes,
     publicOn: r.publicOn !== false, showHolds: r.showHolds !== false,
+    /* the venue details added to every WhatsApp message to a customer */
+    msgVenue: r.msgVenue !== false, mapUrl: /^https?:\/\/\S+$/i.test(s(r.mapUrl, 300)) ? s(r.mapUrl, 300) : '',
+    custPhone: s(r.custPhone, 20), custNote: sl(r.custNote, 800),
     ...cleanMoney(r, d),
   };
 }
@@ -111,6 +114,8 @@ function cleanBooking(b, set, old) {
     tax: inv ? +inv.rate || 0 : set.gst.on ? set.gst.rate : 0,
     bill: { gstin: s((b.bill || {}).gstin, 15).toUpperCase().replace(/[^0-9A-Z]/g, ''), address: s((b.bill || {}).address, 200), inter: !!(b.bill || {}).inter },
     ...(inv ? { invoice: { ...inv, note: iv.note != null ? sl(iv.note, 300) : inv.note || '' } } : {}),
+    /* the secret part of the customer's invoice link (invoice.html?v=<business>&k=<key>), made once and kept */
+    ...(old && old.key ? { key: old.key } : {}),
     createdAt: s(b.createdAt, 30) || new Date().toISOString(), updatedAt: new Date().toISOString(),
   };
 }
@@ -280,6 +285,51 @@ export async function subscriptionEvent(ev) {
   return { ok: !!me };
 }
 
+/* ---------- made by themselves when a booking is confirmed ---------- */
+function makeInvoice(d, b, date) {
+  b.invoice = { no: nextNo(d, 'inv', date), date, rate: d.settings.gst.on ? d.settings.gst.rate : 0, gst: !!d.settings.gst.on, total: +b.total, inter: !!(b.bill || {}).inter, note: '' };
+  b.tax = b.invoice.rate;
+}
+function autoInvoice(d, b, today) {
+  if (b.invoice) return { invoice: true };
+  if (!(+b.total > 0)) return { invoice: false, invoiceWhy: 'Add the total amount to make the invoice.' };
+  makeInvoice(d, b, today); return { invoice: true };
+}
+/* the customer's free Save the Date code, if the plan still has cards this month (the same rules as biz.code) */
+async function autoCode(p, d, b, today) {
+  const codes = await bizCodes(p), have = codes.find(c => c.booking === b.id);
+  if (have) return { code: have.code };
+  const plan = planOf(p);
+  if (b.date < today) return { codeWhy: 'The event date has passed, so no Save the Date code was made.' };
+  if (!plan.cardsPerMonth) return { codeWhy: '' };
+  if (await cardsUsed(p, null, codes) >= plan.cardsPerMonth) return { codeWhy: `All ${plan.cardsPerMonth} Save the Date cards in your plan are used this month, so no code was made.` };
+  const all = await readStore('bizcodes', {}), code = newCode(d.settings, all);
+  all[code] = { pct: 100, max: 1, tpl: ['std-*'], until: b.date, biz: p.id, partner: p.id, booking: b.id, customer: b.customer.name, from: d.settings.venueName, issued: today, note: `Save the Date for ${b.customer.name}, ${b.date}`, auto: true };
+  await writeStore('bizcodes', all);
+  return { code };
+}
+
+/* ---------- the customer's invoice (invoice.html?v=<business>&k=<key>), no sign-in ----------
+   Only the booking with that secret key, and only what its invoice shows. */
+export async function publicInvoice(req, res) {
+  const q = req.query || {}, id = String(q.v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40), key = String(q.k || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  const nope = () => send(res, 404, { error: 'This invoice is not available. Please ask the venue for a new link.' });
+  if (!id || key.length < 12) return nope();
+  const p = (await readStore('partners', [])).find(x => x.id === id);
+  if (!p || p.kind !== 'business' || p.status === 'ended') return nope();
+  const d = await bizRead(p), b = d.bookings.find(x => x.key && x.key === key);
+  if (!b || !b.invoice || b.status === 'cancelled') return nope();
+  const S = d.settings;
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Robots-Tag', 'noindex');
+  return send(res, 200, {
+    settings: { venueName: S.venueName, address: S.address, city: S.city, phone: S.phone, email: S.email, invNote: S.invNote || '', spaces: S.spaces, sessions: S.sessions,
+      gst: { on: !!S.gst.on, gstin: S.gst.gstin, legalName: S.gst.legalName, state: S.gst.state, sac: S.gst.sac } },
+    booking: { customer: { name: b.customer.name, phone: b.customer.phone }, event: b.event, date: b.date, session: b.session, space: b.space, guests: b.guests,
+      total: b.total, tax: b.tax, bill: b.bill, invoice: b.invoice, payments: b.payments.map(x => ({ date: x.date, amount: x.amount, kind: x.kind })) },
+  });
+}
+
 /* ---------- public availability (venue.html), no sign-in ---------- */
 export async function publicAvail(req, res) {
   const id = String((req.query || {}).v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
@@ -351,10 +401,17 @@ export async function bizControl(req, res, p, a, body) {
       const other = d.bookings.find(x => x.id !== b.id && holding(x, today) && clash(x, b));
       if (other) return send(res, 409, { error: `${sesName(d.settings, other.session)} on ${dayName(other.date)}${d.settings.spaces.length > 1 ? ' in ' + other.space : ''} is already ${other.status === 'blocked' ? 'blocked' : other.status === 'hold' ? 'on hold' : 'booked'}${other.customer && other.customer.name ? ' for ' + other.customer.name : ''}.`, clash: other.id });
     }
+    /* when a booking becomes confirmed, its invoice and the customer's Save the Date code are made by themselves */
+    const confirmedNow = b.status === 'confirmed' && (!old || old.status !== 'confirmed');
+    const auto = confirmedNow ? autoInvoice(d, b, today) : null;
+    if (b.status === 'confirmed' && !b.key) b.key = crypto.randomBytes(12).toString('base64url');
     d.bookings = [b, ...d.bookings.filter(x => x.id !== b.id)].slice(0, 6000);
     await bizWrite(p, d);
     if (b.status !== 'confirmed') await revokeCodes(p, [b.id]);
-    return send(res, 200, { ok: true, booking: b, data: d });
+    if (auto) Object.assign(auto, await autoCode(p, d, b, today));
+    const out = { ok: true, booking: b, data: d, ...(auto ? { auto } : {}) };
+    if (auto) { out.codes = await bizCodes(p); out.cardsUsed = await cardsUsed(p, null, out.codes); }
+    return send(res, 200, out);
   }
   if (a === 'biz.booking.del') {
     const n = d.bookings.length; d.bookings = d.bookings.filter(x => x.id !== String(body.id || ''));
@@ -380,12 +437,7 @@ export async function bizControl(req, res, p, a, body) {
     if (!b) return send(res, 404, { error: 'That booking is not there any more.' });
     if (b.status === 'blocked' || b.status === 'enquiry') return send(res, 400, { error: 'Confirm the booking before making its invoice.' });
     if (!(+b.total > 0)) return send(res, 400, { error: 'Add the total amount first.' });
-    if (!b.invoice) {
-      const date = dOk(body.date) ? body.date : today;
-      b.invoice = { no: nextNo(d, 'inv', date), date, rate: d.settings.gst.on ? d.settings.gst.rate : 0, gst: !!d.settings.gst.on, total: +b.total, inter: !!(b.bill || {}).inter, note: '' };
-      b.tax = b.invoice.rate;
-      await bizWrite(p, d);
-    }
+    if (!b.invoice || !b.key) { if (!b.invoice) makeInvoice(d, b, dOk(body.date) ? body.date : today); if (!b.key) b.key = crypto.randomBytes(12).toString('base64url'); await bizWrite(p, d); }
     return send(res, 200, { ok: true, booking: b, data: d });
   }
   if (a === 'biz.settings') {
