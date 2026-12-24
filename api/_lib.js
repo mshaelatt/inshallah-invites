@@ -3,6 +3,9 @@ import crypto from 'node:crypto';
 import { put, list, del } from '@vercel/blob';
 import { waOn, waNumber, waText } from './_wa.js';
 
+/* the free Status / Story video is on hold: true starts it again after every order (with statusVideo in site.js, which shows it on the pages) */
+export const STATUS_VIDEO = false;
+
 export const ENV = {
   rzpId: process.env.RAZORPAY_KEY_ID || '',
   rzpSecret: process.env.RAZORPAY_KEY_SECRET || '',
@@ -308,7 +311,7 @@ export async function finish({ ref, slug, phone, email, saved, note, partner = '
       partner ? notifyPartner(partner, { title: 'Your page is live', body: `${who ? who + ' · ' : ''}${slug}.${ENV.domain}`, tag: `page-${slug}` }) : 0,
     ]);
   } catch (e) { console.error('order push', String(e.message || e).slice(0, 200)); }
-  if (waOn() && waNumber(phone)) await waText(waNumber(phone), `Alhamdulillah, your invitation is ready! 🎉\n\n${link}\n\nIt stays live until ${d(until)}. Your 1080p video for WhatsApp Status and Instagram Story will arrive here in about 20 minutes.`).catch(() => {});
+  if (waOn() && waNumber(phone)) await waText(waNumber(phone), `Alhamdulillah, your invitation is ready! 🎉\n\n${link}\n\nIt stays live until ${d(until)}.${STATUS_VIDEO ? ' Your 1080p video for WhatsApp Status and Instagram Story will arrive here in about 20 minutes.' : ''}`).catch(() => {});
   await videoJob({ slug, phone, email }).catch(e => console.error('video job failed', String(e.message || e).slice(0, 200)));
   return { code: 200, link, until: d(until), mailed };
 }
@@ -318,7 +321,7 @@ export async function finish({ ref, slug, phone, email, saved, note, partner = '
    contact details never go to GitHub (the repository is public): they wait in Blob under jobs/<job>.json, and the
    workflow only gets the address and the job number. When the film is ready it calls /api/deliver, which sends it. */
 export async function videoJob({ slug, phone, email }) {
-  if (!ENV.ghToken || !ENV.ghRepo) return false;
+  if (!STATUS_VIDEO || !ENV.ghToken || !ENV.ghRepo) return false;
   const job = crypto.randomBytes(9).toString('hex');
   await put(`jobs/${job}.json`, JSON.stringify({ slug, phone: String(phone || ''), email: String(email || ''), at: new Date().toISOString() }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
   const r = await fetch(`https://api.github.com/repos/${ENV.ghRepo}/actions/workflows/video.yml/dispatches`, {

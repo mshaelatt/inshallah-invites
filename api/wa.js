@@ -3,7 +3,7 @@
 // Each chat's progress is kept in Redis (Upstash) for 7 days under wa:<number>.
 import crypto from 'node:crypto';
 import { put } from '@vercel/blob';
-import { ENV, redis, redisOn, slugOk, slugTaken, slugNext, startOrder, priceFor, emailOk, money, ZONES } from './_lib.js';
+import { ENV, redis, redisOn, slugOk, slugTaken, slugNext, STATUS_VIDEO, startOrder, priceFor, emailOk, money, ZONES } from './_lib.js';
 import { WA, waOn, signatureOk, waText, waButtons, waList, waLink, waMedia } from './_wa.js';
 import { TPL } from './_tpl.js';
 
@@ -80,7 +80,7 @@ function previewUrl(s) {
 }
 
 /* ---------- what the agent says ---------- */
-const menu = to => waButtons(to, 'Assalamu alaikum! 🌙 Welcome to Inshallah Invites.\n\nWe make animated wedding invitations you share as one link on WhatsApp, with a free 1080p video for your Status and Story.\n\nWhat would you like to make?',
+const menu = to => waButtons(to, `Assalamu alaikum! 🌙 Welcome to Inshallah Invites.\n\nWe make animated wedding invitations you share as one link on WhatsApp${STATUS_VIDEO ? ', with a free 1080p video for your Status and Story' : ''}.\n\nWhat would you like to make?`,
   [['k:inv', 'Wedding invitation'], ['k:std', 'Save the Date'], ['k:faq', 'Questions']]);
 const ANIM = new Set(['letter', 'typewriter', 'boarding', 'cafe']);
 const invKinds = to => waButtons(to, 'Two kinds of invitation:\n\n• *Animated*: The Letter, Typewriter, Boarding Pass and the 3D Café\n• *Simple*: ten 2D designs on velvet', [['g:anim', `Animated ${zp(to)}`], ['g:2d', `Simple 2D ${zp(to)}`]]);
@@ -95,12 +95,12 @@ function styleList(to, style, page) {
   return waList(to, `Here are ${style === 'modern' ? 'modern and minimal' : style} designs. Tap one to see it.`, 'See designs', rows, 'Save the Date');
 }
 const faq = to => waList(to, 'What would you like to know?', 'Questions', [
-  ['q:price', 'Prices'], ['q:how', 'How it works'], ['q:live', 'How long it stays live'], ['q:video', 'The Status video'], ['q:person', 'Talk to a person']]);
+  ['q:price', 'Prices'], ['q:how', 'How it works'], ['q:live', 'How long it stays live'], ...(STATUS_VIDEO ? [['q:video', 'The Status video']] : []), ['q:person', 'Talk to a person']]);
 const ANSWER = {
-  'q:price': 'Every design is {P}: Save the Date cards, the ten simple 2D invitations, The Letter, Typewriter, Boarding Pass and the 3D Café. The Status video is included free.',
+  'q:price': 'Every design is {P}: Save the Date cards, the ten simple 2D invitations, The Letter, Typewriter, Boarding Pass and the 3D Café.' + (STATUS_VIDEO ? ' The Status video is included free.' : ''),
   'q:how': 'Choose a design here, answer a few questions (names, date, venue), see a preview, pay securely with UPI or card, and your invitation goes live at your own link, like zayd-amira.inshallahinvites.com. Share that link with everyone.',
   'q:live': 'Your link stays live for 30 days from the day you pay.',
-  'q:video': 'After you pay we make a 1080×1920, 60 fps video of your invitation with your song, ready for WhatsApp Status and Instagram Story. It arrives here and by email in about 20 minutes.',
+  'q:video': !STATUS_VIDEO ? 'The Status video is not available for now.' : 'After you pay we make a 1080×1920, 60 fps video of your invitation with your song, ready for WhatsApp Status and Instagram Story. It arrives here and by email in about 20 minutes.',
 };
 
 async function chose(to, s, id) {
@@ -128,7 +128,7 @@ async function ask(to, s, step) {
     case 'town': return waText(to, 'Which *town or place*? (for example: Calicut)');
     case 'song': return waButtons(to, 'Would you like a *song*? Send an MP3 or audio file here now, or tap Skip.', [['skip', 'Skip']]);
     case 'photos': return waButtons(to, `Tidal Mirror shows your photos. Send up to 11 photos, one by one: the first is the cover, then cards 1 to 10. Tap Done when you have sent them, or Skip to use our beach pictures.`, [['done', 'Done'], ['skip', 'Skip']]);
-    case 'email': return waButtons(to, 'Your *email*, to receive the link and the video there too?', [['skip', 'Skip']]);
+    case 'email': return waButtons(to, 'Your *email*, to receive the link' + (STATUS_VIDEO ? ' and the video' : '') + ' there too?', [['skip', 'Skip']]);
     case 'slug': {
       const want = slugFrom(`${first(f.g)}-${first(f.b)}`);
       const g = slugFrom(first(f.g)), b = slugFrom(first(f.b)); s.suggest = '';
@@ -209,7 +209,7 @@ async function handle(to, msg, name) {
     try {
       const o = await startOrder({ slug: s.f.slug, phone: to, email: s.f.email || '', cfg: cfgOf(s), songUrl: s.f.song || '', via: 'whatsapp', zone: Z(to) });
       s.order = o.orderId; s.step = 'paying';
-      await waLink(to, `Tap below to pay ${money(o.price, Z(to))} securely with ${Z(to) === 'IN' ? 'UPI, card or net banking' : 'your card'}.\n\nAs soon as it's paid, your invitation goes live at *${s.f.slug}.${ENV.domain}* and I'll send you the link here. Your Status video follows in about 20 minutes.`, `Pay ${rupees(o.price)}`, `${SITE()}/pay.html?o=${o.orderId}`);
+      await waLink(to, `Tap below to pay ${money(o.price, Z(to))} securely with ${Z(to) === 'IN' ? 'UPI, card or net banking' : 'your card'}.\n\nAs soon as it's paid, your invitation goes live at *${s.f.slug}.${ENV.domain}* and I'll send you the link here.${STATUS_VIDEO ? ' Your Status video follows in about 20 minutes.' : ''}`, `Pay ${money(o.price, Z(to))}`, `${SITE()}/pay.html?o=${o.orderId}`);
     } catch (e) {
       console.error('wa order failed', String(e.message || e).slice(0, 200));
       await waText(to, `Sorry, payment could not start just now. Please try again in a minute, or write to us at https://wa.me/${WA.owner}.`);

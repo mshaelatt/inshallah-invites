@@ -219,7 +219,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <div class="f"><label for="slug">Address</label><div class="slug"><input id="slug" autocomplete="off" spellcheck="false" placeholder="ayaan-mehreen" maxlength="40"><span>.<span data-site="domain">example.com</span></span></div><div class="status" id="slugStatus" role="status"></div><div id="slugAlt" hidden></div></div>
    <div class="two"><div class="f"><label for="phone">Your WhatsApp number</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 98765 43210"></div>
     <div class="f"><label for="email">Email<span class="opt">Optional</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div></div>
-   <p class="hint" style="margin-top:-6px">We send your link to this number<span id="andEmail"> and email, if you add one</span>, with a free 1080p video of your invitation for WhatsApp Status and Instagram Story.</p>
+   <p class="hint" style="margin-top:-6px">We send your link to this number<span id="andEmail"> and email, if you add one</span><span id="vidOff">.</span><span id="vidOn" hidden>, with a free 1080p video of your invitation for WhatsApp Status and Instagram Story.</span></p>
    <div class="pbadge" id="pBadge" hidden></div>
    <div class="paybox" data-for="std-*" id="picBox" hidden style="margin-bottom:16px"><h3>Your picture for WhatsApp</h3><p class="muted" style="font-size:15px;margin:4px 0 10px">Made from your details. You can send it with your link once your card is live.</p><img id="picPrev" alt="Your Save the Date picture" hidden style="display:block;width:100%;max-width:320px;margin:0 auto;border-radius:12px"><p class="status" id="picSt" role="status"></p><button class="btn light" type="button" id="picSee" style="width:100%">See my picture</button></div>
    <div class="code" id="codeRow" hidden><button class="lk" type="button" id="codeOpen">Have a discount or redeem code?</button>
@@ -409,6 +409,7 @@ $('#slug').addEventListener('input',()=>{const s=norm($('#slug').value),out=$('#
  st=setTimeout(async()=>{const free=await slugFree(s);if(norm($('#slug').value)!==s)return;if(!free){out.className='status bad';out.textContent=`${s}.${SITE.domain} is taken. Try another.`;const k=slugNames();slugOffer(s,'',slugIdeas(s,k.g,k.b));return}
   slugOK=true;out.className='status ok';out.textContent=`✓ ${s}.${SITE.domain} is available`},350)});
 $('#slug').addEventListener('blur',()=>{$('#slug').value=norm($('#slug').value)});
+if(SITE.statusVideo){$('#vidOn').hidden=false;$('#vidOff').hidden=true}
 /* the address is made from the couple's names and follows them, until the customer types one of their own (leaving the box empty brings it back).
    Two couples with the same names: salman-hiba, then salman-weds-hiba, salman-hiba-2027, salman-hiba-15-jan, salman-hiba-2, -3 … (the server does the same in slugNext, _lib.js) */
 let slugMine=false,slugT=0,slugN=0;const SLUGGONE=new Set(),first=v=>String(v||'').trim().split(/\s+/)[0]||'';

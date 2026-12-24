@@ -3,7 +3,7 @@
 //    by email (attached, with a download link) and on WhatsApp (the approved video template).
 //  POST { slug, phone, email } with the owner's sign-in (x-admin-key, as insights.html): makes the video again and sends it.
 import crypto from 'node:crypto';
-import { ENV, send, esc, mail, readInvite, readJob, videoSig, videoJob, blobUrlOk } from './_lib.js';
+import { ENV, send, esc, mail, readInvite, readJob, videoSig, videoJob, blobUrlOk, STATUS_VIDEO } from './_lib.js';
 import { tokenOk } from './_admin.js';
 import { waOn, waNumber, waVideoTemplate, waVideo } from './_wa.js';
 
@@ -16,6 +16,7 @@ export default async function handler(req, res) {
     /* the owner asks for a video again (from admin.html) */
     if (req.headers['x-admin-key'] !== undefined) {
       if (!(await tokenOk(req.headers['x-admin-key']))) return send(res, 401, { error: 'Please sign in again.' });
+      if (!STATUS_VIDEO) return send(res, 403, { error: 'Status videos are turned off for now.' });
       const slug = String(b.slug || '').toLowerCase();
       if (!/^[a-z0-9-]{3,40}$/.test(slug) || !(await readInvite(slug))) return send(res, 404, { error: 'That address is not live yet.' });
       if (!waNumber(b.phone) && !b.email) return send(res, 400, { error: 'Add their WhatsApp number or email.' });

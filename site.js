@@ -18,6 +18,7 @@ window.SITE = {
   paymentLink: "",                 // optional: a Razorpay / Instamojo payment page, used only if there is no upiId
   /* AUTOMATIC (optional): Razorpay checkout; the link goes live and is emailed by itself. Needs the setup in the
      README ("Automatic payments"). Then set autoPay: true and your Razorpay Key ID (starts with rzp_live_). */
+  statusVideo: false, /* the free Status / Story video: on hold. To bring it back set this and STATUS_VIDEO in api/_lib.js to true */
   autoPay: true,
   razorpayKey: "rzp_live_U5GnDMnI8MZ5Mo",
   studioPass: "change-me"          // passcode for studio.html (keeps casual visitors out; not real security)
