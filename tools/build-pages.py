@@ -49,7 +49,7 @@ for tid, (name, engine) in PAGES.items():
     title = f'Make your {name} save the date card online' if std else f'Make your {name} animated invitation online' if xd else f'Make your {name} Nikah invitation online'
     lead = f'Design your own {name} save the date card' if std else f'Design your own animated {name} invitation' if xd else f'Design your own animated {name} Muslim wedding invitation'
     s = re.sub(r'<title>[^<]*</title>', f'<title>{title} · Inshallah Invites</title>'
-               f'\n<meta name="description" content="{lead}: {DESC[tid]}. Add names, date, venue and song, then share your link on WhatsApp. ₹{PRICE.get(tid, 199)}.">'
+               f'\n<meta name="description" content="{lead}: {DESC[tid]}. Add names, date, venue and song, then share your link on WhatsApp.">'
                f'\n<link rel="canonical" href="https://inshallahinvites.com/{tid}.html">', s, count=1)
     s = s.replace('<iframe id="frame" src="i/index.html?builder=1#builder"', f'<iframe id="frame" src="{eng_url(engine, "builder=1", "builder")}"', 1)
     note = '<!-- made by tools/build-pages.py from create.html: edit create.html, then run it again -->'

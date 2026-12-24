@@ -100,7 +100,7 @@ TEMPLATES = [
          change=['Card and envelope styles (Mughal, Moroccan, Art Deco, botanical, minimal and more)', 'Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your song, starting from the part you choose']),
     dict(id='typewriter', name='Typewriter', file='typewriter', price=199, engine='/t/', make='/typewriter.html', thumb='/assets/tpl-typewriter.webp',
          title='Typewriter · Vintage Animated Wedding Invitation for Nikah and Walima',
-         desc='A vintage Muslim wedding invitation typed out letter by letter on aged paper, with a wall calendar, clock and framed venue. Your names, your song, your own link.',
+         desc='A vintage Muslim wedding invitation typed out letter by letter on aged paper, with a wall calendar, clock and framed venue.',
          intro='Your invitation is typed out letter by letter on aged paper, with the soft sound of the keys. A wall calendar, a clock and a framed venue card follow, ending in calligraphy.',
          scenes=['Paper rolls into the typewriter', 'Bismillah and your invitation typed line by line', 'Both names with your parents\' names', 'A wall calendar with the day circled', 'A clock showing the start time', 'The venue in a frame, with directions', 'A calligraphy ending'],
          change=['Paper and desk styles', 'Fonts', 'Your own wording', 'Your song']),
@@ -303,7 +303,7 @@ def std_index():
            'offers': {'@type': 'AggregateOffer', 'lowPrice': '199', 'highPrice': '199', 'priceCurrency': 'INR', 'offerCount': str(len(STD)), 'availability': 'https://schema.org/InStock'}},
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in STD_FAQ]}]
     return page('/save-the-date/', f'Save the Date Cards · {len(STD)} Animated Digital Save the Dates for Muslim Weddings | {BRAND}',
-                f'{len(STD)} animated digital save the date cards for your Nikah or Walima: floral, gold foil, marble, Mughal and minimal designs with your names, date, Hijri date, venue and song. Share on WhatsApp. ₹199.',
+                f'{len(STD)} animated digital save the date cards for your Nikah or Walima: floral, gold foil, marble, Mughal and minimal designs with your names, date, Hijri date, venue and song. Share on WhatsApp.',
                 body, ld, [('Home', '/'), ('Save the date cards', '/save-the-date/')], image='/' + STD[0]['thumb'])
 
 
@@ -339,7 +339,7 @@ def hub():
            'image': SITE + '/assets/share.jpg', 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital wedding invitation',
            'offers': {'@type': 'AggregateOffer', 'lowPrice': '199', 'highPrice': str(max(t['price'] for t in TEMPLATES)), 'priceCurrency': 'INR', 'offerCount': str(len(TEMPLATES) + len(STD)), 'availability': 'https://schema.org/InStock'}}]
     return page('/wedding-invitations/', f'Online Wedding Invitations · Digital Wedding Invitation Cards & E-Invites for Nikah | {BRAND}',
-                f'Animated online wedding invitations and e-invite cards for Muslim weddings: Nikah, Walima and reception invitations and {len(STD)} save the date cards with your names, venue and song, shared on WhatsApp. ₹199.',
+                f'Animated online wedding invitations and e-invite cards for Muslim weddings: Nikah, Walima and reception invitations and {len(STD)} save the date cards with your names, venue and song, shared on WhatsApp.',
                 body, ld, [('Home', '/'), ('Wedding invitations', '/wedding-invitations/')])
 
 
@@ -406,7 +406,7 @@ def occ_page(o):
                 'offers': {'@type': 'Offer', 'price': str(pr), 'priceCurrency': 'INR', 'availability': 'https://schema.org/InStock', 'url': SITE + make}},
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}]
     return page(url, f'{n} Invitation · Animated Online {n} Invitation Card | {BRAND}',
-                f'Animated online {low} invitation: {tag_of(o)}. Your wording, date, venue and song, shared as a link on WhatsApp. ₹{pr}.',
+                f'Animated online {low} invitation: {tag_of(o)}. Your wording, date, venue and song, shared as a link on WhatsApp.',
                 body, ld, [('Home', '/'), ('All occasions', '/invitations/'), (n, url)], extra_js=COPY_JS)
 
 
