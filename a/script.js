@@ -139,18 +139,32 @@
 
   /* the flower arch the couple chose (arch.frame): one of the owner's six arches, its flowers in the look's colours */
   const FRAMES = ["triangle", "circle", "octagon", "square", "rounded", "diamond"];
+  /* each arch is two pictures, its frame and its flowers (cut from the same picture), so the flowers bloom like the ivory arch's */
+  const FRAME_SIZE = { triangle: [855, 900], circle: [900, 876], octagon: [900, 775], square: [874, 900], rounded: [865, 900], diamond: [894, 900] };
+  const frameOf = (d) => (FRAMES.includes(d && d.frame) ? d.frame : "");
   function applyFrame(d) {
-    const f = FRAMES.includes(d.frame) ? d.frame : "";
-    const src = f ? `assets/arches/${f}/${LOOK || "classic"}.webp` : "";
-    [[".stage", "stage__arch2"], [".opening__behind", "ob-arch2"]].forEach(([sel, cls]) => {
-      const box = $(sel);
-      if (!box) return;
-      box.classList.toggle("has-frame", !!f);
-      let im = box.querySelector("." + cls);
-      if (!f) { if (im) im.remove(); return; }
-      if (!im) { im = document.createElement("img"); im.className = cls; im.alt = ""; im.decoding = "async"; box.prepend(im); }
-      if (im.getAttribute("src") !== src) im.src = src;
-    });
+    const f = frameOf(d), dir = f ? `assets/arches/${f}/${LOOK || "classic"}` : "";
+    const st = $(".stage"), ob = $(".opening__behind");
+    if (st) {
+      st.classList.toggle("has-frame", !!f);
+      let w = st.querySelector(".stage__arch2");
+      if (!f) { if (w) w.remove(); }
+      else {
+        if (!w) { w = document.createElement("div"); w.className = "stage__arch2"; w.setAttribute("aria-hidden", "true");
+          w.innerHTML = '<img class="a2f" alt="" decoding="async"><div class="bloom" id="bloom2"></div><img class="a2fl" alt="" decoding="async">'; st.prepend(w); }
+        w.style.aspectRatio = FRAME_SIZE[f].join(" / ");
+        const a = w.querySelector(".a2f"), b = w.querySelector(".a2fl");
+        if (a.getAttribute("src") !== dir + "-f.webp") a.src = dir + "-f.webp";
+        if (b.getAttribute("src") !== dir + "-fl.webp") { b.src = dir + "-fl.webp"; w.dataset.built = ""; }
+      }
+    }
+    if (ob) {
+      ob.classList.toggle("has-frame", !!f);
+      let im = ob.querySelector(".ob-arch2");
+      if (!f) { if (im) im.remove(); }
+      else { if (!im) { im = document.createElement("img"); im.className = "ob-arch2"; im.alt = ""; im.decoding = "async"; ob.prepend(im); }
+        if (im.getAttribute("src") !== dir + "-f.webp") im.src = dir + "-f.webp"; }
+    }
   }
 
   function fromCfg(c, base) {
@@ -285,13 +299,14 @@
   /* FLOWER BLOOM: each cluster on the arch opens from nothing */
   let bloomTotal = 0;
   async function buildBloom(d) {
-    const box = $("#bloom"), stage = $(".stage");
+    const fr = frameOf(d), stage = $(".stage");
+    const box = fr ? $("#bloom2") : $("#bloom");
     const imgs = d.images || {};
-    if (!box || !imgs.archFlowers) { stage && stage.classList.add("bloomed"); return; }
-    let data = window.BLOOM_DATA;
-    try { if (!data && imgs.archBloom) data = await (await fetch(imgs.archBloom)).json(); } catch (e) { data = null; }
+    if (!box || (!fr && !imgs.archFlowers)) { stage && stage.classList.add("bloomed"); return; }
+    let data = fr ? null : window.BLOOM_DATA;
+    try { if (!data) data = await (await fetch(fr ? `assets/arches/${fr}/bloom.json` : imgs.archBloom)).json(); } catch (e) { data = null; }
     if (!data || !data.cells || reduceMotion) { stage.classList.add("bloomed"); return; }
-    const src = window.innerWidth < 960 && imgs.archFlowersSmall ? imgs.archFlowersSmall : imgs.archFlowers;
+    const src = fr ? `assets/arches/${fr}/${LOOK || "classic"}-fl.webp` : window.innerWidth < 960 && imgs.archFlowersSmall ? imgs.archFlowersSmall : imgs.archFlowers;
     let maxD = 0;
     box.innerHTML = "";
     box.style.setProperty("--flowers", `url("${String(src).replace(/"/g, "%22")}")`);

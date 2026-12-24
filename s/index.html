@@ -46,6 +46,22 @@ html.vid #ui,html.vid #hint,html.vid #play,html.vid #load{display:none!important
 @media(pointer:coarse){#wrap .foil-gold,#wrap .foil-copper,#wrap .foil-silver{filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}}
 html.embed #load{background:transparent}html.embed #load p{display:none}
 #wrap>.xl{position:absolute;left:0;top:0;width:100%}
+/* the scroll layout (every view except the Status video): the cards lie one under another and the page simply scrolls; each card rises in and prints its lines as it reaches the screen */
+html.flow #track{height:auto!important}
+html.flow #stage{position:relative;height:auto;display:block;overflow:visible;padding:12svh 0 26svh}
+html.flow #surface,html.flow #light{position:fixed}
+html.flow #cam{transform:none}
+html.flow #wrap{margin:0 auto;display:flex;flex-direction:column;gap:10svh;transform:none!important;perspective:none}
+html.flow #wrap>.xl{position:relative;left:auto;top:auto}
+html.flow #wrap>.lift{--rot:0deg;opacity:0;transform:translateY(46px) rotate(var(--rot)) scale(.97);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.75,.25,1)}
+html.flow #wrap>.xl:nth-of-type(odd){--rot:-1.2deg}html.flow #wrap>.xl:nth-of-type(even){--rot:1.1deg}
+html.flow #wrap>.lift.in{opacity:1;transform:translateY(0) rotate(var(--rot)) scale(1)}
+html.flow #wrap .lsh{transform:translateY(16px);opacity:.3}html.flow #wrap .ldim{opacity:0}
+html.flow .fl{opacity:0;translate:0 1.6cqw;transition:opacity .9s ease var(--fd,0s),translate 1s cubic-bezier(.2,.75,.25,1) var(--fd,0s)}
+html.flow .fl.seal,html.flow .fl.stamp,html.flow .fl.ribbon{translate:none}
+html.flow .lift.in .fl{opacity:1;translate:0 0}
+html.flow #ui{transition:opacity .6s}
+@media(prefers-reduced-motion:reduce){html.flow #wrap>.lift,html.flow .fl{transition:none}}
 @media(max-width:600px){#wrap{width:min(84vw,calc(68svh*5/7))}#cam{transform:translateY(-6svh)}}
 /* controls, as on the other templates */
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:40px;border:1px solid rgba(40,30,20,.25);background:rgba(255,252,246,.88);color:#2c2418;font:500 15px/1 'Inter',sans-serif;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -225,6 +241,8 @@ const SUITE_COVER=[0,0,0,.42],SUITE_PAGES=[[-39,-40,-3,.36],[0,-44,1.5,.36],[39,
 const EMBED=FLAG('embed'),BUILDER=FLAG('builder'),CAPTURE=FLAG('capture'),VIDEO=CAPTURE&&FLAG('video'),PLAYNOW=HASH.includes('play');
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,track=$('#track');
+/* the scroll layout everywhere but in the Status video, which keeps the cinematic stack */
+const FLOW=!CAPTURE;if(FLOW)document.documentElement.classList.add('flow');
 let SEGS=[],TOTAL=10,U=Math.max(120,innerHeight*.3);
 let SHEEN=[],TILT=[];
 /* the parts of the cards whose look depends on the foil's light or the tilt */
@@ -269,6 +287,23 @@ function render(u){const wrap=$('#wrap'),i=segAt(u),S=SEGS[i];
  const q=COARSE?4:2,sv=(Math.round(sweep/q)*q)+'%',tv=(Math.round(cx*10)*2)+'deg';SHEEN.forEach(e=>ST(e,'--sheen',sv));TILT.forEach(e=>ST(e,'--tilt',tv));
  const UI=$('#ui'),off=u<Su.a+2.4;if(UI.__off!==off){UI.__off=off;UI.classList.toggle('off',off)}const H=$('#hint');ST(H,'opacity',u<.2?'1':'0');ST(H,'pointerEvents',u<.2?'auto':'none')}
 
+/* ---------- the scroll layout ---------- */
+let FIO=null,EIO=null;
+function flowInit(){if(!FLOW)return;const cards=SEGS.filter(x=>x.card);
+ cards.forEach(sg=>{sg.els.forEach((e,j)=>{e.classList.add('fl');e.style.opacity='';e.style.translate='';e.style.transform=e.matches('.seal,.stamp')?(e.classList.contains('seal')?'translate(-50%,-50%) rotate(-8deg)':'rotate(3deg)'):'';e.style.filter='';e.style.setProperty('--fd',(.35+j*(sg.k==='cover'?.2:.24)).toFixed(2)+'s')});
+  const el=sg.card;el.style.transform='';el.style.opacity='';el.classList.remove('live')});
+ SHEEN.forEach(e=>e.style.setProperty('--sheen','50%'));TILT.forEach(e=>e.style.setProperty('--tilt','0deg'));
+ if(FIO)FIO.disconnect();FIO=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.18)en.target.classList.add('in');en.target.classList.toggle('live',en.isIntersecting)}),{threshold:[0,.18,.5]});
+ cards.forEach(sg=>FIO.observe(sg.card));
+ if(!EIO){const end=document.createElement('div');end.id='fend';end.style.cssText='height:1px';$('#stage').appendChild(end);
+  EIO=new IntersectionObserver(es=>es.forEach(en=>{const UI=$('#ui');UI.classList.toggle('off',!en.isIntersecting&&scrollY+innerHeight<document.documentElement.scrollHeight-innerHeight*.6)}),{rootMargin:'0px 0px 40% 0px'});EIO.observe(end)}}
+/* where each designer scene button goes in the scroll layout */
+function flowGoto(i){const q=i|0;let el=null;if(q<6)for(let j=q;j<6&&!el;j++)el=document.querySelector(`#wrap .xl[data-pg="${j}"]`);if(!el&&q<6)el=[...document.querySelectorAll('#wrap .xl')][q]||null;el=el||$('#lift');
+ el.classList.add('in');el.scrollIntoView({behavior:'smooth',block:'center'})}
+let fAcc=0;function flowTick(dt){const H=$('#hint');const top=scrollY<20;if(H.__t!==top){H.__t=top;H.style.opacity=top&&!auto?'1':'0';H.style.pointerEvents=top&&!auto?'auto':'none'}
+ if(!auto)return;fAcc+=dt/1000*Math.max(90,innerHeight*.2);const step=Math.floor(fAcc);if(step>=1){fAcc-=step;scrollBy(0,step)}
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-2){if(BUILDER&&!sentEnd){sentEnd=true;try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){scrollTo(0,0);document.querySelectorAll('#wrap>.lift').forEach(l=>l.classList.remove('in'))}else setAuto(false)}}
+
 /* ---------- music ---------- */
 const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
 const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{})},mShow=()=>{$('#music').setAttribute('aria-pressed',!bgm.paused);$('#mlab').textContent=bgm.paused?(window.invT||String)('Music off'):(window.invT||String)('Music on')};
@@ -283,13 +318,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause()
 /* ---------- auto-play and scroll, as on the other templates ---------- */
 function size(){U=Math.max(120,innerHeight*.3);track.style.height=(TOTAL*U+innerHeight)+'px'}
 const playBtn=$('#play');let auto=false,au=0,lt=0,sync=0,cur=0,tgt=0,touched=false,sentEnd=false,last=-1;
-function setAuto(v){auto=v;if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.setAttribute('aria-pressed',v)}
+function setAuto(v){auto=v;if(FLOW){if(v&&scrollY+innerHeight>=document.documentElement.scrollHeight-2)scrollTo(0,0)}else if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.setAttribute('aria-pressed',v)}
 playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
 const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
 $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay();setAuto(true)});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2},{passive:true});
 addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=Math.round(clamp(e.gamma/30,-1,1)*25)/25;ty=Math.round(clamp((e.beta-45)/30,-1,1)*25)/25},{passive:true});
 function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;if(window.__capOn){requestAnimationFrame(loop);return}
+ if(FLOW){flowTick(dt);requestAnimationFrame(loop);return}
  if(auto){au=Math.min(TOTAL,au+dt/1000);cur=tgt=au;if(ts-sync>400||au>=TOTAL){sync=ts;scrollTo(0,au*U)}
   if(au>=TOTAL){if(BUILDER&&!sentEnd){sentEnd=true;try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){au=0;scrollTo(0,0)}else setAuto(false)}}
  else{tgt=scrollY/U;cur=reduce?tgt:cur+(tgt-cur)*.12;if(Math.abs(tgt-cur)<.0005)cur=tgt}
@@ -299,20 +335,21 @@ var rl={u:-1,x:0,y:0};
 build();layout();
 /* everything is made ready before the first scroll: the paper, the fonts and the pictures, then every card is drawn once behind the cover */
 const LD=$('#load'),frame=()=>new Promise(r=>requestAnimationFrame(()=>r())),upto=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
-const start=()=>{if(reduce&&!BUILDER&&!CAPTURE){scrollTo(0,TOTAL*U)}
+const start=()=>{if(FLOW){flowInit();if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);requestAnimationFrame(loop);return}
+ if(reduce&&!BUILDER&&!CAPTURE){scrollTo(0,TOTAL*U)}
  if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
  cur=tgt=scrollY/U;rl.u=-1;render(cur);requestAnimationFrame(loop)};
 if(CAPTURE){LD.remove();start()}
-else{document.documentElement.classList.add('loading');cur=tgt=0;render(0);
+else{document.documentElement.classList.add('loading');cur=tgt=0;if(!FLOW)render(0);
  await upto(Promise.all([TEXP,document.fonts?document.fonts.ready:0]),6000);layout();
  await upto(svgBake(),4000);
  await upto(DSC&&DSC.prepare?DSC.prepare($('#wrap')):0,5000);
  await upto(Promise.all([...document.querySelectorAll('#wrap img')].map(i=>i.decode?i.decode().catch(()=>{}):0)),3000);
- const cv=SEGS.find(x=>x.k==='cover');for(const u of [cv?cv.a+.01:0,TOTAL,0]){render(u);await frame();await frame()}
+ const cv=SEGS.find(x=>x.k==='cover');if(!FLOW)for(const u of [cv?cv.a+.01:0,TOTAL,0]){render(u);await frame();await frame()}
  await upto(new Promise(()=>{}),180);
  document.documentElement.classList.remove('loading');LD.classList.add('done');setTimeout(()=>LD.remove(),600);start()}
-document.fonts&&document.fonts.ready.then(()=>{layout()});
-let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
+document.fonts&&document.fonts.ready.then(()=>{layout();flowInit()});
+let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;if(FLOW){layout();flowInit();document.querySelectorAll('#wrap>.lift').forEach(l=>{const b=l.getBoundingClientRect();if(b.top<innerHeight)l.classList.add('in')});return}const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
 if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u);if(VIDEO)document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=t*1000}catch(_){}})}}}
 if(VIDEO)document.documentElement.classList.add('vid');
 const sceneU=i=>{{const q=i|0,xl=[...document.querySelectorAll('#wrap .xl')];if(xl.length&&xl[0].dataset.pg!=null&&q<6){let s=null;for(let j=q;j<6&&!s;j++){const L=document.querySelector(`#wrap .xl[data-pg="${j}"]`);s=L&&SEGS.find(x=>x.card===L)}s=s||SEGS.find(x=>x.k==='cover');return s.a+s.n-.8}if(xl.length&&xl[0].dataset.pg!=null&&q>=6){const s=SEGS.find(x=>x.k===(q===6?'cover':'suite'))||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8}}const order=SEGS.map(x=>x.k),want=order.slice(clamp(i|0,0,order.length-1));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8};
@@ -324,8 +361,8 @@ function links(d){const v=[d.venue,d.place].filter(Boolean).join(', ');$('#aMap'
 
 /* designer preview messages */
 if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
-  if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);build();layout();svgBake();if(DSC&&DSC.prepare)DSC.prepare($('#wrap'));last=-1}
-  if(m.type==='goto'){setAuto(false);scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}
+  if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);const keep=FLOW?[...document.querySelectorAll('#wrap>.lift.in')].length:0;build();layout();flowInit();if(FLOW)document.querySelectorAll('#wrap>.lift').forEach(l=>{const b=l.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)l.classList.add('in')});svgBake();if(DSC&&DSC.prepare)DSC.prepare($('#wrap'));last=-1}
+  if(m.type==='goto'){setAuto(false);if(FLOW)flowGoto(m.i);else scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}
   if(m.type==='play'){au=0;scrollTo(0,0);cur=tgt=0;sentEnd=false;setAuto(true)}});
  try{parent.postMessage({type:'ready',template:G('template')},(location.origin==='null'?'*':location.origin))}catch(_){}}
 })();

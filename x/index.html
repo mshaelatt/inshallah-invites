@@ -28,6 +28,8 @@ body{font:16px/1.5 var(--sans);color:var(--ink)}
 #card{position:absolute;left:50%;top:50%;width:min(88vw,500px);height:min(80svh,740px);transform:translate(-50%,-50%);container-type:size;display:grid;place-items:center}
 #card .sc{grid-area:1/1;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9cqh 9cqw;opacity:0;visibility:hidden;gap:1.6cqh}
 #card .sc>*{margin:0}
+/* once the card is open the pages scroll inside it, so they slide in under its lower edge and out under its top */
+#card.open{clip-path:inset(0)}
 /* opening: a folded card with a seal; the seal breaks and both halves swing open */
 #doors{position:absolute;inset:0;perspective:1600px;z-index:5;pointer-events:none}
 /* the tie opening: one cover sheet and the jute cord's own canvas, a little larger than the card so the cord can slip off its edges */
@@ -288,7 +290,7 @@ function build(){ENV=typeof X!=='undefined'&&!!(X&&X.envelope);TIE=!ENV&&!(typeo
 /* ---------- ambient layer: drawn from the timeline, so every frame is repeatable ---------- */
 const cv=$('#amb'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,CR={x:0,y:0,w:0,h:0},TILE=null,NOISE=null,CACHE={};
 const hsh=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-function sizeAmb(){const cm=$('#cam'),ctf=cm?cm.style.transform:'';if(cm)cm.style.transform='';DPR=Math.min(matchMedia('(pointer:coarse)').matches?1.5:2,devicePixelRatio||1);W=innerWidth;H=$('#stage').clientHeight||innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+function sizeAmb(){const cm=$('#cam'),ctf=cm?cm.style.transform:'';if(cm)cm.style.transform='';DPR=Math.min(matchMedia('(pointer:coarse)').matches?1.25:2,devicePixelRatio||1);W=innerWidth;H=$('#stage').clientHeight||innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
  const r=$('#card').getBoundingClientRect();CR={x:r.left,y:r.top,w:r.width,h:r.height};TILE=null;NOISE=null;CACHE={};if(cm)cm.style.transform=ctf}
 function noise(){if(NOISE)return NOISE;const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d'),d=g.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=200+hsh(i)*55;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=18}g.putImageData(d,0,0);return NOISE=cx.createPattern(c,'repeat')}
 
@@ -788,6 +790,8 @@ const DRAW=X.draw(API);
 let IDLE=0;function amb(u){cx.setTransform(DPR,0,0,DPR,0,0);DRAW(Math.max(0,u-2.8),u+IDLE,u)}
 
 /* ---------- render one moment ---------- */
+/* write a style only when it changes, so the phone repaints as little as possible */
+const ST=(e,k,v)=>{const c=e.__st||(e.__st={});if(c[k]!==v){c[k]=v;e.style[k]=v}};
 let last=-1;
 function render(u){
  /* the folded card: seal appears, breaks, then both halves swing open */
@@ -807,15 +811,20 @@ function render(u){
    se.style.opacity=(pop*(1-brk*brk)).toFixed(3);if(document.body.classList.contains('wax')){waxBreak(se,brk);se.style.transform=`translate(-50%,-50%) scale(${lerp(.6,1,pop).toFixed(3)})`;se.style.filter=''}else{se.style.transform=`translate(-50%,-50%) scale(${(lerp(.6,1,pop)+brk*.35).toFixed(3)}) rotate(${(brk*-14).toFixed(1)}deg)`;se.style.filter=brk>0?`blur(${(brk*3).toFixed(1)}px)`:''}
    hi.style.opacity=(eo((t-.3)/.7)*(1-clamp((t-1.1)/.4))).toFixed(3);D.style.visibility=t<3.6?'visible':'hidden'}}
  for(const s of SEGS){const el=document.querySelector(`.sc[data-k="${s.k}"]`);if(!el)continue;const isEnd=s.k==='end';
-  const fin=clamp((u-s.a)/.8),fout=isEnd?1:1-clamp((u-(s.a+s.n-.8))/.8),vis=u>=s.a-.01&&(isEnd||u<s.a+s.n);const o=vis?Math.min(fin,fout):0;
-  el.style.opacity=o.toFixed(3);el.style.visibility=o>0?'visible':'hidden';if(o<=0)continue;
+  const vis=u>=s.a-.01&&(isEnd||u<s.a+s.n),yi=1-eo(clamp((u-s.a)/1.1)),yo=isEnd?0:ease(clamp((u-(s.a+s.n-1))/1)),rd=clamp((u-s.a)/Math.max(1,s.n)),y=yi*44+(isEnd?(1-eo(clamp((u-s.a)/1.6)))*4:4-8*rd)-yo*44;
+  /* a page stays clear while it is in the card and fades only as it nears the edge */
+  const o=vis?clamp(1-(Math.abs(y)-26)/30):0;
+  {const C=$('#card'),op=u>=SEG('card').a+CARDT();if(C.__op!==op){C.__op=op;C.classList.toggle('open',op)}}
+  /* each page scrolls up through the card with the scroll: in from below, a slow drift while it is read, out at the top */
+  ST(el,'transform',`translateY(${y.toFixed(2)}cqh)`);
+  ST(el,'opacity',o.toFixed(3));ST(el,'visibility',o>0?'visible':'hidden');if(o<=0)continue;
   el.querySelectorAll('.r').forEach(r=>{const d=+r.dataset.d||0,x=eo((u-s.a-d)/1);
    if(MIN&&r.classList.contains('ln')){const sp=r.firstElementChild;if(sp)sp.style.transform=`translateY(${((1-x)*105).toFixed(1)}%)`;r.style.opacity=x>0?1:0}
    else if(r.classList.contains('rule')){r.style.transform=`scaleX(${x.toFixed(3)})`}
    else if(WR&&r.matches('.nm,.bis,.ay,.day,.tm,.vn')){const w2=ease((u-s.a-d)/1.8),rtl=r.matches('.bis,.ay'),c=((1-w2)*110-10).toFixed(1);r.style.opacity=w2>0?1:0;r.style.transform='';r.style.filter='';r.style.clipPath=w2>=1?'none':rtl?`inset(-25% -10% -25% ${c}%)`:`inset(-25% ${c}% -25% -10%)`}
    else if(r.classList.contains('mk')){r.style.clipPath=`inset(0 0 0 ${(100-ease((u-s.a-d)/2.6)*100).toFixed(1)}%)`}
-   else{r.style.opacity=x.toFixed(3);r.style.transform=`translateY(${((1-x)*14).toFixed(1)}px)`;r.style.filter=x<1&&!MIN?`blur(${((1-x)*3).toFixed(1)}px)`:''}});
-  if(s.k==='invite')WORDS.forEach((w,i)=>{const x=eo((u-s.a-1.4-i*.32)/.8);w.style.opacity=x.toFixed(3);w.style.transform=`translateY(${((1-x)*8).toFixed(1)}px)`})}
+   else{ST(r,'opacity',x.toFixed(3))}});
+  if(s.k==='invite')WORDS.forEach((w,i)=>{const x=eo((u-s.a-1.4-i*.32)/.8);ST(w,'opacity',x.toFixed(3))})}
  /* gold foil sheen moves on the ivory card */
  if(LOOK==='ivory'||LOOK==='velvet')document.querySelectorAll('.nm,.day,.tm').forEach(e=>e.style.backgroundPosition=`${(110-((u*12)%140)).toFixed(1)}% 0`);
  amb(u);if(LEAF||$('#cam'))camera(u);
@@ -849,13 +858,14 @@ $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay()
 const EMBED=QS.get('embed')==='1'||/(^#|[#&,])embed\b/.test(location.hash),BUILDER=QS.get('builder')==='1'||/(^#|[#&,])builder\b/.test(location.hash),CAPTURE=/(^#|[#&,])capture\b/.test(location.hash),PLAYNOW=/(^#|[#&,])play\b/.test(location.hash);
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
 if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
+const COARSE=matchMedia('(pointer:coarse)').matches;let fr=0;
 function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;
  if(window.__capOn){requestAnimationFrame(loop);return}
  if(auto){au=Math.min(TOTAL,au+dt/1000);cur=tgt=au;if(ts-sync>400||au>=TOTAL){sync=ts;scrollTo(0,au*U)}
   if(au>=TOTAL){if(BUILDER){try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){au=0;scrollTo(0,0)}else setAuto(false)}}
  else{tgt=scrollY/U;cur=reduce?tgt:cur+(tgt-cur)*.12;if(Math.abs(tgt-cur)<.0005)cur=tgt}
  /* the flowers, clouds and light keep moving gently even while paused */
- if(cur!==last){render(cur);last=cur}else if(!reduce){IDLE+=dt/1000;amb(cur)}
+ if(cur!==last){render(cur);last=cur}else if(!reduce){IDLE+=dt/1000;/* phones: the gentle idle movement at half the frame rate */if(!COARSE||(fr^=1))amb(cur)}
  requestAnimationFrame(loop)}
 /* the phone's address bar showing or hiding is not a real resize: keep the drawn cloth */
 let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;const r=scrollY/U;size();scrollTo(0,r*U);sizeAmb();last=-1},80)});

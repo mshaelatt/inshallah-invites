@@ -43,6 +43,8 @@ def eng_url(e, q, h):
 for tid, (name, engine) in PAGES.items():
     std = tid.startswith('std-')
     s = src.replace('<script src="site.js">', f"<script>window.LOCK_TEMPLATE='{tid}'</script><script src=\"site.js\">", 1)
+    # the preview starts loading this page's own template straight away (not another one first)
+    s = s.replace('<iframe id="frame" src="about:blank"', f'<iframe id="frame" src="{eng_url(engine, "builder=1", "builder")}"', 1)
     xd = tid.startswith('x-')
     title = f'Make your {name} save the date card online' if std else f'Make your {name} animated invitation online' if xd else f'Make your {name} Nikah invitation online'
     lead = f'Design your own {name} save the date card' if std else f'Design your own animated {name} invitation' if xd else f'Design your own animated {name} Muslim wedding invitation'
