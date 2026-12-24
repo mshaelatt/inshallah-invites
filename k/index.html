@@ -214,8 +214,8 @@ function slatePrint(kind,names){return canvasOf(560,720,(x,w,h)=>{const g=x.crea
    y.lineWidth=1.5;y.beginPath();y.moveTo(200,500);y.lineTo(360,500);y.stroke();
    fit(`${ev.weekday}, ${ev.long}`,440,30);y.fillText(`${ev.weekday}, ${ev.long}`,280,550);
    fit(`${ev.ap(ev.S)} – ${ev.ap(ev.E)}`,420,30);y.fillText(`${ev.ap(ev.S)} – ${ev.ap(ev.E)}`,280,592);
-   y.font='700 22px Caveat, cursive';y.fillText('see you there, insha’Allah',280,650)}
-  if(kind==='details'){const ev=EV();ribbon(['wedding','nikah','walima'].includes(G('occ','wedding'))?'the nikah of':`the ${String(G('event.label','Nikah')).toLowerCase()} of`,62);
+   y.font='700 22px Caveat, cursive';y.fillText(G('faith','islamic')==='islamic'?'see you there, insha’Allah':'see you there',280,650)}
+  if(kind==='details'){const ev=EV();ribbon(['wedding','nikah','walima'].includes(G('occ','wedding'))?(G('faith','islamic')==='islamic'?'the nikah of':'the wedding of'):`the ${String(G('event.label','Nikah')).toLowerCase()} of`,62);
    const fit=(t,max,size,f='Caveat, cursive',wt=700)=>{let s=size;y.font=`${wt} ${s}px ${f}`;while(y.measureText(t).width>max&&s>18){s-=3;y.font=`${wt} ${s}px ${f}`}};
    const gn=String(G('groom.name','Groom')),bn=String(G('bride.name','Bride')),gp=String(G('groom.parents','')),bp=String(G('bride.parents',''));
    fit(gn,440,62);y.fillText(gn,280,150);if(gp){fit(gp,440,22,'Inter, sans-serif',600);y.fillText(gp,280,186)}

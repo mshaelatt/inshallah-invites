@@ -225,6 +225,7 @@
       d.closing.translation = bl.dua === false ? "" : bl.duaMeaning || "";
     }
 
+    if (c.faith && c.faith !== "islamic") d.welcome.title = "Together, we begin";
     // our story and the programme (this design's own boxes in the designer)
     if (a.story && String(a.story).trim()) d.welcome.text = String(a.story).trim();
     if (a.programme != null) {                       // an empty programme box hides the programme
