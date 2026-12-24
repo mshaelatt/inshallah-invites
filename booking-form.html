@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Booking form · Inshallah Invites</title>
+<meta property="og:title" content="Booking form"><meta property="og:description" content="Fill in your details and send them to the venue.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="theme-color" content="#dddbd7">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+:root{--freec:#1f7a45;--frees:#e3f3e8;--part:#f8dc8c;--partc:#5c3d00;--bad:#b3261e;--head:Montserrat,"Helvetica Neue",Arial,sans-serif}
+html[data-theme=dark]{--freec:#7fd3a0;--frees:#16281d;--part:#d9a63a;--partc:#2b1d02;--bad:#ff9d94}
+header.hdr{display:flex;align-items:center;gap:12px;max-width:640px;margin:0 auto;padding:14px 18px}
+html body header.hdr{position:static;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.vbrand{display:flex;align-items:center;gap:9px;font:700 14px var(--head);color:var(--ink);text-decoration:none;margin-right:auto}
+.vbrand .mk{width:20px;height:26px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+main{max-width:640px;margin:0 auto;padding:4px 14px 60px}
+.vbox{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(30,25,15,.05),0 10px 30px rgba(30,25,15,.07);padding:20px;margin-top:14px}
+.k{font:600 13px var(--head);color:var(--acc)}h1{font:800 clamp(24px,6vw,30px)/1.15 var(--head);margin:2px 0 0;letter-spacing:-.02em}h2{font:800 18px var(--head);margin:0}
+.m{color:var(--muted);margin:6px 0 0}
+label.f,.lb{display:block;font:600 13px var(--head);margin:14px 0 5px;color:var(--ink)}
+html body input,html body select,html body textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field,#fff);color:var(--ink);padding:10px 12px;font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}
+textarea{min-height:90px;resize:vertical}.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}html body .o{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 6px;min-height:58px;font:600 14px var(--head);cursor:pointer}
+.o small{display:block;font:500 12px "Helvetica Neue",Arial,sans-serif;color:var(--muted);margin-top:2px}html body .o.on{border-color:var(--acc);background:var(--accsoft);box-shadow:inset 0 0 0 1px var(--acc)}html body .o:disabled{opacity:.45;cursor:default}
+.head{display:flex;align-items:center;gap:8px;margin:12px 0 8px}.head b{flex:1;text-align:center;font:700 16px var(--head)}
+html body .ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.ib:disabled{opacity:.35}.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wd{font:700 11px var(--head);color:var(--muted);text-align:center}
+html body .d{border:0;border-radius:9px;min-height:44px;padding:0;font:700 14px var(--head);background:var(--frees);color:var(--freec);cursor:pointer}
+html body .d.p{background:var(--part);color:var(--partc)}html body .d:disabled{background:none;color:var(--muted);opacity:.5;cursor:default}html body .d.x:disabled{text-decoration:line-through}html body .d.on{background:var(--acc);color:var(--on,#fff)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}.lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+html body .vb{display:block;width:100%;border-radius:12px;padding:15px 16px;font:700 16px var(--head);text-align:center;text-decoration:none;border:1px solid var(--acc);background:var(--acc);color:var(--on,#fff);cursor:pointer;margin-top:16px}.vb:disabled{opacity:.6}
+.err{color:var(--bad);font-weight:600;margin:12px 0 0;min-height:1px}.msg{text-align:center;padding:40px 20px}
+.vfoot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
+@media(max-width:420px){.g2{grid-template-columns:1fr}.vbox{padding:16px}}
+</style>
+</head>
+<body>
+<header class="hdr"><a class="vbrand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites</a></header>
+<main>
+ <div id="msg" class="vbox msg" role="status"><p class="m">Opening the form…</p></div>
+ <form id="form" hidden novalidate>
+  <section class="vbox"><div class="k">Booking form</div><h1 id="vName"></h1><p class="m" id="vWhere"></p></section>
+  <section class="vbox"><h2>Date</h2>
+   <p class="m" id="fixed" hidden></p>
+   <div id="pick">
+    <div id="spWrap"><label class="f" for="space">Hall</label><select id="space"></select></div>
+    <div class="head"><button type="button" class="ib" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><b id="mon" aria-live="polite"></b><button type="button" class="ib" id="next" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="cal" id="cal"></div>
+    <div class="lg"><span><i style="background:var(--frees);outline:1px solid var(--freec)"></i>Free</span><span><i style="background:var(--part)"></i>One session free</span></div>
+    <div id="sesWrap" hidden><div class="lb" id="sesL"></div><div class="opts" id="ses"></div></div>
+   </div></section>
+  <section class="vbox"><h2>Your details</h2>
+   <label class="f" for="name">Name</label><input id="name" maxlength="80" autocomplete="name">
+   <div class="g2"><div><label class="f" for="phone">Phone (WhatsApp)</label><input id="phone" type="tel" maxlength="20" autocomplete="tel"></div><div><label class="f" for="email">Email (optional)</label><input id="email" type="email" maxlength="120" autocomplete="email"></div></div>
+   <div class="g2"><div><label class="f" for="event">Event</label><select id="event"></select></div><div><label class="f" for="guests">Guests (about)</label><input id="guests" type="number" min="0" max="100000" inputmode="numeric"></div></div>
+   <label class="f" for="notes">Anything we should know? (optional)</label><textarea id="notes" maxlength="1000" placeholder="Food, decoration, special requests…"></textarea>
+   <p class="err" id="err" role="alert"></p><button class="vb" id="send">Send to the venue</button>
+   <p class="m" style="font-size:13px;text-align:center">Your details go only to <span id="vName2"></span>. Your date is booked when they confirm it with you.</p></section>
+ </form>
+ <p class="vfoot">Form by <a href="/" style="color:inherit">Inshallah Invites</a></p>
+</main>
+<script>
+/* The booking form a venue sends its customer on WhatsApp: booking-form.html?v=<business>&k=<private key>. It works once. */
+{const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const q=new URLSearchParams(location.search),v=q.get('v')||'',k=q.get('k')||'';let V=null,M='',DT='',SE='';
+ const fmt=(d,o)=>new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',Object.assign({weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'},o||{}));
+ const mAdd=n=>{const t=new Date(M+'-01T00:00:00Z');t.setUTCMonth(t.getUTCMonth()+n);return t.toISOString().slice(0,7)};
+ const lab=x=>x==='full'?'Full day':V.sessions[x].label,time=x=>x==='full'?`${V.sessions.am.from}–${V.sessions.pm.to}`:`${V.sessions[x].from}–${V.sessions[x].to}`;
+ const say=(t,s,wa)=>{$('#form').hidden=true;$('#msg').hidden=false;$('#msg').innerHTML=`<h1>${esc(t)}</h1><p class="m">${esc(s)}</p>${wa?`<a class="vb" target="_blank" rel="noopener" href="${esc(wa)}">Message ${esc(V.name)} on WhatsApp</a>`:''}`};
+ const waTo=t=>{let d=String(V.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;return d?`https://wa.me/${d}?text=${encodeURIComponent(t)}`:''};
+ const open=d=>{const sp=+$('#space').value||0,T=V.taken.filter(x=>x[0]===d&&x[1]===sp),f=T.some(x=>x[2]==='full'),am=!f&&!T.some(x=>x[2]==='am'),pm=!f&&!T.some(x=>x[2]==='pm');return {am,pm,full:am&&pm}};
+ function draw(){const last=new Date(Date.UTC(+M.slice(0,4),+M.slice(5),0)).getUTCDate(),fw=new Date(M+'-01T00:00:00Z').getUTCDay();
+  $('#mon').textContent=new Date(M+'-01T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});$('#prev').disabled=M<=V.today.slice(0,7);$('#next').disabled=M>=String(+V.today.slice(0,4)+2)+V.today.slice(4,7)||mAdd(1)>=String(+V.today.slice(0,4)+2)+V.today.slice(4,7);
+  let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(w=>`<div class="wd">${w}</div>`).join('')+'<span></span>'.repeat(fw);
+  for(let i=1;i<=last;i++){const d=M+'-'+String(i).padStart(2,'0'),past=d<V.today,o=open(d),any=o.am||o.pm;h+=`<button type="button" class="d${!past&&!any?' x':o.full?'':' p'}${d===DT?' on':''}" data-d="${d}" ${past||!any?'disabled':''} aria-label="${fmt(d)}${past?'':any?o.full?', free':', one session free':', taken'}" aria-pressed="${d===DT}">${i}</button>`}
+  $('#cal').innerHTML=h;$('#sesWrap').hidden=!DT;
+  if(DT){const o=open(DT);if(!o[SE])SE='';$('#sesL').textContent=fmt(DT);$('#ses').innerHTML=['am','pm','full'].map(x=>`<button type="button" class="o${x===SE?' on':''}" data-s="${x}" aria-pressed="${x===SE}" ${o[x]?'':'disabled'}>${esc(lab(x))}<small>${o[x]?esc(time(x)):'Taken'}</small></button>`).join('')}}
+ async function load(){const r=await fetch(`/api/stats?a=form&v=${encodeURIComponent(v)}&k=${encodeURIComponent(k)}`,{cache:'no-store'}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||''),{known:!!j.error});return j}
+ async function go(){if(!v||!k)return say('This link is not complete','Please ask the venue to send it again.');
+  try{V=await load()}catch(e){return say(e.known?'This form is not open':'Could not open the form',e.known?e.message:'Please check your connection and try again.')}
+  document.title=`Booking form · ${V.name}`;
+  if(V.sent)return say('Already sent',`${V.name} has your details and will confirm with you.`,waTo('Assalamu alaikum! I have sent you my booking form.'));
+  const F=V.form;$('#vName').textContent=$('#vName2').textContent=V.name;$('#vWhere').textContent=[V.address,V.city].filter(Boolean).join(', ');
+  $('#name').value=F.name||'';$('#phone').value=F.phone||'';$('#event').innerHTML=V.eventTypes.map(t=>`<option>${esc(t)}</option>`).join('');
+  $('#space').innerHTML=V.spaces.map((s,i)=>`<option value="${i}">${esc(s)}</option>`).join('');$('#spWrap').hidden=V.spaces.length<2;
+  if(F.date){$('#pick').hidden=true;$('#fixed').hidden=false;$('#fixed').innerHTML=`<b style="color:var(--ink);font:700 16px var(--head)">${esc(fmt(F.date))}</b><br>${esc(lab(F.session))} · ${esc(time(F.session))}${V.spaces.length>1?' · '+esc(F.space):''}`}
+  M=V.today.slice(0,7);draw();$('#msg').hidden=true;$('#form').hidden=false}
+ $('#prev').onclick=()=>{M=mAdd(-1);draw()};$('#next').onclick=()=>{M=mAdd(1);draw()};
+ $('#cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled){DT=b.dataset.d;draw()}};
+ $('#ses').onclick=e=>{const b=e.target.closest('[data-s]');if(b&&!b.disabled){SE=b.dataset.s;draw()}};
+ $('#space').onchange=()=>{if(DT){const o=open(DT);if(!o.am&&!o.pm)DT=''}draw()};
+ $('#form').onsubmit=async e=>{e.preventDefault();const fx=V.form.date,bad=(t,el)=>{$('#err').textContent=t;if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'center',behavior:'smooth'})}};$('#err').textContent='';
+  if(!fx&&!DT)return bad('Please choose a date.',$('#next'));if(!fx&&!SE)return bad('Please choose a session.',$('#ses button:not(:disabled)'));
+  if(!$('#name').value.trim())return bad('Please add your name.',$('#name'));if($('#phone').value.replace(/\D/g,'').length<7)return bad('Please add your phone number.',$('#phone'));
+  const btn=$('#send');btn.disabled=true;btn.textContent='Sending…';
+  try{const r=await fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'form',v,k,booking:{date:DT,session:SE,space:V.spaces[+$('#space').value||0],customer:{name:$('#name').value,phone:$('#phone').value,email:$('#email').value},event:$('#event').value,guests:$('#guests').value,notes:$('#notes').value}})}),j=await r.json().catch(()=>({}));
+   if(!r.ok){if(r.status===409&&!fx){try{const n=await load();if(!n.sent){V.taken=n.taken;draw()}}catch(x){}}throw new Error(j.error||'Could not send the form. Please try again.')}
+   const d=fx||DT,s=fx?V.form.session:SE;say('Thank you!',`${V.name} has your details for ${fmt(d)}, ${lab(s)}. They will check and confirm with you.`,waTo(`Assalamu alaikum! I have sent you my booking form for ${fmt(d)}, ${lab(s)}.`));scrollTo(0,0)}
+  catch(er){bad(er instanceof TypeError?'Please check your connection and try again.':er.message)}finally{btn.disabled=false;btn.textContent='Send to the venue'}};
+ go()}
+</script>
+</body>
+</html>

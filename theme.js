@@ -17,7 +17,7 @@ if(!document.getElementById('ii-fonts')&&h){
 var LK='ii-lang',lg='en',lq=/[?&]lang=(ar|en)(&|$)/.exec(location.search);
 try{if(lq)localStorage.setItem(LK,lq[1]);if(localStorage.getItem(LK)==='ar')lg='ar'}catch(e){if(lq&&lq[1]==='ar')lg='ar'}
 var hn=location.hostname.toLowerCase(),
-    AROK=!(/\.inshallahinvites\.com$/.test(hn)&&!/^www\./.test(hn))&&!/^\/(invitations|templates|guides|save-the-date|wedding-invitations)(\/|$)/.test(location.pathname)&&!/^\/venue(\.html)?$/.test(location.pathname);
+    AROK=!(/\.inshallahinvites\.com$/.test(hn)&&!/^www\./.test(hn))&&!/^\/(invitations|templates|guides|save-the-date|wedding-invitations)(\/|$)/.test(location.pathname)&&!/^\/(venue|booking-form)(\.html)?$/.test(location.pathname);
 if(lg==='ar'&&AROK&&h){d.lang='ar';d.dir='rtl';d.setAttribute('data-ar-wait','');
  var hs=document.createElement('style');hs.textContent='html[data-ar-wait] body{opacity:0}';h.appendChild(hs);
  var af=document.createElement('link');af.rel='stylesheet';af.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap';h.appendChild(af);

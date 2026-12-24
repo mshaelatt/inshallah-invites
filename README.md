@@ -164,6 +164,8 @@ A business account is a collaborator account of the kind **Business**. Make one 
 total, advance and later payments, expenses, weekly / monthly / yearly reports with CSV and print, and Save the Date
 cards for their customers (the number a month you set is included; after that the usual price). Their public calendar
 is `venue.html?v=<id>`: free and taken sessions only, with a WhatsApp button, never names or amounts.
+**New booking** offers two ways: *Add yourself*, or *Form to the customer*, a one-time link (`booking-form.html`, 30 days) sent
+on WhatsApp; the customer's answer arrives as an enquiry with a notification and takes the date only once confirmed.
 From any confirmed booking they can also make a free Save the Date code for that customer (one card, any Save the
 Date design, until the event day, counted in their monthly cards) and send the link on WhatsApp; the customer makes the
 card themselves and the code is filled in at checkout.

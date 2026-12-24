@@ -114,6 +114,8 @@ function cleanBooking(b, set, old) {
     tax: inv ? +inv.rate || 0 : set.gst.on ? set.gst.rate : 0,
     bill: { gstin: s((b.bill || {}).gstin, 15).toUpperCase().replace(/[^0-9A-Z]/g, ''), address: s((b.bill || {}).address, 200), inter: !!(b.bill || {}).inter },
     ...(inv ? { invoice: { ...inv, note: iv.note != null ? sl(iv.note, 300) : inv.note || '' } } : {}),
+    /* filled in by the customer on the form they were sent (booking-form.html) */
+    ...(old && old.via ? { via: old.via } : {}),
     /* the secret part of the customer's invoice link (invoice.html?v=<business>&k=<key>), made once and kept */
     ...(old && old.key ? { key: old.key } : {}),
     createdAt: s(b.createdAt, 30) || new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -150,11 +152,11 @@ export async function bizRead(p) {
         const d = await r.json(), settings = cleanSettings(d.settings, p);
         const txns = Array.isArray(d.txns) ? d.txns : [];
         if (Array.isArray(d.expenses) && d.expenses.length) txns.push(...d.expenses.map(x => fromOldExpense(x, settings)));
-        return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, v: +d.v || 0 };
+        return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], v: +d.v || 0 };
       }
     }
   } catch (e) { console.error('biz read', p.id, String(e.message || e).slice(0, 200)); throw new Error('Could not load your data just now. Please try again.'); }
-  return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, v: 0 };
+  return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], v: 0 };
 }
 async function bizWrite(p, data) {
   const old = (await list({ prefix: prefix(p.id) })).blobs.map(b => b.url);
@@ -341,6 +343,67 @@ export async function publicInvoice(req, res) {
   });
 }
 
+/* ---------- booking forms the customer fills in (booking-form.html?v=<business>&k=<key>), no sign-in ----------
+   The business makes a form (biz.form); it is kept in its data as forms: [{ key, name, phone, date, session, space, at }] and works
+   once, for FORM_DAYS days. What the customer sends is written on its own to Blob bizinbox/<id>/<key>.json, never into the
+   business's data, so it cannot overwrite something being saved there. takeInbox() turns it into an enquiry when the dashboard loads. */
+export const FORM_DAYS = 30;
+const formOpen = (f, today) => String(f.at || '').slice(0, 10) >= istDay(Date.parse(today + 'T12:00:00+05:30') - FORM_DAYS * DAY);
+const inbox = id => `bizinbox/${String(id).replace(/[^a-z0-9-]/g, '')}/`;
+const takenOf = (d, today) => { const S = d.settings, last = istDay(Date.now() + 730 * DAY);
+  return d.bookings.filter(b => b.date >= today && b.date <= last && holding(b, today))
+    .map(b => [b.date, S.spaces.indexOf(b.space), b.session, b.status === 'confirmed' || b.status === 'blocked' || !S.showHolds ? 'b' : 'h']); };
+async function takeInbox(p) {
+  let blobs = [];
+  try { blobs = (await list({ prefix: inbox(p.id) })).blobs; } catch (e) { console.error('inbox', p.id, String(e.message || e).slice(0, 200)); }
+  const d = await bizRead(p);
+  if (!blobs.length) return d;
+  const done = [];
+  for (const x of blobs) {
+    try {
+      const r = await fetch(x.url, { cache: 'no-store' });
+      if (!r.ok) continue;
+      const f = await r.json(), b = f.booking;
+      if (!d.bookings.some(y => y.id === b.id)) d.bookings = [b, ...d.bookings].slice(0, 6000);
+      d.forms = d.forms.filter(y => y.key !== f.key);
+      done.push(x.url);
+    } catch (e) { console.error('inbox item', p.id, String(e.message || e).slice(0, 200)); }
+  }
+  /* the copies in the inbox go only after the booking is safely saved */
+  if (done.length) { await bizWrite(p, d); await del(done).catch(() => {}); }
+  return d;
+}
+export async function publicForm(req, res) {
+  const post = req.method === 'POST', q = post ? req.body || {} : req.query || {};
+  const id = String(q.v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40), key = String(q.k || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  const nope = () => send(res, 404, { error: 'It has already been sent, or the link has ended. If you still need it, please ask the venue for a new link.' });
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Robots-Tag', 'noindex');
+  if (!id || key.length < 12) return nope();
+  const p = (await readStore('partners', [])).find(x => x.id === id);
+  if (!p || p.kind !== 'business' || !p.loginOn || p.status === 'ended' || !planOf(p).open) return nope();
+  const today = istDay(), d = await bizRead(p), S = d.settings, f = d.forms.find(x => x.key === key);
+  if (!f || !formOpen(f, today)) return nope();
+  const path = `${inbox(id)}${key}.json`, sent = (await list({ prefix: path })).blobs.length > 0;
+  const head = { name: S.venueName, type: BIZ_TYPES[S.bizType], city: S.city, address: S.address, phone: S.custPhone || S.phone };
+  if (sent) return post ? send(res, 409, { error: 'You have already sent this form.' }) : send(res, 200, { ...head, sent: true });
+  if (!post) return send(res, 200, { ...head, spaces: S.spaces, sessions: S.sessions, eventTypes: S.eventTypes, today, taken: takenOf(d, today),
+    form: { name: f.name, phone: f.phone, date: f.date, session: f.session, space: f.space } });
+  const raw = q.booking || {}, c = raw.customer || {}, date = f.date || raw.date;
+  if (!s(c.name, 80)) return send(res, 400, { error: 'Please add your name.' });
+  if (s(c.phone, 20).replace(/\D/g, '').length < 7) return send(res, 400, { error: 'Please add your phone number.' });
+  if (!dOk(date) || date < today || date > istDay(Date.now() + 730 * DAY)) return send(res, 400, { error: 'Please choose a date.' });
+  /* only what a customer may set; the money and the status stay with the business */
+  const b = cleanBooking({ date, session: f.date ? f.session : raw.session, space: f.space || raw.space, status: 'enquiry', customer: c, event: raw.event, guests: raw.guests, notes: raw.notes }, S);
+  b.via = 'form';
+  if (d.bookings.some(x => holding(x, today) && clash(x, b))) return send(res, 409, { error: f.date ? 'This date has just been taken. Please ask the venue for another one.' : 'That session is already taken. Please choose another date or session.' });
+  try { await put(path, JSON.stringify({ key, booking: b }), { access: 'public', addRandomSuffix: false, contentType: 'application/json' }); }
+  catch (e) { console.error('form', id, String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send the form just now. Please try again.' }); }
+  const { notifyPartner } = await import('./_push.js');
+  await notifyPartner(id, { title: `${b.customer.name} filled in your booking form`, body: `${b.event || 'Booking'} · ${dayName(b.date)} · ${sesName(S, b.session)}`, url: '/business.html#bookings', tag: `form-${b.id}` }).catch(() => {});
+  return send(res, 200, { ok: true });
+}
+
 /* ---------- public availability (venue.html), no sign-in ---------- */
 export async function publicAvail(req, res) {
   const id = String((req.query || {}).v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
@@ -349,9 +412,7 @@ export async function publicAvail(req, res) {
   if (!p || p.kind !== 'business' || !p.loginOn || p.status === 'ended' || !plan.open) return send(res, 404, { error: 'This calendar is not available.' });
   const d = await bizRead(p);
   if (!d.settings.publicOn) return send(res, 404, { error: 'This calendar is not shared.' });
-  const today = istDay(), last = istDay(Date.now() + 730 * DAY), S = d.settings;
-  const taken = d.bookings.filter(b => b.date >= today && b.date <= last && holding(b, today))
-    .map(b => [b.date, S.spaces.indexOf(b.space), b.session, b.status === 'confirmed' || b.status === 'blocked' || !S.showHolds ? 'b' : 'h']);
+  const today = istDay(), S = d.settings, taken = takenOf(d, today);
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
   return send(res, 200, {
     name: S.venueName, type: BIZ_TYPES[S.bizType], city: S.city, address: S.address, about: S.about,
@@ -364,7 +425,7 @@ export async function bizControl(req, res, p, a, body) {
   if (p.kind !== 'business') return send(res, 403, { error: 'This is not a business account.' });
   if (a === 'biz') {
     p = await refreshSub(p);
-    const [d, ledger, codes] = await Promise.all([bizRead(p), ledgerOf(p.id), bizCodes(p)]);
+    const [d, ledger, codes] = await Promise.all([takeInbox(p), ledgerOf(p.id), bizCodes(p)]);
     const plan = planOf(p);
     return send(res, 200, {
       me: { id: p.id, name: p.name, city: p.city }, plan, cardsUsed: await cardsUsed(p, ledger, codes), codes,
@@ -423,6 +484,22 @@ export async function bizControl(req, res, p, a, body) {
     const out = { ok: true, booking: b, data: d, ...(auto ? { auto } : {}) };
     if (auto) { out.codes = await bizCodes(p); out.cardsUsed = await cardsUsed(p, null, out.codes); }
     return send(res, 200, out);
+  }
+  if (a === 'biz.form') {
+    const r = body.form || {}, date = r.date ? String(r.date) : '';
+    if (date && (!dOk(date) || date < today)) return send(res, 400, { error: 'Choose a date from today onwards.' });
+    const f = { key: crypto.randomBytes(12).toString('base64url'), name: s(r.name, 80), phone: s(r.phone, 20), date,
+      session: date && SESSIONS.includes(r.session) ? r.session : date ? 'full' : '', space: date && d.settings.spaces.includes(r.space) ? r.space : date ? d.settings.spaces[0] : '', at: today };
+    if (date) {
+      const other = d.bookings.find(x => holding(x, today) && clash(x, f));
+      if (other) return send(res, 409, { error: `${sesName(d.settings, other.session)} on ${dayName(date)} is already taken.` });
+    }
+    d.forms = [f, ...d.forms.filter(x => formOpen(x, today))].slice(0, 300);
+    await bizWrite(p, d); return send(res, 200, { ok: true, form: f, data: d });
+  }
+  if (a === 'biz.form.del') {
+    d.forms = d.forms.filter(x => x.key !== String(body.key || ''));
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
   }
   if (a === 'biz.booking.del') {
     const n = d.bookings.length; d.bookings = d.bookings.filter(x => x.id !== String(body.id || ''));
