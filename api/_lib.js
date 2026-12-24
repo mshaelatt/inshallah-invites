@@ -75,6 +75,8 @@ export function cleanConfig(c) {
   if (s.length > 20000) return null;
   const out = JSON.parse(s);
   delete out.activeFrom; delete out.activeUntil; delete out.contact; delete out.partner; delete out.pausedUntil; delete out.adminNote;
+  /* the Save the Date picture (share-card.js): only from our own Blob store */
+  if (out.share) { const { img, wide } = out.share, sh = {}; if (blobUrlOk(img)) sh.img = img; if (blobUrlOk(wide)) sh.wide = wide; if (sh.img || sh.wide) out.share = sh; else delete out.share; }
   /* photos on the beach cards: only ones stored in our Blob store are published */
   if (out.beach && typeof out.beach === 'object') for (const v of Object.values(out.beach)) if (v && typeof v === 'object' && 'photo' in v && !blobUrlOk(v.photo)) delete v.photo;
   if (!['letter', 'typewriter', 'boarding', 'cafe', 'garden', 'moonlit', 'ivory', 'minimal', 'calligraphy', 'jaali', 'jasmine', 'velvet', 'ebru', 'sheesh', 'ivory-arch'].includes(out.template) && !/^(std|x|arch)-[a-z0-9-]{2,30}$/.test(String(out.template))) out.template = 'letter';

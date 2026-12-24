@@ -147,7 +147,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
 </head>
 <body>
 <div id="login" hidden><div class="card">
- <a class="brand" href="/" style="padding:0 0 16px"><i class="mk" aria-hidden="true"></i><span>Inshallah Invites<small>Business</small></span></a>
+ <div class="brand" style="padding:0 0 16px"><i class="mk" aria-hidden="true"></i><span>Inshallah Invites<small>Business</small></span></div>
  <h1>Sign in to your business</h1><p class="muted" style="margin:0">For venues, auditoriums, convention centres, banquet halls and event teams. Use the id and password we gave you.</p>
  <form id="lf"><label class="f" for="pid">Business id</label><input id="pid" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. al-noor-hall">
   <label class="f" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
@@ -157,7 +157,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
 
 <div class="shell" id="app" hidden>
  <aside>
-  <a class="brand" href="/"><i class="mk" aria-hidden="true"></i><span id="sideName">Inshallah Invites<small>Business</small></span></a>
+  <div class="brand"><i class="mk" aria-hidden="true"></i><span id="sideName">Inshallah Invites<small>Business</small></span></div>
   <nav class="side" id="side"></nav>
   <div class="foot"><button class="planchip" id="planChip" type="button"></button><button class="mode" id="modeBtn" type="button"></button></div>
  </aside>
@@ -222,7 +222,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
 
   <!-- SAVE THE DATE -->
   <section data-v="cards" hidden>
-   <div class="hero"><div><h2>Save the Date cards for your customers</h2><p>Make a card for any couple who books with you. While you are signed in, cards in your plan cost nothing.</p></div><div class="acts"><a class="btn" href="/choose.html" target="_blank" rel="noopener">Make a Save the Date</a><a class="btn l" href="/#templates" target="_blank" rel="noopener">Animated invitations</a></div></div>
+   <div class="hero"><div><h2>Save the Date cards for your customers</h2><p>Make a card for any couple who books with you. While you are signed in, cards in your plan cost nothing.</p></div><div class="acts"><a class="btn" href="/choose.html" target="_blank" rel="noopener">Make a Save the Date</a></div></div>
    <div class="grid two mt"><div class="card"><h2>This month</h2><div id="cardMeter"></div></div><div class="card"><h2>How it works</h2><ol class="small muted" style="margin:0;padding-left:18px;line-height:1.7"><li>Pick a design and fill in the couple's names, date and your venue.</li><li>Choose their address, for example <i>zayd-amira.inshallahinvites.com</i>.</li><li>At the last step the price shows as included. Share the link with the couple.</li></ol><p class="small muted" style="margin:10px 0 0">Or let them make it: open a confirmed booking and tap <b>Create their free code</b>. They get a link on WhatsApp and choose the design themselves.</p></div></div>
    <div class="card mt"><h2>Codes for your customers<span class="sp small muted" style="font:500 13px var(--ui)">Make one from any confirmed booking</span></h2><div class="scroll" id="codeList"></div></div>
    <div class="card mt"><h2>Cards you have made</h2><div class="scroll" id="cardList"></div></div>
@@ -233,7 +233,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
    <div class="card" id="shareCard"><h2>Share your page</h2><p class="muted small" style="margin:0">Customers see your pictures, details and free dates, and can ask for a quote. They never see who booked or any amounts.</p>
      <label class="switch"><input type="checkbox" id="pubOn"><span><b>My page is on</b><br><span class="small muted">Anyone with the link can see it</span></span></label>
      <label class="switch"><input type="checkbox" id="pubHolds"><span><b>Show holds as "on hold"</b><br><span class="small muted">Off shows them as booked</span></span></label>
-     <div class="copy" style="margin-top:8px"><span id="pubUrl"></span><button class="btn l s" id="pubCopy">Copy</button><a class="btn l s" id="pubOpen" target="_blank" rel="noopener">Open</a></div>
+     <div class="copy" style="margin-top:8px"><span id="pubUrl"></span><button class="btn l s" id="pubCopy">Copy</button><a class="btn l s" id="pubOpen" data-title="My page" target="_blank" rel="noopener">Open</a></div>
      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn l s" id="pubWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn s" data-save="public">Save</button></div></div>
    <div class="card mt"><h2>Pictures<span class="sp small muted" id="phN" style="font:500 13px var(--ui)"></span></h2><p class="muted small" style="margin:0">The first one is the big picture at the top of your page.</p>
     <div class="phs" id="phs"></div><input type="file" id="phIn" accept="image/*" multiple hidden><button class="btn" id="phAdd" type="button">+ Add pictures</button><p class="err" id="phErr" role="alert"></p></div>
@@ -1026,5 +1026,7 @@ PHONE.addEventListener('change',()=>{if(D)render()});
 load();
 }
 </script>
+<script src="stay.js"></script>
+<script>addEventListener('ii-stay-closed',()=>{if(!document.getElementById('app').hidden)refresh()})</script>
 </body>
 </html>

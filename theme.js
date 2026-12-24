@@ -53,8 +53,11 @@ if(cq&&/^\/(index\.html)?$|^\/(save-the-date|templates|wedding-invitations|invit
  var t=document.createElement('span');t.textContent='Your code '+cq+' is ready. Pick any Save the Date design and it is applied at the last step.';b.appendChild(t);
  if(!/^\/save-the-date\//.test(location.pathname)){var a=document.createElement('a');a.href='/choose.html?code='+encodeURIComponent(cq);a.textContent='See the designs';a.style.cssText='color:#f1e6cf;text-decoration:underline';b.appendChild(a)}
  document.body.insertBefore(b,document.body.firstChild)});
+/* opened in a sheet over a dashboard (stay.js): no website header, no way out to the homepage */
+var inn=window.name==='ii-stay'&&window.top!==window;
+if(inn&&h){var is=document.createElement('style');is.textContent='#ii-pbar,.vfoot,header.hdr:has(.vbrand){display:none!important}a[href="/"],a[href="./"],a[href="index.html"],a[href="/index.html"]{pointer-events:none}';h.appendChild(is)}
 var pn='',pk='';try{if(localStorage.getItem('partnerSession')){pn=localStorage.getItem('partnerName')||'Collaborator';pk=localStorage.getItem('partnerKind')||''}}catch(e){}
-if(pn){var bar=function(){if(document.getElementById('ii-pbar'))return;var b=document.createElement('div');b.id='ii-pbar';
+if(pn&&!inn){var bar=function(){if(document.getElementById('ii-pbar'))return;var b=document.createElement('div');b.id='ii-pbar';
  b.style.cssText='position:relative;z-index:300;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;align-items:center;padding:8px 14px;background:#25261f;color:#fff;font:600 13.5px Montserrat,"Helvetica Neue",Arial,sans-serif';
  var t=document.createElement('span');t.textContent=pk==='business'?'Business account: '+pn+'. Save the Date cards in your plan are free.':'Collaborator account: '+pn+'. Pages you make are saved to your account.';b.appendChild(t);
  var a=document.createElement('a');a.href=pk==='business'?'/business.html':'/partner.html';a.textContent='Your dashboard';a.style.cssText='color:#d9cfb8;text-decoration:underline';b.appendChild(a);

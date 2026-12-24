@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
-<script src="s/arabic.js"></script><script src="s/b/tidal.js"></script><script>window.LOCK_TEMPLATE='x-scratch-guess'</script><script src="site.js"></script><script src="occasions.js"></script><script src="faith.js"></script><script src="fonts.js"></script><script src="lang-packs.js"></script><script src="languages.js"></script><script src="fonts-world.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
+<script src="s/arabic.js"></script><script src="share-card.js" defer></script><script src="s/b/tidal.js"></script><script>window.LOCK_TEMPLATE='x-scratch-guess'</script><script src="site.js"></script><script src="occasions.js"></script><script src="faith.js"></script><script src="fonts.js"></script><script src="lang-packs.js"></script><script src="languages.js"></script><script src="fonts-world.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
 <style>
 main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
 .head{margin-bottom:26px}.head h1{font-size:clamp(34px,4vw,48px);margin-bottom:8px}
@@ -221,6 +221,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
     <div class="f"><label for="email">Email<span class="opt">Optional</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div></div>
    <p class="hint" style="margin-top:-6px">We send your link to this number<span id="andEmail"> and email, if you add one</span>, with a free 1080p video of your invitation for WhatsApp Status and Instagram Story.</p>
    <div class="pbadge" id="pBadge" hidden></div>
+   <div class="paybox" data-for="std-*" id="picBox" hidden style="margin-bottom:16px"><h3>Your picture for WhatsApp</h3><p class="muted" style="font-size:15px;margin:4px 0 10px">Made from your details. You can send it with your link once your card is live.</p><img id="picPrev" alt="Your Save the Date picture" hidden style="display:block;width:100%;max-width:320px;margin:0 auto;border-radius:12px"><p class="status" id="picSt" role="status"></p><button class="btn light" type="button" id="picSee" style="width:100%">See my picture</button></div>
    <div class="code" id="codeRow" hidden><button class="lk" type="button" id="codeOpen">Have a discount or redeem code?</button>
     <div class="f" id="codeBox" hidden style="margin-top:10px"><label for="code">Discount or redeem code</label><div class="codein"><input id="code" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Enter your code"><button class="btn" type="button" id="codeApply">Apply</button></div><div class="status" id="codeStatus" role="status"></div></div></div>
    <div class="total"><span class="muted">Total</span><b><s id="wasPrice" hidden></s><span data-site="price">₹199</span></b></div>
@@ -238,6 +239,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <div class="paybox" id="doneBox" hidden role="status">
     <h3 id="doneH">Thank you!</h3><p id="doneP" style="font-size:15px"></p>
     <div class="linkbox" id="linkRow" hidden><a id="liveLink" target="_blank" rel="noopener" href="#"></a><button class="btn light small" type="button" id="copyLink">Copy</button></div>
+    <div id="picDone" hidden style="margin:14px 0"><img id="picImg" alt="Your Save the Date picture" style="display:block;width:100%;max-width:340px;margin:0 auto 12px;border-radius:12px"><div class="acts"><button class="btn wa" type="button" id="picSend">Send picture and link on WhatsApp</button><a class="btn light" id="picSave" download>Save picture</a></div><p class="hint" id="picHint" role="status"></p></div>
     <div class="acts"><a class="btn wa" id="shareWa" target="_blank" rel="noopener" href="#" hidden>Share on WhatsApp</a></div>
    </div>
   </section>
@@ -528,8 +530,23 @@ function contact(){const ph=$('#phone').value.trim(),em=$('#email').value.trim()
  const d=digits(ph);if(d.length<10||d.length>15){out.textContent='Please enter your WhatsApp number.';$('#phone').focus();return null}
  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){out.textContent='Please check your email address.';$('#email').focus();return null}
  return{s,em,wa:d.length===10?'91'+d:d}}
+/* the Save the Date picture (share-card.js): made just before publishing, kept beside the design, then offered to send with the link */
+let PIC=null;const picTpl=()=>TPL.find(x=>x.id===template);
+async function picMake(slug){return SHARECARD.make(cfg(),picTpl(),slug?`${slug}.${SITE.domain}`:'')}
+/* returns what is published with the design ({share:{img,wide}}); if anything goes wrong the card is published without it */
+async function picUp(slug,btn){PIC=null;if(!/^std-/.test(template)||!window.SHARECARD)return {};
+ const job=(async()=>{const c=await picMake(slug),post=await SHARECARD.blob(c.post),wide=await SHARECARD.blob(c.wide,.84);PIC={blob:post,slug};
+  const {upload}=await import('https://esm.sh/@vercel/blob@2.9.0/client'),up=(n,b)=>upload(`cards/${slug}-${n}.jpg`,b,{access:'public',handleUploadUrl:'/api/song',contentType:'image/jpeg'});const [p,w]=await Promise.all([up('p',post),up('w',wide)]);return {share:{img:p.url,wide:w.url}}})();
+ btn.textContent='Making your picture…';try{return await Promise.race([job,new Promise(r=>setTimeout(()=>r({}),25000))])}catch(e){console.error('picture',e);return {}}}
+function picReady(link){const box=$('#picDone');if(!link||!PIC){box.hidden=true;return}const name=`save-the-date-${PIC.slug}.jpg`,u=URL.createObjectURL(PIC.blob),file=new File([PIC.blob],name,{type:'image/jpeg'}),text=SHARECARD.message(cfg(),link);box.hidden=false;$('#picImg').src=u;$('#picSave').href=u;$('#picSave').download=name;
+ let can=false;try{can=matchMedia('(pointer:coarse)').matches&&!!navigator.canShare&&navigator.canShare({files:[file]})}catch(e){}
+ $('#shareWa').textContent='Send only the link';$('#shareWa').className='btn light';$('#picHint').textContent=can?'Choose WhatsApp in the list that opens. The message is copied too: if it is not under the picture, press and hold to paste it.':'';
+ $('#picSend').onclick=async()=>{try{navigator.clipboard.writeText(text).catch(()=>{})}catch(e){}
+  if(can){try{await navigator.share({files:[file],text})}catch(e){if(e&&e.name!=='AbortError')$('#picHint').textContent='Sharing did not open. Save the picture and attach it in WhatsApp.'}return}
+  $('#picSave').click();window.open(`https://wa.me/?text=${encodeURIComponent(text)}`,'_blank','noopener');$('#picHint').textContent='Your picture is saved. Attach it in the WhatsApp chat; the message is already written.'}}
+$('#picSee').addEventListener('click',async()=>{const b=$('#picSee'),st=$('#picSt');b.disabled=true;st.className='status';st.textContent='Making your picture…';try{const s=norm($('#slug').value),c=await picMake(slugOK?s:''),bl=await SHARECARD.blob(c.post),im=$('#picPrev');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(bl);im.hidden=false;const k=cfg();st.textContent=((k.groom||{}).parents||'').trim()||((k.bride||{}).parents||'').trim()?'':'To show your parents’ names, add them in step 2, Names.';b.textContent='Update picture'}catch(e){st.className='status bad';st.textContent='The picture could not be made. Please try again.'}b.disabled=false});
 function showDone(msg,link){$('#upiBox').hidden=true;$('#payBtn').hidden=true;const box=$('#doneBox');box.hidden=false;$('#doneP').textContent=msg;$('#linkRow').hidden=!link;$('#shareWa').hidden=!link;
- if(link){$('#liveLink').href=link;$('#liveLink').textContent=link.replace(/^https?:\/\//,'');$('#shareWa').href=`https://wa.me/?text=${encodeURIComponent('Assalamu alaikum! You are warmly invited to our wedding. Please open: '+link)}`}
+ if(link){$('#liveLink').href=link;$('#liveLink').textContent=link.replace(/^https?:\/\//,'');$('#shareWa').href=`https://wa.me/?text=${encodeURIComponent(/^std-/.test(template)&&window.SHARECARD?SHARECARD.message(cfg(),link):'Assalamu alaikum! You are warmly invited to our wedding. Please open: '+link)}`;picReady(link)}
  box.scrollIntoView({behavior:'smooth',block:'center'})}
 $('#copyLink').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(liveLink);$('#copyLink').textContent='Copied'}catch(_){$('#copyLink').textContent='Select & copy'}});
 $('#payBtn').addEventListener('click',()=>{const o=contact();if(!o)return;window.countStep&&countStep('checkout',{tpl:template,amt:priceNow()});AUTO?autoPay(o):upiPay(o)});
@@ -570,12 +587,13 @@ async function autoPay(o){const btn=$('#payBtn'),err=$('#payErr'),label=btn.inne
  try{let songUrl='';
   if(song){btn.textContent='Uploading your song…';const {upload}=await import('https://esm.sh/@vercel/blob@2.9.0/client');const r=await upload(`songs/${o.s}.${/\.m4a$/i.test(song.name)?'m4a':'mp3'}`,song,{access:'public',handleUploadUrl:'/api/song',contentType:song.type||'audio/mpeg'});songUrl=r.url}
   if(window.tidalUpload&&template==='std-tidal')await tidalUpload(o.s,btn);
+  const extra=await picUp(o.s,btn);
   if(CODE&&CODE.price===0){btn.textContent='Publishing your invitation…';
-   const r=await fetch('/api/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE.code,ptok:CODE.partner?PTOK:undefined,vid:window.countVid&&countVid()})}),k=await r.json();
+   const r=await fetch('/api/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:{...cfg(),...extra},songUrl,code:CODE.code,ptok:CODE.partner?PTOK:undefined,vid:window.countVid&&countVid()})}),k=await r.json();
    if(!r.ok)throw new Error(k.error||'The code could not be used.');liveLink=k.link;try{const kc=JSON.parse(localStorage.getItem('ii-code')||'null');if(kc&&kc.c===CODE.code)localStorage.removeItem('ii-code')}catch(e){}window.countStep&&countStep('paid',{tpl:template,amt:0,code:CODE.code,slug:o.s});
    showDone(`Code accepted. Your invitation goes live in about two minutes${k.mailed?' and the link is in your email':''}. It stays live until ${k.until}.`,k.link);return}
   btn.textContent='Starting payment…';
-  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:cfg(),songUrl,code:CODE&&CODE.price>0&&!CODE.partner?CODE.code:'',ptok:CODE&&CODE.partner?PTOK:undefined,vid:window.countVid&&countVid()})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');
+  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:o.s,phone:'+'+o.wa,email:o.em,cfg:{...cfg(),...extra},songUrl,code:CODE&&CODE.price>0&&!CODE.partner?CODE.code:'',ptok:CODE&&CODE.partner?PTOK:undefined,vid:window.countVid&&countVid()})}),j=await r.json();if(!r.ok)throw new Error(j.error||'Payment could not start.');
   await loadScript('https://checkout.razorpay.com/v1/checkout.js');const c=cfg();
   await new Promise((res,rej)=>{const rz=new Razorpay({key:j.key,order_id:j.orderId,amount:j.amount,currency:j.currency,name:SITE.brand,description:`Invitation · ${o.s}.${SITE.domain}`,prefill:{contact:'+'+o.wa,email:o.em||undefined},theme:{color:'#1d1d1f'},
    handler:async resp=>{try{btn.textContent='Publishing your invitation…';const v=await fetch('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(resp)}),k=await v.json();

@@ -79,7 +79,7 @@ html[data-theme=dark] .toast{background:#ecebe6;color:#161711}
 </style>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites <small>Collaborator</small></a><span class="sp"><button class="mode" type="button" id="modeBtn"></button></span><span class="sp" id="hdrR" hidden style="margin-left:0"><button class="mode" type="button" id="pushBtn"></button><span class="muted small" id="who"></span><button class="btn l s" id="out">Sign out</button></span></div></header>
+<header><div class="bar"><div class="brand"><i class="mk" aria-hidden="true"></i>Inshallah Invites <small>Collaborator</small></div><span class="sp"><button class="mode" type="button" id="modeBtn"></button></span><span class="sp" id="hdrR" hidden style="margin-left:0"><button class="mode" type="button" id="pushBtn"></button><span class="muted small" id="who"></span><button class="btn l s" id="out">Sign out</button></span></div></header>
 
 <div id="login" class="card" hidden>
  <h1>Collaborator sign-in</h1><p class="muted" style="margin:0">Use the collaborator id and password we gave you.</p>
@@ -212,5 +212,6 @@ addEventListener('DOMContentLoaded',()=>{
   list:{el:'#apAcct',items:['theme','web','-','out']}});
 });
 </script>
+<script src="stay.js"></script>
 </body>
 </html>
