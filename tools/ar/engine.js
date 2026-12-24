@@ -13,6 +13,7 @@ function name(s){return D[s]||s}
 /* texts that scripts build with a number or a name inside */
 var P=[
  [/^(\d+) to choose from, or ask for your own$/,function(m){return m[1]+' تصميمًا للاختيار، أو اطلب تصميمك الخاص'}],
+ [/^(\d+) styles$/,function(m){return m[1]+' طرازًا'}],
  [/^Show all designs \((\d+) more\)$/,function(m){return 'عرض كل التصاميم ('+m[1]+' أخرى)'}],
  [/^results for ‘(.*)’$/,function(m){return 'نتيجة للبحث عن ‘'+m[1]+'’'}],
  [/^(.+) (designs|invitations|Save the Date cards)$/,function(m){return D[m[1]]?name(m[2])+' '+D[m[1]]:null}],

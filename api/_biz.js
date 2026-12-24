@@ -309,6 +309,17 @@ async function autoCode(p, d, b, today) {
   return { code };
 }
 
+/* ---------- the event a venue's Save the Date code belongs to (read by api/quote.js for the designer) ----------
+   Only what goes on the card: the date, the session's times, the venue's name, address, city and map link. */
+export async function bizEvent(bizId, bookingId) {
+  const p = (await readStore('partners', [])).find(x => x.id === bizId);
+  if (!p || p.kind !== 'business') return null;
+  const d = await bizRead(p), b = d.bookings.find(x => x.id === bookingId);
+  if (!b || b.status !== 'confirmed') return null;
+  const S = d.settings, se = S.sessions, t = b.session === 'full' ? { from: se.am.from, to: se.pm.to } : se[b.session] || {};
+  return { date: b.date, from: t.from || '', to: t.to || '', venue: S.venueName, address: S.address || '', city: S.city || '', map: S.mapUrl || '' };
+}
+
 /* ---------- the customer's invoice (invoice.html?v=<business>&k=<key>), no sign-in ----------
    Only the booking with that secret key, and only what its invoice shows. */
 export async function publicInvoice(req, res) {

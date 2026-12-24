@@ -28,7 +28,7 @@
   function page(title, body, S, opt) {
     const g = S.gst || {};
     return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)} · ${esc(g.legalName || S.venueName)}</title><style>body{font:13.5px/1.5 "Helvetica Neue",Arial,sans-serif;color:#25261f;max-width:760px;margin:34px auto;padding:0 22px;background:#fff}h1{font:800 21px Montserrat,Arial;margin:0}.m{color:#6b6a62}.hd{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #25261f;padding-bottom:12px;margin-bottom:16px}.tt{font:800 15px Montserrat,Arial;letter-spacing:.06em;text-transform:uppercase;text-align:right}table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:7px 8px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{background:#f2f1ed;font-size:12px}.r{text-align:right}.tot td{font-weight:700}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}.box{border:1px solid #ddd;border-radius:8px;padding:10px 12px}.sig{margin-top:46px;text-align:right}.bar{display:flex;gap:10px;justify-content:flex-end;margin:0 0 18px}.bar button{font:600 13px Montserrat,Arial;border:0;border-radius:10px;padding:10px 16px;background:#53583E;color:#fff;cursor:pointer}@media (max-width:560px){body{margin:18px auto;padding:0 14px}.two{grid-template-columns:1fr}.hd{flex-direction:column;gap:8px}.tt{text-align:left}}@media print{body{margin:0 auto}.bar{display:none}}</style></head><body>
- ${opt && opt.bar ? `<div class="bar"><button type="button" onclick="print()">Download PDF or print</button></div>` : ''}
+ ${opt && opt.bar ? `<div class="bar">${opt.pdf ? `<button type="button" onclick="__pdf(this)">Download PDF</button>` : ''}<button type="button" onclick="print()" ${opt.pdf ? 'style="background:#fff;color:#25261f;border:1px solid #ccc"' : ''}>Print</button></div>` : ''}
  <div class="hd"><div><h1>${esc(g.legalName || S.venueName)}</h1><div class="m">${esc([S.address, S.city].filter(Boolean).join(', '))}${S.phone ? '<br>' + esc(S.phone) : ''}${S.email ? ' · ' + esc(S.email) : ''}${g.on && g.gstin ? `<br><b>GSTIN ${esc(g.gstin)}</b>${g.state ? ' · ' + esc(g.state) : ''}` : ''}</div></div><div class="tt">${esc(title)}</div></div>${body}
  <div class="sig">For ${esc(g.legalName || S.venueName)}<br><br><br><span class="m">Authorised signatory</span></div>${opt && opt.print ? '<script>setTimeout(()=>print(),350)<\/script>' : ''}</body></html>`;
   }
@@ -42,5 +42,64 @@
  <p><b>Amount in words:</b> ${esc(words(T.total))}</p>${S.invNote ? `<p class="m">${esc(S.invNote)}</p>` : ''}`, S, opt);
   }
 
-  window.BIZDOC = { invoice, title: b => (b.invoice && b.invoice.gst && taxOf(b).rate > 0 ? 'Tax invoice' : 'Invoice') };
+  /* ---------- the same invoice as a real PDF file (to send on WhatsApp), drawn with jsPDF ---------- */
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('The PDF maker could not load. Check your connection and try again.')); document.head.appendChild(s); });
+  async function pdf(b, S) {
+    if (!window.jspdf) await load('/vendor/jspdf.umd.min.js');
+    if (!window.INV_FONT) await load('/vendor/invoice-font.js');
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+    doc.addFileToVFS('r.ttf', INV_FONT.r); doc.addFont('r.ttf', 'R', 'normal');
+    doc.addFileToVFS('b.ttf', INV_FONT.b); doc.addFont('b.ttf', 'R', 'bold');
+    const T = taxOf(b), g = S.gst || {}, I = b.invoice, G = I.gst && T.rate > 0, paid = paidOf(b), multi = (S.spaces || []).length > 1, title = G ? 'TAX INVOICE' : 'INVOICE';
+    const L = 18, R = 192, W = R - L, ink = [37, 38, 31], mute = [107, 106, 98], line = [221, 221, 221];
+    const font = (w, sz, c) => { doc.setFont('R', w); doc.setFontSize(sz); doc.setTextColor(...(c || ink)); };
+    let y = 22;
+    /* header */
+    font('bold', 17); const nm = doc.splitTextToSize(g.legalName || S.venueName || '', W - 52); doc.text(nm, L, y);
+    font('bold', 12); doc.text(title, R, y, { align: 'right' });
+    y += nm.length * 7;
+    font('normal', 9.5, mute);
+    const hd = [[S.address, S.city].filter(Boolean).join(', '), [S.phone, S.email].filter(Boolean).join(' · ')].filter(Boolean);
+    hd.forEach(t => { const w = doc.splitTextToSize(t, W - 52); doc.text(w, L, y); y += w.length * 4.6; });
+    if (g.on && g.gstin) { font('bold', 9.5); doc.text(`GSTIN ${g.gstin}${g.state ? ' · ' + g.state : ''}`, L, y); y += 4.6; }
+    y += 1.5; doc.setDrawColor(...ink); doc.setLineWidth(0.6); doc.line(L, y, R, y); y += 7;
+    /* bill to and invoice details */
+    const bw = (W - 6) / 2, left = [], right = [];
+    left.push(['b', 'Bill to'], ['n', b.customer.name || '']);
+    if (b.bill && b.bill.address) doc.splitTextToSize(b.bill.address, bw - 8).forEach(t => left.push(['n', t]));
+    if (b.customer.phone) left.push(['n', b.customer.phone]);
+    if (b.bill && b.bill.gstin) left.push(['n', 'GSTIN ' + b.bill.gstin]);
+    right.push(['kv', 'Invoice no.', I.no], ['kv', 'Date', fmt(I.date)]);
+    if (G) right.push(['kv', 'Place of supply', b.bill && b.bill.inter ? 'Outside ' + (g.state || 'the state') : (g.state || 'Within the state')]);
+    const bh = Math.max(left.length, right.length) * 5 + 6;
+    doc.setDrawColor(...line); doc.setLineWidth(0.3); doc.roundedRect(L, y, bw, bh, 2, 2); doc.roundedRect(L + bw + 6, y, bw, bh, 2, 2);
+    left.forEach((r, i) => { font(r[0] === 'b' ? 'bold' : 'normal', 10); doc.text(r[1], L + 4, y + 6 + i * 5); });
+    right.forEach((r, i) => { font('bold', 10); doc.text(r[1], L + bw + 10, y + 6 + i * 5); const kw = doc.getTextWidth(r[1] + ' '); font('normal', 10); doc.text(String(r[2]), L + bw + 10 + kw, y + 6 + i * 5); });
+    y += bh + 7;
+    /* the table */
+    const cA = R - 3, cS = R - 42;
+    doc.setFillColor(242, 241, 237); doc.rect(L, y, W, 7.5, 'F'); font('bold', 9);
+    doc.text('Description', L + 3, y + 5); if (G) doc.text('SAC', cS, y + 5); doc.text('Amount', cA, y + 5, { align: 'right' }); y += 7.5;
+    const d1 = doc.splitTextToSize(`${b.event || 'Event'} · venue hire${multi ? ' (' + b.space + ')' : ''}`, (G ? cS - 6 : cA - 30) - L);
+    const d2 = doc.splitTextToSize(`${fmt(b.date, { weekday: 'long' })} · ${sesL(S, b.session)} (${sesT(S, b.session)})${b.guests ? ' · ' + b.guests + ' guests' : ''}`, (G ? cS - 6 : cA - 30) - L);
+    font('normal', 10); doc.text(d1, L + 3, y + 5.5); font('normal', 9, mute); doc.text(d2, L + 3, y + 5.5 + d1.length * 4.8);
+    font('normal', 10); if (G) doc.text(g.sac || '', cS, y + 5.5); doc.text(rs2(G ? T.taxable : T.total), cA, y + 5.5, { align: 'right' });
+    y += 5.5 + (d1.length + d2.length) * 4.8 + 1.5;
+    const row = (label, val, bold) => { doc.setDrawColor(...line); doc.line(L, y, R, y); font(bold ? 'bold' : 'normal', 10); doc.text(label, G && !bold && /GST/.test(label) ? cA - 40 : L + 3, y + 5.5, G && /GST/.test(label) && !bold ? { align: 'right' } : undefined); doc.text(val, cA, y + 5.5, { align: 'right' }); y += 8; };
+    if (G) { if (T.igst) row(`IGST ${T.rate}%`, rs2(T.igst)); else { row(`CGST ${T.rate / 2}%`, rs2(T.cgst)); row(`SGST ${T.rate / 2}%`, rs2(T.sgst)); } }
+    row('Total', rs2(T.total), true); row('Received', rs2(paid)); row('Balance due', rs2(Math.max(0, T.total - paid)), true);
+    doc.setDrawColor(...line); doc.line(L, y, R, y); y += 8;
+    /* words, note and signatory */
+    font('bold', 10); doc.text('Amount in words:', L, y); const aw = doc.getTextWidth('Amount in words: '); font('normal', 10);
+    const wl = doc.splitTextToSize(words(T.total), W - aw); doc.text(wl, L + aw, y); y += wl.length * 5 + 3;
+    if (S.invNote) { font('normal', 9.5, mute); const nl = doc.splitTextToSize(S.invNote, W); doc.text(nl, L, y); y += nl.length * 4.6 + 3; }
+    y = Math.max(y + 14, 0); if (y > 270) { doc.addPage(); y = 30; }
+    font('normal', 10); doc.text(`For ${g.legalName || S.venueName}`, R, y, { align: 'right' });
+    font('normal', 9.5, mute); doc.text('Authorised signatory', R, y + 16, { align: 'right' });
+    doc.setProperties({ title: `${G ? 'Tax invoice' : 'Invoice'} ${I.no}`, author: g.legalName || S.venueName, creator: g.legalName || S.venueName });
+    return doc.output('blob');
+  }
+  const pdfName = b => `${b.invoice && b.invoice.gst && taxOf(b).rate > 0 ? 'Tax invoice' : 'Invoice'} ${String(b.invoice.no).replace(/[^A-Za-z0-9-]+/g, '-')}.pdf`;
+
+  window.BIZDOC = { invoice, pdf, pdfName, title: b => (b.invoice && b.invoice.gst && taxOf(b).rate > 0 ? 'Tax invoice' : 'Invoice') };
 })();

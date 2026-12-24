@@ -28,7 +28,7 @@ for t in _T:
     if t['id'].startswith('arch-'):
         PAGES[t['id']] = (t['name'], t['engine']); DESC[t['id']] = t['sub'][0].lower() + t['sub'][1:]; PRICE[t['id']] = t.get('price', 299)
 # api/_tpl.js: the template list for the WhatsApp agent (the server cannot read templates.js, a browser file)
-_A = [{'id': t['id'], 'name': t['name'], 'sub': t.get('sub', ''), 'engine': t.get('engine', ''), 'price': t.get('price', 199), 'tags': t.get('tags', [])} for t in _T if t.get('enabled', True)]
+_A = [{'id': t['id'], 'name': t['name'], 'sub': t.get('sub', ''), 'engine': t.get('engine', ''), 'price': t.get('price', 199), 'tags': t.get('tags', [])} for t in _T if t.get('enabled', True) and not t.get('parent')]
 open(os.path.join(ROOT, 'api', '_tpl.js'), 'w', encoding='utf-8').write(
     '// made by tools/build-pages.py from templates.js: the templates the WhatsApp agent offers\n'
     'export const TPL = ' + _json.dumps(_A, ensure_ascii=False) + ';\n')

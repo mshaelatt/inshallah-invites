@@ -230,7 +230,7 @@ export async function quote(raw, tpl, partner, zone = 'IN', occ = '') {
   const flat = zone === 'IN' && !BIZ.has(String(occ)) ? +c.off || 0 : Math.round((+c.off || 0) * base / inrFor(tpl));
   let price = base - (c.pct ? Math.round(base * Math.min(100, +c.pct) / 100) : Math.min(base, flat));
   price = Math.max(0, Math.round(price));
-  return { price, base, off: base - price, code, label: c.biz && price === 0 ? `a gift from ${c.from || 'your venue'}` : c.pct ? `${+c.pct}% off` : `${money(base - price, zone)} off`, currency };
+  return { price, base, off: base - price, code, label: c.biz && price === 0 ? `a gift from ${c.from || 'your venue'}` : c.pct ? `${+c.pct}% off` : `${money(base - price, zone)} off`, currency, ...(c.biz && c.booking ? { biz: c.biz, booking: c.booking } : {}) };
 }
 export const markUsed = (code, ref, slug, more = {}) => code ? Promise.all([put(`codes/${code}/${String(ref).replace(/[^\w-]/g, '')}.json`, JSON.stringify({ code, ref, slug, at: new Date().toISOString(), ...more }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }).catch(e => console.error('code use not recorded', code, String(e.message || e).slice(0, 200))), pushCodeSale(code, slug, more.amount, more.currency)]) : null;
 /* tell the collaborator who owns a code that it was just used (push notification on partner.html) */

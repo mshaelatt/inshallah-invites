@@ -40,7 +40,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
 .scenes button.play{background:var(--ink);color:#fff}
 .fab{display:none}
 .tpls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.cpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.cplb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 10px;border-radius:12px;border:2px solid transparent;background:linear-gradient(180deg,#5a0f18,#3a070e);color:#f6e9d6;font:600 12px/1.2 Montserrat,Helvetica,Arial,sans-serif;cursor:pointer;text-align:center}.cplb img{height:96px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}.cplb[aria-checked=true]{border-color:var(--acc,#53583E);box-shadow:0 0 0 3px rgba(83,88,62,.25)}.cplb:focus-visible{outline:2px solid var(--acc,#53583E);outline-offset:2px}
+.cpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.sty{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.sty .cplb img{height:auto;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.cplb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 10px;border-radius:12px;border:2px solid transparent;background:linear-gradient(180deg,#5a0f18,#3a070e);color:#f6e9d6;font:600 12px/1.2 Montserrat,Helvetica,Arial,sans-serif;cursor:pointer;text-align:center}.cplb img{height:96px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}.cplb[aria-checked=true]{border-color:var(--acc,#53583E);box-shadow:0 0 0 3px rgba(83,88,62,.25)}.cplb:focus-visible{outline:2px solid var(--acc,#53583E);outline-offset:2px}
 .tpl{border:0;background:var(--bg2);border-radius:22px;padding:10px 10px 14px;cursor:pointer;text-align:left;color:var(--ink);font:600 16px/1.25 var(--ui);outline:3px solid transparent;outline-offset:2px}
 .tpl img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 60%;border-radius:16px;display:block;margin-bottom:10px;background:#1a0f08}
 .tpl small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:3px}
@@ -197,6 +197,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <input type="hidden" id="pgOrder" value=""><div id="pgList" class="pgl"></div><p class="hint" id="pgNote"></p>
   </section>
 
+  <section class="panel" data-for="ivory-arch arch-*" data-step="1" aria-labelledby="sSty" hidden><h2 id="sSty">Style</h2><p class="sub">The same Ivory Arch invitation in eleven colour styles. Each one recolours the curtain, the arch, the flowers, the petals and the page.</p><div class="cpl sty" id="styl" role="radiogroup" aria-label="Style"></div></section>
   <section class="panel" data-for="ivory-arch arch-*" data-step="1" aria-labelledby="sCp" hidden><h2 id="sCp">Bride &amp; groom</h2><p class="sub">Choose the wedding clothes of the couple standing under the arch.</p><input type="hidden" id="iaCouple" data-k="arch.couple" value=""><div class="cpl" id="cpl" role="radiogroup" aria-label="Bride and groom"></div></section>
   <section class="panel" data-for="ivory-arch arch-*" data-step="1" aria-labelledby="sFr" hidden><h2 id="sFr">Flower arch</h2><p class="sub">Choose the arch the couple stands under. Its flowers take the colours of your design.</p><input type="hidden" id="iaFrame" data-k="arch.frame" value=""><div class="cpl" id="frl" role="radiogroup" aria-label="Flower arch"></div></section>
   <section class="panel" data-for="ivory-arch arch-*" data-step="3" aria-labelledby="sIA" hidden><h2 id="sIA">Our story &amp; programme</h2><p class="sub">A few lines for the Our story card, and the plan of the day, one line each, the time first (for example 4:30 PM - Nikah ceremony). Leave the programme empty to hide it.</p>
@@ -268,6 +269,10 @@ const showPrice=()=>{if(CODE&&(CODE.tpl!==template||CODE.occ!==OCCID)){const was
 document.querySelectorAll('[data-site="domain"]').forEach(e=>e.textContent=SITE.domain||'example.com');
 $('#fcount').textContent=(window.FONT_LIBRARY||[]).length;
 $('#eDate').value=new Date(Date.now()+45*864e5).toISOString().slice(0,10);
+/* the sample date, time and venue, kept so a venue's Save the Date code only fills fields the customer has not changed */
+const FILL0={};['eDate','eStart','eEnd','vName','vPlace','vLand','vMap'].forEach(id=>{const e=$('#'+id);if(e)FILL0[id]=e.value});
+function fillEvent(v){const set=(id,x)=>{const e=$('#'+id);if(!e||x==null||e.value!==FILL0[id])return;e.value=x;FILL0[id]=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
+ set('eDate',v.date);if(v.from)set('eStart',v.from);if(v.to)set('eEnd',v.to);if(v.venue)set('vName',v.venue);set('vPlace',v.city||'');set('vLand',v.address||'');set('vMap',v.map||'')}
 const enabled=Object.values(TH).filter(t=>t.enabled);
 const TPL=(window.INVITE_TEMPLATES||[]).filter(t=>t.enabled!==false);
 /* occasions (occasions.js): the select is filled before the saved draft is restored, so the draft can pick one */
@@ -331,7 +336,7 @@ function cfg(){const o={template,lang:LANG(),style,lighting,tw:{...tw},bp:{...bo
 
 const frame=$('#frame');let ready=false,tm=0;
 /* templates */
-$('#tpls').innerHTML=TPL.map(t=>`<button class="tpl" type="button" data-t="${esc(t.id)}" aria-pressed="${t.id===template}"><img src="${esc(t.thumb)}" alt="" loading="lazy">${esc(t.name)}<small>${esc(t.sub)}</small></button>`).join('');
+$('#tpls').innerHTML=TPL.filter(t=>!t.parent||t.id===template).map(t=>`<button class="tpl" type="button" data-t="${esc(t.id)}" aria-pressed="${t.id===template}"><img src="${esc(t.thumb)}" alt="" loading="lazy">${esc(t.name)}<small>${esc(t.sub)}</small></button>`).join('');
 const TW=(TPL.find(t=>t.id==='typewriter')||{}).options||{};
 const twMark=()=>document.querySelectorAll('[data-opt]').forEach(box=>box.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',tw[box.dataset.opt]===x.dataset.v)));
 document.querySelectorAll('[data-opt]').forEach(box=>{const k=box.dataset.opt;box.innerHTML=(TW[k]||[]).map(([v,n,c])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${tw[k]===v}"><i style="background:${esc(c)}"></i>${esc(n)}</button>`).join('');
@@ -340,7 +345,7 @@ const BO=(TPL.find(t=>t.id==='boarding')||{}).options||{};
 document.querySelectorAll('[data-bopt]').forEach(box=>{const k=box.dataset.bopt;box.innerHTML=(BO[k]||[]).map(([v,n,c])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${bo[k]===v}"><i style="background:${esc(c)}"></i>${esc(n)}</button>`).join('');
  box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;bo[k]=b.dataset.v;box.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));push(true);post({type:'goto',i:k==='lounge'?0:k==='cards'?5:2})})});
 function showTemplate(){showPrice();if(window.__pgOK)pgRender();if(window.LOCK_TEMPLATE){const tp=$('#tpls');if(tp)tp.closest('.panel').hidden=true}document.querySelectorAll('[data-for]').forEach(el=>el.hidden=!el.dataset.for.split(' ').some(k=>k===template||(k.endsWith('*')&&template.startsWith(k.slice(0,-1)))));buildPickers();
- const t=TPL.find(x=>x.id===template)||TPL[0];const want=engUrl(t.engine,'builder=1','builder');if(!frame.src.endsWith(want)){ready=false;frame.src=want}
+ const t=TPL.find(x=>x.id===template)||TPL[0];const want=engUrl(t.engine,'builder=1','builder');if(!frame.src.endsWith(want)){ready=false;const same=frame.src&&frame.src.split('#')[0]===new URL(want,location.href).href.split('#')[0];frame.src=want;/* only the part after # changed (Ivory Arch styles share one page): reload it */if(same)setTimeout(()=>{try{frame.contentWindow.location.reload()}catch(_){}},60)}
  $('#fpText').closest('.f').hidden=template==='boarding';$('#fpNames').closest('.panel').hidden=template==='cafe'||IA(template)||/^std-/.test(template);$('#bism').closest('.f').hidden=template==='cafe';$('#endw').closest('.f').hidden=template==='cafe'||IA(template);$('#i1').closest('.f').hidden=template==='cafe';$('#fpNames').closest('.panel').querySelector('.sub').textContent=template==='boarding'?'The passengers\' names are written in a script. Keep it, or choose from open-source fonts.':template==='typewriter'?'Typewriter faces only, plus Times New Roman. Make them bold or italic.':'Keep the style\'s own fonts, or choose from open-source fonts. Make them bold or italic.'}
 $('#tpls').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;template=b.dataset.t;try{history.replaceState(null,'','#'+template)}catch(_){}document.querySelectorAll('.tpl').forEach(x=>x.setAttribute('aria-pressed',x===b));showTemplate();save()});
 showTemplate();
@@ -362,6 +367,14 @@ const post=m=>{try{frame.contentWindow.postMessage(m,(location.origin==='null'?'
  box.addEventListener('click',e=>{const b=e.target.closest('.cplb');if(!b)return;inp.value=b.dataset.f;mark();inp.dispatchEvent(new Event('input'));post({type:'goto',i:1})});
  inp.addEventListener('change',mark);setTimeout(mark,400);mark()})();
 /* Ivory Arch: the bride and groom picker (arch.couple; the pictures are in a/assets/couples) */
+/* Ivory Arch styles: Classic (ivory-arch) and its colour styles (parent:'ivory-arch' in templates.js). Choosing one changes the template, the preview and the address, so a reload or the order keeps it */
+(()=>{const box=$('#styl');if(!box)return;const L=TPL.filter(t=>t.id==='ivory-arch'||t.parent==='ivory-arch');
+ box.innerHTML=L.map(t=>`<button type="button" class="cplb" role="radio" data-s="${esc(t.id)}"><img src="${esc(t.thumb)}" alt="" loading="lazy"><span>${t.id==='ivory-arch'?'Classic':esc(t.name)}</span></button>`).join('');
+ const mark=()=>box.querySelectorAll('.cplb').forEach(b=>b.setAttribute('aria-checked',b.dataset.s===template?'true':'false'));
+ box.addEventListener('click',e=>{const b=e.target.closest('.cplb');if(!b||b.dataset.s===template)return;template=b.dataset.s;mark();
+  try{if(window.LOCK_TEMPLATE)history.replaceState(null,'',location.pathname.replace(/[^/]*$/,template+'.html')+location.search);else history.replaceState(null,'','#'+template)}catch(_){}
+  showTemplate();save()});
+ mark()})();
 (()=>{const box=$('#cpl'),inp=$('#iaCouple');if(!box||!inp)return;const L=[['classic','Classic'],['muslim','Muslim wedding'],['lehenga','Lehenga'],['saree','Indian saree'],['south-indian','South Indian'],['bengali','Bengali'],['pakistani','Pakistani'],['gulf','Arabic Gulf'],['chinese','Chinese'],['japanese','Japanese'],['korean','Korean'],['thai','Thai'],['african','African'],['persian','Persian'],['turkish','Turkish'],['greek','Greek'],['moroccan','Moroccan'],['royal','European royal']];
  box.innerHTML=L.map(([id,n])=>`<button type="button" class="cplb" role="radio" data-c="${id}"><img src="a/assets/couples/t/${id}.webp" alt="" loading="lazy"><span>${n}</span></button>`).join('');
  const mark=()=>{const v=inp.value||'classic';box.querySelectorAll('.cplb').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===v?'true':'false'))};
@@ -520,7 +533,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.cl
  const apply=async()=>{const c=inp.value.trim();st.className='status';if(!c){CODE=null;st.textContent='';showPrice();return}
   ap.disabled=true;st.textContent='Checking…';
   try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c,template,occ:OCCID})}),j=await r.json();
-   if(!r.ok)throw new Error(j.error||'This code is not valid.');CODE={...j,occ:typeof OCCID==='undefined'?'':OCCID,tpl:template};st.className='status ok';window.countStep&&countStep('code',{code:j.code,tpl:template});
+   if(!r.ok)throw new Error(j.error||'This code is not valid.');CODE={...j,occ:typeof OCCID==='undefined'?'':OCCID,tpl:template};if(j.ev)fillEvent(j.ev);st.className='status ok';window.countStep&&countStep('code',{code:j.code,tpl:template});
    st.textContent=j.price>0?`${j.code} applied · ${j.label}. You pay ${money(j.price)}.`:/^a gift/.test(j.label||'')?`${j.code} applied · ${j.label}. Your card is free.`:`${j.code} applied · your invitation is free.`}
   catch(e){CODE=null;st.className='status bad';st.textContent=e.message||String(e)}
   ap.disabled=false;showPrice()};

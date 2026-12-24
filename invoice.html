@@ -24,7 +24,12 @@ body{font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#25261f;bac
     const r = await fetch(`/api/stats?a=inv&v=${encodeURIComponent(v)}&k=${encodeURIComponent(k)}`, { cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.booking) return fail(j.error || 'This invoice is not available. Please ask the venue for a new link.');
-    const html = BIZDOC.invoice(j.booking, j.settings, { bar: true });
+    /* the Download PDF button makes a real PDF file of this invoice */
+    window.__pdf = async btn => { const t = btn.textContent; btn.disabled = true; btn.textContent = 'Making the PDF…';
+      try { const blob = await BIZDOC.pdf(j.booking, j.settings), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = BIZDOC.pdfName(j.booking); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+      catch (e) { alert(e.message || 'The PDF could not be made. Please use Print instead.'); }
+      btn.disabled = false; btn.textContent = t; };
+    const html = BIZDOC.invoice(j.booking, j.settings, { bar: true, pdf: true });
     document.open(); document.write(html); document.close();
   } catch (e) { fail('Could not open the invoice. Please check your connection and try again.'); }
 })();

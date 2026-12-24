@@ -160,6 +160,7 @@ html body .whead .tsearch input{height:58px!important;font-size:17px!important;p
 .ptag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 11px;border-radius:999px;background:linear-gradient(135deg,#7a1520,#3a0710);color:#f1dcae;font:700 11px Montserrat,'Helvetica Neue',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 2px 8px rgba(58,7,16,.25)}
 .ptag svg{width:12px;height:12px;fill:#e2c27c}
 .wt .ptag{position:absolute;z-index:2;left:10px;top:10px;height:22px;font-size:10px;padding:0 9px}
+.stag{position:absolute;z-index:2;left:10px;top:38px;display:inline-flex;align-items:center;height:20px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#3a0710;font:700 10px Montserrat,'Helvetica Neue',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .wmore{position:relative;z-index:2;display:flex;justify-content:center;margin-top:22px}.wmore button[hidden]{display:none}
 /* the next row peeks out and fades into the page, with Show all designs over the fade */
 .wrow.wpeek{height:calc(var(--h)*.62);overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 45%,transparent 100%);mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 45%,transparent 100%)}
@@ -317,7 +318,9 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
  start()})();
 
 /* templates */
-const TP=(window.INVITE_TEMPLATES||[]).filter(t=>t.enabled!==false),POSTER={letter:'assets/hero.webp',typewriter:'assets/poster-typewriter.webp'};
+/* a template's colour styles (parent:'<id>') are not tiles of their own: they are chosen inside its designer; their names still find it */
+const TALL=(window.INVITE_TEMPLATES||[]).filter(t=>t.enabled!==false),KIDS={};TALL.forEach(t=>{if(t.parent)(KIDS[t.parent]=KIDS[t.parent]||[]).push(t)});
+const TP=TALL.filter(t=>!t.parent).map(t=>KIDS[t.id]?{...t,styles:KIDS[t.id].length+1,keys:(t.keys||'')+' '+KIDS[t.id].map(k=>k.name+' '+(k.keys||'')).join(' ')}:t),POSTER={letter:'assets/hero.webp',typewriter:'assets/poster-typewriter.webp'};
 const INFO={'ivory-arch':['A 3D red velvet curtain you can touch and swipe open parts to the bride and groom under an ivory arch, as its flowers bloom and rose petals fall. Then a Quran verse, your story, a desk calendar, a countdown, the venue and the programme of the day.',['A 3D velvet curtain that moves under your finger','Flowers bloom on the arch as red rose petals fall','Desk calendar, live countdown and the venue with directions','Your story and the programme of the day, with your song']],letter:['A kraft envelope with a wax seal opens to printed cards, then the date, the time and your venue.',['10 card styles and 3 desk moods','Envelope, wax seal and Bismillah','Calendar, clock and venue','Golden Inshallah ending']],
  typewriter:['Your invitation is typed live on a retro typewriter, then the camera turns to the wall for the date, time and venue.',['Typed letter by letter','Wall calendar, clock and venue frame','Vintage parchment or classic desk','Golden Inshallah ending']],
  cafe:['Bismillah over a soft blur, then a slow walk through a 3D coffee house: your invitation on the machine\'s display, your names on two cups, the date on a shelf calendar, the time on a vintage clock and the venue on the chalk boards.',['Real 3D café with warm lighting','Names on two cups with your own badge','Calendar, clock and chalk-board details','Quran verse and a warm closing']],
@@ -343,7 +346,7 @@ const MIX=(()=>{/* All the premium templates together at the top of the wall, th
 $('#tgrid').innerHTML=MIX.map((t,i)=>{const [d,f]=INFO[t.id]||[t.sub,[]],tags=t.tags||[],std=t.id.startsWith('std-'),hay=[t.name,t.sub,d,...f,...tags.map(x=>TAGN[x]||x),t.mood||'',t.keys||'',std?'save the date':'animated invitation nikah walima'].join(' ').toLowerCase();
  const a=.75;/* every tile the same upright size */
  return `<div class="wt" style="--a:${a}" data-a="${a}" data-id="${esc(t.id)}" data-kind="${std?'std':'inv'}" data-price="${iiPrice(t)}" data-tags="${esc(tags.join(' '))}" data-mood="${esc(t.mood||'')}" data-hay="${esc(hay)}"><img src="${esc(t.thumb||POSTER[t.id])}" alt="" loading="lazy" width="640" height="480"><a class="cover" href="${t.id==='x-own'?'make-your-own-studio.html':encodeURIComponent(t.id)+'.html'}" aria-label="Customize ${esc(t.name)}, ${esc(PRICE(t))}"></a>
- ${t.premium?'<span class="ptag">Premium</span>':''}<button class="bdg pl" type="button" data-eng="${esc(t.engine)}" aria-label="Preview ${esc(t.name)}">${PLAY}</button><span class="bdg pz">${esc(PRICE(t))}</span>
+ ${t.premium?'<span class="ptag">Premium</span>':''}${t.styles?`<span class="stag">${t.styles} styles</span>`:''}<button class="bdg pl" type="button" data-eng="${esc(t.engine)}" aria-label="Preview ${esc(t.name)}">${PLAY}</button><span class="bdg pz">${esc(PRICE(t))}</span>
  <span class="ov" aria-hidden="true"><b>${esc(t.name)}</b><span>${esc(PRICE(t))}</span></span></div>`}).join('')+
  `<a class="wt custom own" style="--a:.75" data-a=".75" data-hay="custom own design" href="${esc(waLink||('mailto:'+(SITE.email||'')))}" ${waLink?'target="_blank" rel="noopener"':''}><span><i class="mk" aria-hidden="true"></i><b>Your own design</b><small>Tell us your idea, colours or a card you have. We design it just for you.</small><em>${waLink?'Ask on WhatsApp':'Email us'}</em></span></a>`;
 /* lay the visible tiles out in rows of even height that fill the width */

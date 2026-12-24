@@ -1,0 +1,29 @@
+{
+  "name": "Inshallah Invites Business",
+  "short_name": "II Business",
+  "description": "Bookings, calendar, accounts, GST invoices and Save the Date cards for venues, halls and event teams.",
+  "id": "/business.html",
+  "start_url": "/business.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dddbd7",
+  "theme_color": "#dddbd7",
+  "lang": "en",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/assets/app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Calendar", "url": "/business.html#calendar", "icons": [{ "src": "/assets/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Bookings", "url": "/business.html#bookings", "icons": [{ "src": "/assets/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Accounts", "url": "/business.html#accounts", "icons": [{ "src": "/assets/app/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/assets/app/shots/home.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Today, this month and balances to collect" },
+    { "src": "/assets/app/shots/calendar.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Calendar for every hall, two sessions a day" },
+    { "src": "/assets/app/shots/booking.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Send the confirmation, GST invoice and Save the Date on WhatsApp" }
+  ]
+}

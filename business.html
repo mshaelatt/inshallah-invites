@@ -6,8 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Business · Inshallah Invites</title>
 <link rel="icon" type="image/png" href="/favicon.png">
-<link rel="manifest" href="/partner.webmanifest"><link rel="apple-touch-icon" href="/assets/app/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Business">
-<script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}</script>
+<link rel="manifest" href="/business.webmanifest"><link rel="apple-touch-icon" href="/assets/app/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="II Business">
+<script>try{var _m=localStorage.getItem('ii-mode');document.documentElement.setAttribute('data-theme',_m==='dark'?'dark':'light')}catch(e){}
+/* store app: the Play Store (and later App Store) build opens business.html?app=play / ?app=ios; there, nothing is sold (the plan is paid on the website only) */
+try{var _a=new URLSearchParams(location.search).get('app');if(_a==='play'||_a==='ios')localStorage.setItem('ii-store',_a);else if(_a==='web')localStorage.removeItem('ii-store');var _s=localStorage.getItem('ii-store');if(_s)document.documentElement.setAttribute('data-store',_s)}catch(e){}</script>
 <meta name="theme-color" content="#dddbd7">
 <script src="site.js"></script>
 <script src="bizdoc.js"></script>
@@ -55,7 +57,8 @@ aside .foot{margin-top:auto;display:grid;gap:8px}
 .planchip.warn{border-color:#e2b24a;background:var(--holdsoft)}.planchip.bad{border-color:var(--bad);background:var(--badsoft)}
 main{min-width:0;padding:22px 28px 90px;max-width:1180px;width:100%}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.top h1{font-size:24px;margin:0;font-weight:800}.top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+html[data-store] [data-sub=start],html[data-store] .sell{display:none!important}.inst{display:flex;gap:14px;align-items:center}.inst img{width:52px;height:52px;border-radius:12px;flex:none}
+.top h1{font-size:24px;margin:0;font-weight:800}.top .ref{width:32px;height:32px;margin-left:-6px;border:0;border-radius:50%;background:transparent;color:var(--dim);display:grid;place-items:center;cursor:pointer;padding:0}.top .ref:hover{background:var(--field)}.top .ref svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.top .ref.on svg{animation:refspin .8s linear infinite}@keyframes refspin{to{transform:rotate(360deg)}}.top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .mode{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--head);cursor:pointer}
 .mode svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.9;stroke-linecap:round}
 .tabs{display:none}
@@ -153,7 +156,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
   <div class="foot"><button class="planchip" id="planChip" type="button"></button><button class="mode" id="modeBtn" type="button"></button></div>
  </aside>
  <main>
-  <div class="top"><h1 id="title">Home</h1><span class="sp" id="topActs"></span></div>
+  <div class="top"><h1 id="title">Home</h1><button type="button" class="ref" id="refBtn" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><span class="sp" id="topActs"></span></div>
   <div id="planBanner"></div>
 
   <!-- HOME -->
@@ -216,6 +219,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
 
   <!-- SETTINGS -->
   <section data-v="settings" hidden>
+   <div class="card" id="instCard" hidden style="margin-bottom:16px"><div class="inst"><img src="/assets/app/icon-192.png" alt=""><div style="flex:1;min-width:0"><h2 style="margin:0">Get the app</h2><p class="small muted" style="margin:2px 0 0" id="instTxt">Open your bookings from your Home Screen, full screen, with alerts.</p></div><button class="btn" id="instBtn" type="button">Install</button></div></div>
    <div class="grid two">
     <div class="card"><h2>Your business</h2>
      <label class="f" for="sName">Name shown to customers</label><input id="sName" maxlength="80">
@@ -306,10 +310,21 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textC
 $('#out').onclick=()=>out();
 
 /* ---------- loading ---------- */
+/* ---------- the app: install from the website, offline screen ---------- */
+let INSTEV=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTEV=e;instCard()});window.addEventListener('appinstalled',()=>{INSTEV=null;const c=$('#instCard');if(c)c.hidden=true;toast('Installed. Open it from your Home Screen.')});
+function instCard(){const c=$('#instCard');if(!c)return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(APPMODE||document.documentElement.dataset.store){c.hidden=true;return}
+ if(INSTEV){c.hidden=false;$('#instBtn').hidden=false;$('#instBtn').onclick=async()=>{INSTEV.prompt();const r=await INSTEV.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')c.hidden=true;INSTEV=null}}
+ else if(ios){c.hidden=false;$('#instBtn').hidden=true;$('#instTxt').innerHTML='In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. It opens full screen, like an app.'}
+ else c.hidden=true}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+/* the refresh button by the page title: reads the latest data and stays on the same page */
+async function refresh(){const b=$('#refBtn');if(!b||b.classList.contains('on'))return;b.classList.add('on');
+ try{const j=await api('biz');J=j;D=j.data;render();toast('Up to date.')}catch(e){toast(e.message||'Could not refresh.')}finally{b.classList.remove('on')}}
 async function load(){if(!tok())return out();
  try{J=await api('biz')}catch(e){if(e.code===403){location.replace('/partner.html');return}if(tok())out(e.message||'Could not load your account.');return}
  D=J.data;$('#login').hidden=true;$('#app').hidden=false;$('#tabs').hidden=false;try{localStorage.setItem('partnerName',J.me.name);localStorage.setItem('partnerKind','business')}catch(e){}
- nav();render();const h=(location.hash||'').slice(1);if(VIEWS.some(v=>v[0]===h))show(h)}
+ nav();render();$('#refBtn').onclick=refresh;instCard();const h=(location.hash||'').slice(1);if(VIEWS.some(v=>v[0]===h))show(h)}
 function setData(d){if(d){D=d;J.data=d}render()}
 const S=()=>D.settings,SP=()=>S().spaces;
 
@@ -341,9 +356,9 @@ function render(){if(!J)return;const P=J.plan;
  const chip=$('#planChip');chip.className='planchip'+(P.state==='locked'?' bad':P.state==='due'||(P.state==='trial'&&P.daysLeft<=7)?' warn':'');
  chip.innerHTML=P.state==='trial'?`<b>Free trial</b><span>${P.daysLeft} day${P.daysLeft===1?'':'s'} left · then ₹${P.fee}/month</span>`:P.state==='active'?`<b>Monthly plan on</b><span>${P.sub&&P.sub.nextCharge?'Next payment '+fmt(P.sub.nextCharge,{year:undefined}):'₹'+P.fee+' a month'}</span>`:P.state==='free'?'<b>Free plan</b><span>Given by Inshallah Invites</span>':P.state==='due'?'<b>Payment due</b><span>Please check your autopay</span>':'<b>Plan ended</b><span>Start your plan to add bookings</span>';
  chip.onclick=()=>{show('settings');setTimeout(()=>$('#planCard').scrollIntoView({behavior:'smooth',block:'center'}),60)};
- $('#planBanner').innerHTML=P.state==='locked'?`<div class="banner bad"><div><b>Your free month has ended.</b> Your calendar and accounts are safe. Start the monthly plan to keep adding bookings and keep your public calendar online.</div><span class="sp"><button class="btn" data-sub="start">Start monthly plan · ₹${P.fee}</button></span></div>`
+ $('#planBanner').innerHTML=P.state==='locked'?`<div class="banner bad"><div><b>Your free month has ended.</b> Your calendar and accounts are safe.<span class="sell"> Start the monthly plan to keep adding bookings and keep your public calendar online.</span></div><span class="sp"><button class="btn" data-sub="start">Start monthly plan · ₹${P.fee}</button></span></div>`
   :P.state==='due'?`<div class="banner warn"><div><b>Your monthly payment did not go through.</b> We will try again. Please check your card or UPI autopay.</div></div>`
-  :P.state==='trial'&&P.daysLeft<=7&&!(P.sub&&['authenticated','active'].includes(P.sub.status))?`<div class="banner warn"><div><b>${P.daysLeft} day${P.daysLeft===1?'':'s'} left in your free month.</b> Set up the monthly plan now; the first ₹${P.fee} is taken only when the trial ends.</div><span class="sp"><button class="btn" data-sub="start">Set up monthly plan</button></span></div>`:'';
+  :P.state==='trial'&&P.daysLeft<=7&&!(P.sub&&['authenticated','active'].includes(P.sub.status))?`<div class="banner warn"><div><b>${P.daysLeft} day${P.daysLeft===1?'':'s'} left in your free month.</b><span class="sell"> Set up the monthly plan now; the first ₹${P.fee} is taken only when the trial ends.</span></div><span class="sp"><button class="btn" data-sub="start">Set up monthly plan</button></span></div>`:'';
  renderHome();renderCal();renderBookings();renderAccounts();renderReports();renderCards();renderSettings()}
 
 /* ---------- HOME ---------- */
@@ -393,8 +408,8 @@ function openDay(d){const space=SP()[SPACE],L=D.bookings.filter(b=>b.date===d&&b
  $('#dBody').onclick=e=>{const k=e.target.closest('[data-book],[data-hold],[data-blk]');if(!k)return;const s=k.dataset.book||k.dataset.hold||k.dataset.blk;editBooking(null,{date:d,session:s,space,status:k.dataset.book?'confirmed':k.dataset.hold?'hold':'blocked'})}}
 
 /* ---------- the booking editor ---------- */
-let EB=null;
-function editBooking(b,pre){const isNew=!b;EB=JSON.parse(JSON.stringify(b||Object.assign({id:'',date:today(),session:'full',space:SP()[SPACE]||SP()[0],status:'confirmed',customer:{name:'',phone:'',email:''},event:S().eventTypes[0]||'',guests:0,total:0,notes:'',payments:[]},pre||{})));
+let EB=null,PE=null;/* PE: the payment being edited */
+function editBooking(b,pre){const isNew=!b;PE=null;EB=JSON.parse(JSON.stringify(b||Object.assign({id:'',date:today(),session:'full',space:SP()[SPACE]||SP()[0],status:'confirmed',customer:{name:'',phone:'',email:''},event:S().eventTypes[0]||'',guests:0,total:0,notes:'',payments:[]},pre||{})));
  const blk=()=>EB.status==='blocked';
  const draw=()=>{const paid=paidOf(EB),bal=Math.max(0,(+EB.total||0)-paid);
   $('#dBody').innerHTML=`
@@ -418,11 +433,15 @@ function editBooking(b,pre){const isNew=!b;EB=JSON.parse(JSON.stringify(b||Objec
    <label class="f" for="eTotal">Total amount${gstOn()?' including GST':''} (₹)</label><input id="eTotal" type="number" min="0" inputmode="decimal" value="${EB.total||''}" placeholder="Hall rent, catering, decoration…">
    <div class="sum"><div><span>Total</span><b>${rs(EB.total)}</b></div><div><span>Paid</span><b style="color:var(--good)">${rs(paid)}</b></div><div><span>Balance</span><b style="color:${bal?'var(--bad)':'var(--good)'}">${rs(bal)}</b></div></div>
    <h4 style="margin-top:14px">Payments</h4>
-   <div id="ePays">${EB.payments.length?EB.payments.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="pay"><div><b>${x.kind==='refund'?'−':''}${rs(x.amount)}</b> <span class="pill ${x.kind==='refund'?'p-due':'p-paid'}">${KIND[x.kind]}</span><div class="small dim">${fmt(x.date)} · ${METH[x.method]} · ${esc(accName(x.acc||accDef(x.method)))}${x.no?' · '+esc(x.no):''}${x.note?' · '+esc(x.note):''}</div></div>${x.no&&!isNew?`<button type="button" class="btn l s" data-rcpt="${x.id}">Receipt</button>`:'<span></span>'}<button type="button" class="x" data-rmp="${x.id}" aria-label="Remove payment">×</button></div>`).join(''):'<p class="empty small">No payments yet. Add the advance below.</p>'}</div>
-   <div class="g2" style="margin-top:6px"><div><label class="f" for="pA">Amount (₹)</label><input id="pA" type="number" min="0" inputmode="decimal" placeholder="${bal?Math.round(bal):''}"></div><div><label class="f" for="pD">Date</label><input id="pD" type="date" value="${today()}"></div></div>
-   <div class="g2"><div><label class="f" for="pK">Type</label><select id="pK">${Object.entries(KIND).map(([k,v])=>`<option value="${k}" ${k===(EB.payments.length?(bal&&bal<=+EB.total/2?'final':'part'):'advance')?'selected':''}>${v}</option>`).join('')}</select></div><div><label class="f" for="pM">Paid by</label><select id="pM">${Object.entries(METH).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div></div>
-   <label class="f" for="pAcc">Into</label><select id="pAcc">${ACCS().filter(a=>!a.closed).map(a=>`<option value="${a.id}" ${a.id===accDef('cash')?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
-   <div style="margin-top:10px"><button type="button" class="btn l" id="pAdd">+ Add payment</button></div>
+   <div id="ePays">${EB.payments.length?EB.payments.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<div class="pay${PE===x.id?' on':''}" data-edp="${x.id}" title="Tap to edit" style="cursor:pointer${PE===x.id?';outline:2px solid var(--acc);border-radius:10px':''}"><div><b>${x.kind==='refund'?'−':''}${rs(x.amount)}</b> <span class="pill ${x.kind==='refund'?'p-due':'p-paid'}">${KIND[x.kind]}</span><div class="small dim">${fmt(x.date)} · ${METH[x.method]} · ${esc(accName(x.acc||accDef(x.method)))}${x.no?' · '+esc(x.no):''}${x.note?' · '+esc(x.note):''}</div></div>${x.no&&!isNew?`<button type="button" class="btn l s" data-rcpt="${x.id}">Receipt</button>`:'<span></span>'}<button type="button" class="x" data-rmp="${x.id}" aria-label="Remove payment">×</button></div>`).join(''):'<p class="empty small">No payments yet. Add the advance below.</p>'}</div>
+   ${(()=>{const P=PE&&EB.payments.find(x=>x.id===PE),dk=EB.payments.length?(bal&&bal<=+EB.total/2?'final':'part'):'advance',m=P?P.method:'cash';
+    return `<h4 style="margin-top:12px">${P?`Edit payment${P.no?' '+esc(P.no):''}`:'Add a payment'}</h4>
+   <div class="g2" style="margin-top:6px"><div><label class="f" for="pA">Amount (₹)</label><input id="pA" type="number" min="0" inputmode="decimal" value="${P?P.amount:''}" placeholder="${bal?Math.round(bal):''}"></div><div><label class="f" for="pD">Date</label><input id="pD" type="date" value="${P?P.date:today()}"></div></div>
+   <label class="f">Paid by</label><input type="hidden" id="pM" value="${m}"><div class="opts" id="pMs" style="grid-template-columns:repeat(3,1fr);margin-top:4px">${Object.entries(METH).map(([k,v])=>`<button type="button" class="opt ${k===m?'on':''}" data-pm="${k}">${v}</button>`).join('')}</div>
+   <div class="g2"><div><label class="f" for="pK">Type</label><select id="pK">${Object.entries(KIND).map(([k,v])=>`<option value="${k}" ${k===(P?P.kind:dk)?'selected':''}>${v}</option>`).join('')}</select></div>
+   <div><label class="f" for="pAcc">Into</label><select id="pAcc">${ACCS().filter(a=>!a.closed||(P&&P.acc===a.id)).map(a=>`<option value="${a.id}" ${a.id===(P?(P.acc||accDef(P.method)):accDef(m))?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div></div>
+   <label class="f" for="pN">Note (optional)</label><input id="pN" maxlength="120" value="${P?esc(P.note||''):''}" placeholder="UPI ref, cheque no., card last 4 digits…">
+   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${P?`<button type="button" class="btn" id="pUpd">Update payment</button><button type="button" class="btn l" id="pCan">Cancel</button>`:`<button type="button" class="btn l" id="pAdd">+ Add payment</button>`}</div>`})()}
   </div>
   ${!isNew&&EB.status==='confirmed'?`<div class="sec" id="sendBox">${sendBox(EB)}</div><div class="sec" id="stdBox">${stdBox(EB)}</div>`:''}`}
   <p class="err" id="eErr"></p>`;
@@ -435,11 +454,14 @@ function editBooking(b,pre){const isNew=!b;EB=JSON.parse(JSON.stringify(b||Objec
   $('#eSt').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;pull();EB.status=b.dataset.st;draw()};
   $('#eSes').onclick=e=>{const b=e.target.closest('[data-se]');if(!b)return;pull();EB.session=b.dataset.se;draw()};
   const t=$('#eTotal');if(t)t.oninput=()=>{pull();const paid=paidOf(EB),bal=Math.max(0,EB.total-paid);const s=$('.sum');if(s)s.innerHTML=`<div><span>Total</span><b>${rs(EB.total)}</b></div><div><span>Paid</span><b style="color:var(--good)">${rs(paid)}</b></div><div><span>Balance</span><b style="color:${bal?'var(--bad)':'var(--good)'}">${rs(bal)}</b></div>`};
-  const pa=$('#pAdd');if(pa)pa.onclick=()=>{const a=+$('#pA').value;if(!(a>0)){$('#pA').focus();return}pull();EB.payments.push({id:Math.random().toString(16).slice(2,12),date:$('#pD').value||today(),amount:a,kind:$('#pK').value,method:$('#pM').value,acc:$('#pAcc').value,note:''});draw();toast('Payment added. Press Save to keep it.')};
-  const pm=$('#pM');if(pm)pm.onchange=()=>{$('#pAcc').value=accDef(pm.value)};
-  $('#dBody').onclick=e=>{const r=e.target.closest('[data-rmp]');if(r){const x=EB.payments.find(y=>y.id===r.dataset.rmp);if(x&&x.no&&!confirm(`Remove payment ${x.no}? Its receipt number will not be used again.`))return;pull();EB.payments=EB.payments.filter(x=>x.id!==r.dataset.rmp);draw()}
+  const pa=$('#pAdd');if(pa)pa.onclick=()=>{const a=+$('#pA').value;if(!(a>0)){$('#pA').focus();return}pull();EB.payments.push({id:Math.random().toString(16).slice(2,12),date:$('#pD').value||today(),amount:a,kind:$('#pK').value,method:$('#pM').value,acc:$('#pAcc').value,note:$('#pN').value.trim()});draw();toast('Payment added. Press Save to keep it.')};
+  const pu=$('#pUpd');if(pu)pu.onclick=()=>{const a=+$('#pA').value;if(!(a>0)){$('#pA').focus();return}pull();const x=EB.payments.find(y=>y.id===PE);if(x)Object.assign(x,{date:$('#pD').value||x.date,amount:a,kind:$('#pK').value,method:$('#pM').value,acc:$('#pAcc').value,note:$('#pN').value.trim()});PE=null;draw();toast('Payment changed. Press Save to keep it.')};
+  const pc=$('#pCan');if(pc)pc.onclick=()=>{pull();PE=null;draw()};
+  const pms=$('#pMs');if(pms)pms.onclick=e=>{const k=e.target.closest('[data-pm]');if(!k)return;$('#pM').value=k.dataset.pm;pms.querySelectorAll('[data-pm]').forEach(x=>x.classList.toggle('on',x===k));$('#pAcc').value=accDef(k.dataset.pm)};
+  $('#dBody').onclick=e=>{const ed=e.target.closest('[data-edp]');if(ed&&!e.target.closest('button')){pull();PE=PE===ed.dataset.edp?null:ed.dataset.edp;draw();const f=$('#pA');if(f&&PE){f.scrollIntoView({block:'center',behavior:'smooth'});f.focus()}return}
+   const r=e.target.closest('[data-rmp]');if(r){const x=EB.payments.find(y=>y.id===r.dataset.rmp);if(x&&x.no&&!confirm(`Remove payment ${x.no}? Its receipt number will not be used again.`))return;pull();if(PE===r.dataset.rmp)PE=null;EB.payments=EB.payments.filter(x=>x.id!==r.dataset.rmp);draw()}
    const rc=e.target.closest('[data-rcpt]');if(rc){const saved=D.bookings.find(b=>b.id===EB.id),x=saved&&(saved.payments||[]).find(y=>y.id===rc.dataset.rcpt);if(x)receiptFor(saved,x);else toast('Save the booking first.')}};
-  $('#eSave').onclick=async e=>{pull();$('#eErr').textContent='';const pend=$('#pA')&&+$('#pA').value;if(pend>0){EB.payments.push({id:Math.random().toString(16).slice(2,12),date:$('#pD').value||today(),amount:pend,kind:$('#pK').value,method:$('#pM').value,acc:$('#pAcc').value,note:''})}
+  $('#eSave').onclick=async e=>{pull();$('#eErr').textContent='';const pend=$('#pA')&&+$('#pA').value,pf={date:$('#pD')&&$('#pD').value||today(),amount:pend,kind:$('#pK')&&$('#pK').value,method:$('#pM')&&$('#pM').value,acc:$('#pAcc')&&$('#pAcc').value,note:$('#pN')?$('#pN').value.trim():''};if(pend>0){const ex=PE&&EB.payments.find(x=>x.id===PE);if(ex)Object.assign(ex,pf);else EB.payments.push({id:Math.random().toString(16).slice(2,12),...pf})}PE=null;
    await busy(e.target,async()=>{try{const j=await api('biz.booking',{booking:EB});if(j.codes){J.codes=j.codes;J.cardsUsed=j.cardsUsed}setData(j.data);closeDrawer();if(j.auto){sendSheet(j.booking,j.auto);return}toast(EB.status==='blocked'?'Blocked.':EB.status==='enquiry'?'Enquiry saved.':isNew?'Booking saved.':'Saved.')}catch(er){$('#eErr').textContent=er.message;if(pend>0)EB.payments.pop()}})};
   const del=$('#eDel');if(del)del.onclick=async e=>{if(!confirm(EB.status==='blocked'?'Unblock this session?':'Delete this booking and its payments? To keep the record, set it to Cancelled instead.'))return;await busy(e.target,async()=>{const j=await api('biz.booking.del',{id:EB.id});setData(j.data);closeDrawer();toast('Deleted.')})};
   const rec=$('#eRec');if(rec)rec.onclick=()=>{pull();receipt(EB)};
@@ -475,7 +497,7 @@ const invPart=b=>{const u=invUrl(b);if(!u)return '';const T=taxOf(b),G=b.invoice
 const stdPart=b=>{const c=codeOf(b);return c&&!c.used?`Our gift for your ${b.event||'event'}: make your own animated Save the Date card for free. Choose any design and add your names:\n${stdUrl(c)}\nYour code ${c.code} is applied at the last step.`:''};
 const msgBook=b=>`${hiTo(b)} ${bookLine(b)}${venueInfo()}\n\nThank you!`;
 const msgInv=b=>`${hiTo(b)} This is ${S().venueName}. ${invPart(b)}\n${+b.total?`Paid ${rs(paidOf(b))}, balance ${rs(Math.max(0,b.total-paidOf(b)))}. `:''}You can view, download or print it from the link.\n\nThank you!`;
-const msgStd=b=>`${hiTo(b)} This is ${S().venueName}. ${stdPart(b)}\nShare your card's link with your guests.\n\nThank you!`;
+const msgStd=b=>`${hiTo(b)} This is ${S().venueName}. ${stdPart(b)}\nShare your card's link with your guests.${venueInfo()}\n\nThank you!`;
 /* everything at once: the booking, the invoice, the Save the Date and the venue details */
 const waText=b=>{const ok=b.status==='confirmed',inv=ok?invPart(b):'',st=ok?stdPart(b):'';
  return `${hiTo(b)} ${bookLine(b)}${inv?'\n\n'+inv:''}${st?'\n\n'+st:''}${venueInfo()}\n\nThank you!`};
@@ -483,15 +505,28 @@ const waOpen=(b,t)=>b.customer.phone?waLink(b.customer.phone,t):`https://wa.me/?
 /* the send buttons on a confirmed booking: makes the invoice or the code first when it is missing */
 function sendBox(b){const c=codeOf(b),G=(S().gst||{}).on;
  return `<h4>Send to ${esc(b.customer.name||'the customer')} on WhatsApp</h4><p class="small muted" style="margin:6px 0 10px">Opens ${b.customer.phone?'their chat':'WhatsApp'} with the message ready; you press Send.${b.customer.phone?'':' Add their phone number to go straight to their chat.'}</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn s" data-send="all">Everything</button><button type="button" class="btn l s" data-send="book">Booking confirmation</button>${+b.total?`<button type="button" class="btn l s" data-send="inv">${G?'GST invoice':'Invoice'}</button>`:''}${c||(J.plan.open&&J.plan.cardsPerMonth)?`<button type="button" class="btn l s" data-send="std">Save the Date</button>`:''}</div><p class="err" id="sendErr"></p>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn s" data-send="all">Everything</button><button type="button" class="btn l s" data-send="book">Booking confirmation</button>${+b.total?`<button type="button" class="btn l s" data-send="inv">${G?'GST invoice link':'Invoice link'}</button><button type="button" class="btn l s" data-send="pdf" id="pdfBtn">${G?'GST invoice PDF':'Invoice PDF'}</button>`:''}${c||(J.plan.open&&J.plan.cardsPerMonth)?`<button type="button" class="btn l s" data-send="std">Save the Date</button>`:''}</div><p class="err" id="sendErr"></p>`}
 function wireSend(id){const box=$('#sendBox');if(!box)return;box.onclick=async e=>{const k=e.target.closest('[data-send]');if(!k)return;const kind=k.dataset.send;$('#sendErr').textContent='';
  let b=D.bookings.find(x=>x.id===id);if(!b)return;const w=open('','_blank');
  try{
+  if(kind==='pdf'){if(w)w.close();return sendPdf(b,k)}
   if((kind==='inv'||(kind==='all'&&+b.total))&&!(b.invoice&&b.key)){const j=await api('biz.invoice',{id});setData(j.data);b=j.booking;if(EB&&EB.id===id){EB.invoice=b.invoice;EB.key=b.key}}
   if((kind==='std'||kind==='all')&&!codeOf(b)&&J.plan.open&&J.plan.cardsPerMonth){try{const j=await api('biz.code',{id});J.codes=j.codes;if(j.cardsUsed!=null)J.cardsUsed=j.cardsUsed;const sb=$('#stdBox');if(sb){sb.innerHTML=stdBox(b);wireStd(b)}}catch(er){if(kind==='std')throw er}}
   const t=kind==='book'?msgBook(b):kind==='inv'?msgInv(b):kind==='std'?msgStd(b):waText(b);
   if(w)w.location.href=waOpen(b,t);else location.href=waOpen(b,t)}
  catch(er){if(w)w.close();$('#sendErr').textContent=er.message}}}
+/* the invoice as a PDF file: on a phone the share sheet (pick WhatsApp, then their chat); on a computer it downloads and their chat opens to attach it */
+let PDFF=null;
+async function sendPdf(b,btn){const id=b.id,err=$('#sendErr');
+ if(PDFF&&PDFF.id===id&&btn.dataset.ready){const f=PDFF.file,t=`${hiTo(b)} This is ${S().venueName}. Your ${BIZDOC.title(b).toLowerCase()} ${b.invoice.no} is attached.${+b.total?` Paid ${rs(paidOf(b))}, balance ${rs(Math.max(0,b.total-paidOf(b)))}.`:''}\n\nThank you!`;
+  if(navigator.canShare&&navigator.share&&TOUCH){let ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}if(ok){try{await navigator.share({files:[f],text:t,title:f.name})}catch(e){if(e&&e.name!=='AbortError')err.textContent='Could not open sharing: '+e.message}return}}
+  saveLink(f,f.name);open(waOpen(b,t),'_blank','noopener');toast('PDF downloaded. Attach it in the WhatsApp chat that opened.');return}
+ await busy(btn,async()=>{try{
+  if(!(b.invoice&&b.key)){const j=await api('biz.invoice',{id});setData(j.data);b=j.booking;if(EB&&EB.id===id){EB.invoice=b.invoice;EB.key=b.key}}
+  const blob=await BIZDOC.pdf(b,S());PDFF={id,file:new File([blob],BIZDOC.pdfName(b),{type:'application/pdf'})};
+  btn.dataset.ready='1'}
+ catch(e){err.textContent=e.message}});
+ if(btn.dataset.ready){btn.classList.remove('l');btn.textContent=TOUCH&&navigator.canShare?'Share PDF on WhatsApp':'Download PDF and open chat';toast('PDF ready. Tap again to send it.')}}
 /* after a booking is confirmed: what was made, and the message ready to send */
 function sendSheet(b,auto){const ph=b.customer.phone,c=codeOf(b),msg=waText(b);
  drawer('Booking confirmed',`<div class="sec"><h4>${esc(b.customer.name||'Customer')} · ${fmt(b.date,{weekday:'short'})}</h4>

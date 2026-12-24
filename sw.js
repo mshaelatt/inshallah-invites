@@ -1,7 +1,15 @@
-/* Notifications for the admin panel and collaborator accounts. Shows pushes from api/_push.js and opens the right page when one is tapped.
-   It has no fetch handler, so it never changes how any page of the site loads. */
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+/* The service worker of the business, collaborator and admin apps.
+   Notifications: shows pushes from api/_push.js and opens the right page when one is tapped.
+   Offline: pages always come from the network as before; only when there is no connection
+   does a page being opened show offline.html instead of the browser's error. */
+const OFF = 'ii-offline-1';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(OFF).then(c => c.addAll(['/offline.html', '/assets/app/icon-192.png'])).catch(() => {})); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ii-offline-') && k !== OFF).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.mode === 'navigate') { e.respondWith(fetch(r).catch(() => caches.match('/offline.html'))); return; }
+  if (r.method === 'GET' && new URL(r.url).pathname === '/assets/app/icon-192.png') e.respondWith(fetch(r).catch(() => caches.match(r)));
+});
 
 self.addEventListener('push', e => {
   let d = {};
