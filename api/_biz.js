@@ -11,7 +11,7 @@
 // availability read (?a=avail) needs no sign-in.
 import crypto from 'node:crypto';
 import { list, put, del } from '@vercel/blob';
-import { ENV, send, rzp, readStore, writeStore, istDay, ledgerOf } from './_lib.js';
+import { ENV, send, rzp, readStore, writeStore, istDay, ledgerOf, redis, redisOn } from './_lib.js';
 
 export const BIZ_FEE = 1000;                       // rupees a month after the trial
 export const TRIAL_DAYS = 30;
@@ -48,6 +48,8 @@ export const defaultSettings = p => ({
   invPrefix: 'INV', rcptPrefix: 'RCPT', invNote: '',
 });
 export const ACC_TYPES = { cash: 'Cash', bank: 'Bank', upi: 'UPI / wallet', card: 'Card', other: 'Other' };
+export const MAX_PHOTOS = 12;
+const PHOTO = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/bizphotos\/[A-Za-z0-9._/-]+$/;
 function cleanSettings(raw, p) {
   const d = defaultSettings(p), r = raw && typeof raw === 'object' ? raw : {};
   const ses = k => { const x = (r.sessions || {})[k] || {}; return { label: s(x.label, 30) || d.sessions[k].label, from: tOk(x.from) ? x.from : d.sessions[k].from, to: tOk(x.to) ? x.to : d.sessions[k].to }; };
@@ -61,6 +63,12 @@ function cleanSettings(raw, p) {
     /* the venue details added to every WhatsApp message to a customer */
     msgVenue: r.msgVenue !== false, mapUrl: /^https?:\/\/\S+$/i.test(s(r.mapUrl, 300)) ? s(r.mapUrl, 300) : '',
     custPhone: s(r.custPhone, 20), custNote: sl(r.custNote, 800),
+    /* the customer page (venue.html): pictures (first one is the cover), details and links */
+    photos: [...new Set((Array.isArray(r.photos) ? r.photos : []).map(String).filter(u => PHOTO.test(u)))].slice(0, MAX_PHOTOS),
+    facilities: [...new Set((Array.isArray(r.facilities) ? r.facilities : []).map(x => s(x, 40)).filter(Boolean))].slice(0, 30),
+    capacity: Math.max(0, Math.min(100000, Math.round(+r.capacity || 0))), hours: s(r.hours, 80), showEmail: !!r.showEmail,
+    insta: s(r.insta, 60).replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[^A-Za-z0-9._].*$/, '').slice(0, 30),
+    website: /^https?:\/\/[^\s"'<>]+$/i.test(s(r.website, 200)) ? s(r.website, 200) : '',
     ...cleanMoney(r, d),
   };
 }
@@ -152,11 +160,11 @@ export async function bizRead(p) {
         const d = await r.json(), settings = cleanSettings(d.settings, p);
         const txns = Array.isArray(d.txns) ? d.txns : [];
         if (Array.isArray(d.expenses) && d.expenses.length) txns.push(...d.expenses.map(x => fromOldExpense(x, settings)));
-        return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], v: +d.v || 0 };
+        return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], leads: Array.isArray(d.leads) ? d.leads : [], v: +d.v || 0 };
       }
     }
   } catch (e) { console.error('biz read', p.id, String(e.message || e).slice(0, 200)); throw new Error('Could not load your data just now. Please try again.'); }
-  return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], v: 0 };
+  return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], leads: [], v: 0 };
 }
 async function bizWrite(p, data) {
   const old = (await list({ prefix: prefix(p.id) })).blobs.map(b => b.url);
@@ -364,6 +372,7 @@ async function takeInbox(p) {
       const r = await fetch(x.url, { cache: 'no-store' });
       if (!r.ok) continue;
       const f = await r.json(), b = f.booking;
+      if (f.lead) { if (!d.leads.some(y => y.id === f.lead.id)) d.leads = [f.lead, ...d.leads].slice(0, 2000); done.push(x.url); continue; }
       if (!d.bookings.some(y => y.id === b.id)) d.bookings = [b, ...d.bookings].slice(0, 6000);
       d.forms = d.forms.filter(y => y.key !== f.key);
       done.push(x.url);
@@ -404,6 +413,41 @@ export async function publicForm(req, res) {
   return send(res, 200, { ok: true });
 }
 
+/* ---------- a quote or a question from the customer page (venue.html), no sign-in ----------
+   Written to the same inbox as the booking forms; it becomes a lead: { id, at, kind: quote|question, name, phone, email, event, date,
+   session, space, guests, msg, status: new|quoted|done|booked, quote } when the dashboard loads. */
+const askSeen = new Map();
+async function askTooMany(ip) {
+  const hour = Math.floor(Date.now() / 3600e3), k = `ask:${crypto.createHash('sha256').update(ip).digest('hex').slice(0, 24)}:${hour}`;
+  if (redisOn()) { try { const [n] = await redis([['INCR', k], ['EXPIRE', k, 3700]]); return +n > 8; } catch { /* count here instead */ } }
+  if (askSeen.size > 5000) askSeen.clear();
+  askSeen.set(k, (askSeen.get(k) || 0) + 1); return askSeen.get(k) > 8;
+}
+export async function publicAsk(req, res) {
+  const q = req.body || {}, r = q.ask || {}, id = String(q.v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (r.web) return send(res, 200, { ok: true });                    // a hidden field people never see; only robots fill it in
+  const p = id && (await readStore('partners', [])).find(x => x.id === id);
+  if (!p || p.kind !== 'business' || !p.loginOn || p.status === 'ended' || !planOf(p).open) return send(res, 404, { error: 'This page is not taking messages just now.' });
+  if (!s(r.name, 80)) return send(res, 400, { error: 'Please add your name.' });
+  if (s(r.phone, 20).replace(/\D/g, '').length < 7) return send(res, 400, { error: 'Please add your phone number.' });
+  const kind = r.kind === 'question' ? 'question' : 'quote', today = istDay();
+  if (kind === 'question' && !sl(r.msg, 1000)) return send(res, 400, { error: 'Please write your question.' });
+  const S = (await bizRead(p)).settings;
+  if (!S.publicOn) return send(res, 404, { error: 'This page is not taking messages just now.' });
+  if (await askTooMany(String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'none')) return send(res, 429, { error: 'You have sent several messages already. Please call or use WhatsApp.' });
+  if ((await list({ prefix: `${inbox(id)}ask-` })).blobs.length >= 200) return send(res, 429, { error: 'Please call or use WhatsApp just now.' });
+  const date = dOk(r.date) && r.date >= today && r.date <= istDay(Date.now() + 730 * DAY) ? r.date : '';
+  const lead = { id: rid(), at: new Date().toISOString(), kind, name: s(r.name, 80), phone: s(r.phone, 20), email: s(r.email, 120), event: kind === 'quote' ? s(r.event, 40) : '',
+    date, session: date && SESSIONS.includes(r.session) ? r.session : '', space: S.spaces.includes(r.space) ? r.space : '',
+    guests: Math.max(0, Math.min(100000, Math.round(+r.guests || 0))), msg: sl(r.msg, 1000), status: 'new' };
+  try { await put(`${inbox(id)}ask-${lead.id}.json`, JSON.stringify({ lead }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }); }
+  catch (e) { console.error('ask', id, String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send just now. Please try again.' }); }
+  const { notifyPartner } = await import('./_push.js');
+  await notifyPartner(id, { title: kind === 'quote' ? `${lead.name} asks for a quote` : `${lead.name} has a question`, body: [lead.event, date && dayName(date), lead.msg].filter(Boolean).join(' · ').slice(0, 120), url: '/business.html#leads', tag: `ask-${lead.id}` }).catch(() => {});
+  return send(res, 200, { ok: true });
+}
+
 /* ---------- public availability (venue.html), no sign-in ---------- */
 export async function publicAvail(req, res) {
   const id = String((req.query || {}).v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
@@ -416,7 +460,9 @@ export async function publicAvail(req, res) {
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
   return send(res, 200, {
     name: S.venueName, type: BIZ_TYPES[S.bizType], city: S.city, address: S.address, about: S.about,
-    phone: S.phone, spaces: S.spaces, sessions: S.sessions, today, taken,
+    phone: S.custPhone || S.phone, email: S.showEmail ? S.email : '', map: S.mapUrl, hours: S.hours, insta: S.insta, website: S.website,
+    photos: S.photos, facilities: S.facilities, capacity: S.capacity, eventTypes: S.eventTypes,
+    spaces: S.spaces, sessions: S.sessions, today, taken,
   });
 }
 
@@ -478,12 +524,38 @@ export async function bizControl(req, res, p, a, body) {
     const auto = confirmedNow ? autoInvoice(d, b, today) : null;
     if (b.status === 'confirmed' && !b.key) b.key = crypto.randomBytes(12).toString('base64url');
     d.bookings = [b, ...d.bookings.filter(x => x.id !== b.id)].slice(0, 6000);
+    if (raw.lead) d.leads.forEach(x => { if (x.id === raw.lead) { x.status = 'booked'; x.booking = b.id; } });
     await bizWrite(p, d);
     if (b.status !== 'confirmed') await revokeCodes(p, [b.id]);
     if (auto) Object.assign(auto, await autoCode(p, d, b, today));
     const out = { ok: true, booking: b, data: d, ...(auto ? { auto } : {}) };
     if (auto) { out.codes = await bizCodes(p); out.cardsUsed = await cardsUsed(p, null, out.codes); }
     return send(res, 200, out);
+  }
+  if (a === 'biz.lead' || a === 'biz.lead.del') {
+    const x = d.leads.find(y => y.id === String(body.id || ''));
+    if (!x) return send(res, 404, { error: 'That enquiry is not there any more.' });
+    if (a === 'biz.lead.del') d.leads = d.leads.filter(y => y !== x);
+    else {
+      if (['new', 'quoted', 'done'].includes(body.status)) x.status = body.status;
+      if (body.quote) x.quote = { amount: amt(body.quote.amount), note: sl(body.quote.note, 600), at: today };
+    }
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  }
+  if (a === 'biz.photo') {
+    /* a picture for the customer page: a JPEG the browser has already made smaller, as base64 */
+    if (d.settings.photos.length >= MAX_PHOTOS) return send(res, 400, { error: `You can have ${MAX_PHOTOS} pictures. Remove one first.` });
+    const buf = Buffer.from(String(body.data || '').replace(/^data:image\/jpeg;base64,/, ''), 'base64');
+    if (buf.length < 1000 || buf.length > 3 * 1024 * 1024 || buf[0] !== 0xff || buf[1] !== 0xd8) return send(res, 400, { error: 'That picture could not be read. Please try another one.' });
+    const up = await put(`bizphotos/${p.id}/${rid()}.jpg`, buf, { access: 'public', addRandomSuffix: true, contentType: 'image/jpeg', cacheControlMaxAge: 31536000 });
+    d.settings.photos = [...d.settings.photos, up.url];
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  }
+  if (a === 'biz.photo.del') {
+    const u = String(body.url || '');
+    if (!d.settings.photos.includes(u)) return send(res, 404, { error: 'That picture is not there any more.' });
+    d.settings.photos = d.settings.photos.filter(x => x !== u);
+    await bizWrite(p, d); await del(u).catch(() => {}); return send(res, 200, { ok: true, data: d });
   }
   if (a === 'biz.form') {
     const r = body.form || {}, date = r.date ? String(r.date) : '';
@@ -529,7 +601,9 @@ export async function bizControl(req, res, p, a, body) {
     return send(res, 200, { ok: true, booking: b, data: d });
   }
   if (a === 'biz.settings') {
-    const set = cleanSettings({ ...d.settings, ...(body.settings || {}) }, p);
+    const set = cleanSettings({ ...d.settings, ...(body.settings || {}) }, p), had = d.settings.photos;
+    /* settings may put the pictures in another order; adding and removing them is biz.photo and biz.photo.del */
+    set.photos = [...set.photos.filter(u => had.includes(u)), ...had.filter(u => !set.photos.includes(u))];
     /* a hall that still has bookings cannot disappear: its bookings would lose their place on the calendar */
     const gone = d.settings.spaces.filter(x => !set.spaces.includes(x));
     const used = gone.filter(x => d.bookings.some(b => b.space === x && b.status !== 'cancelled' && b.date >= today));

@@ -112,6 +112,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
 .pay{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.pay:last-child{border-bottom:0}
 .x{border:0;background:none;color:var(--dim);cursor:pointer;font-size:18px;line-height:1;padding:4px 6px;border-radius:6px}.x:hover{background:var(--card2);color:var(--bad)}
 .pick{display:flex;width:100%;gap:14px;align-items:center;text-align:left;padding:16px;margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer}.pick:hover{border-color:var(--acc)}.pick .dt{height:50px;display:grid;place-items:center;flex:none;padding:0}.pick .dt svg{width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pick .t{flex:1}.pick b{display:block;font:700 15.5px var(--head)}.pick small{display:block;color:var(--muted);font:13px/1.4 var(--ui);margin-top:2px}
+.phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}.phs figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2)}.phs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.phs figcaption{display:flex;align-items:center;gap:4px;padding:6px;font:600 12px var(--head);color:var(--muted);min-height:42px}.phs figcaption .x{margin-left:auto}
 .slot{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:10px}
 .slot .w{width:86px;flex:none;font:700 13px var(--head)}.slot .w small{display:block;font:500 11.5px var(--ui);color:var(--dim)}.slot .b{flex:1;min-width:0}.slot .acts{display:flex;gap:6px;flex-wrap:wrap}
 .copy{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:10px;padding:6px 6px 6px 12px;font:600 13px var(--ui);overflow-wrap:anywhere}.copy span{flex:1;min-width:0}
@@ -165,8 +166,9 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
 
   <!-- HOME -->
   <section data-v="home">
-   <div class="hero"><div><h2 id="hi">Assalamu alaikum</h2><p id="hiSub"></p></div><div class="acts"><button class="btn" data-new="booking"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New booking</button><button class="btn l" data-new="block">Block a date</button><button class="btn l" data-go="share">Share your calendar</button></div></div>
+   <div class="hero"><div><h2 id="hi">Assalamu alaikum</h2><p id="hiSub"></p></div><div class="acts"><button class="btn" data-new="booking"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New booking</button><button class="btn l" data-new="block">Block a date</button><button class="btn l" data-go="share">Share your page</button></div></div>
    <div class="card mt" id="decide" hidden></div>
+   <div class="card mt" id="asks" hidden></div>
    <div class="grid k4 mt" id="kpis"></div>
    <div class="grid two mt">
     <div class="card"><h2>Coming up<span class="sp"><button class="btn l s" data-go="calendar">Calendar</button></span></h2><div class="list" id="upcoming"></div></div>
@@ -225,21 +227,44 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
    <div class="card mt"><h2>Cards you have made</h2><div class="scroll" id="cardList"></div></div>
   </section>
 
-  <!-- SETTINGS -->
-  <section data-v="settings" hidden>
-   <div class="card" id="instCard" hidden style="margin-bottom:16px"><div class="inst"><img src="/assets/app/icon-192.png" alt=""><div style="flex:1;min-width:0"><h2 style="margin:0">Get the app</h2><p class="small muted" style="margin:2px 0 0" id="instTxt">Open your bookings from your Home Screen, full screen, with alerts.</p></div><button class="btn" id="instBtn" type="button">Install</button></div></div>
-   <div class="grid two">
-    <div class="card"><h2>Your business</h2>
+  <!-- THE CUSTOMER PAGE -->
+  <section data-v="page" hidden>
+   <div class="card" id="shareCard"><h2>Share your page</h2><p class="muted small" style="margin:0">Customers see your pictures, details and free dates, and can ask for a quote. They never see who booked or any amounts.</p>
+     <label class="switch"><input type="checkbox" id="pubOn"><span><b>My page is on</b><br><span class="small muted">Anyone with the link can see it</span></span></label>
+     <label class="switch"><input type="checkbox" id="pubHolds"><span><b>Show holds as "on hold"</b><br><span class="small muted">Off shows them as booked</span></span></label>
+     <div class="copy" style="margin-top:8px"><span id="pubUrl"></span><button class="btn l s" id="pubCopy">Copy</button><a class="btn l s" id="pubOpen" target="_blank" rel="noopener">Open</a></div>
+     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn l s" id="pubWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn s" data-save="public">Save</button></div></div>
+   <div class="card mt"><h2>Pictures<span class="sp small muted" id="phN" style="font:500 13px var(--ui)"></span></h2><p class="muted small" style="margin:0">The first one is the big picture at the top of your page.</p>
+    <div class="phs" id="phs"></div><input type="file" id="phIn" accept="image/*" multiple hidden><button class="btn" id="phAdd" type="button">+ Add pictures</button><p class="err" id="phErr" role="alert"></p></div>
+   <div class="mt">
+    <div class="card"><h2>Details and contact</h2>
      <label class="f" for="sName">Name shown to customers</label><input id="sName" maxlength="80">
      <div class="g2"><div><label class="f" for="sType">Kind</label><select id="sType"></select></div><div><label class="f" for="sCity">City</label><input id="sCity" maxlength="60"></div></div>
      <label class="f" for="sAddr">Address</label><input id="sAddr" maxlength="200">
      <div class="g2"><div><label class="f" for="sPhone">Phone / WhatsApp</label><input id="sPhone" maxlength="20" inputmode="tel"></div><div><label class="f" for="sEmail">Email</label><input id="sEmail" maxlength="120" type="email"></div></div>
-     <label class="f" for="sAbout">A line about you (on your public calendar)</label><textarea id="sAbout" maxlength="600"></textarea>
+     <label class="switch" style="padding:8px 0 0"><input type="checkbox" id="sShowEmail"><span class="small">Show my email on the page</span></label>
+     <label class="f" for="sAbout">About your venue</label><textarea id="sAbout" maxlength="600" rows="4" placeholder="What makes your venue special"></textarea>
+     <div class="g2"><div><label class="f" for="sCap">Guests, up to</label><input id="sCap" type="number" min="0" max="100000" inputmode="numeric"></div><div><label class="f" for="sHours">Visiting hours</label><input id="sHours" maxlength="80" placeholder="10 AM to 8 PM, every day"></div></div>
+     <label class="f" for="sFac">Facilities (one per line)</label><textarea id="sFac" rows="6" placeholder="Air conditioned&#10;Parking for 200 cars&#10;Prayer room&#10;Bridal room"></textarea>
+     <div class="g2"><div><label class="f" for="sInsta">Instagram</label><input id="sInsta" maxlength="60" autocapitalize="none" placeholder="yourvenue"></div><div><label class="f" for="sWeb">Website</label><input id="sWeb" maxlength="200" inputmode="url" autocapitalize="none" placeholder="https://…"></div></div>
+     <p class="small muted" style="margin:10px 0 0">Your Google Maps link and customer number come from Settings, Venue details for customers.</p>
      <div style="margin-top:12px"><button class="btn" data-save="profile">Save</button></div></div>
-    <div class="card" id="msgCard"><h2>Venue details for customers</h2><p class="muted small" style="margin:0">Sent with every WhatsApp message to a customer: the booking confirmation, the invoice and the Save the Date. Your name and address above are used too.</p>
+   </div>
+  </section>
+
+  <!-- ENQUIRIES FROM THE CUSTOMER PAGE -->
+  <section data-v="leads" hidden>
+   <div class="card"><div class="tools"><div class="chips" id="lfilt"></div></div><div class="list" id="llist"></div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-v="settings" hidden>
+   <div class="card" id="instCard" hidden style="margin-bottom:16px"><div class="inst"><img src="/assets/app/icon-192.png" alt=""><div style="flex:1;min-width:0"><h2 style="margin:0">Get the app</h2><p class="small muted" style="margin:2px 0 0" id="instTxt">Open your bookings from your Home Screen, full screen, with alerts.</p></div><button class="btn" id="instBtn" type="button">Install</button></div></div>
+   <div class="grid two">
+    <div class="card" id="msgCard"><h2>Venue details for customers</h2><p class="muted small" style="margin:0">Sent with every WhatsApp message to a customer: the booking confirmation, the invoice and the Save the Date. Your name and address from My page are used too.</p>
      <label class="switch" style="margin-top:10px"><input type="checkbox" id="mOn"><span><b>Add my venue details to messages</b></span></label>
      <label class="f" for="mMap">Google Maps link</label><input id="mMap" maxlength="300" inputmode="url" placeholder="https://maps.app.goo.gl/…">
-     <label class="f" for="mPh">Contact number for customers</label><input id="mPh" maxlength="20" inputmode="tel" placeholder="Your phone above, if empty">
+     <label class="f" for="mPh">Contact number for customers</label><input id="mPh" maxlength="20" inputmode="tel" placeholder="Your phone from My page, if empty">
      <label class="f" for="mNote">Details we always send</label><textarea id="mNote" maxlength="800" rows="5" placeholder="Parking for 200 cars. Please arrive 30 minutes early. Balance to be paid 7 days before the event."></textarea>
      <p class="small muted" style="margin:12px 0 4px">How the booking confirmation looks:</p><pre id="mPrev" class="small" style="white-space:pre-wrap;margin:0;padding:10px 12px;border-radius:10px;background:var(--field);font:inherit;max-height:260px;overflow:auto"></pre>
      <div style="margin-top:12px"><button class="btn" data-save="msg">Save</button></div></div>
@@ -267,11 +292,6 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
      <label class="f" for="cInc" style="margin-top:0">Kinds of income, other than bookings (one per line)</label><textarea id="cInc" style="min-height:110px"></textarea>
      <label class="f">Kinds of expenses, and a monthly budget if you want one</label><div id="expRows"></div><button class="btn l s" id="addCat">+ Add a kind of expense</button>
      <div style="margin-top:12px"><button class="btn" data-save="cats">Save</button></div></div>
-    <div class="card" id="shareCard"><h2>Your public calendar</h2><p class="muted small" style="margin:0">Customers see which sessions are free, with your name and a WhatsApp button. They never see who booked or any amounts.</p>
-     <label class="switch"><input type="checkbox" id="pubOn"><span><b>Share my calendar</b><br><span class="small muted">Anyone with the link can see free dates</span></span></label>
-     <label class="switch"><input type="checkbox" id="pubHolds"><span><b>Show holds as "on hold"</b><br><span class="small muted">Off shows them as booked</span></span></label>
-     <div class="copy" style="margin-top:8px"><span id="pubUrl"></span><button class="btn l s" id="pubCopy">Copy</button><a class="btn l s" id="pubOpen" target="_blank" rel="noopener">Open</a></div>
-     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn l s" id="pubWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn s" data-save="public">Save</button></div></div>
     <div class="card" id="planCard"><h2>Your plan</h2><div id="planBox"></div></div>
     <div class="card"><h2>Password</h2><form id="pwForm"><label class="f" for="pwOld" style="margin-top:0">Current password</label><input id="pwOld" type="password" autocomplete="current-password"><label class="f" for="pwNew">New password (8 or more characters)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8"><div style="margin-top:12px"><button class="btn" id="pwBtn">Save new password</button></div><p class="err" id="pwErr"></p></form></div>
     <div class="card"><h2>This device</h2><p class="muted small" style="margin:0 0 12px">Signed in as <b id="whoId"></b>.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mode" id="modeBtn2" type="button"></button><button class="btn l" id="out">Sign out</button></div></div>
@@ -295,9 +315,9 @@ const fmt=(d,o)=>d?new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',Object.as
 const MON=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});
 const tok=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}};
 const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3200)};
-const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',bookings:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',accounts:'<path d="M3 7h18v12H3z"/><path d="M16 13h2M3 7l3-4h12l3 4"/>',reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',cards:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const IC={leads:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',page:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.4"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',bookings:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',accounts:'<path d="M3 7h18v12H3z"/><path d="M16 13h2M3 7l3-4h12l3 4"/>',reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',cards:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
-const VIEWS=[['home','Home'],['calendar','Calendar'],['bookings','Bookings'],['accounts','Accounts'],['reports','Reports & sales'],['cards','Save the Date'],['settings','Settings']];
+const VIEWS=[['home','Home'],['calendar','Calendar'],['bookings','Bookings'],['accounts','Accounts'],['reports','Reports & sales'],['cards','Save the Date'],['leads','Enquiries'],['page','My page'],['settings','Settings']];
 const ST={enquiry:'Enquiry',hold:'On hold',confirmed:'Confirmed',blocked:'Blocked',cancelled:'Cancelled'};
 const METH={cash:'Cash',upi:'UPI',card:'Card',bank:'Bank transfer',cheque:'Cheque',other:'Other'},KIND={advance:'Advance',part:'Part payment',final:'Final payment',refund:'Refund'};
 const PHONE=matchMedia('(max-width:860px)');let J=null,D=null,VIEW='home',CM=today().slice(0,7),SPACE=0;
@@ -339,10 +359,10 @@ const S=()=>D.settings,SP=()=>S().spaces;
 /* ---------- navigation ---------- */
 function nav(){$('#side').innerHTML=VIEWS.map(([k,l])=>`<button data-go="${k}" class="${k===VIEW?'on':''}">${svg(k)}${l}</button>`).join('');
  const T=[['home','Home'],['calendar','Calendar'],['+',''],['accounts','Accounts'],['more','More']];
- $('#tabs').innerHTML=T.map(([k,l])=>k==='+'?`<button class="fab" data-new="booking" aria-label="New booking">${svg('plus')}</button>`:`<button data-go="${k}" class="${k===VIEW||(k==='calendar'&&VIEW==='bookings')||(k==='more'&&['reports','cards','settings'].includes(VIEW))?'on':''}">${svg(k)}${l}</button>`).join('');
+ $('#tabs').innerHTML=T.map(([k,l])=>k==='+'?`<button class="fab" data-new="booking" aria-label="New booking">${svg('plus')}</button>`:`<button data-go="${k}" class="${k===VIEW||(k==='calendar'&&VIEW==='bookings')||(k==='more'&&['reports','cards','leads','page','settings'].includes(VIEW))?'on':''}">${svg(k)}${l}</button>`).join('');
  /* phones: the bookings list is the calendar tab's second view */
  const cal=VIEW==='calendar'||VIEW==='bookings';$('#calViews').hidden=!cal;if(cal)$$('#calViews [data-go]').forEach(b=>{const on=b.dataset.go===VIEW;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
-function show(v){if(v==='more'){openMore();return}if(v==='share'){show('settings');setTimeout(()=>$('#shareCard').scrollIntoView({behavior:'smooth',block:'center'}),60);return}
+function show(v){if(v==='more'){openMore();return}if(v==='share')v='page';
  VIEW=v;$$('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);$('#title').textContent=(VIEWS.find(x=>x[0]===v)||[])[1]||'';nav();
  $('#topActs').innerHTML=v==='bookings'||v==='calendar'?`<button class="btn" data-new="booking">${svg('plus')}New booking</button>`:v==='reports'?'<button class="btn l" id="printRep">Print or save as PDF</button>':v==='accounts'?'<button class="btn" data-new="income">+ Income</button><button class="btn" data-new="expense">+ Expense</button><button class="btn l" data-new="transfer">Transfer</button>':'';
  const pr=$('#printRep');if(pr)pr.onclick=()=>printView(($('#repTitle')||{}).textContent||'Report '+today());
@@ -369,7 +389,7 @@ function render(){if(!J)return;const P=J.plan;
  $('#planBanner').innerHTML=P.state==='locked'?`<div class="banner bad"><div><b>Your free month has ended.</b> Your calendar and accounts are safe.<span class="sell"> Start the monthly plan to keep adding bookings and keep your public calendar online.</span></div><span class="sp"><button class="btn" data-sub="start">Start monthly plan · ₹${P.fee}</button></span></div>`
   :P.state==='due'?`<div class="banner warn"><div><b>Your monthly payment did not go through.</b> We will try again. Please check your card or UPI autopay.</div></div>`
   :P.state==='trial'&&P.daysLeft<=7&&!(P.sub&&['authenticated','active'].includes(P.sub.status))?`<div class="banner warn"><div><b>${P.daysLeft} day${P.daysLeft===1?'':'s'} left in your free month.</b><span class="sell"> Set up the monthly plan now; the first ₹${P.fee} is taken only when the trial ends.</span></div><span class="sp"><button class="btn" data-sub="start">Set up monthly plan</button></span></div>`:'';
- renderHome();renderCal();renderBookings();renderAccounts();renderReports();renderCards();renderSettings()}
+ renderHome();renderCal();renderBookings();renderAccounts();renderReports();renderCards();renderLeads();renderSettings()}
 
 /* ---------- HOME ---------- */
 function renderHome(){const t=today(),m=t.slice(0,7),B=D.bookings;
@@ -382,6 +402,7 @@ function renderHome(){const t=today(),m=t.slice(0,7),B=D.bookings;
  $('#kpis').innerHTML=[['Events this month',inM.length,`${rs(inM.reduce((s,b)=>s+(+b.total||0),0))} booked`],['Money in this month',rs(coll),`${inn.length} payment${inn.length===1?'':'s'}`],['To collect',rs(due),`from ${B.filter(b=>dueOf(b)>0).length} bookings`],['Open enquiries',enq,`${next.length} upcoming bookings`]]
   .map(([l,n,s])=>`<div class="card tile"><div class="l">${l}</div><div class="n">${esc(n)}</div><div class="s">${esc(s)}</div></div>`).join('');
  const dec=B.filter(toDecide).filter(b=>b.date>=t).sort((a,b)=>a.date.localeCompare(b.date));$('#decide').hidden=!dec.length;$('#decide').innerHTML=dec.length?`<h3 style="margin:0 0 6px;font-size:17px">Waiting for your decision (${dec.length})</h3><div class="list">${dec.map(b=>rowB(b)).join('')}</div>`:'';
+ const nl=leads().filter(x=>x.status==='new');$('#asks').hidden=!nl.length;$('#asks').innerHTML=nl.length?`<h3 style="margin:0 0 6px;font-size:17px">New enquiries (${nl.length})</h3><div class="list">${nl.slice(0,6).map(rowL).join('')}</div>${nl.length>6?'<button class="btn l s" data-go="leads">See all</button>':''}`:'';
  $('#upcoming').innerHTML=next.length?next.slice(0,7).map(b=>rowB(b)).join(''):'<p class="empty">Nothing booked yet. Tap <b>New booking</b> to add one.</p>';
  const dues=B.filter(b=>dueOf(b)>0).sort((a,b)=>a.date.localeCompare(b.date));$('#dueTotal').innerHTML=due?`<b>${rs(due)}</b>`:'';
  $('#dues').innerHTML=dues.length?dues.slice(0,7).map(b=>rowB(b,true)).join(''):'<p class="empty">Every booking is fully paid. 🎉</p>';
@@ -471,6 +492,44 @@ function reviewBooking(b){const c=clashOf(b),past=b.date<today(),no=!!c||past,li
   $('#rHold').onclick=e=>{const h=addD(today(),3);save(e.target,{status:'hold',holdUntil:h,...money()},()=>{closeDrawer();toast(`On hold until ${fmt(h)}.`)})}}}
 function declineSheet(b){drawer('Booking declined',`<div class="sec"><h4>Let ${esc(b.customer.name||'the customer')} know</h4><textarea id="sMsg" rows="8" style="width:100%;margin-top:10px">${esc(`${hiTo(b)} This is ${S().venueName}. Thank you for your booking request for ${fmt(b.date,{weekday:'long'})}, ${sesL(b.session)}. We are sorry, we cannot take this booking. Please message us if another date suits you.`)}</textarea></div>`,'<button class="btn l" data-close>Not now</button><span class="sp"><button class="btn" id="sSend">Send on WhatsApp</button></span>');
  $('#sSend').onclick=()=>{open(waOpen(b,$('#sMsg').value),'_blank','noopener');closeDrawer()}}
+
+/* ---------- enquiries: quotes and questions sent from the customer page ---------- */
+let LF='new';const leads=()=>D.leads||[],LS={new:'New',quoted:'Quote sent',done:'Done',booked:'Booked'};
+const rowL=x=>{const d=new Date(x.at);return `<div class="li" data-lead="${esc(x.id)}"><div class="dt">${d.toLocaleDateString('en-IN',{month:'short'})}<b>${d.getDate()}</b></div><div class="t" style="min-width:0"><b>${esc(x.name)}</b><div class="small" style="overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc([x.kind==='quote'?'Wants a quote':'Question',x.event,x.date&&fmt(x.date),x.msg].filter(Boolean).join(' · '))}</div></div><div class="r"><span class="pill ${x.status==='new'?'st-hold':x.status==='booked'?'st-confirmed':'st-enquiry'}">${LS[x.status]||''}</span></div></div>`};
+function renderLeads(){const L=leads(),n=k=>L.filter(x=>x.status===k).length;
+ $('#lfilt').innerHTML=[['new','New'],['quoted','Quote sent'],['booked','Booked'],['done','Done'],['all','All']].map(([k,l])=>`<button class="chip ${k===LF?'on':''}" data-lf="${k}">${l}${k==='new'&&n(k)?` (${n(k)})`:''}</button>`).join('');
+ const F=L.filter(x=>LF==='all'||x.status===LF);$('#llist').innerHTML=F.length?F.map(rowL).join(''):`<p class="empty">${LF==='new'?'No new enquiries. Share your page so customers can ask for a quote.':'Nothing here yet.'}</p>`}
+$('#lfilt').addEventListener('click',e=>{const c=e.target.closest('[data-lf]');if(c){LF=c.dataset.lf;renderLeads()}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-lead]');if(r){const x=leads().find(y=>y.id===r.dataset.lead);if(x)openLead(x)}});
+const quoteText=(x,a,n)=>`Assalamu alaikum ${x.name}! This is ${S().venueName}. Our quote${x.event?` for your ${x.event}`:''}${x.date?` on ${fmt(x.date,{weekday:'long'})}${x.session?', '+sesL(x.session):''}`:''}: ${rs(a)}.${n?'\n\n'+n:''}${venueInfo()}\n\nPlease reply here to book. Thank you!`;
+function openLead(x){const line=(l,v)=>v?`<div class="pay" style="grid-template-columns:110px 1fr"><span class="small muted">${l}</span><span style="overflow-wrap:anywhere;white-space:pre-line">${esc(v)}</span></div>`:'',q=x.quote||{},sp=x.space||SP()[0],c=x.date&&clashOf({id:'',date:x.date,session:x.session||'full',space:sp});
+ drawer(x.kind==='quote'?'Quote request':'Question',`<div class="sec"><h4>${esc(x.name)}<span class="sp"><a class="btn l s" target="_blank" rel="noopener" href="${waLink(x.phone,`Assalamu alaikum ${x.name}! This is ${S().venueName}. Thank you for your message.`)}">WhatsApp</a> <a class="btn l s" href="tel:${esc(x.phone)}">Call</a></span></h4>
+   <div style="margin-top:8px">${line('Phone',x.phone)}${line('Email',x.email)}${line('Event',x.event)}${line('Date',x.date&&fmt(x.date,{weekday:'long'}))}${line('Session',x.session&&sesL(x.session))}${line('Hall',SP().length>1&&x.space)}${line('Guests',x.guests||'')}${line('Message',x.msg)}${line('Sent',new Date(x.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</div>
+   ${x.date?`<p style="margin:12px 0 0;font-weight:600;color:var(--${c?'bad':'good'})">${c?(x.session?'This session is already taken.':'Part or all of this day is taken.'):'This date is free.'}</p>`:''}</div>
+  ${x.status==='booked'?'':`<div class="sec"><h4>Send a quote</h4><label class="f" for="qA">Amount (₹)</label><input id="qA" type="number" min="0" inputmode="decimal" value="${q.amount||''}"><label class="f" for="qN">What it includes (optional)</label><textarea id="qN" maxlength="600" placeholder="Hall, chairs, lights, parking…">${esc(q.note||'')}</textarea>
+   ${q.at?`<p class="small muted" style="margin:8px 0 0">Quote made ${fmt(q.at)}.</p>`:''}<div style="margin-top:10px"><button type="button" class="btn" id="qSend">Send quote on WhatsApp</button></div></div>`}<p class="err" id="qErr" role="alert"></p>`,
+  `<button class="btn d" id="lDel">Delete</button><span class="sp">${x.status==='booked'?'<button class="btn l" data-close>Close</button>':`<button class="btn l" id="lDone">${x.status==='done'?'Mark as new':'Mark as done'}</button><button class="btn" id="lBook">Make booking</button>`}</span>`);
+ const act=(b,a,body,then)=>busy(b,async()=>{try{const j=await api(a,{id:x.id,...body});setData(j.data);then()}catch(er){$('#qErr').textContent=er.message}});
+ $('#lDel').onclick=e=>{if(confirm('Delete this enquiry?'))act(e.target,'biz.lead.del',{},()=>{closeDrawer();toast('Deleted.')})};
+ if(x.status==='booked')return;
+ $('#lDone').onclick=e=>act(e.target,'biz.lead',{status:x.status==='done'?'new':'done'},()=>{closeDrawer();toast('Saved.')});
+ $('#qSend').onclick=e=>{const a=+$('#qA').value,n=$('#qN').value.trim();if(!(a>0)){$('#qErr').textContent='Enter the amount.';$('#qA').focus();return}
+  const w=open('','_blank'),u=waLink(x.phone,quoteText(x,a,n));act(e.target,'biz.lead',{status:'quoted',quote:{amount:a,note:n}},()=>{if(w)w.location.href=u;else location.href=u;closeDrawer()}).then(()=>{if(w&&$('#qErr')&&$('#qErr').textContent)w.close()})};
+ $('#lBook').onclick=()=>editBooking(null,{status:'confirmed',lead:x.id,date:x.date||today(),session:x.session||'full',space:sp,customer:{name:x.name,phone:x.phone,email:x.email||''},event:x.event||S().eventTypes[0]||'',guests:x.guests||0,total:+$('#qA').value||q.amount||0,notes:x.msg||''})}
+
+/* ---------- the pictures on the customer page ---------- */
+function drawPhotos(){const P=S().photos||[];$('#phN').textContent=`${P.length} of 12`;$('#phAdd').disabled=P.length>=12;
+ $('#phs').innerHTML=P.map((u,i)=>`<figure><img src="${esc(u)}" alt="Picture ${i+1}" loading="lazy"><figcaption>${i?`<button type="button" class="btn l s" data-pc="${i}">Make first</button>`:'Top picture'}<button type="button" class="x" data-px="${i}" aria-label="Remove picture ${i+1}">×</button></figcaption></figure>`).join('')}
+async function smallJpg(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}catch(e){throw new Error(`${f.name} could not be opened. Please use a JPG or PNG picture.`)}finally{URL.revokeObjectURL(u)}}
+/* only the pictures are redrawn, so wording being typed on the page is kept */
+const gotPhotos=j=>{D=J.data=j.data;drawPhotos()};
+$('#phAdd').onclick=()=>$('#phIn').click();
+$('#phIn').onchange=async e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;const b=$('#phAdd');$('#phErr').textContent='';b.disabled=true;let n=0;
+ try{for(const f of F){if((S().photos||[]).length>=12){$('#phErr').textContent='You can have 12 pictures. The rest were not added.';break}b.textContent=`Adding ${++n} of ${F.length}…`;gotPhotos(await api('biz.photo',{data:await smallJpg(f)}));b.disabled=true}}catch(er){$('#phErr').textContent=er.message}
+ b.textContent='+ Add pictures';drawPhotos()};
+$('#phs').onclick=e=>{const c=e.target.closest('[data-pc]'),x=e.target.closest('[data-px]'),P=S().photos;
+ if(c){const u=P[+c.dataset.pc];busy(c,async()=>gotPhotos(await api('biz.settings',{settings:{photos:[u,...P.filter(y=>y!==u)]}})))}
+ if(x&&confirm('Remove this picture?'))busy(x,async()=>gotPhotos(await api('biz.photo.del',{url:P[+x.dataset.px]})))};
 
 /* ---------- the booking editor ---------- */
 let EB=null,PE=null;/* PE: the payment being edited */
@@ -615,7 +674,7 @@ function receipt(b){const paid=paidOf(b);
 function drawer(title,body,foot){$('#dTitle').textContent=title;$('#dBody').innerHTML=body;$('#dFoot').innerHTML=foot;$('#dBody').onclick=null;$('#scrim').classList.add('on');$('#drawer').classList.add('on');document.body.style.overflow='hidden'}
 function closeDrawer(){$('#scrim').classList.remove('on');$('#drawer').classList.remove('on');document.body.style.overflow=''}
 $('#scrim').onclick=closeDrawer;$('#dClose').onclick=closeDrawer;document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeDrawer()});addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
-function openMore(){drawer('More',`<div class="list">${[['reports','Reports & sales','Weekly, monthly, yearly'],['cards','Save the Date','Cards for your customers'],['settings','Settings','Halls, sessions, public calendar, plan']].map(([k,l,s])=>`<div class="li" data-go="${k}"><div class="dt" style="display:grid;place-items:center;height:42px">${svg(k)}</div><div class="t"><b>${l}</b><div class="small">${s}</div></div><div class="r dim">›</div></div>`).join('')}</div>`,'<button class="btn l" data-close>Close</button>')}
+function openMore(){drawer('More',`<div class="list">${[['leads','Enquiries','Quotes and questions from customers'],['page','My page','Pictures, details, contact and link'],['reports','Reports & sales','Weekly, monthly, yearly'],['cards','Save the Date','Cards for your customers'],['settings','Settings','Halls, sessions, invoices, plan']].map(([k,l,s])=>`<div class="li" data-go="${k}"><div class="dt" style="display:grid;place-items:center;height:42px">${svg(k)}</div><div class="t"><b>${l}</b><div class="small">${s}</div></div><div class="r dim">›</div></div>`).join('')}</div>`,'<button class="btn l" data-close>Close</button>')}
 
 /* ---------- BOOKINGS ---------- */
 let BF='upcoming';
@@ -907,8 +966,9 @@ function renderSettings(){const s=S();
  const g=s.gst||{};$('#gOn').checked=!!g.on;$('#gIn').value=g.gstin||'';$('#gName').value=g.legalName||'';$('#gState').value=g.state||'';$('#gSac').value=g.sac||'';$('#gRate').innerHTML=[0,5,12,18,28].map(r=>`<option value="${r}" ${r===(g.rate??18)?'selected':''}>${r}%</option>`).join('');$('#gBox').hidden=!g.on;
  $('#iPre').value=s.invPrefix||'INV';$('#rPre').value=s.rcptPrefix||'RCPT';$('#iNote').value=s.invNote||'';
  $('#cInc').value=(s.incomeCats||[]).join('\n');ECR=(s.expenseCats||[]).map(c=>({c,b:(s.budgets||{})[c]||''}));drawCats();
+ $('#sCap').value=s.capacity||'';$('#sHours').value=s.hours||'';$('#sFac').value=(s.facilities||[]).join('\n');$('#sInsta').value=s.insta||'';$('#sWeb').value=s.website||'';$('#sShowEmail').checked=!!s.showEmail;drawPhotos();
  $('#pubOn').checked=s.publicOn;$('#pubHolds').checked=s.showHolds;$('#pubUrl').textContent=J.publicUrl;$('#pubOpen').href=J.publicUrl;
- $('#pubWa').href=`https://wa.me/?text=${encodeURIComponent(`See which dates are free at ${s.venueName}: ${J.publicUrl}`)}`;
+ $('#pubWa').href=`https://wa.me/?text=${encodeURIComponent(`See ${s.venueName}, our pictures and free dates, and ask for a quote: ${J.publicUrl}`)}`;
  planBox()}
 let ACR=[],ECR=[];
 function drawAccs(){$('#accRows').innerHTML=ACR.map((a,i)=>`<div style="display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center${a.closed?';opacity:.55':''}"><input data-ai="${i}" data-k="name" value="${esc(a.name)}" maxlength="40" placeholder="e.g. HDFC current account"><select data-ai="${i}" data-k="type">${Object.entries(ACCT).map(([k,v])=>`<option value="${k}" ${k===a.type?'selected':''}>${v}</option>`).join('')}</select><input data-ai="${i}" data-k="opening" type="number" step="0.01" inputmode="decimal" value="${a.opening||''}" placeholder="Opening ₹"><button type="button" class="btn l s" data-acl="${i}">${a.id&&D.txns&&(TX().some(t=>t.acc===a.id||t.toAcc===a.id)||D.bookings.some(b=>(b.payments||[]).some(y=>(y.acc||accDef(y.method))===a.id)))?(a.closed?'Reopen':'Close'):'Remove'}</button></div>`).join('')}
@@ -927,7 +987,8 @@ $('#spaceRows').addEventListener('click',e=>{const b=e.target.closest('[data-spx
 $('#addSpace').onclick=()=>{SPS.push({n:'',was:''});drawSpaces();const l=$$('#spaceRows input');l[l.length-1].focus()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;const k=b.dataset.save;let set={},rename={};
  if(k==='msg'){const m=$('#mMap').value.trim();if(m&&!/^https?:\/\/\S+$/i.test(m)){toast('The map link should start with https://');return}set={msgVenue:$('#mOn').checked,mapUrl:m,custPhone:$('#mPh').value.trim(),custNote:$('#mNote').value}}
- if(k==='profile')set={venueName:$('#sName').value,bizType:$('#sType').value,city:$('#sCity').value,address:$('#sAddr').value,phone:$('#sPhone').value,email:$('#sEmail').value,about:$('#sAbout').value};
+ if(k==='profile')set={venueName:$('#sName').value,bizType:$('#sType').value,city:$('#sCity').value,address:$('#sAddr').value,phone:$('#sPhone').value,email:$('#sEmail').value,about:$('#sAbout').value,capacity:+$('#sCap').value||0,hours:$('#sHours').value,facilities:$('#sFac').value.split('\n'),insta:$('#sInsta').value,website:$('#sWeb').value.trim(),showEmail:$('#sShowEmail').checked};
+ if(k==='profile'&&set.website&&!/^https?:\/\/\S+$/i.test(set.website)){toast('The website should start with https://');return}
  if(k==='halls'){const L=SPS.map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);if(!L.length){toast('Keep at least one hall or team.');return}L.forEach(x=>{if(x.was&&x.was!==x.n)rename[x.was]=x.n});
   set={spaces:L.map(x=>x.n),sessions:{am:{label:$('#amL').value,from:$('#amF').value,to:$('#amT').value},pm:{label:$('#pmL').value,from:$('#pmF').value,to:$('#pmT').value}},eventTypes:$('#sTypes').value.split('\n')}}
  if(k==='public')set={publicOn:$('#pubOn').checked,showHolds:$('#pubHolds').checked};
