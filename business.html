@@ -61,7 +61,7 @@ html[data-store] [data-sub=start],html[data-store] .sell{display:none!important}
 .top h1{font-size:24px;margin:0;font-weight:800}.top .ref{width:32px;height:32px;margin-left:-6px;border:0;border-radius:50%;background:transparent;color:var(--dim);display:grid;place-items:center;cursor:pointer;padding:0}.top .ref:hover{background:var(--field)}.top .ref svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.top .ref.on svg{animation:refspin .8s linear infinite}@keyframes refspin{to{transform:rotate(360deg)}}.top .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .mode{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px var(--head);cursor:pointer}
 .mode svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.9;stroke-linecap:round}
-.tabs{display:none}
+.tabs,.seg.calviews{display:none}
 .grid{display:grid;gap:14px}.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.mt{margin-top:14px}
 .tile .l{font:600 12.5px var(--head);color:var(--muted)}.tile .n{font:800 25px/1.2 var(--head);margin:6px 0 2px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.tile .s{font-size:12.5px;color:var(--dim)}
 .banner{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-radius:14px;margin-bottom:16px;border:1px solid var(--line);background:var(--card)}
@@ -127,6 +127,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
  .shell{grid-template-columns:1fr}aside{display:none}
  main{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}.top h1{font-size:21px}
  .two{grid-template-columns:1fr}
+ .seg.calviews:not([hidden]){display:flex;margin:0 0 12px}.calviews button{flex:1;min-height:42px}
  .tabs{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow2);padding:6px;justify-content:space-around}
  .tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 10.5px var(--head);color:var(--dim);padding:6px 2px;border-radius:14px;cursor:pointer}
  .tabs button.on{color:var(--acc2);background:var(--accsoft)}
@@ -170,6 +171,9 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
    </div>
    <div class="card mt"><h2>Money in, last 6 months<span class="sp"><button class="btn l s" data-go="reports">Reports</button></span></h2><div class="chart" id="homeChart"></div></div>
   </section>
+
+  <!-- phones: the two views of the Calendar tab -->
+  <div class="seg calviews" id="calViews" hidden><button type="button" data-go="calendar">Calendar view</button><button type="button" data-go="bookings">Booking view</button></div>
 
   <!-- CALENDAR -->
   <section data-v="calendar" hidden>
@@ -331,8 +335,10 @@ const S=()=>D.settings,SP=()=>S().spaces;
 
 /* ---------- navigation ---------- */
 function nav(){$('#side').innerHTML=VIEWS.map(([k,l])=>`<button data-go="${k}" class="${k===VIEW?'on':''}">${svg(k)}${l}</button>`).join('');
- const T=[['home','Home'],['calendar','Calendar'],['+',''],['bookings','Bookings'],['more','More']];
- $('#tabs').innerHTML=T.map(([k,l])=>k==='+'?`<button class="fab" data-new="booking" aria-label="New booking">${svg('plus')}</button>`:`<button data-go="${k}" class="${k===VIEW||(k==='more'&&['accounts','reports','cards','settings'].includes(VIEW))?'on':''}">${svg(k)}${l}</button>`).join('')}
+ const T=[['home','Home'],['calendar','Calendar'],['+',''],['accounts','Accounts'],['more','More']];
+ $('#tabs').innerHTML=T.map(([k,l])=>k==='+'?`<button class="fab" data-new="booking" aria-label="New booking">${svg('plus')}</button>`:`<button data-go="${k}" class="${k===VIEW||(k==='calendar'&&VIEW==='bookings')||(k==='more'&&['reports','cards','settings'].includes(VIEW))?'on':''}">${svg(k)}${l}</button>`).join('');
+ /* phones: the bookings list is the calendar tab's second view */
+ const cal=VIEW==='calendar'||VIEW==='bookings';$('#calViews').hidden=!cal;if(cal)$$('#calViews [data-go]').forEach(b=>{const on=b.dataset.go===VIEW;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 function show(v){if(v==='more'){openMore();return}if(v==='share'){show('settings');setTimeout(()=>$('#shareCard').scrollIntoView({behavior:'smooth',block:'center'}),60);return}
  VIEW=v;$$('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);$('#title').textContent=(VIEWS.find(x=>x[0]===v)||[])[1]||'';nav();
  $('#topActs').innerHTML=v==='bookings'||v==='calendar'?`<button class="btn" data-new="booking">${svg('plus')}New booking</button>`:v==='reports'?'<button class="btn l" id="printRep">Print or save as PDF</button>':v==='accounts'?'<button class="btn" data-new="income">+ Income</button><button class="btn" data-new="expense">+ Expense</button><button class="btn l" data-new="transfer">Transfer</button>':'';
@@ -582,7 +588,7 @@ function receipt(b){const paid=paidOf(b);
 function drawer(title,body,foot){$('#dTitle').textContent=title;$('#dBody').innerHTML=body;$('#dFoot').innerHTML=foot;$('#dBody').onclick=null;$('#scrim').classList.add('on');$('#drawer').classList.add('on');document.body.style.overflow='hidden'}
 function closeDrawer(){$('#scrim').classList.remove('on');$('#drawer').classList.remove('on');document.body.style.overflow=''}
 $('#scrim').onclick=closeDrawer;$('#dClose').onclick=closeDrawer;document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeDrawer()});addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
-function openMore(){drawer('More',`<div class="list">${[['accounts','Accounts','Money in, expenses, balances'],['reports','Reports & sales','Weekly, monthly, yearly'],['cards','Save the Date','Cards for your customers'],['settings','Settings','Halls, sessions, public calendar, plan']].map(([k,l,s])=>`<div class="li" data-go="${k}"><div class="dt" style="display:grid;place-items:center;height:42px">${svg(k)}</div><div class="t"><b>${l}</b><div class="small">${s}</div></div><div class="r dim">›</div></div>`).join('')}</div>`,'<button class="btn l" data-close>Close</button>')}
+function openMore(){drawer('More',`<div class="list">${[['reports','Reports & sales','Weekly, monthly, yearly'],['cards','Save the Date','Cards for your customers'],['settings','Settings','Halls, sessions, public calendar, plan']].map(([k,l,s])=>`<div class="li" data-go="${k}"><div class="dt" style="display:grid;place-items:center;height:42px">${svg(k)}</div><div class="t"><b>${l}</b><div class="small">${s}</div></div><div class="r dim">›</div></div>`).join('')}</div>`,'<button class="btn l" data-close>Close</button>')}
 
 /* ---------- BOOKINGS ---------- */
 let BF='upcoming';
