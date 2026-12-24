@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
-<script src="s/arabic.js"></script><script src="share-card.js" defer></script><script src="s/b/tidal.js"></script><script>window.LOCK_TEMPLATE='std-ticket'</script><script src="site.js"></script><script src="occasions.js"></script><script src="faith.js"></script><script src="fonts.js"></script><script src="lang-packs.js"></script><script src="languages.js"></script><script src="fonts-world.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
+<script src="s/arabic.js"></script><script src="share-card.js" defer></script><script src="s/b/tidal.js"></script><script>window.LOCK_TEMPLATE='std-ticket'</script><script src="site.js"></script><script src="occasions.js"></script><script src="faith.js"></script><script src="verses.js"></script><script src="fonts.js"></script><script src="lang-packs.js"></script><script src="languages.js"></script><script src="fonts-world.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="templates.js"></script><script src="ui.js"></script>
 <style>
 main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
 .head{margin-bottom:26px}.head h1{font-size:clamp(34px,4vw,48px);margin-bottom:8px}
@@ -181,13 +181,14 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
    <div class="f"><label for="faith">Faith</label><select id="faith" data-w data-go="0"></select><p class="hint" id="faithNote"></p></div>
    <label class="check f"><input type="checkbox" id="bism" checked data-go="0"> <span id="bismLab">Bismillah at the top</span></label>
    <div id="topRow" hidden><div class="f"><label for="topTxt">Top line</label><input id="topTxt" data-w data-go="0" maxlength="80"></div><div class="f"><label for="topMean">Small line under it<span class="opt">Optional</span></label><input id="topMean" data-w data-go="0" maxlength="90"></div></div>
+   <label class="check f" id="verseRow"><input type="checkbox" id="verseOn" checked data-go="6"> <span id="verseLab">Show a verse</span></label>
    <div id="verseOwn" hidden>
+    <div class="f"><label for="vPick">Choose a verse</label><select id="vPick" data-go="6"></select><p class="hint">Pick one, or write your own in the boxes below.</p></div>
     <div class="f"><label for="vText">Verse or prayer</label><textarea id="vText" data-w data-go="6" rows="2" maxlength="300"></textarea></div>
     <div class="two"><div class="f"><label for="vMean">Its meaning<span class="opt">Optional</span></label><input id="vMean" data-w data-go="6" maxlength="240"></div><div class="f"><label for="vRef">Where it is from</label><input id="vRef" data-w data-go="6" maxlength="60"></div></div>
     <div class="two"><div class="f"><label for="vDua">A blessing under it<span class="opt">Optional</span></label><input id="vDua" data-w data-go="6" maxlength="160"></div><div class="f"><label for="vDuaMean">Its meaning or source<span class="opt">Optional</span></label><input id="vDuaMean" data-w data-go="6" maxlength="160"></div></div>
     <div class="f"><label for="vLab">Heading on the verse page</label><input id="vLab" data-w data-go="6" maxlength="40"></div>
    </div>
-   <label class="check f" id="verseRow" hidden><input type="checkbox" id="verseOn" checked data-go="0"> A Qur&rsquo;an verse and du&rsquo;a for <span id="verseFor">this occasion</span></label>
    <div class="f"><label for="i1">Opening line</label><input id="i1" data-k="intro.line1" data-go="1" value="With the blessings of Almighty Allah"></div>
    <div class="f"><label for="i2">Invitation line</label><input id="i2" data-k="intro.line2" data-go="1" value="We invite you to the wedding reception of"></div>
    <div class="f"><label for="cEn">Closing message</label><input id="cEn" data-k="closing.english" data-go="7" value="Your presence honours us, and with you our joy is complete."></div>
@@ -299,7 +300,7 @@ document.querySelectorAll('[data-site="days"]').forEach(e=>e.textContent=SITE.da
 /* draft kept on this device only */
 const KEY='invite-draft-v2';let draft=null;try{draft=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){}
 if(draft)try{if(draft.template&&!TPL.some(x=>x.id===T_URL)&&TPL.some(x=>x.id===draft.template))template=draft.template;if(draft.tw)tw=Object.assign(tw,draft.tw);if(draft.bo)bo=Object.assign(bo,draft.bo);if(TH[draft.style])style=draft.style;if(LI[draft.lighting])lighting=draft.lighting;fonts=draft.fonts||fonts;for(const id in draft.f||{}){const el=document.getElementById(id);if(!el||el.type==='file')continue;try{el.type==='checkbox'?el.checked=!!draft.f[id]:el.value=draft.f[id]}catch(_){}}}catch(_){try{localStorage.removeItem(KEY)}catch(__){}}
-function save(){try{const f={};document.querySelectorAll('input,select').forEach(el=>{if(el.id&&el.id!=='slug'&&el.type!=='search'&&el.type!=='file')f[el.id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem(KEY,JSON.stringify({template,tw,bo,style,lighting,fonts,f}))}catch(_){}}
+function save(){try{const f={};document.querySelectorAll('input,select,textarea').forEach(el=>{if(el.id&&el.id!=='slug'&&el.type!=='search'&&el.type!=='file')f[el.id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem(KEY,JSON.stringify({template,tw,bo,style,lighting,fonts,f}))}catch(_){}}
 
 $('#styles').innerHTML=enabled.map(t=>`<button class="sty" type="button" data-s="${esc(t.id)}" aria-pressed="${t.id===style}">${miniCard(t)}${esc(t.name)}</button>`).join('');
 $('#moods').innerHTML=Object.entries(LI).map(([k,l])=>`<button type="button" data-l="${k}" aria-pressed="${k===lighting}" style="background-image:linear-gradient(transparent 30%,rgba(0,0,0,.35)),url(i/${l.desk})">${esc(l.name)}</button>`).join('');
@@ -458,7 +459,7 @@ function applyOcc(id,user){if(!OC)return;const o=OC.byId(id)||OC.byId('wedding')
  const eL=$('#eLab'),cur=eL.value||(draft&&draft.f&&draft.f.eLab)||'';eL.innerHTML=o.labels.map(l=>`<option>${esc(l)}</option>`).join('');eL.value=!user&&o.labels.includes(cur)?cur:o.labels[0];if(typeof eventNames==='function')eventNames();
  /* Bismillah and the verse */
  if(user||!(draft&&draft.f&&draft.f.occSel===o.id)){$('#bism').checked=o.bis!==false;$('#verseOn').checked=!o.versesOff}
- const hasV=o.verse&&o.verse!=='marriage';$('#verseRow').hidden=!hasV;if(hasV)$('#verseFor').textContent=o.name;
+ 
  /* only designs that fit: a couple's story needs two names */
  document.querySelectorAll('#tpls [data-t]').forEach(b=>b.hidden=!OC.fits(o,b.dataset.t));
  if(!OC.fits(o,template)){template='letter';document.querySelectorAll('.tpl').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===template));try{history.replaceState(null,'',location.search+'#'+template)}catch(_){}showTemplate()}
@@ -473,22 +474,34 @@ if(draft&&draft.f&&draft.f.faith&&FA.list.some(f=>f.id===draft.f.faith))$('#fait
 const faithVerse=p=>{const o=OC&&OC.byId(OCCID),wed=!o||o.group==='wedding';return (wed?p.verse:(p.verseAny||p.verse))||null};
 const VF=[['vLab','label'],['vText','ayah'],['vMean','ayahMeaning'],['vRef','ayahRef'],['vDua','dua'],['vDuaMean','duaMeaning']];
 function setVerse(v){v=v||{};VF.forEach(([id,k])=>{$('#'+id).value=v[k]===false?'':(v[k]||'')})}
+/* the verse: on or off for every faith (an Islamic occasion with its own verse shows the event's name instead, VQ), and a list to choose from (verses.js) */
+const VQ=()=>{const o=OC&&OC.byId(OCCID);return FAV()==='islamic'&&!!(o&&o.verse!=='marriage')};
+function verseShow(){const isl=FAV()==='islamic',o=OC&&OC.byId(OCCID);$('#verseRow').hidden=!!(isl&&o&&!o.verse);$('#verseLab').textContent=isl?'Show the Qur’an verse and du’a':'Show a verse';$('#verseOwn').hidden=isl||!$('#verseOn').checked}
+const VLIST=(window.VERSES?VERSES.list:[]).concat(FA.list.flatMap(f=>[f.verse,f.verseAny].filter(Boolean).filter(v=>f.id!=='christian').map(v=>({...v,b:f.id==='sikh'?'gurbani':'shloka',n:v.label}))));
+function vPicks(){const id=FAV(),own={christian:['bible'],hindu:['gita','shloka'],sikh:['gurbani']}[id],bk=own||['bible','gita','shloka','gurbani'],G=[];
+ bk.forEach(b=>[true,false].forEach(w=>{const L=VLIST.filter(v=>v.b===b&&!!v.wed===w);if(L.length)G.push([VERSES.books[b]+(VLIST.some(v=>v.b===b&&v.wed)?(w?' · weddings':' · any occasion'):''),L])}));
+ const o=OC&&OC.byId(OCCID);if(o&&o.group!=='wedding')G.sort((x,y)=>/weddings$/.test(x[0])-/weddings$/.test(y[0]));
+ $('#vPick').innerHTML='<option value="">My own verse</option>'+G.map(([g,L])=>`<optgroup label="${esc(g)}">${L.map(v=>`<option value="${VLIST.indexOf(v)}">${esc(v.ayahRef)} · ${esc(v.n)}</option>`).join('')}</optgroup>`).join('');vSync()}
+function vSync(){const i=VLIST.findIndex(v=>v.ayah===$('#vText').value.trim()),x=$('#vPick');x.value=i<0?'':String(i);if(x.selectedIndex<0)x.value=''}
+$('#vPick').addEventListener('change',()=>{const v=VLIST[$('#vPick').value];if(!v||$('#vPick').value===''){['vText','vMean','vRef'].forEach(k=>$('#'+k).value='');$('#vText').focus()}
+ else{$('#vText').value=v.ayah;$('#vMean').value=v.ayahMeaning||'';$('#vRef').value=v.ayahRef;if('dua' in v){$('#vDua').value=v.dua||'';$('#vDuaMean').value=v.duaMeaning||''}}push(true);save()});
+$('#vText').addEventListener('input',vSync);
+$('#verseOn').addEventListener('change',()=>{verseShow();const v=$('#pgOn_verse');if(v&&!v.disabled&&!VQ())v.checked=$('#verseOn').checked;else if(v&&!v.disabled&&$('#verseOn').checked)v.checked=true;if($('#verseOn').checked&&FAV()!=='islamic'&&!$('#vText').value){const o=OC&&OC.byId(OCCID),f=VLIST.find(x=>[...$('#vPick').options].some(q=>q.value===String(VLIST.indexOf(x)))&&!!x.wed===(!o||o.group==='wedding'));if(FAV()!=='none'&&FAV()!=='own'&&f){$('#vText').value=f.ayah;$('#vMean').value=f.ayahMeaning||'';$('#vRef').value=f.ayahRef;vSync()}}push(true);save()});
 function applyFaith(user){const p=FA.byId(FAV()),isl=p.id==='islamic',o=OC&&OC.byId(OCCID);
  $('#faithNote').textContent=p.note||'';$('#bismLab').textContent=isl?'Bismillah at the top':'A line at the top';$('#endLab').textContent=isl?'Insha Allah calligraphy at the end':'Final golden words at the end';endShow();
  $('#topRow').hidden=isl;$('#verseOwn').hidden=isl;$('#endwRow').style.display=isl?'':'none';$('#endTxtRow').style.display=isl?'none':'';
- if(!isl)$('#verseRow').hidden=true;else{const hasV=o&&o.verse&&o.verse!=='marriage';$('#verseRow').hidden=!hasV}
+ if(user===true)$('#verseOn').checked=isl?!(o&&o.versesOff):!p.noVerse;else if(user==='occ'&&!isl)$('#verseOn').checked=!p.noVerse;verseShow();
  if(user==='occ'){/* another occasion: its verse, while the field still shows the preset's */if(!isl){const known=[p.verse,p.verseAny].filter(Boolean).map(v=>v.ayah);if(known.includes($('#vText').value))setVerse(faithVerse(p))}}
  else if(user){
-  if(isl){$('#arOn').checked=true;$('#bism').checked=!o||o.bis!==false;$('#endOn').checked=true;const v=$('#pgOn_verse');if(v)v.checked=true}
+  if(isl){$('#arOn').checked=true;$('#bism').checked=!o||o.bis!==false;$('#endOn').checked=true}
   else if(p.id==='own'){$('#arOn').checked=false;if(!$('#endTxt').value)$('#endTxt').value='With love'}
   else{$('#topTxt').value=p.top||'';$('#topMean').value=p.topMeaning||'';$('#bism').checked=!!p.top;setVerse(faithVerse(p));
-   const wed=!o||o.group==='wedding';$('#endTxt').value=(wed&&p.endingWed)||p.ending||'';$('#endOn').checked=!!$('#endTxt').value;$('#arOn').checked=false;
-   const v=$('#pgOn_verse');if(v)v.checked=!p.noVerse}
+   const wed=!o||o.group==='wedding';$('#endTxt').value=(wed&&p.endingWed)||p.ending||'';$('#endOn').checked=!!$('#endTxt').value;$('#arOn').checked=false}
   /* the opening line and closing words follow, while they still read as the sample wording */
   const i1=$('#i1'),L1=[o&&o.l1,'With the blessings of Almighty Allah',...FA.list.map(x=>x.l1)].filter(Boolean);
   if(!i1.value||L1.includes(i1.value)||/\bAllah\b/.test(i1.value))i1.value=isl?((o&&o.l1)||'With the blessings of Almighty Allah'):(p.l1||'With joy in our hearts');
   const ce=$('#cEn');if(!isl&&/du[’']?a/i.test(ce.value))ce.value='Your presence honours us, and with you our joy is complete.'}
- endShow();pgRender()}
+ endShow();pgRender();if(user===true){const v=$('#pgOn_verse');if(v&&!v.disabled)v.checked=$('#verseOn').checked||VQ()}vPicks()}
 /* which pages each design has, and whether it can move them */
 const PGCAP=t=>t==='letter'||(/^std-/.test(t)&&t!=='std-tidal')?{ids:['date','time','venue','verse','closing'],move:true}
  :t==='typewriter'?{ids:['date','time','venue'],move:true,note:'The Typewriter’s wall holds the date, time and venue; it has no separate verse or closing page.'}
@@ -506,6 +519,7 @@ function pgRender(){const L=$('#pgList'),cap=PGCAP(template),ord=pgOrd(),keep={}
    `<input id="pgT_${k}" placeholder="${has?'Own heading (optional)':'Not in this design'}" maxlength="40" value="${esc(was('pgT_'+k,''))}" ${has?'':'disabled'}>`+
    `<span class="mv"><button type="button" class="btn sm" data-mv="-1" aria-label="Move ${esc(nm)} up" ${mv&&i?'':'disabled'}>↑</button><button type="button" class="btn sm" data-mv="1" aria-label="Move ${esc(nm)} down" ${mv&&i<ord.length-1?'':'disabled'}>↓</button></span></div>`}).join('');
  $('#pgNote').textContent=cap.note||'Headings appear where the design has one.';
+ {const pv=$('#pgOn_verse');if(pv)pv.addEventListener('change',()=>{if(!VQ()||pv.checked){$('#verseOn').checked=pv.checked;verseShow()}})}
  L.querySelectorAll('input').forEach(el=>{el.addEventListener('input',()=>push());el.addEventListener('change',()=>push())})}
 $('#pgList').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const k=b.closest('.pgr').dataset.p,o=pgOrd(),i=o.indexOf(k),j=i+(+b.dataset.mv);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];$('#pgOrder').value=o.join(',');pgRender();push(true)});
 $('#faith').addEventListener('change',()=>{applyFaith(true);push(true)});
@@ -514,13 +528,14 @@ function endShow(){const on=$('#endOn').checked,isl=FAV()==='islamic';$('#endwRo
 $('#endOn').addEventListener('change',endShow);window.__pgOK=1;
 function faithCfg(o){const id=FAV(),isl=id==='islamic',v=x=>$('#'+x).value.trim();o.faith=id;
  if(!isl){o.bismillah=$('#bism').checked&&v('topTxt')?v('topTxt'):false;if(v('topMean'))o.topMeaning=v('topMean');
-  if(v('vText'))o.blessing={label:v('vLab')||'A blessing',ayah:v('vText'),ayahMeaning:v('vMean'),ayahRef:v('vRef'),dua:v('vDua')||false,duaMeaning:v('vDuaMean')};else delete o.blessing;
+  if($('#verseOn').checked&&v('vText'))o.blessing={label:v('vLab')||'A blessing',ayah:v('vText'),ayahMeaning:v('vMean'),ayahRef:v('vRef'),dua:v('vDua')||false,duaMeaning:v('vDuaMean')};else o.blessing={show:false,dua:false};
   o.ending=$('#endOn').checked&&v('endTxt')?v('endTxt'):false;if(o.closing)delete o.closing.arabic2}
  else if(!$('#endOn').checked)o.ending=false;
  if(!$('#arOn').checked){o.arabic=false;o.noArName=true}
  const ord=pgOrd(),off=ord.filter(k=>{const c=$('#pgOn_'+k);return c&&!c.disabled&&!c.checked}),title={};
  ord.forEach(k=>{const t=$('#pgT_'+k);if(t&&!t.disabled&&t.value.trim())title[k]=t.value.trim()});
- if(!isl&&!(o.blessing&&o.blessing.ayah)&&!off.includes('verse'))off.push('verse');
+ if(isl&&!$('#verseOn').checked&&!VQ())o.blessing={show:false};
+ if((!isl&&!(o.blessing&&o.blessing.ayah)||isl&&!$('#verseOn').checked&&!VQ())&&!off.includes('verse'))off.push('verse');
  if(ord.join()!==FA.pages.map(x=>x.id).join()||off.length||Object.keys(title).length)o.pages={order:ord,off,title}}
 $('#occSel').addEventListener('change',()=>applyOcc($('#occSel').value,true));
 {const tocc=(TPL.find(x=>x.id===template)||{}).occ,had=OC&&draft&&draft.f&&OC.byId(draft.f.occSel)?draft.f.occSel:OC&&tocc&&OC.byId(tocc)?tocc:'wedding';OCCID=draft&&draft.f&&draft.f.occSel&&OC&&OC.byId(draft.f.occSel)?had:'wedding';applyOcc(OC&&OC.byId(OCC_URL)?OCC_URL:had,!!(tocc&&!(draft&&draft.f&&draft.f.occSel)&&!OCC_URL&&OC&&OC.byId(tocc)&&OC.byId(tocc).faith))}

@@ -218,7 +218,7 @@
 
     // the verse and the du'a (the occasion's or the faith's, or none)
     const bl = c.blessing;
-    if (bl && bl.show === false) d.verse = null;
+    if (bl && bl.show === false) { d.verse = null; if (bl.dua === false) d.closing.dua = d.closing.translation = ""; }
     else if (bl && bl.ayah) {
       d.verse = { eyebrow: bl.label || d.verse.eyebrow, arabic: bl.ayah, translation: bl.ayahMeaning || "", reference: bl.ayahRef || "" };
       d.closing.dua = bl.dua === false ? "" : bl.dua || "";
