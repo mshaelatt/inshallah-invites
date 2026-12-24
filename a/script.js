@@ -297,16 +297,26 @@
   }
 
   /* FLOWER BLOOM: each cluster on the arch opens from nothing */
-  let bloomTotal = 0;
+  /* the bloom only starts once its cells and their flower picture are ready, so it is never skipped on a slow phone,
+     and it plays again whenever the designer changes the arch or the style */
+  let bloomTotal = 0, bloomOk = false, bloomKey = "", bloomJob = 0, openedAt = 0;
+  const clock = () => (CAPTURE ? VT : performance.now() / 1000);
   async function buildBloom(d) {
     const fr = frameOf(d), stage = $(".stage");
     const box = fr ? $("#bloom2") : $("#bloom");
     const imgs = d.images || {};
+    const key = (fr || "") + "|" + (LOOK || "") + "|" + (imgs.archFlowers || "");
+    if (key === bloomKey && box && box.childElementCount) return;
+    bloomKey = key; const job = ++bloomJob; bloomOk = false;
+    if (stage) stage.classList.remove("blooming", "bloomed");
     if (!box || (!fr && !imgs.archFlowers)) { stage && stage.classList.add("bloomed"); return; }
     let data = fr ? null : window.BLOOM_DATA;
     try { if (!data) data = await (await fetch(fr ? `assets/arches/${fr}/bloom.json` : imgs.archBloom)).json(); } catch (e) { data = null; }
+    if (job !== bloomJob) return;
     if (!data || !data.cells || reduceMotion) { stage.classList.add("bloomed"); return; }
     const src = fr ? `assets/arches/${fr}/${LOOK || "classic"}-fl.webp` : window.innerWidth < 960 && imgs.archFlowersSmall ? imgs.archFlowersSmall : imgs.archFlowers;
+    await new Promise((ok) => { const im = new Image(); im.onload = im.onerror = () => ok(); im.src = src; if (im.decode) im.decode().then(ok, ok); setTimeout(ok, 6000); });
+    if (job !== bloomJob) return;
     let maxD = 0;
     box.innerHTML = "";
     box.style.setProperty("--flowers", `url("${String(src).replace(/"/g, "%22")}")`);
@@ -318,7 +328,21 @@
       maxD = Math.max(maxD, c.d);
       box.appendChild(el);
     });
-    bloomTotal = (1.3 + maxD + 1.5) * 1000;
+    bloomTotal = (maxD + 1.5) * 1000;
+    bloomOk = true;
+    if (opened) playBloom();
+  }
+  /* buds start 1.3 s after the curtain is touched (as before); if the flowers arrived later they start at once */
+  function playBloom() {
+    const stage = $(".stage");
+    if (!stage || !bloomOk) return;
+    const wait = Math.max(0.15, 1.3 - (clock() - openedAt));
+    stage.classList.remove("blooming", "bloomed");
+    stage.style.setProperty("--b0", wait.toFixed(2) + "s");
+    void stage.offsetWidth;
+    stage.classList.add("blooming");
+    const job = bloomJob;
+    later(() => { if (job === bloomJob) stage.classList.add("bloomed"); }, wait * 1000 + bloomTotal + 200);
   }
 
   /* BLOOM EVERYWHERE: every floral picture marked data-bloom opens in soft round clusters when it comes into view */
@@ -449,8 +473,8 @@
     document.body.classList.add("opened");
     petalShower();
     revealPetals();
-    const stage = $(".stage");
-    if (stage && !stage.classList.contains("bloomed")) later(() => stage.classList.add("bloomed"), bloomTotal + 200);
+    openedAt = clock();
+    playBloom();
     document.dispatchEvent(new Event("invite:open"));
     document.body.classList.remove("locked");
     if (!CAPTURE) window.scrollTo(0, 0);
@@ -774,7 +798,7 @@
       addEventListener("message", (e) => {
         if ((e.origin !== location.origin && e.source !== parent) || !e.data) return;
         const m = e.data;
-        if (m.type === "cfg" && m.cfg) { const nd = applyLook(fromCfg(m.cfg, DEMO), lookOf(m.cfg)); applyImages(nd); applyFrame(nd); render(nd); }
+        if (m.type === "cfg" && m.cfg) { const nd = applyLook(fromCfg(m.cfg, DEMO), lookOf(m.cfg)); applyImages(nd); applyFrame(nd); render(nd); buildBloom(nd); }
         if (m.type === "goto") gotoScene(m.i);
         if (m.type === "play") { if (!opened) openInvite(); window.scrollTo({ top: 0, behavior: "instant" }); setTimeout(() => setAuto(true), opened ? 600 : 4200); }
         if (m.type === "pause") setAuto(false);

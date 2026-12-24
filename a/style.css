@@ -1027,8 +1027,8 @@ section[id], footer { scroll-margin-top: 64px; }
 }
 /* until the guest opens the invitation, only the frame shows */
 .stage__flowers { opacity: 0; }
-body.opened .bloom__cell {
-  animation: bud 1.5s cubic-bezier(.2, .75, .25, 1.05) calc(1.3s + var(--d, 0s)) both;
+.stage.blooming .bloom__cell {
+  animation: bud 1.5s cubic-bezier(.2, .75, .25, 1.05) calc(var(--b0, 1.3s) + var(--d, 0s)) both;
 }
 @keyframes bud {
   0%   { transform: scale(0) rotate(-24deg); opacity: 0; }
