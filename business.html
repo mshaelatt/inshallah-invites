@@ -164,6 +164,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
   <!-- HOME -->
   <section data-v="home">
    <div class="hero"><div><h2 id="hi">Assalamu alaikum</h2><p id="hiSub"></p></div><div class="acts"><button class="btn" data-new="booking"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New booking</button><button class="btn l" data-new="block">Block a date</button><button class="btn l" data-go="share">Share your calendar</button></div></div>
+   <div class="card mt" id="decide" hidden></div>
    <div class="grid k4 mt" id="kpis"></div>
    <div class="grid two mt">
     <div class="card"><h2>Coming up<span class="sp"><button class="btn l s" data-go="calendar">Calendar</button></span></h2><div class="list" id="upcoming"></div></div>
@@ -378,13 +379,14 @@ function renderHome(){const t=today(),m=t.slice(0,7),B=D.bookings;
  const due=B.reduce((s,b)=>s+dueOf(b),0),enq=B.filter(b=>b.status==='enquiry'&&b.date>=t).length;
  $('#kpis').innerHTML=[['Events this month',inM.length,`${rs(inM.reduce((s,b)=>s+(+b.total||0),0))} booked`],['Money in this month',rs(coll),`${inn.length} payment${inn.length===1?'':'s'}`],['To collect',rs(due),`from ${B.filter(b=>dueOf(b)>0).length} bookings`],['Open enquiries',enq,`${next.length} upcoming bookings`]]
   .map(([l,n,s])=>`<div class="card tile"><div class="l">${l}</div><div class="n">${esc(n)}</div><div class="s">${esc(s)}</div></div>`).join('');
+ const dec=B.filter(toDecide).filter(b=>b.date>=t).sort((a,b)=>a.date.localeCompare(b.date));$('#decide').hidden=!dec.length;$('#decide').innerHTML=dec.length?`<h3 style="margin:0 0 6px;font-size:17px">Waiting for your decision (${dec.length})</h3><div class="list">${dec.map(b=>rowB(b)).join('')}</div>`:'';
  $('#upcoming').innerHTML=next.length?next.slice(0,7).map(b=>rowB(b)).join(''):'<p class="empty">Nothing booked yet. Tap <b>New booking</b> to add one.</p>';
  const dues=B.filter(b=>dueOf(b)>0).sort((a,b)=>a.date.localeCompare(b.date));$('#dueTotal').innerHTML=due?`<b>${rs(due)}</b>`:'';
  $('#dues').innerHTML=dues.length?dues.slice(0,7).map(b=>rowB(b,true)).join(''):'<p class="empty">Every booking is fully paid. 🎉</p>';
  const keys=[];for(let i=5;i>=0;i--){const d=new Date(t+'T00:00:00Z');d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-i);keys.push(d.toISOString().slice(0,7))}
  $('#homeChart').innerHTML=bars(keys.map(k=>({k,lab:new Date(k+'-01T00:00:00Z').toLocaleDateString('en-IN',{month:'short',timeZone:'UTC'}),a:allPays().filter(x=>x.date.startsWith(k)).reduce((s,x)=>s+x.signed,0)+incPaid().filter(x=>x.date.startsWith(k)).reduce((s,x)=>s+x.amount,0),b:expPaid().filter(x=>x.date.startsWith(k)).reduce((s,x)=>s+x.amount,0)})),['Money in','Expenses'],['#3fa46a','#c98a5a'])}
 function rowB(b,showDue){const d=new Date(b.date+'T00:00:00Z');return `<div class="li" data-b="${b.id}"><div class="dt">${d.toLocaleDateString('en-IN',{month:'short',timeZone:'UTC'})}<b>${d.getUTCDate()}</b></div><div class="t"><b>${esc(who(b))}</b><div class="small">${esc([b.event,sesL(b.session),SP().length>1?b.space:'',b.via==='form'&&b.status==='enquiry'?'Filled in by customer':''].filter(Boolean).join(' · '))}</div></div><div class="r">${showDue?`<b>${rs(dueOf(b))}</b><div class="small dim">due</div>`:pillSt(b)}</div></div>`}
-document.addEventListener('click',e=>{const r=e.target.closest('[data-b]');if(r){const b=D.bookings.find(x=>x.id===r.dataset.b);if(b)editBooking(b)}});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-b]');if(r){const b=D.bookings.find(x=>x.id===r.dataset.b);if(b){if(toDecide(b))reviewBooking(b);else editBooking(b)}}});
 
 /* ---------- CALENDAR ---------- */
 function renderCal(){const sp=SP();if(SPACE>=sp.length)SPACE=0;
@@ -444,6 +446,27 @@ function formSend(f){drawer('Send the form',`<div class="sec"><h4>Link for ${esc
   <div class="sec"><h4>Message</h4><textarea id="fMsg" rows="8" style="width:100%;margin-top:10px">${esc(formText(f))}</textarea></div>`,'<button class="btn l" data-close>Done</button><span class="sp"><button class="btn" id="fWa">Send on WhatsApp</button></span>');
  $('#fCopy').onclick=async()=>{try{await navigator.clipboard.writeText(formUrl(f));toast('Link copied.')}catch(e){toast('Press and hold the link to copy it.')}};
  $('#fWa').onclick=()=>open(waOpen({customer:{phone:f.phone}},$('#fMsg').value),'_blank','noopener')}
+
+/* ---------- a form the customer sent: confirm it, hold it or decline it ---------- */
+const toDecide=b=>b.via==='form'&&b.status==='enquiry';
+const clashOf=b=>D.bookings.find(x=>x.id!==b.id&&holding(x)&&x.date===b.date&&x.space===b.space&&(x.session==='full'||b.session==='full'||x.session===b.session));
+function reviewBooking(b){const c=clashOf(b),past=b.date<today(),no=!!c||past,line=(l,v)=>v?`<div class="pay" style="grid-template-columns:110px 1fr"><span class="small muted">${l}</span><span style="overflow-wrap:anywhere;white-space:pre-line">${esc(v)}</span></div>`:'';
+ drawer('Confirm this booking?',`<div class="sec"><h4>${esc(who(b))}${b.customer.phone?`<span class="sp"><a class="btn l s" target="_blank" rel="noopener" href="${waLink(b.customer.phone,`${hiTo(b)} ${bookLine(b)}`)}">WhatsApp</a> <a class="btn l s" href="tel:${esc(b.customer.phone)}">Call</a></span>`:''}</h4>
+   <div style="margin-top:8px">${line('Date',fmt(b.date,{weekday:'long'}))}${line('Session',`${sesL(b.session)} (${sesT(b.session)})`)}${SP().length>1?line('Hall',b.space):''}${line('Event',b.event)}${line('Guests',b.guests||'')}${line('Phone',b.customer.phone)}${line('Email',b.customer.email)}${line('Notes',b.notes)}</div>
+   <p style="margin:12px 0 0;font-weight:600;color:var(--${no?'bad':'good'})">${past?'This date has passed.':c?`This session is already ${c.status==='blocked'?'blocked':c.status==='hold'?'on hold':'booked'}${c.status==='blocked'?'':' for '+esc(who(c))}. Change the date in Edit details, or decline.`:'This date is free.'}</p></div>
+  ${no?'':`<div class="sec"><h4>Money</h4><p class="small muted" style="margin:6px 0 0">You can leave these empty and add them later. With a total, the invoice is made when you confirm.</p>
+   <div class="g2"><div><label class="f" for="rT">Total amount${gstOn()?' including GST':''} (₹)</label><input id="rT" type="number" min="0" inputmode="decimal" value="${+b.total||''}"></div><div><label class="f" for="rA">Advance received (₹)</label><input id="rA" type="number" min="0" inputmode="decimal"></div></div>
+   <label class="f" for="rM">Advance paid by</label><select id="rM">${Object.entries(METH).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>`}
+  <p class="err" id="rErr" role="alert"></p><button type="button" class="btn l" id="rEdit" style="width:100%">Edit details</button>`,
+  `<button class="btn d" id="rNo">Decline</button><span class="sp">${no?'':'<button class="btn l" id="rHold">Hold</button><button class="btn" id="rYes">Confirm booking</button>'}</span>`);
+ const save=(btn,ch,then)=>{$('#rErr').textContent='';return busy(btn,async()=>{try{const j=await api('biz.booking',{booking:Object.assign(JSON.parse(JSON.stringify(b)),ch)});if(j.codes){J.codes=j.codes;J.cardsUsed=j.cardsUsed}setData(j.data);then(j)}catch(er){$('#rErr').textContent=er.message;$('#rErr').scrollIntoView({block:'center'})}})};
+ const money=()=>{const a=+$('#rA').value||0,m=$('#rM').value;return {total:+$('#rT').value||0,payments:a>0?[...(b.payments||[]),{id:Math.random().toString(16).slice(2,12),date:today(),amount:a,kind:'advance',method:m,acc:accDef(m),note:''}]:b.payments||[]}};
+ $('#rEdit').onclick=()=>editBooking(b);
+ $('#rNo').onclick=e=>{if(confirm(`Decline ${who(b)}'s booking? It moves to Cancelled.`))save(e.target,{status:'cancelled'},j=>declineSheet(j.booking))};
+ if(!no){$('#rYes').onclick=e=>save(e.target,{status:'confirmed',...money()},j=>sendSheet(j.booking,j.auto));
+  $('#rHold').onclick=e=>{const h=addD(today(),3);save(e.target,{status:'hold',holdUntil:h,...money()},()=>{closeDrawer();toast(`On hold until ${fmt(h)}.`)})}}}
+function declineSheet(b){drawer('Booking declined',`<div class="sec"><h4>Let ${esc(b.customer.name||'the customer')} know</h4><textarea id="sMsg" rows="8" style="width:100%;margin-top:10px">${esc(`${hiTo(b)} This is ${S().venueName}. Thank you for your booking request for ${fmt(b.date,{weekday:'long'})}, ${sesL(b.session)}. We are sorry, we cannot take this booking. Please message us if another date suits you.`)}</textarea></div>`,'<button class="btn l" data-close>Not now</button><span class="sp"><button class="btn" id="sSend">Send on WhatsApp</button></span>');
+ $('#sSend').onclick=()=>{open(waOpen(b,$('#sMsg').value),'_blank','noopener');closeDrawer()}}
 
 /* ---------- the booking editor ---------- */
 let EB=null,PE=null;/* PE: the payment being edited */
