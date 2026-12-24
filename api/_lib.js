@@ -51,6 +51,12 @@ export async function readInvite(slug) {
   try { return JSON.parse(Buffer.from(j.content || '', 'base64').toString('utf8')); } catch (_) { return {}; }
 }
 export const slugTaken = async slug => (await readInvite(slug)) !== null;
+/* two couples with the same names: the addresses to try, in order (the designer does the same in slugIdeas, create.html).
+   names = [groom, bride] adds groom-weds-bride; tail (part of the order number) always ends in an address that is free */
+export const slugNext = (slug, date = '', names = null, tail = '') => {
+  const k = slug.slice(0, 31).replace(/-$/, ''), y = /^\d{4}-\d\d-\d\d/.test(date) ? date.slice(0, 4) : '', m = y && ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][+date.slice(5, 7) - 1];
+  return [...new Set([slug, names && names[0] && names[1] ? `${names[0]}-weds-${names[1]}` : '', y && !k.endsWith(y) ? `${k}-${y}` : '', m ? `${k}-${+date.slice(8, 10)}-${m}` : '', ...[2, 3, 4, 5, 6, 7, 8, 9].map(n => `${k}-${n}`), tail ? `${k}-${tail}` : ''])].filter(slugOk);
+};
 
 export async function writeInvite(slug, data, message) {
   const content = Buffer.from(JSON.stringify(data, null, 2) + '\n', 'utf8').toString('base64');
@@ -255,14 +261,24 @@ export async function publish(orderId) {
   if (!r.ok || order.status !== 'paid' || order.amount < due) return { code: 402, error: 'Payment is not complete yet.' };
   const { slug, phone, email, pending } = nt;
   const have = await readInvite(slug);
-  if (have) return have.orderId === orderId ? { code: 200, link: `https://${slug}.${ENV.domain}`, until: have.activeUntil, mailed: false, already: true } : { code: 409, error: 'This address is already live. If it is not yours, contact us with your payment ID.' };
+  if (have && have.orderId === orderId) return { code: 200, link: `https://${slug}.${ENV.domain}`, until: have.activeUntil, mailed: false, already: true };
   if (!blobUrlOk(pending)) return { code: 400, error: 'Your design could not be found. Contact us with your payment ID.' };
   const pr = await fetch(pending);
   if (!pr.ok) return { code: 400, error: 'Your design could not be found. Contact us with your payment ID.' };
   const saved = await pr.json();
   const paid = (order.amount_paid || order.amount) / 100, zone = zoneOfCurrency(order.currency);
-  const out = await finish({ ref: orderId, slug, phone, email, saved, partner: nt.pid || '', amount: paid, zone, note: `order ${orderId}${nt.code ? ', code ' + nt.code : ''}${nt.pid ? ', collaborator ' + nt.pid : ''}` });
-  if (out.code === 200 && !out.already && nt.code) await markUsed(nt.code, orderId, slug, { amount: paid, currency: order.currency || 'INR', tpl: nt.tpl || '' });
+  /* the address was free when the order was made; if another couple's payment took it since, this paid page gets the next free one */
+  let out = null, at = slug;
+  for (at of slugNext(slug, String((saved.cfg && saved.cfg.event && saved.cfg.event.date) || ''), null, orderId.slice(-6).toLowerCase())) {
+    const h = at === slug ? have : await readInvite(at);
+    if (h && h.orderId === orderId) return { code: 200, link: `https://${at}.${ENV.domain}`, until: h.activeUntil, mailed: false, already: true };
+    if (h) continue;
+    if (at !== slug && saved.cfg) delete saved.cfg.share; /* that picture shows the first address */
+    try { out = await finish({ ref: orderId, slug: at, phone, email, saved, partner: nt.pid || '', amount: paid, zone, note: `order ${orderId}${nt.code ? ', code ' + nt.code : ''}${nt.pid ? ', collaborator ' + nt.pid : ''}` }); break; }
+    catch (e) { const now = await readInvite(at); if (!now) throw e; if (now.orderId === orderId) return { code: 200, link: `https://${at}.${ENV.domain}`, until: now.activeUntil, mailed: false, already: true }; }
+  }
+  if (!out) return { code: 409, error: 'This address is already live. Contact us with your payment ID and we will publish yours.' };
+  if (out.code === 200 && !out.already && nt.code) await markUsed(nt.code, orderId, at, { amount: paid, currency: order.currency || 'INR', tpl: nt.tpl || '' });
   return out;
 }
 

@@ -3,7 +3,7 @@
 // Each chat's progress is kept in Redis (Upstash) for 7 days under wa:<number>.
 import crypto from 'node:crypto';
 import { put } from '@vercel/blob';
-import { ENV, redis, redisOn, slugOk, slugTaken, startOrder, priceFor, emailOk, money, ZONES } from './_lib.js';
+import { ENV, redis, redisOn, slugOk, slugTaken, slugNext, startOrder, priceFor, emailOk, money, ZONES } from './_lib.js';
 import { WA, waOn, signatureOk, waText, waButtons, waList, waLink, waMedia } from './_wa.js';
 import { TPL } from './_tpl.js';
 
@@ -131,7 +131,8 @@ async function ask(to, s, step) {
     case 'email': return waButtons(to, 'Your *email*, to receive the link and the video there too?', [['skip', 'Skip']]);
     case 'slug': {
       const want = slugFrom(`${first(f.g)}-${first(f.b)}`);
-      s.suggest = slugOk(want) && !(await slugTaken(want)) ? want : '';
+      const g = slugFrom(first(f.g)), b = slugFrom(first(f.b)); s.suggest = '';
+      if (g && b) for (const x of slugNext(want, f.date, [g, b])) if (!(await slugTaken(x))) { s.suggest = x; break; }
       if (s.suggest) return waButtons(to, `Your invitation's own link will be:\n\n*${s.suggest}.${ENV.domain}*`, [['y:slug', 'Use this'], ['n:slug', 'Choose another']]);
       return waText(to, `Type the name for your link, for example *zayd-amira* (letters, numbers and hyphens). It becomes name.${ENV.domain}`);
     }
@@ -270,7 +271,9 @@ async function handle(to, msg, name) {
       if (reply === 'n:slug') { await waText(to, `Type the name for your link, for example *zayd-amira*. It becomes name.${ENV.domain}`); return save(to, s); }
       const want = slugFrom(text);
       if (!slugOk(want)) { await waText(to, 'Please use 3 to 40 letters, numbers or hyphens, like *zayd-amira*.'); return save(to, s); }
-      if (await slugTaken(want)) { await waText(to, `*${want}* is already taken. Please try another.`); return save(to, s); }
+      if (await slugTaken(want)) { s.suggest = ''; for (const x of slugNext(want, f.date)) if (!(await slugTaken(x))) { s.suggest = x; break; }
+        if (s.suggest) await waButtons(to, `*${want}* is already taken. This one is free:\n\n*${s.suggest}.${ENV.domain}*`, [['y:slug', 'Use this'], ['n:slug', 'Choose another']]); else await waText(to, `*${want}* is already taken. Please try another.`);
+        return save(to, s); }
       f.slug = want; return go();
     }
     case 'summary': await summary(to, s); return save(to, s);

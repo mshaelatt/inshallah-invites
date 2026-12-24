@@ -22,6 +22,7 @@ var P=[
  [/^was (.+)$/,function(m){return 'كان '+m[1]}],
  [/^✓ (.+) is available$/,function(m){return '✓ '+m[1]+' متاح'}],
  [/^(.+) is taken\. Try another\.$/,function(m){return m[1]+' محجوز. جرّب عنوانًا آخر.'}],
+ [/^(\S+) is already taken, so yours is (\S+)\. You can also choose:$/,function(m){return m[1]+' محجوز، لذلك عنوانك هو '+m[2]+'. يمكنك أيضًا اختيار:'}],
  [/^(\S+) applied · your invitation is free\.$/,function(m){return 'تم تطبيق '+m[1]+' · دعوتك مجانية.'}],
  [/^(\S+) applied · (.*)\. You pay (.+)\.$/,function(m){return 'تم تطبيق '+m[1]+' · '+m[2]+'. المبلغ المطلوب '+m[3]+'.'}],
  [/^(Code accepted|Paid)\. Your invitation goes live in about two minutes( and the link is in your email)?\. It stays live until (.+)\.$/,function(m){
