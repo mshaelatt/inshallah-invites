@@ -223,6 +223,8 @@ html[data-curtain=sheer] .opening__behind {
   opacity: .85;
 }
 html[data-curtain=sheer] .opening__behind img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* no blurred arch behind the net: the net opens onto the page, where the arch and its flowers appear */
+html[data-curtain=sheer] .opening__behind { display: none; }
 /* behind the net only the empty arch: the flowers bloom and the couple appears once it opens */
 html[data-curtain=sheer] .opening__behind .ob-flowers, html[data-curtain=sheer] .opening__behind .ob-couple { display: none; }
 html[data-curtain=sheer] .opening__behind .ob-couple {
