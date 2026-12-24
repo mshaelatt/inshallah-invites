@@ -16,18 +16,18 @@
     "muted": "#8b6a5c"
   },
   "images": {
-    "archFrame": "assets/arch-frame.webp",
-    "archFrameSmall": "assets/arch-frame-900.webp",
-    "archCloth": "assets/arch-cloth.webp",
-    "archClothSmall": "assets/arch-cloth-900.webp",
-    "archFlowers": "assets/arch-flowers.webp",
-    "archFlowersSmall": "assets/arch-flowers-900.webp",
-    "archBloom": "assets/arch-bloom.json",
-    "couple": "assets/couple.webp",
-    "coupleSmall": "assets/couple-560.webp",
-    "drape": "assets/drape.webp",
-    "floralLeft": "assets/floral-left.webp",
-    "floralRight": "assets/floral-right.webp"
+    "archFrame": "/a/assets/arch-frame.webp",
+    "archFrameSmall": "/a/assets/arch-frame-900.webp",
+    "archCloth": "/a/assets/arch-cloth.webp",
+    "archClothSmall": "/a/assets/arch-cloth-900.webp",
+    "archFlowers": "/a/assets/arch-flowers.webp",
+    "archFlowersSmall": "/a/assets/arch-flowers-900.webp",
+    "archBloom": "/a/assets/arch-bloom.json",
+    "couple": "/a/assets/couple.webp",
+    "coupleSmall": "/a/assets/couple-560.webp",
+    "drape": "/a/assets/drape.webp",
+    "floralLeft": "/a/assets/floral-left.webp",
+    "floralRight": "/a/assets/floral-right.webp"
   },
   "opening": {
     "bismillah": "بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
@@ -66,7 +66,7 @@
   "welcome": {
     "title": "Bismillah, we begin",
     "text": "With the blessings of Allah ﷻ, we would be honoured to have you with us as we begin our journey of faith, love and companionship. Join us beneath the flowers for an evening with the people we love most.",
-    "photo": "assets/couple-560.webp",
+    "photo": "/a/assets/couple-560.webp",
     "eyebrow": "Our story"
   },
   "calendar": {

@@ -31,12 +31,12 @@ body{font:16px/1.5 'Cormorant Garamond',Georgia,serif;overflow-x:clip}
 #stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--stage-bg,#140b06)}
 #cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 .abs{position:absolute;left:0;top:0;transform-origin:50% 50%}
-#linen{left:-2400px;top:-1700px;width:6400px;height:3800px;background:var(--desk,url(img/desk-dark.jpg)) 0 0/720px 720px,#2a190f}
+#linen{left:-2400px;top:-1700px;width:6400px;height:3800px;background:var(--desk,url(/i/img/desk-dark.jpg)) 0 0/720px 720px,#2a190f}
 #light{position:absolute;inset:0;pointer-events:none;z-index:30;background:var(--lightbg)}
 #light::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 45%,rgba(255,170,80,.10),transparent 70%);animation:breathe 7s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.35}}
 /* paper */
-.paper{background:url(img/paper.webp) 0 0/200px 200px,var(--paper-bg,#fffdf8);
+.paper{background:url(/i/img/paper.webp) 0 0/200px 200px,var(--paper-bg,#fffdf8);
 box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 16px rgba(0,0,0,.35),0 30px 55px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.6),inset 0 0 60px rgba(160,110,50,.08)}
 .card{width:460px;height:690px;border-radius:3px;overflow:hidden;text-align:center;color:var(--ink)}
 .deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -59,7 +59,7 @@ box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 16px rgba(0,0,0,.35),0 30px 55px rgba(
 #flap{position:absolute;left:0;top:0;width:520px;height:430px;transform-origin:50% 0}
 #seal{position:absolute;left:215px;top:362px;width:90px;height:90px}
 #seal .h{position:absolute;inset:0}
-#bism{position:absolute;left:-6px;right:-6px;top:540px;height:120px;display:grid;place-items:center;text-align:center;border-radius:2px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 30%),url(img/paper.webp) 0 0/200px 200px,#f9f5ec;box-shadow:0 2px 3px rgba(50,30,10,.2),0 8px 14px rgba(50,30,10,.12)}
+#bism{position:absolute;left:-6px;right:-6px;top:540px;height:120px;display:grid;place-items:center;text-align:center;border-radius:2px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 30%),url(/i/img/paper.webp) 0 0/200px 200px,#f9f5ec;box-shadow:0 2px 3px rgba(50,30,10,.2),0 8px 14px rgba(50,30,10,.12)}
 #bism p{font:700 46px/1.6 Amiri,serif;margin:0;direction:rtl}
 /* details card */
 .big27{font:500 110px/.9 var(--fh);color:var(--blush);margin:4px 0 0;letter-spacing:.02em}
@@ -91,7 +91,7 @@ box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 16px rgba(0,0,0,.35),0 30px 55px rgba(
 #fog{position:fixed;inset:0;z-index:36;pointer-events:none;opacity:0;overflow:hidden}
 #fog .wash{position:absolute;inset:0;background:var(--fogbg)}
 #fog .fl{filter:var(--fogf);opacity:.42}#fog .fl.b{opacity:.3}#fog .fl.c{opacity:.22}
-#fog .fl{position:absolute;top:-25%;bottom:-25%;left:0;width:calc(100% + 1100px);background:url(img/fog.webp) 0 0/1100px 560px repeat;animation:drift 70s linear infinite;will-change:transform}
+#fog .fl{position:absolute;top:-25%;bottom:-25%;left:0;width:calc(100% + 1100px);background:url(/i/img/fog.webp) 0 0/1100px 560px repeat;animation:drift 70s linear infinite;will-change:transform}
 #fog .fl.b{animation-duration:46s;animation-direction:reverse;background-size:1100px 560px;background-position:300px 200px;opacity:.8}
 #fog .fl.c{animation-duration:110s;opacity:.6;transform:scale(1.4)}
 @keyframes drift{to{transform:translateX(-1100px)}}
@@ -168,12 +168,12 @@ label.btn:focus-within{outline:2px solid var(--blush);outline-offset:3px}
 
   <!-- envelope -->
   <div class="abs ep" id="eBack"></div>
-  <div class="abs ep" id="eFlapW" style="z-index:4"><div id="flap"><img id="flapA" src="img/flapA.webp" alt="" style="position:absolute;left:-40px;top:-40px;width:600px;height:510px"><img id="flapB" src="img/flapB.webp" alt="" style="position:absolute;left:-40px;top:-40px;width:600px;height:510px;visibility:hidden"></div></div>
+  <div class="abs ep" id="eFlapW" style="z-index:4"><div id="flap"><img id="flapA" src="/i/img/flapA.webp" alt="" style="position:absolute;left:-40px;top:-40px;width:600px;height:510px"><img id="flapB" src="/i/img/flapB.webp" alt="" style="position:absolute;left:-40px;top:-40px;width:600px;height:510px;visibility:hidden"></div></div>
 
   <!-- main invitation card -->
   <article class="abs card paper" id="cMain" style="z-index:2" aria-label="Invitation"><svg class="deco" viewBox="0 0 460 690" preserveAspectRatio="none" aria-hidden="true"></svg>
-   <img class="flr tr" src="img/flr.webp" alt="" decoding="async">
-   <img class="flr bl" src="img/flr.webp" alt="" decoding="async">
+   <img class="flr tr" src="/i/img/flr.webp" alt="" decoding="async">
+   <img class="flr bl" src="/i/img/flr.webp" alt="" decoding="async">
    <div class="in">
     <p class="it" id="tIntro1" style="margin-top:56px;max-width:290px"></p>
     <p class="lab" id="tIntro2" style="margin-top:12px;max-width:330px"></p>
@@ -187,15 +187,15 @@ label.btn:focus-within{outline:2px solid var(--blush);outline-offset:3px}
    </div>
   </article>
 
-  <div class="abs ep" id="ePocket" style="z-index:3"><img src="img/pocket.webp" alt="" style="position:absolute;left:-40px;top:-40px;width:600px;height:820px">
+  <div class="abs ep" id="ePocket" style="z-index:3"><img src="/i/img/pocket.webp" alt="" style="position:absolute;left:-40px;top:-40px;width:600px;height:820px">
    <div id="bism"><p class="foil" lang="ar" id="tBism"></p></div>
   </div>
   <div class="abs ep" id="eSeal" style="z-index:5"><div id="seal"></div></div>
 
   <!-- details card -->
   <article class="abs card paper" id="cDet" aria-label="Date and time"><svg class="deco" viewBox="0 0 460 690" preserveAspectRatio="none" aria-hidden="true"></svg>
-   <img class="flr tl" src="img/flr.webp" alt="" decoding="async">
-   <img class="flr br" src="img/flr.webp" alt="" decoding="async">
+   <img class="flr tl" src="/i/img/flr.webp" alt="" decoding="async">
+   <img class="flr br" src="/i/img/flr.webp" alt="" decoding="async">
    <div class="in">
     <p class="lab" id="tSave" style="margin-top:62px"></p>
     <p class="it" id="tWeekday" style="margin-top:6px"></p>
@@ -211,7 +211,7 @@ label.btn:focus-within{outline:2px solid var(--blush);outline-offset:3px}
 
   <!-- venue card -->
   <article class="abs card paper" id="cVen" aria-label="Venue"><svg class="deco" viewBox="0 0 460 690" preserveAspectRatio="none" aria-hidden="true"></svg>
-   <img class="flr br" src="img/flr.webp" alt="" decoding="async">
+   <img class="flr br" src="/i/img/flr.webp" alt="" decoding="async">
    <div class="in">
     <p class="lab" id="tVenLab" style="margin-top:44px"></p>
     <div class="print"><canvas id="vcanvas" role="img" aria-label="Moving view of the venue"></canvas><svg id="vart" viewBox="0 0 372 250" hidden aria-hidden="true"></svg><div class="pcap" id="pcap"></div></div>
@@ -223,8 +223,8 @@ label.btn:focus-within{outline:2px solid var(--blush);outline-offset:3px}
 
   <!-- blessing card -->
   <article class="abs card paper" id="cFin" aria-label="Blessing"><svg class="deco" viewBox="0 0 460 690" preserveAspectRatio="none" aria-hidden="true"></svg>
-   <img class="flr tr" src="img/flr.webp" alt="" decoding="async">
-   <img class="flr bl" src="img/flr.webp" alt="" decoding="async">
+   <img class="flr tr" src="/i/img/flr.webp" alt="" decoding="async">
+   <img class="flr bl" src="/i/img/flr.webp" alt="" decoding="async">
    <div class="in">
     <p class="lab" id="tBlessLab" style="margin-top:78px"></p>
     <p class="ayah foil" lang="ar" id="tAyah"></p>
@@ -238,8 +238,8 @@ label.btn:focus-within{outline:2px solid var(--blush);outline-offset:3px}
 
   <!-- closing card -->
   <article class="abs card paper" id="cEnd" aria-label="Closing message"><svg class="deco" viewBox="0 0 460 690" preserveAspectRatio="none" aria-hidden="true"></svg>
-   <img class="flr tl" src="img/flr.webp" alt="" decoding="async">
-   <img class="flr br" src="img/flr.webp" alt="" decoding="async">
+   <img class="flr tl" src="/i/img/flr.webp" alt="" decoding="async">
+   <img class="flr br" src="/i/img/flr.webp" alt="" decoding="async">
    <div class="in">
     <p class="lab" id="tEndLab" style="margin-top:70px"></p>
     <p class="ear foil" lang="ar" id="tEar"></p>
@@ -340,15 +340,15 @@ fill();
 
 /* ---------- props: pre-rendered images (fast to move and zoom) ---------- */
 const P=[];
-const prop=(x,y,r,w,h,src,cls='')=>P.push(`<img class="abs prop ${cls}" src="img/${src}.webp" alt="" decoding="async" style="width:${w+80}px;height:${h+80}px;z-index:1;transform:translate(${x-(w+80)/2}px,${y-(h+80)/2}px) rotate(${r}deg)">`);
+const prop=(x,y,r,w,h,src,cls='')=>P.push(`<img class="abs prop ${cls}" src="/i/img/${src}.webp" alt="" decoding="async" style="width:${w+80}px;height:${h+80}px;z-index:1;transform:translate(${x-(w+80)/2}px,${y-(h+80)/2}px) rotate(${r}deg)">`);
 prop(-560,-640,-35,380,170,'dish');prop(-930,85,8,70,760,'pen');
 prop(940,470,-30,120,420,'eucA','sway2');prop(1560,-460,120,120,420,'eucB','sway2');prop(-300,520,60,120,420,'eucA','sway2');
 
 /* rose petals carried by the breeze */
-[[-120,560,'pet1',420,-90,260],[700,-470,'pet2',520,60,-220],[1380,520,'pet3',380,-120,300],[1980,560,'pet1',460,-70,-260],[2600,-470,'pet2',420,90,240],[480,-500,'pet3',360,70,200]].forEach(([x,y,img,dx,dy,rot],k)=>P.push(`<img class="drift" src="img/${img}.webp" alt="" style="left:${x}px;top:${y}px;width:46px;height:44px;--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;animation-delay:${(k%3)*.35}s">`));
+[[-120,560,'pet1',420,-90,260],[700,-470,'pet2',520,60,-220],[1380,520,'pet3',380,-120,300],[1980,560,'pet1',460,-70,-260],[2600,-470,'pet2',420,90,240],[480,-500,'pet3',360,70,200]].forEach(([x,y,img,dx,dy,rot],k)=>P.push(`<img class="drift" src="/i/img/${img}.webp" alt="" style="left:${x}px;top:${y}px;width:46px;height:44px;--dx:${dx}px;--dy:${dy}px;--rot:${rot}deg;animation-delay:${(k%3)*.35}s">`));
 $('#props').innerHTML=P.join('');
 function buildSeal(){const mono=String(G('monogram',`${(G('groom.short',G('groom.name','G')))[0]}&${(G('bride.short',G('bride.name','B')))[0]}`)).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
-const sealImg=`<img src="img/sealblank.webp" alt="" style="position:absolute;left:-40px;top:-40px;width:170px;height:170px"><span style="position:absolute;inset:0;display:grid;place-items:center;font:italic 500 24px/1 'Cormorant Garamond',serif;color:#d6cdbd;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(120,105,85,.55)">${mono}</span>`;
+const sealImg=`<img src="/i/img/sealblank.webp" alt="" style="position:absolute;left:-40px;top:-40px;width:170px;height:170px"><span style="position:absolute;inset:0;display:grid;place-items:center;font:italic 500 24px/1 'Cormorant Garamond',serif;color:#d6cdbd;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(120,105,85,.55)">${mono}</span>`;
 $('#seal').innerHTML=`<div class="h" id="s1" style="clip-path:polygon(-50% -50%,58% -50%,44% 48%,52% 150%,-50% 150%)">${sealImg}</div><div class="h" id="s2" style="clip-path:polygon(58% -50%,150% -50%,150% 150%,52% 150%,44% 48%)">${sealImg}</div>`;}
 buildSeal();
 
@@ -555,7 +555,7 @@ bgm.addEventListener('loadedmetadata',()=>{mReady=true;mBtn.hidden=false;gd.hidd
 bgm.addEventListener('error',()=>{mBtn.hidden=true;gd.hidden=!G('music.driveLink','')});
 bgm.addEventListener('ended',()=>{if(mcfg.loop!==false){bgm.currentTime=+mcfg.startAt||0;mPlay()}});
 (async()=>{Object.assign(mcfg,G('music',{}));
- bgm.volume=clamp(+mcfg.volume||.85);const mf=String(mcfg.file||'song.mp3');bgm.src=/^(\/|https?:)/.test(mf)?mf:'music/'+encodeURI(mf)})();
+ bgm.volume=clamp(+mcfg.volume||.85);const mf=String(mcfg.file||'song.mp3');bgm.src=/^(\/|https?:)/.test(mf)?mf:'/i/music/'+encodeURI(mf)})();
 mBtn.addEventListener('click',e=>{e.stopPropagation();if(bgm.paused){mMuted=false;mPlay()}else{mMuted=true;bgm.pause()}});
 ['pointerup','touchend','keydown','click'].forEach(t=>addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#top'))mPlay()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else mPlay()});

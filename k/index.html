@@ -110,13 +110,13 @@ const EV=()=>{const d=G('event.date','2027-01-15'),st=G('event.start','16:00'),e
 await Promise.all(['700 80px Caveat','600 60px Fraunces','500 20px Inter'].map(f=>document.fonts.load(f).catch(()=>{})));
 /* ---------- the café, in real 3D (units: metres) ---------- */
 const PORT=()=>innerHeight>innerWidth*1.05;
-const T3=await import('./vendor/three.module.min.js');
-const VIEWER=/(^#|[#&,])viewer\b/.test(location.hash);const {GLTFLoader}=await import('./vendor/GLTFLoader.js');
+const T3=await import('/k/vendor/three.module.min.js');
+const VIEWER=/(^#|[#&,])viewer\b/.test(location.hash);const {GLTFLoader}=await import('/k/vendor/GLTFLoader.js');
 const GL=new GLTFLoader();
 /* depth of field for the close-ups (film only) */
-const PP=VIEWER?null:await Promise.all(['EffectComposer','RenderPass','BokehPass','OutputPass'].map(n=>import(`./vendor/${n}.js`))).catch(()=>null);
+const PP=VIEWER?null:await Promise.all(['EffectComposer','RenderPass','BokehPass','OutputPass'].map(n=>import(`/k/vendor/${n}.js`))).catch(()=>null);
 /* models load from .glb; where that type can't be served, the same bytes come from a small .js file */
-const loadM=n=>GL.loadAsync(`models/${n}.glb`).then(g=>g.scene).catch(()=>import(`./models/${n}.js`).then(m=>{const bin=Uint8Array.from(atob(m.default),c=>c.charCodeAt(0));return GL.parseAsync(bin.buffer,'models/')}).then(g=>g.scene).catch(()=>null));
+const loadM=n=>GL.loadAsync(`/k/models/${n}.glb`).then(g=>g.scene).catch(()=>import(`/k/models/${n}.js`).then(m=>{const bin=Uint8Array.from(atob(m.default),c=>c.charCodeAt(0));return GL.parseAsync(bin.buffer,'/k/models/')}).then(g=>g.scene).catch(()=>null));
 const [BAR,MACH,GRIND,CARAFE,STOOLA,STOOLB,TABLE,SAGE,RTABLE,PENDANT,SHELF]=await Promise.all(['counter','machine','grinder','carafe','stool_a','stool_b','table','sage_chair','round_table','pendant','bookshelf'].map(loadM));
 /* the orange stool cushion takes the café green */
 if(STOOLB)STOOLB.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{const c=m.color;if(c&&c.r>.5&&c.r>c.g*1.3&&c.g>c.b){m.color.set('#006341');if(m.map){m.map=null;m.needsUpdate=true}}})});
@@ -499,7 +499,7 @@ function render(u){if(!READY)return;if(VIEWER){R3.render(SC,CAM);return}const s=
  $('#ui').classList.toggle('off',!(k==='end'&&u>A('end')+3.2));$('#hint').style.opacity=u<.2?1:0;$('#hint').style.pointerEvents=u<.2?'auto':'none'}
 
 /* ---------- 360° viewer: drag to look around, scroll or pinch to zoom, move with the pad or W A S D ---------- */
-const OC=VIEWER?(await import('./vendor/OrbitControls.js')).OrbitControls:null;
+const OC=VIEWER?(await import('/k/vendor/OrbitControls.js')).OrbitControls:null;
 function startViewer(){const OrbitControls=OC;
  document.documentElement.classList.add('viewer');
  const oc=new OrbitControls(CAM,R3.domElement);oc.enableDamping=true;oc.dampingFactor=.08;oc.minDistance=.15;oc.maxDistance=14;oc.maxPolarAngle=Math.PI*.92;oc.screenSpacePanning=true;oc.zoomSpeed=.8;oc.rotateSpeed=.6;
@@ -530,7 +530,7 @@ const mPlay=()=>{if(!mReady||mMuted)return;const p=bgm.play();if(p)p.catch(()=>{
 bgm.addEventListener('play',mShow);bgm.addEventListener('pause',mShow);
 bgm.addEventListener('loadedmetadata',()=>{mReady=true;$('#music').hidden=false;const s=+mcfg.startAt||0;if(s<bgm.duration)bgm.currentTime=s;mPlay()},{once:true});
 bgm.addEventListener('ended',()=>{if(mcfg.loop!==false){bgm.currentTime=+mcfg.startAt||0;mPlay()}});
-if(mcfg.file){bgm.volume=clamp(+mcfg.volume||.55);bgm.src=/^(\/|https?:|blob:)/.test(mcfg.file)?mcfg.file:'music/'+encodeURI(mcfg.file)}
+if(mcfg.file){bgm.volume=clamp(+mcfg.volume||.55);bgm.src=/^(\/|https?:|blob:)/.test(mcfg.file)?mcfg.file:'/k/music/'+encodeURI(mcfg.file)}
 $('#music').addEventListener('click',e=>{e.stopPropagation();if(bgm.paused){mMuted=false;mPlay()}else{mMuted=true;bgm.pause()}});
 ['pointerup','touchend','keydown'].forEach(t=>addEventListener(t,e=>{if(!e.target.closest||!e.target.closest('#top'))mPlay()},{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else mPlay()});

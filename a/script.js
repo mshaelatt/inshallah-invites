@@ -112,10 +112,10 @@
   let LOOK = "";
   function applyLook(d, id) {
     if (!id || !LOOKS[id]) return d;
-    const L = LOOKS[id], dir = `assets/looks/${id}/`;
+    const L = LOOKS[id], dir = `/a/assets/looks/${id}/`;
     d.images = d.images || {};
     LOOK_IMGS.forEach((k) => {
-      if (k === "couple" && d.images.couple && /^assets\/couples\//.test(d.images.couple)) return;   // a chosen bride & groom stays
+      if (k === "couple" && d.images.couple && /^(?:\/a\/)?assets\/couples\//.test(d.images.couple)) return;   // a chosen bride & groom stays
       d.images[k] = dir + LOOK_FILE[k] + ".webp";
       if (["archFrame", "archCloth", "archFlowers", "couple"].includes(k)) d.images[k + "Small"] = dir + LOOK_FILE[k] + (k === "couple" ? "-560" : "-900") + ".webp";
     });
@@ -143,7 +143,7 @@
   const FRAME_SIZE = { triangle: [855, 900], circle: [900, 876], octagon: [900, 775], square: [874, 900], rounded: [865, 900], diamond: [894, 900] };
   const frameOf = (d) => (FRAMES.includes(d && d.frame) ? d.frame : "");
   function applyFrame(d) {
-    const f = frameOf(d), dir = f ? `assets/arches/${f}/${LOOK || "classic"}` : "";
+    const f = frameOf(d), dir = f ? `/a/assets/arches/${f}/${LOOK || "classic"}` : "";
     const st = $(".stage"), ob = $(".opening__behind");
     if (st) {
       st.classList.toggle("has-frame", !!f);
@@ -174,7 +174,7 @@
     const short = (p, def) => String(p.short || String(p.name || "").trim().split(/\s+/)[0] || def).trim();
     d.solo = !!c.solo;
     d.frame = a.frame || "";
-    if (a.couple && COUPLES.includes(a.couple) && d.images) d.images.couple = d.images.coupleSmall = `assets/couples/${a.couple}.webp`;
+    if (a.couple && COUPLES.includes(a.couple) && d.images) d.images.couple = d.images.coupleSmall = `/a/assets/couples/${a.couple}.webp`;
     d.couple.groom = { name: short(g, d.couple.groom.name), fullName: g.name || d.couple.groom.fullName, parents: g.parents != null ? String(g.parents).trim() : d.couple.groom.parents };
     d.couple.bride = d.solo ? { name: "", fullName: "", parents: "" }
       : { name: short(b, d.couple.bride.name), fullName: b.name || d.couple.bride.fullName, parents: b.parents != null ? String(b.parents).trim() : d.couple.bride.parents };
@@ -311,10 +311,10 @@
     if (stage) stage.classList.remove("blooming", "bloomed");
     if (!box || (!fr && !imgs.archFlowers)) { stage && stage.classList.add("bloomed"); return; }
     let data = fr ? null : window.BLOOM_DATA;
-    try { if (!data) data = await (await fetch(fr ? `assets/arches/${fr}/bloom.json` : imgs.archBloom)).json(); } catch (e) { data = null; }
+    try { if (!data) data = await (await fetch(fr ? `/a/assets/arches/${fr}/bloom.json` : imgs.archBloom)).json(); } catch (e) { data = null; }
     if (job !== bloomJob) return;
     if (!data || !data.cells || reduceMotion) { stage.classList.add("bloomed"); return; }
-    const src = fr ? `assets/arches/${fr}/${LOOK || "classic"}-fl.webp` : window.innerWidth < 960 && imgs.archFlowersSmall ? imgs.archFlowersSmall : imgs.archFlowers;
+    const src = fr ? `/a/assets/arches/${fr}/${LOOK || "classic"}-fl.webp` : window.innerWidth < 960 && imgs.archFlowersSmall ? imgs.archFlowersSmall : imgs.archFlowers;
     await new Promise((ok) => { const im = new Image(); im.onload = im.onerror = () => ok(); im.src = src; if (im.decode) im.decode().then(ok, ok); setTimeout(ok, 6000); });
     if (job !== bloomJob) return;
     let maxD = 0;
@@ -528,7 +528,7 @@
     const box = $("#welcomePhoto");
     let photo = get(d, "welcome.photo");
     // the sample photo is the couple: show the same bride and groom as under the arch (the look's, or the one chosen)
-    if (!photo || /^assets\/couple(-560)?\.webp$/.test(photo)) photo = (d.images && (d.images.coupleSmall || d.images.couple)) || photo;
+    if (!photo || /^(?:\/a\/)?assets\/couple(-560)?\.webp$/.test(photo)) photo = (d.images && (d.images.coupleSmall || d.images.couple)) || photo;
     let img = box.querySelector("img");
     if (!photo) { if (img) img.remove(); return; }
     if (!img) { img = new Image(); img.loading = CAPTURE ? "eager" : "lazy"; img.decoding = "async"; img.alt = ""; box.appendChild(img); }
