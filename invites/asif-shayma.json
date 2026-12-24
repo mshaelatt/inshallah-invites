@@ -1,0 +1,122 @@
+{
+  "template": "std-sand",
+  "lang": "en",
+  "style": "normal",
+  "lighting": "dark",
+  "tw": {
+    "look": "vintage",
+    "body": "mint",
+    "paper": "parchment",
+    "edge": "torn",
+    "ink": "charcoal",
+    "names": "same",
+    "bg": "linen",
+    "welcome": "We are welcoming you to the wedding of"
+  },
+  "bp": {
+    "colours": "navy",
+    "lounge": "golden",
+    "cards": "on",
+    "flight": "",
+    "gate": "Nikah",
+    "seat": "Forever",
+    "cls": "First"
+  },
+  "music": {
+    "startAt": 22,
+    "file": "https://ftxpzjoyrqzjajkb.public.blob.vercel-storage.com/songs/asif-shayma-HToDWOXXuSDAEDRXd2qZIVauQVvA7R.mp3"
+  },
+  "fonts": {
+    "names": {},
+    "text": {}
+  },
+  "cafe": {
+    "name": "",
+    "word": "Café"
+  },
+  "look": {
+    "size": "100"
+  },
+  "std": {
+    "mono": "",
+    "note": "Invitation to follow",
+    "time2": "",
+    "dress": "",
+    "hosts": "",
+    "rsvp": ""
+  },
+  "groom": {
+    "ar": "",
+    "name": "Ayaan Rahman",
+    "short": "Ayaan",
+    "parents": "son of Rafeeq Rahman & Sabeena",
+    "home": "Rose Villa, Kozhikode"
+  },
+  "bride": {
+    "ar": "",
+    "name": "Mehreen Aziz",
+    "short": "Mehreen",
+    "parents": "daughter of Abdul Aziz & Shahana",
+    "home": "Noor Manzil, Malappuram"
+  },
+  "beach": {
+    "motion": "on",
+    "mark": "ring",
+    "line1": "",
+    "badge": "",
+    "quote": "",
+    "subnote": "",
+    "t1": "",
+    "t2": "",
+    "t3": "",
+    "t4": "",
+    "coords": "",
+    "attire": "",
+    "heading": "",
+    "n1": "",
+    "n2": "",
+    "n3": "",
+    "msg": "",
+    "sign": "",
+    "duaAr": "",
+    "duaTr": "",
+    "duaEn": "",
+    "verseAr": "",
+    "verseTr": "",
+    "verseEn": "",
+    "verseRef": ""
+  },
+  "monogram": "A&M",
+  "event": {
+    "label": "Reception",
+    "date": "2027-01-28",
+    "start": "08:00",
+    "end": "23:00",
+    "tz": "+05:30"
+  },
+  "venue": {
+    "name": "Shas",
+    "place": "Kunnappally, Perinthalmanna",
+    "landmark": "Kunnappally, Perinthalmanna",
+    "mapLink": ""
+  },
+  "intro": {
+    "line1": "With the blessings of Almighty Allah",
+    "line2": "We invite you to the wedding reception of"
+  },
+  "closing": {
+    "english": "Your presence honours us, and with you our joy is complete."
+  },
+  "ending": "إن شاء الله",
+  "arch": {
+    "couple": "",
+    "frame": "",
+    "story": "With the blessings of Allah ﷻ, we would be honoured to have you with us as we begin our journey of faith, love and companionship. Join us beneath the flowers for an evening with the people we love most.",
+    "programme": "4:00 PM - Guests arrive\n4:30 PM - Nikah ceremony\n6:15 PM - Maghrib prayer\n6:45 PM - Photos in the garden\n7:30 PM - Walima dinner\n8:45 PM - Dessert & farewell"
+  },
+  "occ": "wedding",
+  "faith": "islamic",
+  "activeFrom": "2026-12-24",
+  "activeUntil": "2027-01-23",
+  "orderId": "code-SHAS-AF2BW-ea12ba33"
+}
