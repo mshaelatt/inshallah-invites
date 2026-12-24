@@ -270,17 +270,22 @@ function cupCanvas(names){return canvasOf(2048,1024,(x,w,h)=>{const g=x.createLi
 /* place a copy of a loaded model: bottom on y, turned by ry degrees */
 function place(src,x,y,z,ry=0,s=1){if(!src)return null;const g=src.clone(true);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.position.set(x,y,z);g.rotation.y=ry*Math.PI/180;g.scale.setScalar(s);SC.add(g);return g}
 /* ---------- build ---------- */
+/* phones: fewer pixels to light, fewer still behind the opening blur, and the picture steps down by itself if the phone falls behind */
+const CAPT=/(^#|[#&,])capture\b/.test(location.hash),LITE=matchMedia('(pointer:coarse)').matches&&!CAPT&&!VIEWER;
+const Q=[1.5,1.2,1,.8];let QL=0,PR=0;const maxPR=()=>Math.min(devicePixelRatio||1,LITE?Q[QL]:2);
+function setPR(v){v=Math.min(v,maxPR());if(Math.abs(v-PR)<.01)return;PR=v;R3.setPixelRatio(v);if(COMP)COMP.setPixelRatio(v)}
+let slow=0,quick=0;function pace(ms){if(!LITE||QL>=Q.length-1)return;if(ms>21){if(++slow>24){QL++;slow=0}}else slow=Math.max(0,slow-.5)}
 let COMP=null,BOKEH=null,SUBJ=null,R3,SC,CAM,HERO=null,BRIDE=null,LED=null,CAL=null,CLK=null,SPR=[],READY=false;const SPOT={};
 function build(){sd=7;const stage=$('#stage');
- if(!R3){R3=new T3.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});R3.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.outputColorSpace=T3.SRGBColorSpace;R3.toneMapping=T3.ACESFilmicToneMapping;R3.toneMappingExposure=1.12;
-  R3.shadowMap.enabled=true;R3.shadowMap.type=T3.PCFSoftShadowMap;const cv=R3.domElement;cv.id='gl';$('#world').replaceWith(cv)}
+ if(!R3){R3=new T3.WebGLRenderer({antialias:true,preserveDrawingBuffer:!LITE,powerPreference:'high-performance'});R3.setPixelRatio(PR=maxPR());R3.outputColorSpace=T3.SRGBColorSpace;R3.toneMapping=T3.ACESFilmicToneMapping;R3.toneMappingExposure=1.12;
+  R3.shadowMap.enabled=true;R3.shadowMap.autoUpdate=!LITE;R3.shadowMap.type=T3.PCFSoftShadowMap;const cv=R3.domElement;cv.id='gl';$('#world').replaceWith(cv)}
  R3.setSize(innerWidth,innerHeight,false);
  /* a fresh build (the designer sends new details): free the old scene's GPU memory first */
  if(SC)SC.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture)v.dispose()}m.dispose()})});
  SC=new T3.Scene();SC.background=new T3.Color('#140d08');SC.fog=new T3.Fog('#1d140d',16,36);
  CAM=new T3.PerspectiveCamera(PORT()?62:46,innerWidth/innerHeight,.02,60);
  const C=drawTextures(),M=(o)=>new T3.MeshStandardMaterial(o);
- if(PP){try{const [{EffectComposer},{RenderPass},{BokehPass},{OutputPass}]=PP;if(COMP)COMP.dispose();COMP=new EffectComposer(R3);COMP.setPixelRatio(Math.min(devicePixelRatio||1,2));COMP.setSize(innerWidth,innerHeight);
+ if(PP){try{const [{EffectComposer},{RenderPass},{BokehPass},{OutputPass}]=PP;if(COMP)COMP.dispose();COMP=new EffectComposer(R3);COMP.setPixelRatio(PR);COMP.setSize(innerWidth,innerHeight);
   COMP.addPass(new RenderPass(SC,CAM));BOKEH=new BokehPass(SC,CAM,{focus:1,aperture:0,maxblur:.011});COMP.addPass(BOKEH);COMP.addPass(new OutputPass())}catch(_){COMP=null}}
  SUBJ=new T3.PointLight('#ffd9a8',0,2.4,1.5);SC.add(SUBJ);
  const RX=7,XR=11,ZB=-11,ZF=3,HT=4.6,WX=XR+RX,CX=(XR-RX)/2,addBox=(w,h,d,x,y,z,mat,shadow=true)=>{const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=true;SC.add(m);return m};
@@ -424,7 +429,7 @@ if(TABLE){[[5.2,-8.4,0],[5.2,-6,8],[5.2,-3.6,-6],[5.2,-1.2,4],[3.4,-7.2,90],[3.4
    else{ar.textContent=ar.dataset.d0;ar.lang='ar';ar.removeAttribute('style');ar.style.display=vOn?'':'none';tr.textContent=tr.dataset.d0}
    const lv=$('#fin .lv');if(lv)lv.style.display=FX&&!FX.on(CFG,'closing')?'none':''}
   {const fn=$('#finN'),fc=$('#finC'),fe=$('#finE');if(fe)fe.textContent=window.FAITH&&!FAITH.on(CFG,'closing')?'':G('closing.english','');if(fn)fn.textContent=`${G('groom.name','Groom')}  &  ${G('bride.name','Bride')}`;if(fc){const ev=EV();fc.textContent=[`${ev.weekday}, ${ev.long}`,G('venue.name','')].filter(Boolean).join('  ·  ')}try{links(EV())}catch(_){}}
- READY=true;last=-1}
+ READY=true;R3.__sk=null;last=-1}
 
 /* ---------- camera path (metres): eye and target, eased through keyframes ---------- */
 let SEGS=[],TOTAL=0;const KEY=[];
@@ -470,12 +475,13 @@ const fade=(u,a,b,c,d)=>ease(clamp((u-a)/(b-a)))*(1-ease(clamp((u-c)/(d-c))));
 function render(u){if(!READY)return;if(VIEWER){R3.render(SC,CAM);return}const s=segAt(u),k=s.k,[eye,tg]=camAt(u);CAM.position.set(...eye);CAM.lookAt(...tg);
  const A=n=>SEG(n).a;
  /* opening: the Bismillah over a blurred café, then the blur lifts */
- const blur=u<A('end')?18*(1-ease(clamp((u-5.6)/2.9))):3*ease(clamp((u-A('end'))/1.5));R3.domElement.style.filter=blur>.05?`blur(${blur.toFixed(2)}px)`:'';
+ const blur=u<A('end')?18*(1-ease(clamp((u-5.6)/2.9))):3*ease(clamp((u-A('end'))/1.5));R3.domElement.style.filter=blur>.05?`blur(${blur.toFixed(2)}px)`:'';if(LITE)setPR(blur>9?.4:blur>4?.7:9);
  const bis=$('#bis');if(bis){const bf=fade(u,.6,1.9,4.9,5.9);bis.style.opacity=bf;bis.style.transform=`translateY(${((1-ease(clamp((u-.6)/1.3)))*12).toFixed(1)}px)`;bis.style.backgroundPosition=`${lerp(110,-10,clamp((u-.8)/3.6)).toFixed(1)}% 0,0 0`}
  /* the machine's display types the invitation line */
  if(LED){const t0=A('machine')+2.6,n=Math.floor(clamp((u-t0)/3.6)*LED.total),bl=(Math.floor(u*2.4)%2)===0;const key=n*2+(bl?1:0);if(key!==LED.n){LED.n=key;LED.draw(n,bl)}}
  /* both cups turn slowly to show their names */
- const ct=ease(clamp((u-A('cups')-.8)/5.4));if(HERO)HERO.rotation.y=(-90-150*(1-ct))*Math.PI/180;if(BRIDE)BRIDE.rotation.y=(-104-150*(1-ct))*Math.PI/180;
+ const ct=ease(clamp((u-A('cups')-.8)/5.4));/* only the cups and the clock move: the sun's shadows are redrawn for them and kept otherwise */const sk=ct+'|'+clamp((u-A('clock')-3.4)/2.2);if(R3.__sk!==sk){R3.__sk=sk;R3.shadowMap.needsUpdate=true}
+ if(HERO)HERO.rotation.y=(-90-150*(1-ct))*Math.PI/180;if(BRIDE)BRIDE.rotation.y=(-104-150*(1-ct))*Math.PI/180;
  /* the clock shows the start, then sweeps on to the end */
  if(CLK){const ev=EV(),sw=ease(clamp((u-A('clock')-3.4)/2.2)),m=lerp(ev.S,ev.E,sw);CLK.m.rotation.z=-(m%60)*6*Math.PI/180;CLK.h.rotation.z=-((m/60)%12)*30*Math.PI/180}
  /* close-ups: shallow focus on the subject, a warm key light on it, a deeper vignette */
@@ -483,7 +489,7 @@ function render(u){if(!READY)return;if(VIEWER){R3.render(SC,CAM);return}const s=
  const tv=new T3.Vector3(...tg),dist=CAM.position.distanceTo(tv);
  if(SUBJ){SUBJ.position.copy(CAM.position).sub(tv).normalize().multiplyScalar(Math.min(.45,dist*.4)).add(tv);SUBJ.position.y+=.22;SUBJ.intensity=1.5*w}
  const fx=$('#fx');if(fx)fx.style.background=`radial-gradient(${(115-30*w).toFixed(0)}% ${(100-26*w).toFixed(0)}% at 50% 45%,transparent ${(58-14*w).toFixed(0)}%,rgba(12,7,3,${(.55+.3*w).toFixed(2)}))`;
- if(COMP&&BOKEH&&w>.01){const U2=BOKEH.uniforms;U2.focus.value=dist;U2.aperture.value=.034*w/Math.max(.5,dist);U2.maxblur.value=.011*w+.001;COMP.render()}else R3.render(SC,CAM);
+ if(COMP&&BOKEH&&w>.01&&QL<2){const U2=BOKEH.uniforms;U2.focus.value=dist;U2.aperture.value=.034*w/Math.max(.5,dist);U2.maxblur.value=.011*w+.001;COMP.render()}else R3.render(SC,CAM);
  /* captions */
  const cap=$('#cap');if(cap){const ev=EV();let t='',l='',o=0;
   if(k==='calendar'){o=fade(u,A('calendar')+2.2,A('calendar')+3,A('calendar')+5.4,A('calendar')+6);l=window.FAITH?FAITH.title(CFG,'date',(window.invT||String)('Save the date')):(window.invT||String)('Save the date');t=`${ev.weekday}, ${ev.long}`}
@@ -539,8 +545,9 @@ $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay()
 const EMBED=QS.get('embed')==='1'||/(^#|[#&,])embed\b/.test(location.hash),BUILDER=QS.get('builder')==='1'||/(^#|[#&,])builder\b/.test(location.hash),CAPTURE=/(^#|[#&,])capture\b/.test(location.hash),PLAYNOW=/(^#|[#&,])play\b/.test(location.hash);
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
 if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
-function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;
+function loop(ts){const raw=lt?ts-lt:16,dt=Math.min(120,raw);lt=ts;
  if(window.__capOn){requestAnimationFrame(loop);return}
+ if(auto&&READY&&raw<400)pace(raw);
  if(auto){au=Math.min(TOTAL,au+dt/1000);cur=tgt=au;if(ts-sync>400||au>=TOTAL){sync=ts;scrollTo(0,au*U)}
   if(au>=TOTAL){if(BUILDER){try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){au=0;scrollTo(0,0)}else setAuto(false)}}
  else{tgt=scrollY/U;cur=reduce?tgt:cur+(tgt-cur)*.12;if(Math.abs(tgt-cur)<.0005)cur=tgt}

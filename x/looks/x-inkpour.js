@@ -25,12 +25,12 @@ body.x-inkpour .btn.solid{background:#111;border-color:#111;color:#f4f2ec}`,
     const slab = () => cached(api, 'slab', () => { const [w, h] = lowres(api, .5); return marble(w, h, ['#f8f7f3', '#e9e6df', '#a9a49c'], 41, 1.3, .55); });
     return (u, t) => {
       const g = api.cx, W = api.W, H = api.H, C = api.CR, T = at(api, u), cx = C.x + C.w / 2, cy = C.y + C.h / 2;
-      g.drawImage(slab(), 0, 0, W, H);
+      if (api.lite) api.still('slab', 0, 1, () => api.cx2().drawImage(slab(), 0, 0, W, H)); else g.drawImage(slab(), 0, 0, W, H);
       /* the pour builds through the opening, then keeps creeping slowly */
       const grow = smooth(0, 1, prog(api, u, 'open', -2.5, 8)) * .8 + T.P * .2;
-      const k = api.mobile ? .3 : .4, [lw, lh] = [Math.ceil(W * k), Math.ceil(H * k)], L = cached(api, 'ink', () => { const [a] = canvas(lw, lh), [b] = canvas(lw, lh); a.getContext('2d', { willReadFrequently: true }); return { a, b, last: -1 }; });
+      const k = api.mobile ? .3 : .4, [lw, lh] = [Math.ceil(W * k), Math.ceil(H * k)], L = cached(api, 'ink', () => { const [a] = canvas(lw, lh), [b] = canvas(lw, lh); a.getContext('2d', { willReadFrequently: true }); const [p] = canvas(lw, lh); return { a, b, p, last: -1, at: 0 }; });
       const key = Math.round(grow * 400) + ':' + Math.round(t * 8);
-      if (L.last !== key) { L.last = key; const q = L.a.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, lw, lh); q.scale(k, k); q.globalCompositeOperation = 'lighter';
+      if (L.last !== key) { L.last = key; if (api.lite) { const z = L.p.getContext('2d'); z.clearRect(0, 0, lw, lh); z.drawImage(L.b, 0, 0); L.at = t; } const q = L.a.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, lw, lh); q.scale(k, k); q.globalCompositeOperation = 'lighter';
         /* keep the words clear: nothing enters an ellipse over the middle of the card */
         const ex = C.w * .56, ey = C.h * .5, free = (x, y) => Math.sqrt(((x - cx) / ex) ** 2 + ((y - cy) / ey) ** 2) - 1, M = Math.min(W, H);
         const drop = (x, y, r) => { const e = free(x, y); if (e <= 0) return; r = Math.min(r, e * Math.min(ex, ey) * .9); if (r > .8) { const R2 = r * 2, gr = q.createRadialGradient(x, y, 0, x, y, R2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.5, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(x - R2, y - R2, R2 * 2, R2 * 2); } };
@@ -53,7 +53,10 @@ body.x-inkpour .btn.solid{background:#111;border-color:#111;color:#f4f2ec}`,
         q2.putImageData(out, 0, 0);
       }
       /* ink is multiplied onto the stone, then a wet sheen follows the moving light */
-      g.save(); g.imageSmoothingQuality = 'high'; g.shadowColor = 'rgba(20,18,15,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 3; g.drawImage(L.b, 0, 0, W, H); g.restore();
+      g.save(); g.imageSmoothingQuality = api.lite ? 'low' : 'high';
+      /* phones: each new shape of the ink melts in from the last one, so it flows at the full frame rate */
+      if (api.lite) { const f = Math.min(1, Math.max(0, (t - L.at) / .13)); g.globalAlpha = .22; g.drawImage(L.b, -1, 3, W + 2, H + 2); g.globalAlpha = 1; if (f < 1) g.drawImage(L.p, 0, 0, W, H); g.globalAlpha = f; g.drawImage(L.b, 0, 0, W, H); }
+      else { g.shadowColor = 'rgba(20,18,15,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 3; g.drawImage(L.b, 0, 0, W, H); } g.restore();
       const lx = W * (.2 + .6 * (.5 + .5 * Math.sin(t * .05 + T.P * 3))), ly = H * .18;
       g.save(); g.globalCompositeOperation = 'soft-light'; const sp = g.createRadialGradient(lx, ly, 0, lx, ly, W * .7); sp.addColorStop(0, 'rgba(255,255,255,.55)'); sp.addColorStop(1, 'rgba(0,0,0,.15)'); g.fillStyle = sp; g.fillRect(0, 0, W, H); g.restore();
       vignette(api, .18, '40,38,35', .5); grain(api, .035, t);

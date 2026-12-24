@@ -673,27 +673,45 @@
      PLAYING BY ITSELF (designer preview, homepage preview): open the curtain, then glide down the page
      ========================================================= */
   const SECTIONS = ["#top", "#top", ".verse", "#story", "#date", ".countdown", "#venue", "#programme", ".closing"];
-  let auto = false, autoY = 0, autoLast = 0;
-  function setAuto(on) {
-    auto = on; autoLast = 0;
-    if (on) { autoY = window.scrollY; requestAnimationFrame(glide); }
+  /* the browser's compositor glides the page at the screen's own refresh rate, so nothing the page does can make it stutter;
+     when it stops (or a finger lands) the page takes the same place with its real scroll */
+  const SPEED = 50;                            // px a second
+  let auto = false, run = null;
+  const pageH = () => document.documentElement.scrollHeight;
+  const maxY = () => Math.max(0, pageH() - window.innerHeight);
+  const jump = (y) => window.scrollTo({ top: y, behavior: "instant" });
+  const autoY = () => run ? run.y0 + Math.min(run.d, SPEED * (+run.a.currentTime || 0) / 1000) : window.scrollY;
+  function startRun() {
+    stopRun();
+    const el = $("#page"), y0 = window.scrollY, d = maxY() - y0;
+    if (d < 2 || !el.animate) return;
+    el.style.willChange = "transform";
+    run = { y0, d, h: pageH(), a: el.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(0,${-d}px,0)` }], { duration: d / SPEED * 1000, easing: "linear", fill: "forwards" }) };
   }
-  function glide(ts) {
+  function stopRun() {
+    if (!run) return;
+    const y = autoY(), r = run;
+    run = null; r.a.cancel(); $("#page").style.willChange = ""; jump(y);
+  }
+  function setAuto(on) {
+    if (!on) { auto = false; stopRun(); return; }
+    startRun();
+    if (!auto) { auto = true; requestAnimationFrame(glide); }
+  }
+  /* keeps an eye on the glide: the page's height, and the end */
+  function glide() {
     if (!auto) return;
-    if (!autoLast) autoLast = ts;
-    const dt = Math.min(64, ts - autoLast); autoLast = ts;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    autoY = Math.min(max, autoY + dt * 0.05);
-    window.scrollTo({ top: autoY, behavior: "instant" });
-    if (autoY >= max - 1) {
-      auto = false;
+    if (run && Math.abs(run.h - pageH()) > 1) startRun();
+    if (autoY() >= maxY() - 1) {
+      setAuto(false);
       if (BUILDER) try { parent.postMessage({ type: "ended" }, ORIGIN); } catch (e) {}
-      if (EMBED) setTimeout(() => { window.scrollTo({ top: 0, behavior: "instant" }); setTimeout(() => setAuto(true), 2500); }, 3000);
+      if (EMBED) setTimeout(() => { jump(0); setTimeout(() => setAuto(true), 2500); }, 3000);
       return;
     }
     requestAnimationFrame(glide);
   }
-  ["wheel", "touchstart", "keydown"].forEach((t) => addEventListener(t, () => { if (auto && !EMBED) auto = false; }, { passive: true }));
+  ["wheel", "touchstart", "keydown"].forEach((t) => addEventListener(t, () => { if (auto) setAuto(false); }, { passive: true }));
+  addEventListener("scroll", () => { if (run && Math.abs(window.scrollY - run.y0) > 2) setAuto(false); }, { passive: true });
 
   function gotoScene(i) {
     setAuto(false);
@@ -800,7 +818,7 @@
         const m = e.data;
         if (m.type === "cfg" && m.cfg) { const nd = applyLook(fromCfg(m.cfg, DEMO), lookOf(m.cfg)); applyImages(nd); applyFrame(nd); render(nd); buildBloom(nd); }
         if (m.type === "goto") gotoScene(m.i);
-        if (m.type === "play") { if (!opened) openInvite(); window.scrollTo({ top: 0, behavior: "instant" }); setTimeout(() => setAuto(true), opened ? 600 : 4200); }
+        if (m.type === "play") { setAuto(false); if (!opened) openInvite(); window.scrollTo({ top: 0, behavior: "instant" }); setTimeout(() => setAuto(true), opened ? 600 : 4200); }
         if (m.type === "pause") setAuto(false);
       });
       try { parent.postMessage({ type: "ready" }, ORIGIN); } catch (e) {}

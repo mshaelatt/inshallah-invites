@@ -20,6 +20,8 @@ export default {
 body.x-olive-cradle{--bg:#e9e0cc;--ink:#3f4228;--soft:#6b6a4c;--name:#4f5a2a;--acc:#7d8456;--door:#f3ecdc;--seal:#6f7a3e;--seal2:#9aa266;--sealInk:#f3ecdc;--uiSoft:#3f4228;
  --mk:linear-gradient(160deg,#4f5a2a,#8d9558 45%,#4f5a2a 70%,#a3a86e)}
 body.x-olive-cradle #card{filter:drop-shadow(0 16px 26px rgba(70,60,30,.28)) drop-shadow(0 2px 3px rgba(70,60,30,.2))}
+/* phones: the card's shadow is painted on the table by the scene, not by a live filter round moving words */
+body.x-olive-cradle.lite #card{filter:none}
 body.x-olive-cradle #card:before{content:"";position:absolute;inset:0;clip-path:${EDGE};background:${grainCSS(.22, .8)},radial-gradient(120% 90% at 30% 20%,#f8f2e4,#efe6d2 60%,#e6dbc2)}
 body.x-olive-cradle #card:after{content:"";position:absolute;inset:16px;pointer-events:none;border:1px solid rgba(111,122,62,.55);box-shadow:inset 0 0 0 4px rgba(0,0,0,0),inset 0 0 0 5px rgba(111,122,62,.3)}
 body.x-olive-cradle .nm{font-family:'Marcellus',serif;letter-spacing:.02em;line-height:1.08}
@@ -52,6 +54,11 @@ body.x-olive-cradle .btn{background:rgba(243,236,220,.95);color:#3f4228}body.x-o
         g.save(); g.translate(px, py); g.rotate(side * (.55 + r() * .25) + (f - .5) * .1); g.globalAlpha = a; g.shadowColor = 'rgba(50,45,20,.22)'; g.shadowBlur = 3; g.shadowOffsetY = 1.5 * (1 + (1 - a) * 5); leaf(g, L, L * .14, i); g.restore(); }
       if (n > K - 1) for (const [fx, fy] of [[.55, .09], [.62, .12]]) { const a = smooth(K - 1, K, n); g.globalAlpha = a; const og = g.createRadialGradient(S * fx - 2, S * fy - 2, 1, S * fx, S * fy, S * .035); og.addColorStop(0, '#9a9a62'); og.addColorStop(1, '#4b4e22'); g.fillStyle = og; g.beginPath(); g.ellipse(S * fx, S * fy, S * .035, S * .027, .4, 0, TAU); g.fill(); }
       g.restore(); };
+    /* phones: leaves already laid are kept as a picture; only the leaf being laid is drawn */
+    const sprig2 = (g, x, y, ang, S, n, seed) => { if (!api.lite) return sprig(g, x, y, ang, S, n, seed); if (n <= 0) return; const st = Math.min(10, Math.ceil(n * 6) / 6), m = S * .45, D = api.DPR;
+      const L = cached(api, 'sprig' + seed, () => { const [c, q] = canvas((S + m * 2) * D, m * 2 * D); return { c, q, n: -1 }; });
+      if (L.n !== st) { L.n = st; L.q.setTransform(1, 0, 0, 1, 0, 0); L.q.clearRect(0, 0, L.c.width, L.c.height); L.q.scale(D, D); sprig(L.q, m, m, 0, S, st, seed); }
+      g.save(); g.translate(x, y); g.rotate(ang); g.drawImage(L.c, -m, -m, S + m * 2, m * 2); g.restore(); };
     /* the glazed tile: cream glaze, olive maze raised under the glaze, crazing and a window reflection */
     const tile = s => cached(api, 'tile' + Math.round(s), () => { const pad = 14, [c, q] = canvas(s + pad * 2, s + pad * 2); q.translate(pad, pad);
       q.save(); q.shadowColor = 'rgba(60,50,25,.35)'; q.shadowBlur = 10; q.shadowOffsetY = 5; rr(q, 0, 0, s, s, s * .05); q.fillStyle = '#ece3c8'; q.fill(); q.restore();
@@ -66,17 +73,19 @@ body.x-olive-cradle .btn{background:rgba(243,236,220,.95);color:#3f4228}body.x-o
     const gobo = () => cached(api, 'gobo', () => { const [c, q] = canvas(200, 160), r = rng(17); q.filter = 'blur(5px)'; q.fillStyle = '#3c3a20';
       for (let i = 0; i < 26; i++) { const x = r() * 200, y = r() * 160; q.save(); q.translate(x, y); q.rotate(r() * TAU); q.beginPath(); q.ellipse(0, 0, 14 + r() * 10, 4 + r() * 3, 0, 0, TAU); q.fill(); q.restore(); }
       q.strokeStyle = '#3c3a20'; q.lineWidth = 3; q.beginPath(); q.moveTo(0, 40); q.bezierCurveTo(60, 60, 120, 30, 200, 70); q.stroke(); return c; });
+    document.body.classList.toggle('lite', !!api.lite);
     return (u, t) => {
       const g = api.cx, W = api.W, H = api.H, C = api.CR, T = at(api, u), side = (W - C.w) / 2, wide = side > 140;
-      fillTile(g, oat(), 0, 0, W, H);
-      const L = g.createLinearGradient(W, 0, 0, H); L.addColorStop(0, 'rgba(255,248,226,.4)'); L.addColorStop(.55, 'rgba(255,248,226,0)'); L.addColorStop(1, 'rgba(90,80,40,.14)'); g.fillStyle = L; g.fillRect(0, 0, W, H);
+      const base = () => { const g = api.cx2(); fillTile(g, oat(), 0, 0, W, H);
+      const L = g.createLinearGradient(W, 0, 0, H); L.addColorStop(0, 'rgba(255,248,226,.4)'); L.addColorStop(.55, 'rgba(255,248,226,0)'); L.addColorStop(1, 'rgba(90,80,40,.14)'); g.fillStyle = L; g.fillRect(0, 0, W, H); };
+      if (api.lite) api.still('oat', 0, 1, base); else base();
       /* the olive sheet slides in under the card as it opens */
       const op = smooth(0, 1, prog(api, u, 'open', 0, 2.4)), sw = C.w * (wide ? 1.22 : 1.1), sh = C.h * 1.06, S = sheet(sw, sh);
       g.save(); g.translate(C.x + C.w / 2 + (wide ? C.w * .08 : 6) * op, C.y + C.h / 2 + (1 - op) * 20); g.rotate(.035 * op - .01); g.globalAlpha = .3 + .7 * op; g.drawImage(S.c, -sw / 2 - S.pad, -sh / 2 - S.pad); g.restore();
       /* sprigs laid leaf by leaf through the invitation */
       const n1 = prog(api, u, 'invite', 0, 5) * 10, n2 = prog(api, u, 'date', 0, 5) * 10, sz = wide ? Math.min(side * 1.05, 300) : Math.min(W * .55, 230);
-      if (wide) { sprig(g, C.x - sz * .78, C.y + C.h * .08, .35, sz, n1, 5); sprig(g, C.x + C.w + sz * .82, C.y + C.h * .9, Math.PI + .3, sz, n2, 9); }
-      else { sprig(g, C.x - sz * .1, C.y - Math.min(C.y * .45, 30), -.05, sz, n1, 5); sprig(g, C.x + C.w + sz * .1, C.y + C.h + Math.min((H - C.y - C.h) * .45, 30), Math.PI - .05, sz, n2, 9); }
+      if (wide) { sprig2(g, C.x - sz * .78, C.y + C.h * .08, .35, sz, n1, 5); sprig2(g, C.x + C.w + sz * .82, C.y + C.h * .9, Math.PI + .3, sz, n2, 9); }
+      else { sprig2(g, C.x - sz * .1, C.y - Math.min(C.y * .45, 30), -.05, sz, n1, 5); sprig2(g, C.x + C.w + sz * .1, C.y + C.h + Math.min((H - C.y - C.h) * .45, 30), Math.PI - .05, sz, n2, 9); }
       /* the tile is set down at the couple's names */
       const tp = smooth(0, 1, prog(api, u, 'couple', .3, 1.6)), ts = wide ? Math.min(side * .55, 150) : Math.min(H - C.y - C.h, C.y) * .82;
       if (tp > 0 && ts > 30) { const Ti = tile(ts), x = wide ? C.x - side * .52 : W - ts * .62, y = wide ? C.y + C.h * .62 : Math.max(4, C.y - ts * .9), lift = (1 - tp) * 18;
@@ -84,6 +93,8 @@ body.x-olive-cradle .btn{background:rgba(243,236,220,.95);color:#3f4228}body.x-o
       /* window light: drifting leaf shadows, and warmth gathering towards the end */
       g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = .16; const gw = Math.max(W, H) * 1.3, ox = Math.sin(t * .05) * W * .04; g.drawImage(gobo(), -W * .15 + ox, -H * .1 + Math.cos(t * .04) * H * .02, gw, gw * .8); g.restore();
       glow(g, W * .85, H * .1, Math.max(W, H) * .7, '#fff4d8', .18 + .1 * smooth(.6, 1, T.P));
+      if (api.lite) { const Z = cached(api, 'cardsh', () => { const k = .25, m = 60, [c, q] = canvas((C.w + m * 2) * k, (C.h + m * 2) * k); q.scale(k, k); q.shadowColor = 'rgba(70,60,30,.4)'; q.shadowBlur = 40 * k; q.shadowOffsetY = 14 * k; q.fillStyle = '#6b6240'; q.fillRect(m + 5, m + 5, C.w - 10, C.h - 10); return { c, m }; });
+        g.save(); g.globalAlpha = op; g.drawImage(Z.c, C.x - Z.m, C.y - Z.m, C.w + Z.m * 2, C.h + Z.m * 2); g.restore(); }
       vignette(api, .22, '70,60,30', .45); grain(api, .04, t);
     };
   }

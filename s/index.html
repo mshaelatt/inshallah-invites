@@ -300,9 +300,16 @@ function flowInit(){if(!FLOW)return;const cards=SEGS.filter(x=>x.card);
 /* where each designer scene button goes in the scroll layout */
 function flowGoto(i){const q=i|0;let el=null;if(q<6)for(let j=q;j<6&&!el;j++)el=document.querySelector(`#wrap .xl[data-pg="${j}"]`);if(!el&&q<6)el=[...document.querySelectorAll('#wrap .xl')][q]||null;el=el||$('#lift');
  el.classList.add('in');el.scrollIntoView({behavior:'smooth',block:'center'})}
-let fAcc=0;function flowTick(dt){const H=$('#hint');const top=scrollY<20;if(H.__t!==top){H.__t=top;H.style.opacity=top&&!auto?'1':'0';H.style.pointerEvents=top&&!auto?'auto':'none'}
- if(!auto)return;fAcc+=dt/1000*Math.max(90,innerHeight*.2);const step=Math.floor(fAcc);if(step>=1){fAcc-=step;scrollBy(0,step)}
- if(scrollY+innerHeight>=document.documentElement.scrollHeight-2){if(BUILDER&&!sentEnd){sentEnd=true;try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){scrollTo(0,0);document.querySelectorAll('#wrap>.lift').forEach(l=>l.classList.remove('in'))}else setAuto(false)}}
+/* playing by itself: the browser's compositor glides the whole suite at the screen's own refresh rate, so nothing the page
+   does can make it stutter; when it stops (or a finger lands) the page takes the same place with its real scroll */
+let GL=null;const pageEnd=()=>document.documentElement.scrollHeight-innerHeight;
+function glideOn(){glideOff();const y0=scrollY,d=pageEnd()-y0,cam=$('#cam');if(d<2||!cam.animate)return;const v=Math.max(90,innerHeight*.2);
+ cam.style.willChange='transform';GL={y0,d,v,h:document.documentElement.scrollHeight,a:cam.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(0,${-d}px,0)`}],{duration:d/v*1000,easing:'linear',fill:'forwards'})}}
+const glideY=()=>GL?GL.y0+Math.min(GL.d,GL.v*(+GL.a.currentTime||0)/1000):scrollY;
+function glideOff(){if(!GL)return;const y=glideY(),g=GL;GL=null;g.a.cancel();$('#cam').style.willChange='';scrollTo({top:y,behavior:'instant'})}
+function flowTick(dt){const H=$('#hint');const top=scrollY<20&&!auto;if(H.__t!==top){H.__t=top;H.style.opacity=top?'1':'0';H.style.pointerEvents=top?'auto':'none'}
+ if(!auto)return;if(GL&&GL.h!==document.documentElement.scrollHeight)glideOn();/* the page grew or shrank */
+ if(glideY()>=pageEnd()-2){glideOff();if(BUILDER&&!sentEnd){sentEnd=true;try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){scrollTo(0,0);document.querySelectorAll('#wrap>.lift').forEach(l=>l.classList.remove('in'));glideOn()}else setAuto(false)}}
 
 /* ---------- music ---------- */
 const bgm=new Audio();bgm.preload='auto';const mcfg=Object.assign({file:'',startAt:0,volume:.55,loop:true},G('music',{}));let mReady=false,mMuted=false;
@@ -318,9 +325,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause()
 /* ---------- auto-play and scroll, as on the other templates ---------- */
 function size(){U=Math.max(120,innerHeight*.3);track.style.height=(TOTAL*U+innerHeight)+'px'}
 const playBtn=$('#play');let auto=false,au=0,lt=0,sync=0,cur=0,tgt=0,touched=false,sentEnd=false,last=-1;
-function setAuto(v){auto=v;if(FLOW){if(v&&scrollY+innerHeight>=document.documentElement.scrollHeight-2)scrollTo(0,0)}else if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.setAttribute('aria-pressed',v)}
+function setAuto(v){auto=v;if(FLOW){glideOff();if(v){if(scrollY>=pageEnd()-2)scrollTo(0,0);glideOn()}}else if(v)au=scrollY>=TOTAL*U-2?0:scrollY/U;else{cur=tgt=scrollY/U}playBtn.querySelector('span').textContent=v?(window.invT||String)('Pause'):(window.invT||String)('Play');playBtn.setAttribute('aria-pressed',v)}
 playBtn.addEventListener('click',()=>{touched=true;setAuto(!auto)});
-const stop=()=>{touched=true;if(auto)setAuto(false)};addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
+const stop=()=>{touched=true;if(auto)setAuto(false)};
+/* scrolled by hand while it plays (keys, the scroll bar): the hand wins */
+if(FLOW)addEventListener('scroll',()=>{if(GL&&Math.abs(scrollY-GL.y0)>2)stop()},{passive:true});
+addEventListener('wheel',stop,{passive:true});addEventListener('touchstart',e=>{if(!e.target.closest('#play,#hint,#top'))stop()},{passive:true});
 $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay();setAuto(true)});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2},{passive:true});
 addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=Math.round(clamp(e.gamma/30,-1,1)*25)/25;ty=Math.round(clamp((e.beta-45)/30,-1,1)*25)/25},{passive:true});
@@ -349,7 +359,7 @@ else{document.documentElement.classList.add('loading');cur=tgt=0;if(!FLOW)render
  await upto(new Promise(()=>{}),180);
  document.documentElement.classList.remove('loading');LD.classList.add('done');setTimeout(()=>LD.remove(),600);start()}
 document.fonts&&document.fonts.ready.then(()=>{layout();flowInit()});
-let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;if(FLOW){layout();flowInit();document.querySelectorAll('#wrap>.lift').forEach(l=>{const b=l.getBoundingClientRect();if(b.top<innerHeight)l.classList.add('in')});return}const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
+let rz,lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<innerHeight*.25)return;lw=innerWidth;lh=innerHeight;if(FLOW){const g=!!GL;glideOff();layout();flowInit();if(g)glideOn();document.querySelectorAll('#wrap>.lift').forEach(l=>{const b=l.getBoundingClientRect();if(b.top<innerHeight)l.classList.add('in')});return}const r=scrollY/U;layout();scrollTo(0,r*U)},80)});
 if(CAPTURE){window.__capOn=true;window.__cap={segs:()=>SEGS.map(s=>({k:s.k,a:s.a,n:s.n})),get dur(){return TOTAL},frame:t=>{const u=Math.min(TOTAL,t);cx=cy=0;cur=tgt=u;render(u);if(VIDEO)document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=t*1000}catch(_){}})}}}
 if(VIDEO)document.documentElement.classList.add('vid');
 const sceneU=i=>{{const q=i|0,xl=[...document.querySelectorAll('#wrap .xl')];if(xl.length&&xl[0].dataset.pg!=null&&q<6){let s=null;for(let j=q;j<6&&!s;j++){const L=document.querySelector(`#wrap .xl[data-pg="${j}"]`);s=L&&SEGS.find(x=>x.card===L)}s=s||SEGS.find(x=>x.k==='cover');return s.a+s.n-.8}if(xl.length&&xl[0].dataset.pg!=null&&q>=6){const s=SEGS.find(x=>x.k===(q===6?'cover':'suite'))||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8}}const order=SEGS.map(x=>x.k),want=order.slice(clamp(i|0,0,order.length-1));let s=null;for(const k of want){s=SEGS.find(x=>x.k===k);if(s)break}s=s||SEGS[SEGS.length-1];return s.k==='suite'?s.a+4:s.a+s.n-.8};
@@ -363,7 +373,7 @@ function links(d){const v=[d.venue,d.place].filter(Boolean).join(', ');$('#aMap'
 if(BUILDER){addEventListener('message',e=>{if((e.origin!==location.origin&&e.source!==parent)||!e.data)return;const m=e.data;
   if(m.type==='cfg'&&m.cfg){CFG=merge(JSON.parse(JSON.stringify(DEMO)),m.cfg);const keep=FLOW?[...document.querySelectorAll('#wrap>.lift.in')].length:0;build();layout();flowInit();if(FLOW)document.querySelectorAll('#wrap>.lift').forEach(l=>{const b=l.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)l.classList.add('in')});svgBake();if(DSC&&DSC.prepare)DSC.prepare($('#wrap'));last=-1}
   if(m.type==='goto'){setAuto(false);if(FLOW)flowGoto(m.i);else scrollTo({top:sceneU(m.i|0)*U,behavior:'smooth'})}
-  if(m.type==='play'){au=0;scrollTo(0,0);cur=tgt=0;sentEnd=false;setAuto(true)}});
+  if(m.type==='play'){au=0;glideOff();scrollTo(0,0);cur=tgt=0;sentEnd=false;setAuto(true)}});
  try{parent.postMessage({type:'ready',template:G('template')},(location.origin==='null'?'*':location.origin))}catch(_){}}
 })();
 

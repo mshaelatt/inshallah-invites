@@ -146,6 +146,8 @@ body{font:16px/1.5 var(--sans)}
 html.embed{scrollbar-width:none}html.embed::-webkit-scrollbar{display:none}
 @media(max-width:600px){#ui{padding:0 12px 0 112px;justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){#grain{animation:none}}
+/* phones: the light, glint and stamp are laid on plainly; blend modes make a phone mix the whole screen again for every frame */
+html.lite #beam{mix-blend-mode:normal;opacity:.3}html.lite .night #beam{opacity:.08}html.lite #bloom{mix-blend-mode:normal;opacity:.55}html.lite .foil{mix-blend-mode:normal;opacity:.55}html.lite #stamp{mix-blend-mode:normal}
 </style>
 <script src="/count.js" defer></script>
 </head>
@@ -259,6 +261,8 @@ function boardRender(sec){/* sec: seconds since the board started */
   else{c.f.textContent=nxt;c.b.textContent=cur;c.f.style.transform=`rotateX(${(1-fr)*180}deg)`;c.f.style.clipPath='inset(50% 0 0 0)';c.b.textContent=fr>.9?nxt:cur}}}
 
 /* ---------- build the scene ---------- */
+const LITE=matchMedia('(pointer:coarse)').matches&&!/(^#|[#&,])capture\b/.test(location.hash);/* phones: no live blur filters on moving things */
+if(LITE)document.documentElement.classList.add('lite');
 const FOC=[];let INTRO=['',''],WORDS=null;
 function build(){const ev=EV(),port=PORT();L=port?LAY.p:LAY.w;
  /* faith.js: the top line, the Arabic cards and words, the closing words and the ending */
@@ -299,6 +303,7 @@ let U=Math.max(120,innerHeight*.3);const track=$('#track');const size=()=>{U=Mat
 const mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 function camera(box,tilt){const [cx,cy,w,h]=box,s=Math.min(innerWidth/w,innerHeight/h);
  $('#world').style.transform=`translate(${innerWidth/2}px,${innerHeight/2}px) rotateX(${tilt.toFixed(2)}deg) scale(${s}) translate(${-cx}px,${-cy}px)`;
+ if(LITE)return;
  /* depth of field: things far from the centre of the shot go soft */
  const zoom=clamp((1900-w)/1100),blur=(id,x,y)=>{const el=document.getElementById(id);if(!el)return;const d=Math.hypot(x-cx,(y-cy)*1.25),b=zoom*clamp((d-w*.38)/(w*.55))*6;el.style.filter=b>.25?`blur(${b.toFixed(1)}px)`:''};
  FOC.forEach(([id,x,y])=>blur(id,x,y));const P=passPos();blur('pg',P.g[0]+FOC.PW/2,P.g[1]+FOC.PH/2);blur('pb',P.b[0]+FOC.PW/2,P.b[1]+FOC.PH/2)}
@@ -307,7 +312,7 @@ let PP={g:[0,0,0,1],b:[0,0,0,1]};const passPos=()=>PP;
 let last=-1;
 function render(u){const s=segAt(u),k=s.k,f=clamp((u-s.a)/s.n),e=ease(f),C=L.cam;
  const TT=PORT()?7:12;let box,tilt;
- if(k==='intro'){box=mix(C.intro,C.ov,e);tilt=TT}
+ /* phones: the lounge rests behind the blur and the camera moves in as the blur lifts */if(k==='intro'){box=mix(C.intro,C.ov,LITE?ease(clamp((u-8.4)/(s.n-8.4))):e);tilt=TT}
  else if(k==='focus'){box=mix(C.ov,C.g0,e);tilt=TT}
  else if(k==='groom'){box=mix(C.g0,C.g1,e);tilt=TT}
  else if(k==='bride'){box=f<.18?mix(C.g1,C.b0,ease(clamp(f/.18))):mix(C.b0,C.b1,ease(clamp((f-.18)/.82)));tilt=TT}
@@ -327,7 +332,7 @@ function render(u){const s=segAt(u),k=s.k,f=clamp((u-s.a)/s.n),e=ease(f),C=L.cam
  const bis=$('#intro .bis'),bf=ease(clamp((u-.3)/1.3))*(1-ease(clamp((u-3)/.9)));bis.style.opacity=bf;bis.style.backgroundPosition=`${lerp(110,-10,clamp((u-.6)/2.4)).toFixed(1)}% 0,0 0`;bis.style.transform=`translateY(${(1-ease(clamp((u-.3)/1.3)))*12}px)`;
  /* the invitation line: words fade in one by one */
  if(!WORDS){const ln=$('#ln2');ln.innerHTML=INTRO[1].split(/\s+/).filter(Boolean).map(w=>`<span style="display:inline-block;opacity:0">${esc(w)}</span>`).join(' ');WORDS=[...ln.children]}
- WORDS.forEach((w,i)=>{const t0=4.2+i*.5,x=ease(clamp((u-t0)/.9));w.style.opacity=x.toFixed(3);w.style.transform=`translateY(${((1-x)*8).toFixed(1)}px)`;w.style.filter=x<1?`blur(${((1-x)*4).toFixed(1)}px)`:''});
+ WORDS.forEach((w,i)=>{const t0=4.2+i*.5,x=ease(clamp((u-t0)/.9));w.style.opacity=x.toFixed(3);w.style.transform=`translateY(${((1-x)*8).toFixed(1)}px)`;w.style.filter=x<1&&!LITE?`blur(${((1-x)*4).toFixed(1)}px)`:''});
  const io=$('#intro');io.style.opacity=out;io.style.visibility=out>0?'visible':'hidden';
  const bl=22*(1-ease(clamp((u-9.8)/3.9))),vl=$('#veil');if(bl>.2){vl.style.display='';const f2=`blur(${bl.toFixed(1)}px)`;vl.style.backdropFilter=vl.style.webkitBackdropFilter=f2;vl.style.background=`rgba(18,12,6,${(.25*bl/22).toFixed(3)})`}else vl.style.display='none';
  /* departures board flips in */
@@ -366,7 +371,7 @@ $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;mPlay()
 const EMBED=QS.get('embed')==='1'||/(^#|[#&,])embed\b/.test(location.hash),BUILDER=QS.get('builder')==='1'||/(^#|[#&,])builder\b/.test(location.hash),CAPTURE=/(^#|[#&,])capture\b/.test(location.hash),PLAYNOW=/(^#|[#&,])play\b/.test(location.hash);
 if(EMBED||BUILDER||CAPTURE)document.documentElement.classList.add('embed');
 if(EMBED||PLAYNOW)setAuto(true);else if(!BUILDER&&!CAPTURE)setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},5000);
-function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;
+function loop(ts){const dt=lt?Math.min(120,ts-lt):16;lt=ts;
  if(window.__capOn){requestAnimationFrame(loop);return}
  if(auto){au=Math.min(TOTAL,au+dt/1000);cur=tgt=au;if(ts-sync>400||au>=TOTAL){sync=ts;scrollTo(0,au*U)}
   if(au>=TOTAL){if(BUILDER){try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(EMBED){au=0;scrollTo(0,0)}else setAuto(false)}}

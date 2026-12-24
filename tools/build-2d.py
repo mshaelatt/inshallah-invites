@@ -35,7 +35,7 @@ X = sub(X, "else R.removeProperty('--fn');", "else if(X.fn)R.setProperty('--fn',
 X = sub(X, "else R.removeProperty('--ft');", "else if(X.ft)R.setProperty('--ft',X.ft);else R.removeProperty('--ft');")
 X = sub(X, "const DRAW={garden,moonlit,ivory,minimal,calligraphy,jaali,jasmine,velvet,ebru,sheesh}[LOOK];",
         "/* the design's own scene: it gets the canvas and the timeline through this small api */\n"
-        "const API={cx,get W(){return W},get H(){return H},get DPR(){return DPR},get CR(){return CR},get CACHE(){return CACHE},layer,seg:SEG,get segs(){return SEGS},clamp,ease,eo,lerp,G,EV,velvetCloth,reduce,"
+        "const API={cx,get W(){return W},get H(){return H},get DPR(){return DPR},get CR(){return CR},get CACHE(){return CACHE},layer,seg:SEG,get segs(){return SEGS},clamp,ease,eo,lerp,G,EV,velvetCloth,reduce,still,lite:LITE,cx2:()=>cx,"
         "get mobile(){return matchMedia('(pointer:coarse)').matches}};\nconst DRAW=X.draw(API);")
 X = sub(X, "'../site.js'", "'../site.js'", 0) if "'../site.js'" not in X else X
 (R / 'x').mkdir(exist_ok=True)

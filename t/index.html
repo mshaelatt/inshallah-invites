@@ -33,6 +33,8 @@ body{font:16px/1.5 system-ui,-apple-system,sans-serif}
 .sheet .txt{position:absolute;left:0;top:0;width:420px}
 .torn .sheet{box-shadow:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.28)) drop-shadow(0 16px 18px rgba(0,0,0,.3))}
 .torn .sheet .pg{clip-path:var(--clip)}
+/* phones: the same shadow painted once under the card instead of a live filter redrawn with every letter */
+html.lite.torn .sheet{filter:none}html.lite.torn .sheet::before{content:"";position:absolute;inset:7px;box-shadow:0 3px 5px 4px rgba(0,0,0,.26),0 16px 34px 4px rgba(0,0,0,.32)}
 .torn .sheet .pg::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 72% 76% at 50% 50%,transparent 64%,rgba(120,64,22,.35) 84%,rgba(60,28,8,.85) 100%),linear-gradient(90deg,rgba(80,40,12,.5),transparent 3%,transparent 97%,rgba(80,40,12,.5))}
 .ln.hd{font-family:var(--fn);font-size:27px;letter-spacing:.16em;font-weight:700;color:var(--ink)}
 .vintage .ln.nm{font-weight:var(--nm-w,700)}
@@ -160,6 +162,7 @@ html.embed{scrollbar-width:none;-ms-overflow-style:none}html.embed::-webkit-scro
 <script>
 (async()=>{
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=x=>x*x*(3-2*x),lerp=(a,b,t)=>a+(b-a)*t;
+const LITE=matchMedia('(pointer:coarse)').matches&&!/(^#|[#&,])capture\b/.test(location.hash);if(LITE)document.documentElement.classList.add('lite');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,QS=new URLSearchParams(location.search),SITE=window.SITE||{};
 /* ---------- settings: same loader as the Letter template ---------- */
 const slugFromHost=()=>{const d=String(SITE.domain||'').toLowerCase(),h=location.hostname.toLowerCase();if(!d||!h.endsWith('.'+d))return '';const s=h.slice(0,-(d.length+1));return s&&s!=='www'&&!s.includes('.')?s:''};
@@ -269,8 +272,7 @@ function twSVG(){const [c1,c2,c3]=BODY[G('tw.body','mint')]||BODY.mint;let keys=
   <path d="M120 318H780" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
   ${keys}
   <rect x="300" y="496" width="300" height="22" rx="11" fill="url(#chr)"/><rect x="304" y="499" width="292" height="7" rx="3.5" fill="#fff" opacity=".45"/>
-  <rect x="390" y="524" width="120" height="13" rx="3" fill="url(#chr)"/><text x="450" y="534" text-anchor="middle" font-size="8.5" letter-spacing="2.6" font-family="Georgia,serif" fill="#3b3a38">DE LUXE</text>
-  <g id="carr"><rect x="60" y="204" width="780" height="22" rx="4" fill="url(#chr)"/><rect x="62" y="206" width="776" height="4" rx="2" fill="#fff" opacity=".6"/>
+  <rect x="390" y="524" width="120" height="13" rx="3" fill="url(#chr)"/><text x="450" y="534" text-anchor="middle" font-size="8.5" letter-spacing="2.6" font-family="Georgia,serif" fill="#3b3a38">DE LUXE</text></svg><svg id="carr" viewBox="0 0 900 560" aria-hidden="true"><g><rect x="60" y="204" width="780" height="22" rx="4" fill="url(#chr)"/><rect x="62" y="206" width="776" height="4" rx="2" fill="#fff" opacity=".6"/>
    <rect x="176" y="194" width="548" height="14" rx="2" fill="#efe8d6"/>${scale}
    <rect x="70" y="214" width="760" height="40" rx="20" fill="url(#rol)"/><rect x="84" y="219" width="732" height="4" rx="2" fill="#fff" opacity=".16"/>
    <rect x="40" y="217" width="38" height="32" rx="8" fill="#141312"/><rect x="822" y="217" width="38" height="32" rx="8" fill="#141312"/>${knurl}
@@ -388,7 +390,7 @@ function render(u){const seg=segAt(u),k=seg.k,f=clamp((u-seg.a)/seg.n),TB=VINTAG
  let x=pos.x,y=pos.y,r=0,sc=1,carrX=pos.carr;
  if(u>=fs.a){const g1=ease(clamp(fg/.35)),g2=ease(clamp((fg-.28)/.72));x=lerp(dn.x,RX,g2);y=dn.y-280*g1+(RY-(dn.y-280))*g2;r=Math.sin(Math.PI*g2)*-7;sc=1+.12*Math.sin(Math.PI*g2);carrX=dn.carr}
  followX=x+210;const el=SHEETS[0];el.style.zIndex=u>=fs.a+fs.n*.2?5:1;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
- const carr=tw.querySelector('#carr');if(carr)carr.setAttribute('transform',`translate(${carrX.toFixed(1)} 0)`);
+ /* the carriage is its own layer while it types, so the machine under it is not redrawn */const carr=tw.querySelector('#carr');if(carr){carr.style.transform=`translate(${carrX.toFixed(2)}px,0)`;const wc=k==='type'||k==='hold'?'transform':'';if(carr.__wc!==wc)carr.style.willChange=el.style.willChange=carr.__wc=wc}
  /* desk camera */
  const READ={x:RX+210,y:RY+330,w:480,h:720,r:0};let C;
  if(k==='intro')C=camAt(BOX.over,TB,ease(clamp((f-.08)/.92)));else if(k==='fly')C=camAt(TB,READ,ease(clamp((f-.22)/.78)));else if(k==='read'||k==='fin'||k==='end')C=camAt(READ,READ,0);else C=camAt(TB,TB,0);
@@ -397,7 +399,7 @@ function render(u){const seg=segAt(u),k=seg.k,f=clamp((u-seg.a)/seg.n),TB=VINTAG
  veil.style.opacity=(ease(clamp((u-fs.a-fs.n*.15)/(fs.n*.6)))).toFixed(3);
  /* tilt up to the wall and back down */
  const a=SEG('up'),d=SEG('down');let tU=u<a.a?0:u<a.a+a.n?ease((u-a.a)/a.n):u<d.a?1:u<d.a+d.n?1-ease((u-d.a)/d.n):0;
- if(!WK.length)tU=0;const H=innerHeight,bl=reduce?0:Math.sin(Math.PI*tU)*8;
+ if(!WK.length)tU=0;const H=innerHeight,bl=reduce||LITE?0:Math.sin(Math.PI*tU)*8;
  deskW.style.transform=tU>0?`perspective(1100px) translateY(${(tU*H*.85).toFixed(1)}px) rotateX(${(tU*36).toFixed(2)}deg)`:'';deskW.style.opacity=(1-clamp((tU-.3)/.4)).toFixed(3);deskW.style.filter=bl>.3?`blur(${bl.toFixed(1)}px)`:'';deskW.style.visibility=tU>=1?'hidden':'visible';
  wallW.style.transform=tU<1?`perspective(1100px) translateY(${(-(1-tU)*H*.85).toFixed(1)}px) rotateX(${(-(1-tU)*30).toFixed(2)}deg)`:'';wallW.style.opacity=clamp((tU-.3)/.4).toFixed(3);wallW.style.filter=bl>.3?`blur(${bl.toFixed(1)}px)`:'';wallW.style.visibility=tU>0?'visible':'hidden';
  if(tU>0){let Wc;const pan=(p,q,ff)=>camAt(p,q,ease(clamp(ff/.55)));const DN={a:-99,n:1},cs=SEG('cal')||DN,ks=SEG('clock')||DN,frs=SEG('frame')||DN;
@@ -450,7 +452,7 @@ $('#hint').addEventListener('click',e=>{e.stopPropagation();touched=true;unlock(
 const EMBED=QS.get('embed')==='1'||/(^#|[#&,])embed\b/.test(location.hash),BUILDER=QS.get('builder')==='1'||/(^#|[#&,])builder\b/.test(location.hash);
 if(EMBED||BUILDER)document.documentElement.classList.add('embed');
 if(EMBED){sndOn=false;setAuto(true)}else if(!BUILDER&&!/(^#|[#&,])capture\b/.test(location.hash))setTimeout(()=>{if(!touched&&scrollY<10)setAuto(true)},6000);
-function loop(ts){const dt=lt?Math.min(50,ts-lt):16;lt=ts;
+function loop(ts){const dt=lt?Math.min(120,ts-lt):16;lt=ts;
  if(window.__capOn){requestAnimationFrame(loop);return}/* capture mode drives the frames */
  if(auto){au=Math.min(TOTAL,au+dt/1000);cur=tgt=au;if(ts-sync>400||au>=TOTAL){sync=ts;scrollTo(0,au*U)}if(au>=TOTAL&&BUILDER){try{parent.postMessage({type:'ended'},(location.origin==='null'?'*':location.origin))}catch(_){}}if(au>=TOTAL){if(EMBED){au=0;scrollTo(0,0);prevU=-1;prevTok=[-1,-1,-1]}else setAuto(false)}}
  else{tgt=scrollY/U;cur=reduce?tgt:cur+(tgt-cur)*.18;if(Math.abs(tgt-cur)<.0005)cur=tgt}

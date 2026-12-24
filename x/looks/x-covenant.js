@@ -30,7 +30,7 @@ body.x-covenant .btn.solid{background:#7a3b3e;border-color:#7a3b3e;color:#fbf3ee
     const tile = () => cached(api, 'paper', () => paperTile('#f6ece2', 12, .8));
     return (u, t) => {
       const g = api.cx, W = api.W, H = api.H, C = api.CR, T = at(api, u), bandH = Math.max(90, H * .16);
-      fillTile(g, tile(), 0, 0, W, H);
+      const still = () => { const g = api.cx2(); fillTile(g, tile(), 0, 0, W, H);
       /* blind-debossed rules across the sheet: a dark line with a light line under it */
       g.save(); for (let y = bandH + 40; y < H - bandH - 20; y += 34) { g.fillStyle = 'rgba(120,80,70,.09)'; g.fillRect(0, y, W, 1); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, y + 1, W, 1); } g.restore();
       /* the two marbled bands drift very slowly, as if the paper was just lifted */
@@ -48,7 +48,9 @@ body.x-covenant .btn.solid{background:#7a3b3e;border-color:#7a3b3e;color:#fbf3ee
         const gb = g.createLinearGradient(0, -7, 0, 7); gb.addColorStop(0, '#f3dca0'); gb.addColorStop(.5, '#a77a2c'); gb.addColorStop(1, '#e8c77c'); g.fillStyle = gb; g.fillRect(L * .02, -7, 6, 14); g.fillRect(-L * .12, -7.5, L * .22, 2.2);
         const nb = g.createLinearGradient(0, -5, 0, 5); nb.addColorStop(0, '#f6e2a8'); nb.addColorStop(.5, '#b8873a'); nb.addColorStop(1, '#efcf86'); g.fillStyle = nb;
         g.beginPath(); g.moveTo(L * .28, -6); g.quadraticCurveTo(L * .44, -2, L * .5, 0); g.quadraticCurveTo(L * .44, 2, L * .28, 6); g.closePath(); g.fill();
-        g.strokeStyle = 'rgba(60,40,20,.6)'; g.lineWidth = .8; g.beginPath(); g.moveTo(L * .33, 0); g.lineTo(L * .49, 0); g.stroke(); g.restore(); }
+        g.strokeStyle = 'rgba(60,40,20,.6)'; g.lineWidth = .8; g.beginPath(); g.moveTo(L * .33, 0); g.lineTo(L * .49, 0); g.stroke(); g.restore(); } };
+      /* phones: the desk (its bands drift 3px a second) is repainted a dozen times a second and copied in between */
+      if (api.lite) api.still('desk', t, .08, still); else still();
       /* window light: a soft pool that crosses the desk through the invitation, with the shadow of the glazing bars */
       const lx = W * (-.1 + 1.2 * T.P), ly = H * .42;
       g.save(); g.globalCompositeOperation = 'soft-light'; const L = g.createRadialGradient(lx, ly, 10, lx, ly, Math.max(W, H) * .6); L.addColorStop(0, 'rgba(255,240,215,.9)'); L.addColorStop(1, 'rgba(120,80,70,.5)'); g.fillStyle = L; g.fillRect(0, 0, W, H); g.restore();

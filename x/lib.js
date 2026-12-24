@@ -41,6 +41,7 @@ export const lowres = (api, k = .5) => [Math.ceil(api.W * k), Math.ceil(api.H * 
 
 /* film grain: a noise tile laid over the frame with overlay, shifted every frame */
 export function grain(api, amt = .07, t = 0) {
+  if (api.lite && amt <= .05) return;   /* phones: a grain this faint cannot be seen, but costs a full-screen pass every frame */
   const tile = cached(api, 'grain', () => { const r = rng(7); return field(160, 160, () => { const v = r() * 255; return [v, v, v, 255]; }); });
   const g = api.cx, o = (Math.floor(t * 24) * 37) % 160;
   g.save(); g.globalAlpha = amt; g.globalCompositeOperation = 'overlay';
