@@ -218,7 +218,7 @@ export async function cardsUsed(p, ledger, codes) {
 
 /* ---------- Save the Date codes for a confirmed booking's customer ----------
    One code per booking, in Blob admin/bizcodes: 100% off, one use, any Save the Date design (tpl std-*), valid until the
-   event day. The customer gets a link (save-the-date/?code=…); theme.js keeps the code and the designer fills it in.
+   event day. The customer gets a link (choose.html?code=…); theme.js keeps the code and the designer fills it in.
    When it is used, pushCodeSale (in _lib.js) calls bizCodeUsed, which records the card's address and tells the business. */
 export async function bizCodes(p) {
   const all = await readStore('bizcodes', {});

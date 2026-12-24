@@ -274,6 +274,10 @@ $('#fcount').textContent=(window.FONT_LIBRARY||[]).length;
 $('#eDate').value=new Date(Date.now()+45*864e5).toISOString().slice(0,10);
 /* the sample date, time and venue, kept so a venue's Save the Date code only fills fields the customer has not changed */
 const FILL0={};['eDate','eStart','eEnd','vName','vPlace','vLand','vMap'].forEach(id=>{const e=$('#'+id);if(e)FILL0[id]=e.value});
+const NAME0={};['gName','gShort','gPar','bName','bShort','bPar','mono'].forEach(id=>{const e=$('#'+id);if(e)NAME0[id]=e.value});
+/* the names typed in the design chooser (choose.html) replace the sample names, never something the couple wrote here */
+function fillNames(){try{const n=JSON.parse(localStorage.getItem('ii-names')||'null');if(!n||Date.now()-n.t>2592e6)return;const g=String(n.g||'').slice(0,40),b=String(n.b||'').slice(0,40),set=(id,x)=>{const e=$('#'+id);if(!e||e.value!==NAME0[id])return;e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}))};
+ if(g){set('gName',g);set('gShort',g.split(' ')[0]);set('gPar','')}if(b){set('bName',b);set('bShort',b.split(' ')[0]);set('bPar','')}if(g&&b)set('mono',`${g[0]}&${b[0]}`.toUpperCase())}catch(e){}}
 function fillEvent(v){const set=(id,x)=>{const e=$('#'+id);if(!e||x==null||e.value!==FILL0[id])return;e.value=x;FILL0[id]=x;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
  set('eDate',v.date);if(v.from)set('eStart',v.from);if(v.to)set('eEnd',v.to);if(v.venue)set('vName',v.venue);set('vPlace',v.city||'');set('vLand',v.address||'');set('vMap',v.map||'')}
 const enabled=Object.values(TH).filter(t=>t.enabled);
@@ -546,6 +550,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.cl
  try{const q=new URLSearchParams(location.search).get('code'),k=JSON.parse(localStorage.getItem('ii-code')||'null'),c=String(q||(k&&k.c)||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'');
   if(c&&/^std-/.test(template)&&!localStorage.getItem('partnerSession')){$('#codeBox').hidden=false;$('#codeOpen').hidden=true;inp.value=c;setTimeout(apply,800)}}catch(e){}}}
 partnerPrice();
+if(/^std-/.test(template))setTimeout(fillNames,300);
 /* UPI: works with no setup beyond your UPI ID; you check the payment and publish from admin.html */
 async function upiPay(o){const box=$('#upiBox');box.hidden=false;
  if(SITE.upiId&&SITE.zone==="IN"){const u=`upi://pay?pa=${encodeURIComponent(SITE.upiId)}&pn=${encodeURIComponent(SITE.upiName||SITE.brand||'Invitations')}&am=${priceNow().toFixed(2)}&cu=INR&tn=${encodeURIComponent('Invitation '+o.s)}`;

@@ -17,7 +17,7 @@ if(!document.getElementById('ii-fonts')&&h){
 var LK='ii-lang',lg='en',lq=/[?&]lang=(ar|en)(&|$)/.exec(location.search);
 try{if(lq)localStorage.setItem(LK,lq[1]);if(localStorage.getItem(LK)==='ar')lg='ar'}catch(e){if(lq&&lq[1]==='ar')lg='ar'}
 var hn=location.hostname.toLowerCase(),
-    AROK=!(/\.inshallahinvites\.com$/.test(hn)&&!/^www\./.test(hn))&&!/^\/(invitations|templates|guides|save-the-date|wedding-invitations)(\/|$)/.test(location.pathname)&&!/^\/(venue|booking-form)(\.html)?$/.test(location.pathname);
+    AROK=!(/\.inshallahinvites\.com$/.test(hn)&&!/^www\./.test(hn))&&!/^\/(invitations|templates|guides|save-the-date|wedding-invitations)(\/|$)/.test(location.pathname)&&!/^\/(venue|booking-form|choose)(\.html)?$/.test(location.pathname);
 if(lg==='ar'&&AROK&&h){d.lang='ar';d.dir='rtl';d.setAttribute('data-ar-wait','');
  var hs=document.createElement('style');hs.textContent='html[data-ar-wait] body{opacity:0}';h.appendChild(hs);
  var af=document.createElement('link');af.rel='stylesheet';af.href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap';h.appendChild(af);
@@ -47,9 +47,11 @@ window.siteTheme={get:function(){return t},set:set};
 /* a signed-in collaborator (partner.html) sees who they are working as, on every public page */
 /* a Save the Date code from a venue (?code=…) is kept for 30 days; the designer fills it in at the last step */
 var cq='';try{var q=new URLSearchParams(location.search).get('code');if(q&&/^[A-Za-z0-9_-]{3,30}$/.test(q)){localStorage.setItem('ii-code',JSON.stringify({c:q.toUpperCase(),t:Date.now()}))}var ks=JSON.parse(localStorage.getItem('ii-code')||'null');if(ks&&Date.now()-ks.t<2592e6)cq=ks.c;else localStorage.removeItem('ii-code')}catch(e){}
+/* the gift link opens the design chooser, also from messages sent earlier with the old address */
+if(cq&&/^\/save-the-date\/(index\.html)?$/.test(location.pathname)&&/[?&]code=/.test(location.search))location.replace('/choose.html?code='+encodeURIComponent(cq));
 if(cq&&/^\/(index\.html)?$|^\/(save-the-date|templates|wedding-invitations|invitations)(\/|$)/.test(location.pathname))document.addEventListener('DOMContentLoaded',function(){if(document.getElementById('ii-cbar'))return;var b=document.createElement('div');b.id='ii-cbar';b.setAttribute('role','status');b.style.cssText='position:sticky;top:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#53583e;color:#fff;font:600 14px Montserrat,Helvetica,Arial,sans-serif;text-align:center';
  var t=document.createElement('span');t.textContent='Your code '+cq+' is ready. Pick any Save the Date design and it is applied at the last step.';b.appendChild(t);
- if(!/^\/save-the-date\//.test(location.pathname)){var a=document.createElement('a');a.href='/save-the-date/';a.textContent='See the designs';a.style.cssText='color:#f1e6cf;text-decoration:underline';b.appendChild(a)}
+ if(!/^\/save-the-date\//.test(location.pathname)){var a=document.createElement('a');a.href='/choose.html?code='+encodeURIComponent(cq);a.textContent='See the designs';a.style.cssText='color:#f1e6cf;text-decoration:underline';b.appendChild(a)}
  document.body.insertBefore(b,document.body.firstChild)});
 var pn='',pk='';try{if(localStorage.getItem('partnerSession')){pn=localStorage.getItem('partnerName')||'Collaborator';pk=localStorage.getItem('partnerKind')||''}}catch(e){}
 if(pn){var bar=function(){if(document.getElementById('ii-pbar'))return;var b=document.createElement('div');b.id='ii-pbar';

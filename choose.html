@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Choose your Save the Date · Inshallah Invites</title>
+<meta name="description" content="Pick a design, add your names and share your animated Save the Date card.">
+<meta property="og:title" content="Choose your Save the Date"><meta property="og:description" content="Pick a design, add your names and share your animated card."><meta property="og:image" content="https://inshallahinvites.com/assets/share.jpg">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="theme-color" content="#dddbd7">
+<link rel="stylesheet" href="/theme.css">
+<script src="/theme.js"></script>
+<script src="/templates.js"></script>
+<script src="/count.js" defer></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}[hidden]{display:none!important}
+:root{--head:Montserrat,"Helvetica Neue",Arial,sans-serif}
+html body header.hdr{position:static;display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto;padding:14px 18px;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.vbrand{display:flex;align-items:center;gap:9px;font:700 14px var(--head);color:var(--ink);text-decoration:none;margin-right:auto}
+.vbrand .mk{width:20px;height:26px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(/assets/inshaallah.svg) center/contain no-repeat;mask:url(/assets/inshaallah.svg) center/contain no-repeat}
+main{max-width:1180px;margin:0 auto;padding:4px 16px 70px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:end;box-shadow:0 10px 30px rgba(30,25,15,.07)}
+.gift{font:700 13px var(--head);color:var(--acc);margin:0 0 4px}h1{font:800 clamp(25px,4.4vw,36px)/1.12 var(--head);letter-spacing:-.02em;margin:0}.top p.m{margin:8px 0 0;color:var(--muted)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}.names label{display:block;font:600 13px var(--head);margin:0 0 5px}
+html body input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field,#fff);color:var(--ink);padding:10px 12px;font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}
+.names small{grid-column:1/-1;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -16px;padding:12px 16px;display:flex;gap:10px;align-items:center}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}.chips::-webkit-scrollbar{display:none}
+html body .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:42px;padding:0 16px;font:600 14px var(--head);cursor:pointer}html body .chip.on{background:var(--acc);border-color:var(--acc);color:var(--on,#fff)}
+.bar input{width:210px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:box-shadow .2s,transform .2s}.c:hover{box-shadow:0 14px 34px rgba(30,25,15,.16);transform:translateY(-2px)}
+html body .c .o{display:block;width:100%;border:0;padding:0;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}.c img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:var(--line)}
+.c b{display:block;font:700 14.5px/1.25 var(--head);padding:11px 12px 12px}
+html body .h{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.92);color:#53583e;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}.h svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2}.h[aria-pressed=true]{color:#b3261e}.h[aria-pressed=true] svg{fill:currentColor}
+:is(.o,.h,.chip,.vb):focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.empty{text-align:center;color:var(--muted);padding:50px 10px}
+.warn{background:var(--card);border:1px solid #b3261e;border-radius:14px;padding:12px 16px;margin:0 0 12px}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(460px,100vw);height:min(860px,96dvh);max-width:none;max-height:none;border-radius:20px;overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:rgba(20,19,16,.7)}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px}.ph div{flex:1;min-width:0}.ph b{display:block;font:800 17px/1.2 var(--head)}.ph small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .ic{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:22px/1 Arial;cursor:pointer;padding:0;display:grid;place-items:center}
+.pv{position:relative;flex:1;min-height:0;background:#d9d5cc}.pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .4s}.pv iframe.on{opacity:1}
+.pf{display:flex;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}html body .vb{flex:1;display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:50px;font:700 16px var(--head);text-decoration:none;background:var(--acc);color:var(--on,#fff)}.pf .ic{height:50px;width:50px}
+@media(max-width:760px){.top{grid-template-columns:1fr;padding:18px;gap:16px}.grid{grid-template-columns:1fr 1fr;gap:10px}.bar{flex-wrap:wrap;gap:8px}.bar input{width:100%;order:-1}.c b{font-size:13.5px;padding:9px 10px 11px}dialog{width:100vw;height:100dvh;border-radius:0}}
+@media(prefers-reduced-motion:reduce){.c,.pv iframe{transition:none}.c:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="hdr"><a class="vbrand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites</a></header>
+<main>
+ <div class="warn" id="warn" role="alert" hidden></div>
+ <section class="top"><div><p class="gift" id="gift" hidden></p><h1>Choose your Save the Date</h1><p class="m" id="sub">Tap a design to see it move. You can change the wording and add your song next.</p></div>
+  <div class="names"><div><label for="nG">Groom</label><input id="nG" maxlength="40" autocomplete="off" placeholder="Zayd"></div><div><label for="nB">Bride</label><input id="nB" maxlength="40" autocomplete="off" placeholder="Amira"></div><small>Add your names to see them on the card when you open a design.</small></div></section>
+ <div class="bar"><div class="chips" id="chips" role="group" aria-label="Styles"></div><input type="search" id="q" placeholder="Search: gold, rose, arch…" aria-label="Search designs"></div>
+ <div class="grid" id="grid"></div><p class="empty" id="none" hidden></p>
+</main>
+<dialog id="dlg" aria-labelledby="pN"><div class="ph"><div><b id="pN"></b><small id="pS"></small></div><button class="ic" id="pH" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.2-8.5 11.2-8.5 11.2z"/></svg></button><button class="ic" id="pX" type="button" aria-label="Close">×</button></div>
+ <div class="pv"><img id="pI" alt=""><iframe id="pF" title="Design preview" allow="autoplay"></iframe></div>
+ <div class="pf"><button class="ic" id="pP" type="button" aria-label="Previous design">‹</button><a class="vb" id="pU" href="#">Use this design</a><button class="ic" id="pR" type="button" aria-label="Next design">›</button></div></dialog>
+<script>
+/* The Save the Date design chooser. A venue's gift link opens it with ?code=…; without a code it works the same. */
+{const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const T=(window.INVITE_TEMPLATES||[]).filter(t=>/^std-/.test(t.id)&&t.enabled!==false),HEART='<svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.2-8.5 11.2-8.5 11.2z"/></svg>';
+ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ let signed=false;try{signed=!!localStorage.getItem('partnerSession')}catch(e){}
+ const CODE=signed?'':(new URLSearchParams(location.search).get('code')||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,30);
+ const SV=new Set(get('ii-saved-std',[])),nm=get('ii-names',{})||{};let K='all',EV=null,L=[],I=0;
+ const KINDS=[['all','All',()=>true],['saved','♥ Saved',t=>SV.has(t.id)],['floral','Floral',t=>t.tags.includes('floral')],['luxury','Gold & luxury',t=>t.tags.includes('luxury')],['heritage','Islamic & heritage',t=>t.tags.includes('heritage')],['classic','Classic',t=>t.tags.includes('classic')],['modern','Modern',t=>t.tags.includes('modern')],['dark','Dark',t=>t.mood==='dark']];
+ function chips(){$('#chips').innerHTML=KINDS.map(([k,l,f])=>{const n=T.filter(f).length;return n||k==='saved'?`<button type="button" class="chip${k===K?' on':''}" data-k="${k}" aria-pressed="${k===K}">${l}${k==='saved'&&n?` ${n}`:''}</button>`:''}).join('')}
+ function draw(){const q=$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),f=KINDS.find(x=>x[0]===K)[2];L=T.filter(t=>f(t)&&q.every(w=>`${t.name} ${t.sub} ${t.keys} ${t.tags}`.toLowerCase().includes(w)));
+  $('#grid').innerHTML=L.map((t,i)=>`<div class="c"><button type="button" class="o" data-i="${i}"><img src="/${esc(t.thumb)}" alt="" loading="${i<8?'eager':'lazy'}" width="640" height="480"><b>${esc(t.name)}</b></button><button type="button" class="h" data-h="${esc(t.id)}" aria-pressed="${SV.has(t.id)}" aria-label="Save ${esc(t.name)}">${HEART}</button></div>`).join('');
+  $('#none').hidden=!!L.length;$('#none').textContent=K==='saved'&&!q.length?'Tap the heart on the designs you like to keep them here.':'No design matches. Try another word or style.'}
+ function heart(id){SV.has(id)?SV.delete(id):SV.add(id);put('ii-saved-std',[...SV]);chips();document.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',SV.has(b.dataset.h)))}
+ const name=v=>v.trim().replace(/\s+/g,' ');
+ /* the preview shows their names, date and venue; the parents' line of the sample is left out once they add names */
+ function cfg(){const g=name($('#nG').value),b=name($('#nB').value),c={};if(g)c.groom={name:g,short:g.split(' ')[0],parents:' '};if(b)c.bride={name:b,short:b.split(' ')[0],parents:' '};
+  if(EV){c.event={date:EV.date,...(EV.from?{start:EV.from}:{}),...(EV.to?{end:EV.to}:{})};c.venue={name:EV.venue,place:EV.city||' '}}
+  return Object.keys(c).length?btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):''}
+ function show(i){I=(i+L.length)%L.length;const t=L[I],[ep,eh]=t.engine.split('#'),p=cfg(),fr=$('#pF');$('#pN').textContent=t.name;$('#pS').textContent=t.sub||'';$('#pI').src='/'+t.thumb;$('#pH').setAttribute('aria-pressed',SV.has(t.id));$('#pH').setAttribute('aria-label',`Save ${t.name}`);$('#pH').style.color=SV.has(t.id)?'#b3261e':'';$('#pH svg').setAttribute('fill',SV.has(t.id)?'currentColor':'none');
+  fr.classList.remove('on');fr.onload=()=>{if(fr.src!=='about:blank')fr.classList.add('on')};fr.contentWindow?fr.contentWindow.location.replace(`/${ep}?embed=1${p?'&p='+p:''}#${eh},embed`):fr.src=`/${ep}?embed=1${p?'&p='+p:''}#${eh},embed`;
+  $('#pU').href=`/${t.id}.html${CODE?'?code='+encodeURIComponent(CODE):''}`;if(!$('#dlg').open){$('#dlg').showModal();document.documentElement.style.overflow='hidden'}}
+ $('#chips').onclick=e=>{const b=e.target.closest('[data-k]');if(b){K=b.dataset.k;chips();draw()}};$('#q').oninput=draw;
+ $('#grid').onclick=e=>{const h=e.target.closest('[data-h]');if(h){heart(h.dataset.h);return}const o=e.target.closest('[data-i]');if(o)show(+o.dataset.i)};
+ $('#pP').onclick=()=>show(I-1);$('#pR').onclick=()=>show(I+1);$('#pX').onclick=()=>$('#dlg').close();$('#pH').onclick=()=>{heart(L[I].id);const s=SV.has(L[I].id);$('#pH').style.color=s?'#b3261e':'';$('#pH svg').setAttribute('fill',s?'currentColor':'none');$('#pH').setAttribute('aria-pressed',s)};
+ $('#dlg').addEventListener('close',()=>{document.documentElement.style.overflow='';const f=$('#pF');f.classList.remove('on');f.contentWindow.location.replace('about:blank');if(K==='saved')draw()});$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+ $('#dlg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(I-1);if(e.key==='ArrowRight')show(I+1)});
+ $('#nG').value=nm.g||'';$('#nB').value=nm.b||'';['nG','nB'].forEach(i=>$('#'+i).oninput=()=>put('ii-names',{g:name($('#nG').value),b:name($('#nB').value),t:Date.now()}));
+ chips();draw();
+ if(CODE)(async()=>{try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:CODE,template:'std-cotton'})}),j=await r.json();
+  if(!r.ok){$('#warn').hidden=false;$('#warn').textContent=`${j.error||'This gift code cannot be used.'} You can still look at the designs. Please ask the venue if you need a new code.`;return}
+  if(j.ev){EV=j.ev;$('#gift').hidden=false;$('#gift').textContent=`A gift from ${EV.venue}`;$('#sub').textContent=`Your free card for ${new Date(EV.date+'T00:00:00Z').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}. Tap a design to see it with your date and venue.`}
+  else if(+j.price===0){$('#gift').hidden=false;$('#gift').textContent='Your free card'}}catch(e){}})()}
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def pages():
     T = json.loads(subprocess.run(['node', '-e', "global.window={};require('./templates.js');console.log(JSON.stringify(window.INVITE_TEMPLATES))"],
                                   cwd=ROOT, capture_output=True, text=True, check=True).stdout)
-    P = ['index.html', 'make-your-own.html', 'make-your-own-studio.html', 'business.html', 'venue.html', 'venue.html?v=demo', 'booking-form.html'] + [f"{t['id']}.html" for t in T]
+    P = ['index.html', 'make-your-own.html', 'make-your-own-studio.html', 'business.html', 'venue.html', 'venue.html?v=demo', 'booking-form.html', 'choose.html'] + [f"{t['id']}.html" for t in T]
     P += [f'{d}/index.html' for d in 'itbkgmvncjrweha']
     P += [f"s/index.html?d={t['id']}" for t in T if t['id'].startswith('std-')]
     P += [f"x/index.html#{t['id']}" for t in T if t['id'].startswith('x-')]
