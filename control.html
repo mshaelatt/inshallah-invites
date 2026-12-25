@@ -75,6 +75,8 @@ tr:hover td{background:#fcfbf8}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--on);padding:12px 18px;z-index:60;max-width:min(560px,92vw);font-size:14px;box-shadow:var(--shadow2);border-radius:12px}
 .toast.bad{background:var(--bad)}
 dialog{background:var(--card);color:var(--ink);border:0;padding:0;width:min(760px,94vw);max-height:90vh;border-radius:18px;box-shadow:0 30px 80px rgba(30,25,15,.25)}
+.gphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}.gphs figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.gphs img{display:block;width:100%;height:90px;object-fit:cover}.gphs figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;font-size:12.5px;color:var(--muted)}
+#dPg .g2>div>input,#dPg .g2>div>select{width:100%}
 dialog::backdrop{background:rgba(29,28,26,.45);backdrop-filter:blur(2px)}
 dialog .dh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}dialog .dh h3{margin:0;font:700 19px var(--head);color:var(--ink)}dialog .dh .x{margin-left:auto}
 dialog .db{padding:16px 20px;overflow:auto;max-height:calc(90vh - 140px)}dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap;background:var(--bg)}
@@ -324,6 +326,29 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
  <div class="df"><button class="btn d" type="button" id="pDel">Delete</button><span style="flex:1"></span><button class="btn l" value="cancel">Cancel</button><button class="btn" id="pSave" value="default">Save</button></div>
 </form></dialog>
 
+<!-- a business's customer page -->
+<dialog id="dPg"><form method="dialog" id="fPg">
+ <div class="dh"><h3 id="gT">Customer page</h3><button class="btn l s x" value="cancel">Close</button></div>
+ <div class="db">
+  <label class="sw"><input type="checkbox" id="gOn"> <span class="small"><b>Page is on</b> (anyone with the link can see it)</span></label>
+  <div class="g2"><div><label class="f" for="gName">Name shown to customers</label><input id="gName" maxlength="80"></div><div><label class="f" for="gType">Kind</label><select id="gType"></select></div></div>
+  <div class="g2"><div><label class="f" for="gAddr">Address</label><input id="gAddr" maxlength="200" placeholder="Building, road, area, PIN"></div><div><label class="f" for="gCity">City</label><input id="gCity" maxlength="60"></div></div>
+  <label class="f" for="gMap">Google Maps location</label><input id="gMap" maxlength="1200" inputmode="url" autocapitalize="none" placeholder="https://maps.app.goo.gl/…">
+  <div class="tools" style="margin:8px 0 0"><a class="btn l s" id="gFind" target="_blank" rel="noopener">Find it on Google Maps</a><a class="btn l s" id="gTest" target="_blank" rel="noopener">Test this link</a></div>
+  <p class="muted small" style="margin:8px 0 0">Open the place in Google Maps, tap Share, copy the link and paste it here. The address and location also go into the venue's WhatsApp messages and its customers' Save the Date cards. The address is printed on invoices too.</p>
+  <div class="g2"><div><label class="f" for="gPhone">Phone / WhatsApp</label><input id="gPhone" maxlength="20" inputmode="tel"></div><div><label class="f" for="gEmail">Email</label><input id="gEmail" type="email" maxlength="120"></div></div>
+  <label class="sw"><input type="checkbox" id="gShowEmail"> <span class="small">Show the email on the page</span></label>
+  <label class="f" for="gAbout">About the venue</label><textarea id="gAbout" maxlength="600" style="min-height:90px;font:inherit"></textarea>
+  <div class="g2"><div><label class="f" for="gCap">Guests, up to</label><input id="gCap" type="number" min="0" max="100000"></div><div><label class="f" for="gHours">Visiting hours</label><input id="gHours" maxlength="80" placeholder="10 AM to 8 PM, every day"></div></div>
+  <label class="f" for="gFac">Facilities (one per line)</label><textarea id="gFac" style="min-height:110px;font:inherit"></textarea>
+  <div class="g2"><div><label class="f" for="gInsta">Instagram</label><input id="gInsta" maxlength="60" autocapitalize="none"></div><div><label class="f" for="gWeb">Website</label><input id="gWeb" maxlength="200" inputmode="url" autocapitalize="none" placeholder="https://…"></div></div>
+  <label class="f">Pictures <span id="gPn" class="dim"></span></label><p class="muted small" style="margin:0">The first one is the big picture at the top. Pictures save at once.</p>
+  <div class="gphs" id="gPhs"></div><input type="file" id="gIn" accept="image/*" multiple hidden><button class="btn l s" type="button" id="gAdd">+ Add pictures</button>
+  <p id="gErr" role="alert" style="color:var(--bad);font-size:14px;min-height:1.2em;margin:10px 0 0"></p>
+ </div>
+ <div class="df"><button class="btn l" value="cancel">Cancel</button><button class="btn" id="gSave" value="default">Save page</button></div>
+</form></dialog>
+
 <!-- collaborator password, shown once -->
 <dialog id="dPw"><form method="dialog">
  <div class="dh"><h3>Collaborator sign-in</h3></div>
@@ -555,7 +580,7 @@ async function openPartner(id,quiet){PD=id;const p0=S.partners.find(x=>x.id===id
   <span class="sp"><button class="btn l s" id="pdEdit">Edit details</button>${wa?`<a class="btn l s" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn s" id="pdPw">${p.hasLogin?'Reset password':'Create account'}</button>${p.hasLogin?`<button class="btn l s" id="pdLogin">${p.loginOn?'Turn sign-in off':'Turn sign-in on'}</button>`:''}</span></h2>
   <p class="muted small" style="margin:0">${[p.platform,p.handle?'@'+p.handle:'',p.followers?p.followers+' followers':'',p.city,p.since?'since '+fmtD(p.since):''].filter(Boolean).map(esc).join(' · ')} · id <code>${esc(p.id)}</code></p></section>
  <div class="grid k" style="margin-top:16px">${tiles.map(([l,n,s2])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s2)}</div></div>`).join('')}</div>
- ${d.biz?bizCard(p,d.biz):''}
+ ${d.biz?bizCard(p,d.biz)+pageCard(p,d.biz):''}
  <section class="grid two">
   <div class="card"><h2>Their discount</h2><p class="muted small" style="margin-top:0">Applied on its own when they make a page while signed in to their account. Free pages are used first.</p>
    <div class="g2"><div><label class="f" for="pdDisc">% off every design</label><input id="pdDisc" type="number" min="0" max="100" value="${+p.discountPct||0}"></div><div><label class="f" for="pdFree">Free pages</label><input id="pdFree" type="number" min="0" value="${+p.freePages||0}"></div></div>
@@ -578,7 +603,7 @@ async function openPartner(id,quiet){PD=id;const p0=S.partners.find(x=>x.id===id
  </section>
  ${(d.requests||[]).length?`<section class="card"><h2>Their removal requests</h2>${reqRows(d.requests,false)}</section>`:''}
  ${p.notes?`<section class="card"><h2>Notes</h2><p style="margin:0;white-space:pre-wrap">${esc(p.notes)}</p></section>`:''}`;
- $('#pdBack').onclick=closePartner;$('#pdEdit').onclick=()=>editPartner(id);const be=$('#pdBizEdit');if(be)be.onclick=()=>editPartner(id);$('#pdPay').onclick=()=>editPartner(id);
+ $('#pdBack').onclick=closePartner;$('#pdEdit').onclick=()=>editPartner(id);const be=$('#pdBizEdit');if(be)be.onclick=()=>editPartner(id);$('#pdPay').onclick=()=>editPartner(id);const pg=$('#pdPage');if(pg)pg.onclick=()=>editPage(p,d.biz);
  $('#pdPw').onclick=e=>busy(e.target,async()=>{if(p.hasLogin&&!confirm(`Make a new password for ${p.name}? Their old one stops working.`))return;const j=await post('partner.password',{id});const k=S.partners.findIndex(x=>x.id===id);if(k>=0)S.partners[k]=j.partner;showPw(j.partner,j.password);renderPartners();openPartner(id,true)});
  const lg=$('#pdLogin');if(lg)lg.onclick=e=>savePartners(S.partners.map(x=>x.id===id?{...x,loginOn:!x.loginOn}:x),e.target,`${p.name}: sign-in ${p.loginOn?'off':'on'}.`);
  $('#pdSavePerm').onclick=e=>{const perms={};$('#pdetail').querySelectorAll('[data-perm]').forEach(c=>perms[c.dataset.perm]=c.checked);const mx=Math.max(1,Math.min(100,+$('#pdMax').value||10));savePartners(S.partners.map(x=>x.id===id?{...x,perms,codeMaxPct:mx}:x),e.target,`Saved what ${p.name} can do.`)};
@@ -589,6 +614,29 @@ function bizCard(p,b){const P=b.plan,st={trial:['Free trial','paused'],active:['
  return `<section class="card"><h2>Business plan <span class="pill p-${st[1]}">${st[0]}</span><span class="sp"><a class="btn l s" href="${esc(b.publicUrl)}" target="_blank" rel="noopener">Public calendar</a><button class="btn l s" id="pdBizEdit">Change plan</button></span></h2>
   <div class="grid k" style="margin-top:0">${[['Trial until',fmtD(P.trialEnd),P.state==='trial'?P.daysLeft+' days left':''],['Monthly fee','₹'+P.fee,P.sub?('Autopay: '+(P.sub.status||'–')):'No autopay yet'],['Paid until',P.sub&&P.sub.paidTill?fmtD(P.sub.paidTill):'–',P.sub&&P.sub.nextCharge?'next '+fmtD(P.sub.nextCharge):''],['Save the Date cards',`${num(b.cardsUsed)} / ${num(P.cardsPerMonth)}`,'used this month'],['Bookings',num(b.bookings),`${num(b.upcoming)} upcoming`],['Money in this month',rs(b.collectedMonth),'recorded by them']].map(([l,n,s2])=>`<div class="tile" style="padding:4px 0"><div class="l">${esc(l)}</div><div class="n" style="font-size:20px">${esc(n)}</div><div class="s">${esc(s2)}</div></div>`).join('')}</div>
   <p class="muted small" style="margin:8px 0 0">${esc(b.venue||p.name)} · ${num(b.spaces)} hall${b.spaces===1?'':'s'} or team${b.spaces===1?'':'s'}. They sign in at <a href="/business.html" target="_blank">business.html</a>. Extend the trial, change the cards a month or give a free plan with <b>Change plan</b>.</p></section>`}
+/* the business's customer page (venue.html), edited for them */
+function pageCard(p,b){const g=b.page;if(!g)return '';const ad=[g.address,g.city].filter(Boolean).join(', '),on=g.open&&g.publicOn;
+ return `<section class="card"><h2>Customer page <span class="pill p-${on?'on':'off'}">${on?'On':'Off'}</span><span class="sp">${on?`<a class="btn l s" href="${esc(b.publicUrl)}" target="_blank" rel="noopener">Open page</a>`:''}<button class="btn s" id="pdPage">Edit page</button></span></h2>
+  <table><tbody><tr><td class="muted">Address</td><td>${ad?esc(ad):'<span class="dim">Not added</span>'}</td></tr><tr><td class="muted">Google Maps</td><td>${g.mapUrl?`<a class="link" href="${esc(g.mapUrl)}" target="_blank" rel="noopener">Open location</a>`:'<span class="dim">Not added</span>'}</td></tr><tr><td class="muted">Pictures</td><td>${num(g.photos.length)} of 12</td></tr></tbody></table>${g.open?'':'<p class="muted small" style="margin:8px 0 0">Customers cannot see it while the account\'s sign-in is off or its plan has ended.</p>'}</section>`}
+let PG=null;
+function drawPgPhotos(){const P=PG.page.photos;$('#gPn').textContent=`(${P.length} of 12)`;$('#gAdd').disabled=P.length>=12;
+ $('#gPhs').innerHTML=P.map((u,i)=>`<figure><img src="${esc(u)}" alt="Picture ${i+1}" loading="lazy"><figcaption>${i?`<button type="button" class="btn l s" data-gf="${i}">Make first</button>`:'Top picture'}<button type="button" class="btn d s" data-gx="${i}" aria-label="Remove picture ${i+1}">×</button></figcaption></figure>`).join('')}
+function pgLinks(){const m=(($('#gMap').value.match(/https?:\/\/\S+/i))||[''])[0];$('#gFind').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([$('#gName').value,$('#gAddr').value,$('#gCity').value].map(x=>x.trim()).filter(Boolean).join(', '));$('#gTest').hidden=!m;if(m)$('#gTest').href=m}
+function editPage(p,b){PG={id:p.id,page:b.page,dirty:false};const g=b.page;$('#gT').textContent=`Customer page: ${p.name}`;$('#gErr').textContent='';
+ $('#gType').innerHTML=Object.entries(b.types).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('');
+ [['gName','venueName'],['gType','bizType'],['gAddr','address'],['gCity','city'],['gMap','mapUrl'],['gPhone','phone'],['gEmail','email'],['gAbout','about'],['gHours','hours'],['gInsta','insta'],['gWeb','website']].forEach(([el,k])=>$('#'+el).value=g[k]||'');
+ $('#gCap').value=g.capacity||'';$('#gFac').value=g.facilities.join('\n');$('#gOn').checked=g.publicOn;$('#gShowEmail').checked=g.showEmail;drawPgPhotos();pgLinks();$('#dPg').showModal();$('#dPg .db').scrollTop=0}
+['gName','gAddr','gCity','gMap'].forEach(i=>$('#'+i).addEventListener('input',pgLinks));
+$('#dPg').addEventListener('close',()=>{if(PG&&PG.dirty&&PD===PG.id)openPartner(PD,true)});
+const pgPhoto=async(a,x)=>{const j=await post(a,{id:PG.id,...x});PG.page=j.page;PG.dirty=true;drawPgPhotos()};
+async function smallJpg(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}catch(e){throw new Error(`${f.name} could not be opened. Please use a JPG or PNG picture.`)}finally{URL.revokeObjectURL(u)}}
+$('#gAdd').onclick=()=>$('#gIn').click();
+$('#gIn').onchange=async e=>{const F=[...e.target.files];e.target.value='';if(!F.length)return;const b=$('#gAdd');$('#gErr').textContent='';let n=0;
+ try{for(const f of F){if(PG.page.photos.length>=12){$('#gErr').textContent='There can be 12 pictures. The rest were not added.';break}b.disabled=true;b.textContent=`Adding ${++n} of ${F.length}…`;await pgPhoto('partner.page.photo',{data:await smallJpg(f)})}}catch(er){$('#gErr').textContent=er.message}
+ b.textContent='+ Add pictures';drawPgPhotos()};
+$('#gPhs').onclick=e=>{const f=e.target.closest('[data-gf]'),x=e.target.closest('[data-gx]'),P=PG.page.photos;if(f)busy(f,()=>pgPhoto('partner.page.first',{url:P[+f.dataset.gf]}));if(x&&confirm('Remove this picture?'))busy(x,()=>pgPhoto('partner.page.photo.del',{url:P[+x.dataset.gx]}))};
+$('#fPg').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();$('#gErr').textContent='';
+ await busy($('#gSave'),async()=>{try{const j=await post('partner.page',{id:PG.id,page:{venueName:$('#gName').value.trim(),bizType:$('#gType').value,address:$('#gAddr').value.trim(),city:$('#gCity').value.trim(),mapUrl:$('#gMap').value.trim(),phone:$('#gPhone').value.trim(),email:$('#gEmail').value.trim(),showEmail:$('#gShowEmail').checked,about:$('#gAbout').value,capacity:+$('#gCap').value||0,hours:$('#gHours').value.trim(),facilities:$('#gFac').value.split('\n').map(x=>x.trim()).filter(Boolean),insta:$('#gInsta').value.trim(),website:$('#gWeb').value.trim(),publicOn:$('#gOn').checked}});PG.page=j.page;PG.dirty=true;$('#dPg').close();toast('Saved. The page shows it within a few minutes.')}catch(er){$('#gErr').textContent=er.message}})});
 function closePartner(){PD=null;$('#pdetail').hidden=true;$('#plist').hidden=false}
 function showPw(p,pw){const B=p.kind==='business',url=`https://${DOM}/${B?'business':'partner'}.html`;$('#pwName').textContent=p.name;$('#pwUrl').textContent=url;$('#pwId').textContent=p.id;$('#pwPw').textContent=pw;
  const msg=B?`Assalamu alaikum ${p.name}! Your Inshallah Invites business account is ready.\n\nSign in: ${url}\nBusiness id: ${p.id}\nPassword: ${pw}\n\nKeep your calendar, bookings, payments and reports in one place, share your free dates with customers, and make Save the Date cards for them. Your first month is free.`:`Assalamu alaikum ${p.name}! Your Inshallah Invites collaborator account is ready.\n\nSign in: ${url}\nCollaborator id: ${p.id}\nPassword: ${pw}\n\nInvitations you make while signed in get your own price and are saved to your account.`;

@@ -61,7 +61,7 @@ function cleanSettings(raw, p) {
     spaces: spaces.length ? spaces : d.spaces, sessions: { am: ses('am'), pm: ses('pm') }, eventTypes: types.length ? types : d.eventTypes,
     publicOn: r.publicOn !== false, showHolds: r.showHolds !== false,
     /* the venue details added to every WhatsApp message to a customer */
-    msgVenue: r.msgVenue !== false, mapUrl: /^https?:\/\/\S+$/i.test(s(r.mapUrl, 300)) ? s(r.mapUrl, 300) : '',
+    msgVenue: r.msgVenue !== false, mapUrl: /^https?:\/\/\S+$/i.test(s(r.mapUrl, 1000)) ? s(r.mapUrl, 1000) : '',
     custPhone: s(r.custPhone, 20), custNote: sl(r.custNote, 800),
     /* the customer page (venue.html): pictures (first one is the cover), details and links */
     photos: [...new Set((Array.isArray(r.photos) ? r.photos : []).map(String).filter(u => PHOTO.test(u)))].slice(0, MAX_PHOTOS),
@@ -464,6 +464,59 @@ export async function publicAvail(req, res) {
     photos: S.photos, facilities: S.facilities, capacity: S.capacity, eventTypes: S.eventTypes,
     spaces: S.spaces, sessions: S.sessions, today, taken,
   });
+}
+
+/* ---------- the customer page, edited by the admin (control.html, Collaborators, Open, Customer page) ---------- */
+/* a Google Maps link, also picked out of the text the Maps app shares ("Name https://maps.app.goo.gl/...") */
+export function mapLink(v) {
+  const m = String(v || '').match(/https?:\/\/[^\s"'<>]+/i);
+  if (!m || m[0].length > 1000) return '';
+  try {
+    const u = new URL(m[0]), h = u.hostname.toLowerCase();
+    const google = /^(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(h) && u.pathname.startsWith('/maps') || /^maps\.google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(h) || h === 'maps.app.goo.gl' || (h === 'goo.gl' && u.pathname.startsWith('/maps'));
+    return google ? m[0].replace(/^http:/i, 'https:') : '';
+  } catch { return ''; }
+}
+export const pageOf = (p, d) => {
+  const S = d.settings;
+  return { venueName: S.venueName, bizType: S.bizType, city: S.city, address: S.address, mapUrl: S.mapUrl, phone: S.custPhone || S.phone, email: S.email, showEmail: S.showEmail, about: S.about,
+    capacity: S.capacity, hours: S.hours, facilities: S.facilities, insta: S.insta, website: S.website, photos: S.photos, publicOn: S.publicOn,
+    open: !!(p.loginOn && p.status !== 'ended' && planOf(p).open) };
+};
+export async function adminPage(p, a, body) {
+  const bad = (error, code = 400) => { const e = new Error(error); e.code = code; throw e; };
+  const d = await bizRead(p), S = d.settings;
+  if (a === 'partner.page.photo') S.photos = [...S.photos, await savePhoto(p, S, body.data, bad)];
+  else if (a === 'partner.page.photo.del') {
+    const u = String(body.url || '');
+    if (!S.photos.includes(u)) bad('That picture is not there any more.', 404);
+    S.photos = S.photos.filter(x => x !== u);
+    await bizWrite(p, d); await del(u).catch(() => {}); return pageOf(p, d);
+  } else if (a === 'partner.page.first') {
+    const u = String(body.url || '');
+    if (!S.photos.includes(u)) bad('That picture is not there any more.', 404);
+    S.photos = [u, ...S.photos.filter(x => x !== u)];
+  } else {
+    const r = body.page && typeof body.page === 'object' ? body.page : {}, set = {};
+    for (const k of ['venueName', 'bizType', 'city', 'address', 'email', 'showEmail', 'about', 'capacity', 'hours', 'facilities', 'insta', 'website', 'publicOn']) if (r[k] !== undefined) set[k] = r[k];
+    if (r.venueName !== undefined && !s(r.venueName, 80)) bad('Add the name shown to customers.');
+    if (r.mapUrl !== undefined && r.mapUrl !== S.mapUrl) {
+      set.mapUrl = mapLink(r.mapUrl);
+      if (String(r.mapUrl || '').trim() && !set.mapUrl) bad('That is not a Google Maps link. In Google Maps open the place, tap Share and copy the link.');
+    }
+    if (String(r.website || '').trim() && !/^https?:\/\/[^\s"'<>]+$/i.test(s(r.website, 200))) bad('The website should start with https://');
+    /* the page shows the customer number when the venue has set one, otherwise its own phone */
+    if (r.phone !== undefined) set[S.custPhone ? 'custPhone' : 'phone'] = r.phone;
+    d.settings = cleanSettings({ ...S, ...set }, p);
+  }
+  await bizWrite(p, d);
+  return pageOf(p, d);
+}
+async function savePhoto(p, S, data, bad) {
+  if (S.photos.length >= MAX_PHOTOS) bad(`There can be ${MAX_PHOTOS} pictures. Remove one first.`);
+  const buf = Buffer.from(String(data || '').replace(/^data:image\/jpeg;base64,/, ''), 'base64');
+  if (buf.length < 1000 || buf.length > 3 * 1024 * 1024 || buf[0] !== 0xff || buf[1] !== 0xd8) bad('That picture could not be read. Please try another one.');
+  return (await put(`bizphotos/${p.id}/${rid()}.jpg`, buf, { access: 'public', addRandomSuffix: true, contentType: 'image/jpeg', cacheControlMaxAge: 31536000 })).url;
 }
 
 /* ---------- the business dashboard's actions ---------- */

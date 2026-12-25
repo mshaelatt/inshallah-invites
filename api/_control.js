@@ -7,7 +7,7 @@ import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
-import { bizControl, bizRead, planOf, cardsUsed, BIZ_TYPES } from './_biz.js';
+import { bizControl, bizRead, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf } from './_biz.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -384,9 +384,14 @@ export async function control(req, res) {
           biz = { plan: planOf(p), cardsUsed: await cardsUsed(p, ledger), venue: d ? d.settings.venueName : '', spaces: d ? d.settings.spaces.length : 0,
             bookings: B.filter(b => b.status !== 'blocked').length, upcoming: B.filter(b => b.date >= today && b.status !== 'blocked').length,
             collectedMonth: B.reduce((s2, b) => s2 + (b.payments || []).filter(x => String(x.date).startsWith(month)).reduce((t, x) => t + (x.kind === 'refund' ? -x.amount : x.amount), 0), 0),
-            publicUrl: `https://${ENV.domain}/venue.html?v=${p.id}` };
+            publicUrl: `https://${ENV.domain}/venue.html?v=${p.id}`, page: d ? pageOf(p, d) : null, types: BIZ_TYPES };
         }
         return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses, logins, requests: reqs.filter(r => r.pid === p.id), biz });
+      }
+      case 'partner.page': case 'partner.page.photo': case 'partner.page.photo.del': case 'partner.page.first': {
+        const p = (await readStore('partners', [])).find(x => x.id === body.id);
+        if (!p || p.kind !== 'business') return send(res, 404, { error: 'No such business.' });
+        return send(res, 200, { ok: true, page: await adminPage(p, a, body) });
       }
       case 'admin.password': {
         if (!(await passOk(String(body.current || '')))) { await new Promise(r => setTimeout(r, 900)); return send(res, 400, { error: 'Your current password is not right.' }); }
