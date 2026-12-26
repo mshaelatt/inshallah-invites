@@ -7,7 +7,7 @@ import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
-import { bizControl, bizRead, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf } from './_biz.js';
+import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf, takeInbox } from './_biz.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -379,7 +379,7 @@ export async function control(req, res) {
         const [ledger, invites, uses, logins, reqs] = await Promise.all([ledgerOf(p.id), ENV.ghToken ? listInvites().catch(() => []) : [], codeUsesFor(p.id), loginsOf(p.id), readStore('requests', [])]);
         let biz = null;
         if (p.kind === 'business') {
-          const d = await bizRead(p).catch(() => null), month = istDay().slice(0, 7), today = istDay();
+          const d = await takeInbox(p).catch(() => null), month = istDay().slice(0, 7), today = istDay();
           const B = d ? d.bookings.filter(b => b.status !== 'cancelled') : [];
           biz = { plan: planOf(p), cardsUsed: await cardsUsed(p, ledger), venue: d ? d.settings.venueName : '', spaces: d ? d.settings.spaces.length : 0,
             bookings: B.filter(b => b.status !== 'blocked').length, upcoming: B.filter(b => b.date >= today && b.status !== 'blocked').length,
@@ -388,7 +388,7 @@ export async function control(req, res) {
         }
         return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses, logins, requests: reqs.filter(r => r.pid === p.id), biz });
       }
-      case 'partner.page': case 'partner.page.photo': case 'partner.page.photo.del': case 'partner.page.first': {
+      case 'partner.page': case 'partner.page.photo': case 'partner.page.photo.del': case 'partner.page.first': case 'partner.page.logo': case 'partner.page.review': {
         const p = (await readStore('partners', [])).find(x => x.id === body.id);
         if (!p || p.kind !== 'business') return send(res, 404, { error: 'No such business.' });
         return send(res, 200, { ok: true, page: await adminPage(p, a, body) });

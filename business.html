@@ -143,6 +143,8 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
 }
 @media(max-width:420px){.g3{grid-template-columns:1fr 1fr}.sum b{font-size:15px}}
 @media print{aside,.tabs,.top .sp,.tools,.noprint,.scrim,.drawer,.banner{display:none!important}.shell{display:block}main{padding:0}.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+.lgo{width:84px;height:84px;border-radius:18px;background:var(--accsoft,#e7e8de);color:var(--acc);display:grid;place-items:center;overflow:hidden;font:800 26px/1 var(--head)}.lgo img{width:100%;height:100%;object-fit:cover;background:#fff}
+.rvw{border-top:1px solid var(--line);padding:14px 0;margin-top:14px}.rvw+.rvw{margin-top:0}.rvw p{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere}.rst{color:#c98a1b;letter-spacing:1px}.rst i{color:var(--line);font-style:normal}.rvr{border-left:3px solid var(--acc);padding-left:12px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -235,6 +237,8 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
      <label class="switch"><input type="checkbox" id="pubHolds"><span><b>Show holds as "on hold"</b><br><span class="small muted">Off shows them as booked</span></span></label>
      <div class="copy" style="margin-top:8px"><span id="pubUrl"></span><button class="btn l s" id="pubCopy">Copy</button><a class="btn l s" id="pubOpen" data-title="My page" target="_blank" rel="noopener">Open</a></div>
      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn l s" id="pubWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn s" data-save="public">Save</button></div></div>
+   <div class="card mt"><h2>Logo or profile picture</h2><p class="muted small" style="margin:0">Shown beside your name at the top of your page.</p>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap"><div class="lgo" id="lgo"></div><input type="file" id="lgIn" accept="image/*" hidden><button class="btn s" id="lgAdd" type="button">Choose picture</button><button class="btn l s" id="lgDel" type="button">Remove</button></div><p class="err" id="lgErr" role="alert"></p></div>
    <div class="card mt"><h2>Pictures<span class="sp small muted" id="phN" style="font:500 13px var(--ui)"></span></h2><p class="muted small" style="margin:0">The first one is the big picture at the top of your page.</p>
     <div class="phs" id="phs"></div><input type="file" id="phIn" accept="image/*" multiple hidden><button class="btn" id="phAdd" type="button">+ Add pictures</button><p class="err" id="phErr" role="alert"></p></div>
    <div class="mt">
@@ -244,13 +248,15 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
      <label class="f" for="sAddr">Address</label><input id="sAddr" maxlength="200">
      <div class="g2"><div><label class="f" for="sPhone">Phone / WhatsApp</label><input id="sPhone" maxlength="20" inputmode="tel"></div><div><label class="f" for="sEmail">Email</label><input id="sEmail" maxlength="120" type="email"></div></div>
      <label class="switch" style="padding:8px 0 0"><input type="checkbox" id="sShowEmail"><span class="small">Show my email on the page</span></label>
-     <label class="f" for="sAbout">About your venue</label><textarea id="sAbout" maxlength="600" rows="4" placeholder="What makes your venue special"></textarea>
+     <label class="f" for="sTag">One line under your name</label><input id="sTag" maxlength="120" placeholder="Weddings and events in the heart of Calicut">
+     <label class="f" for="sAbout">About your venue</label><textarea id="sAbout" maxlength="1500" rows="6" placeholder="What makes your venue special"></textarea>
      <div class="g2"><div><label class="f" for="sCap">Guests, up to</label><input id="sCap" type="number" min="0" max="100000" inputmode="numeric"></div><div><label class="f" for="sHours">Visiting hours</label><input id="sHours" maxlength="80" placeholder="10 AM to 8 PM, every day"></div></div>
      <label class="f" for="sFac">Facilities (one per line)</label><textarea id="sFac" rows="6" placeholder="Air conditioned&#10;Parking for 200 cars&#10;Prayer room&#10;Bridal room"></textarea>
      <div class="g2"><div><label class="f" for="sInsta">Instagram</label><input id="sInsta" maxlength="60" autocapitalize="none" placeholder="yourvenue"></div><div><label class="f" for="sWeb">Website</label><input id="sWeb" maxlength="200" inputmode="url" autocapitalize="none" placeholder="https://…"></div></div>
      <p class="small muted" style="margin:10px 0 0">Your Google Maps link and customer number come from Settings, Venue details for customers.</p>
      <div style="margin-top:12px"><button class="btn" data-save="profile">Save</button></div></div>
    </div>
+   <div class="card mt"><h2>Reviews<span class="sp small muted" id="rvN" style="font:500 13px var(--ui)"></span></h2><p class="muted small" style="margin:0">Only customers who booked can write one. To ask, open a finished booking and tap <b>Ask for a review</b>. You can answer a review; to have an unfair one hidden, tell us.</p><div id="rvs"></div></div>
   </section>
 
   <!-- ENQUIRIES FROM THE CUSTOMER PAGE -->
@@ -519,9 +525,19 @@ function openLead(x){const line=(l,v)=>v?`<div class="pay" style="grid-template-
  $('#lBook').onclick=()=>editBooking(null,{status:'confirmed',lead:x.id,date:x.date||today(),session:x.session||'full',space:sp,customer:{name:x.name,phone:x.phone,email:x.email||''},event:x.event||S().eventTypes[0]||'',guests:x.guests||0,total:+$('#qA').value||q.amount||0,notes:x.msg||''})}
 
 /* ---------- the pictures on the customer page ---------- */
+function drawLogo(){const u=S().logo;$('#lgo').innerHTML=u?`<img src="${esc(u)}" alt="Your logo">`:esc(S().venueName.split(/\s+/).filter(Boolean).slice(0,2).map(w=>[...w][0]).join('').toUpperCase());$('#lgDel').hidden=!u;$('#lgAdd').textContent=u?'Change picture':'Choose picture'}
+$('#lgAdd').onclick=()=>$('#lgIn').click();
+$('#lgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#lgErr').textContent='';await busy($('#lgAdd'),async()=>{try{const j=await api('biz.logo',{data:await smallJpg(f,600)});D=J.data=j.data}catch(er){$('#lgErr').textContent=er.message}});drawLogo()};
+$('#lgDel').onclick=async e=>{if(!confirm('Remove your logo?'))return;await busy(e.target,async()=>{const j=await api('biz.logo',{data:''});D=J.data=j.data});drawLogo()};
+/* the reviews customers wrote, and the venue's answers */
+function drawReviews(){const R=[...(D.reviews||[])].sort((a,b)=>String(b.at).localeCompare(String(a.at))),V=R.filter(x=>!x.hidden);$('#rvN').textContent=V.length?`${(V.reduce((t,x)=>t+x.stars,0)/V.length).toFixed(1)} of 5 · ${V.length} review${V.length>1?'s':''}`:'';
+ $('#rvs').innerHTML=R.map(x=>`<div class="rvw"><b>${esc(x.name)}</b> <span class="rst" role="img" aria-label="${x.stars} of 5 stars">${'★'.repeat(x.stars)}<i>${'★'.repeat(5-x.stars)}</i></span>${x.hidden?' <span class="small muted">Hidden</span>':''}<div class="small muted">${esc([x.event,fmt(x.date)].filter(Boolean).join(' · '))}</div>${x.text?`<p>${esc(x.text)}</p>`:''}${x.reply?`<div class="rvr"><b>Your reply</b><p>${esc(x.reply)}</p></div>`:''}<button type="button" class="btn l s" data-rv="${x.id}" style="margin-top:10px">${x.reply?'Edit reply':'Reply'}</button></div>`).join('')||'<p class="muted" style="margin:12px 0 0">No reviews yet.</p>'}
+$('#rvs').onclick=e=>{const k=e.target.closest('[data-rv]');if(!k)return;const x=D.reviews.find(y=>y.id===k.dataset.rv);if(!x)return;
+ drawer(`Reply to ${x.name}`,`<div class="sec"><p style="margin:0;white-space:pre-line">${esc(x.text||`${x.stars} of 5 stars`)}</p><label class="f" for="rvT">Your reply, shown on your page</label><textarea id="rvT" maxlength="600" rows="5">${esc(x.reply||'')}</textarea><p class="small muted" style="margin:8px 0 0">Leave it empty to take your reply away.</p><p class="err" id="rvErr" role="alert"></p></div>`,`<button class="btn l" id="rvC">Cancel</button><button class="btn" id="rvS">Save reply</button>`);
+ $('#rvC').onclick=closeDrawer;$('#rvS').onclick=ev=>busy(ev.target,async()=>{try{const j=await api('biz.review',{id:x.id,reply:$('#rvT').value});D=J.data=j.data;drawReviews();closeDrawer();toast('Saved.')}catch(er){$('#rvErr').textContent=er.message}})};
 function drawPhotos(){const P=S().photos||[];$('#phN').textContent=`${P.length} of 12`;$('#phAdd').disabled=P.length>=12;
  $('#phs').innerHTML=P.map((u,i)=>`<figure><img src="${esc(u)}" alt="Picture ${i+1}" loading="lazy"><figcaption>${i?`<button type="button" class="btn l s" data-pc="${i}">Make first</button>`:'Top picture'}<button type="button" class="x" data-px="${i}" aria-label="Remove picture ${i+1}">×</button></figcaption></figure>`).join('')}
-async function smallJpg(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}catch(e){throw new Error(`${f.name} could not be opened. Please use a JPG or PNG picture.`)}finally{URL.revokeObjectURL(u)}}
+async function smallJpg(f,max=1600){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}catch(e){throw new Error(`${f.name} could not be opened. Please use a JPG or PNG picture.`)}finally{URL.revokeObjectURL(u)}}
 /* only the pictures are redrawn, so wording being typed on the page is kept */
 const gotPhotos=j=>{D=J.data=j.data;drawPhotos()};
 $('#phAdd').onclick=()=>$('#phIn').click();
@@ -628,18 +644,21 @@ const msgStd=b=>`${hiTo(b)} This is ${S().venueName}. ${stdPart(b)}\nShare your 
 /* everything at once: the booking, the invoice, the Save the Date and the venue details */
 const waText=b=>{const ok=b.status==='confirmed',inv=ok?invPart(b):'',st=ok?stdPart(b):'';
  return `${hiTo(b)} ${bookLine(b)}${inv?'\n\n'+inv:''}${st?'\n\n'+st:''}${venueInfo()}\n\nThank you!`};
+/* a finished event: ask the customer for a review of the venue */
+const canReview=b=>b.status==='confirmed'&&b.key&&b.date<=today()&&S().publicOn&&!(D.reviews||[]).some(x=>x.booking===b.id);
+const msgRev=b=>`${hiTo(b)} Thank you for choosing ${S().venueName}${b.event?` for your ${b.event}`:''}. How was it? Please leave us a short review here:\n${J.publicUrl}&r=${b.key}\n\nThank you!`;
 const waOpen=(b,t)=>b.customer.phone?waLink(b.customer.phone,t):`https://wa.me/?text=${encodeURIComponent(t)}`;
 /* the send buttons on a confirmed booking: makes the invoice or the code first when it is missing */
 function sendBox(b){const c=codeOf(b),G=(S().gst||{}).on;
  return `<h4>Send to ${esc(b.customer.name||'the customer')} on WhatsApp</h4><p class="small muted" style="margin:6px 0 10px">Opens ${b.customer.phone?'their chat':'WhatsApp'} with the message ready; you press Send.${b.customer.phone?'':' Add their phone number to go straight to their chat.'}</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn s" data-send="all">Everything</button><button type="button" class="btn l s" data-send="book">Booking confirmation</button>${+b.total?`<button type="button" class="btn l s" data-send="inv">${G?'GST invoice link':'Invoice link'}</button><button type="button" class="btn l s" data-send="pdf" id="pdfBtn">${G?'GST invoice PDF':'Invoice PDF'}</button>`:''}${c||(J.plan.open&&J.plan.cardsPerMonth)?`<button type="button" class="btn l s" data-send="std">Save the Date</button>`:''}</div><p class="err" id="sendErr"></p>`}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn s" data-send="all">Everything</button><button type="button" class="btn l s" data-send="book">Booking confirmation</button>${+b.total?`<button type="button" class="btn l s" data-send="inv">${G?'GST invoice link':'Invoice link'}</button><button type="button" class="btn l s" data-send="pdf" id="pdfBtn">${G?'GST invoice PDF':'Invoice PDF'}</button>`:''}${c||(J.plan.open&&J.plan.cardsPerMonth)?`<button type="button" class="btn l s" data-send="std">Save the Date</button>`:''}${canReview(b)?'<button type="button" class="btn l s" data-send="rev">Ask for a review</button>':''}</div><p class="err" id="sendErr"></p>`}
 function wireSend(id){const box=$('#sendBox');if(!box)return;box.onclick=async e=>{const k=e.target.closest('[data-send]');if(!k)return;const kind=k.dataset.send;$('#sendErr').textContent='';
  let b=D.bookings.find(x=>x.id===id);if(!b)return;const w=open('','_blank');
  try{
   if(kind==='pdf'){if(w)w.close();return sendPdf(b,k)}
   if((kind==='inv'||(kind==='all'&&+b.total))&&!(b.invoice&&b.key)){const j=await api('biz.invoice',{id});setData(j.data);b=j.booking;if(EB&&EB.id===id){EB.invoice=b.invoice;EB.key=b.key}}
   if((kind==='std'||kind==='all')&&!codeOf(b)&&J.plan.open&&J.plan.cardsPerMonth){try{const j=await api('biz.code',{id});J.codes=j.codes;if(j.cardsUsed!=null)J.cardsUsed=j.cardsUsed;const sb=$('#stdBox');if(sb){sb.innerHTML=stdBox(b);wireStd(b)}}catch(er){if(kind==='std')throw er}}
-  const t=kind==='book'?msgBook(b):kind==='inv'?msgInv(b):kind==='std'?msgStd(b):waText(b);
+  const t=kind==='book'?msgBook(b):kind==='inv'?msgInv(b):kind==='std'?msgStd(b):kind==='rev'?msgRev(b):waText(b);
   if(w)w.location.href=waOpen(b,t);else location.href=waOpen(b,t)}
  catch(er){if(w)w.close();$('#sendErr').textContent=er.message}}}
 /* the invoice as a PDF file: on a phone the share sheet (pick WhatsApp, then their chat); on a computer it downloads and their chat opens to attach it */
@@ -961,7 +980,7 @@ function msgPrev(){const el=$('#mPrev');if(!el)return;const real=S(),tmp=Object.
  D.settings=tmp;try{el.textContent=msgBook(b)}finally{D.settings=real}}
 document.addEventListener('input',e=>{if(e.target.closest('#msgCard'))msgPrev()});document.addEventListener('change',e=>{if(e.target.closest('#msgCard'))msgPrev()});
 function renderSettings(){const s=S();
- $('#sName').value=s.venueName;$('#sType').innerHTML=Object.entries(J.types).map(([k,v])=>`<option value="${k}" ${k===s.bizType?'selected':''}>${esc(v)}</option>`).join('');$('#sCity').value=s.city;$('#sAddr').value=s.address;$('#sPhone').value=s.phone;$('#sEmail').value=s.email;$('#sAbout').value=s.about;
+ $('#sName').value=s.venueName;$('#sType').innerHTML=Object.entries(J.types).map(([k,v])=>`<option value="${k}" ${k===s.bizType?'selected':''}>${esc(v)}</option>`).join('');$('#sCity').value=s.city;$('#sAddr').value=s.address;$('#sPhone').value=s.phone;$('#sEmail').value=s.email;$('#sAbout').value=s.about;$('#sTag').value=s.tagline||'';drawLogo();drawReviews();
  $('#mOn').checked=s.msgVenue!==false;$('#mMap').value=s.mapUrl||'';$('#mPh').value=s.custPhone||'';$('#mNote').value=s.custNote||'';msgPrev();
  SPS=s.spaces.map(n=>({n,was:n}));drawSpaces();
  ['am','pm'].forEach(k=>{$('#'+k+'L').value=s.sessions[k].label;$('#'+k+'F').value=s.sessions[k].from;$('#'+k+'T').value=s.sessions[k].to});$('#sTypes').value=s.eventTypes.join('\n');
@@ -990,7 +1009,7 @@ $('#spaceRows').addEventListener('click',e=>{const b=e.target.closest('[data-spx
 $('#addSpace').onclick=()=>{SPS.push({n:'',was:''});drawSpaces();const l=$$('#spaceRows input');l[l.length-1].focus()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;const k=b.dataset.save;let set={},rename={};
  if(k==='msg'){const m=$('#mMap').value.trim();if(m&&!/^https?:\/\/\S+$/i.test(m)){toast('The map link should start with https://');return}set={msgVenue:$('#mOn').checked,mapUrl:m,custPhone:$('#mPh').value.trim(),custNote:$('#mNote').value}}
- if(k==='profile')set={venueName:$('#sName').value,bizType:$('#sType').value,city:$('#sCity').value,address:$('#sAddr').value,phone:$('#sPhone').value,email:$('#sEmail').value,about:$('#sAbout').value,capacity:+$('#sCap').value||0,hours:$('#sHours').value,facilities:$('#sFac').value.split('\n'),insta:$('#sInsta').value,website:$('#sWeb').value.trim(),showEmail:$('#sShowEmail').checked};
+ if(k==='profile')set={venueName:$('#sName').value,bizType:$('#sType').value,city:$('#sCity').value,address:$('#sAddr').value,phone:$('#sPhone').value,email:$('#sEmail').value,tagline:$('#sTag').value,about:$('#sAbout').value,capacity:+$('#sCap').value||0,hours:$('#sHours').value,facilities:$('#sFac').value.split('\n'),insta:$('#sInsta').value,website:$('#sWeb').value.trim(),showEmail:$('#sShowEmail').checked};
  if(k==='profile'&&set.website&&!/^https?:\/\/\S+$/i.test(set.website)){toast('The website should start with https://');return}
  if(k==='halls'){const L=SPS.map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);if(!L.length){toast('Keep at least one hall or team.');return}L.forEach(x=>{if(x.was&&x.was!==x.n)rename[x.was]=x.n});
   set={spaces:L.map(x=>x.n),sessions:{am:{label:$('#amL').value,from:$('#amF').value,to:$('#amT').value},pm:{label:$('#pmL').value,from:$('#pmF').value,to:$('#pmT').value}},eventTypes:$('#sTypes').value.split('\n')}}

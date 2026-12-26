@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Venue · Inshallah Invites</title>
-<meta name="description" content="Pictures, details and free dates of the venue. Ask for a quote or send a question.">
+<meta name="description" content="Photos, details, free dates and reviews of the venue. Ask for a quote or send a question.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta name="theme-color" content="#dddbd7">
 <link rel="stylesheet" href="theme.css">
@@ -21,9 +21,7 @@ header.hdr{display:flex;align-items:center;gap:12px;max-width:980px;margin:0 aut
 .vbrand .mk{width:20px;height:26px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
 main{max-width:980px;margin:0 auto;padding:6px 18px 60px}
 .vbox{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(30,25,15,.05),0 10px 30px rgba(30,25,15,.07);padding:22px}
-.vhero{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .vhero h1{font:800 clamp(24px,4vw,34px)/1.15 var(--head);margin:0;letter-spacing:-.02em}.vhero .k{font:600 13px var(--head);color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
-.vhero p{margin:6px 0 0;color:var(--muted)}.vhero .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
 .vb{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:11px 16px;font:600 14px var(--head);text-decoration:none;border:1px solid var(--acc);background:var(--acc);color:var(--on,#fff);cursor:pointer}
 .vb.l{background:var(--card);color:var(--ink);border-color:var(--line)}.vb svg{width:17px;height:17px;fill:currentColor}
 .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:22px 0 12px}.head h2{font:800 20px var(--head);margin:0 8px;min-width:170px;text-align:center}
@@ -42,23 +40,47 @@ html body a.s,html body .next a{text-decoration:none}.s.free{background:var(--fr
 .next a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;color:var(--ink)}
 .next b{font:700 14px var(--head)}.next small{display:block;color:var(--soft);font-size:12.5px}.next span{color:var(--freec);font:700 12.5px var(--head)}
 .vfoot{text-align:center;color:var(--soft);font-size:13px;margin-top:26px}.vfoot a{color:var(--soft)}
-html body header.hdr{position:static;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.vtop{padding:0;overflow:hidden}.vtop .vhero{padding:22px}html body .cover{display:block;width:100%;border:0;padding:0;background:var(--line);cursor:zoom-in}.cover img{display:block;width:100%;height:clamp(220px,44vw,430px);object-fit:cover}
-.gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:6px;padding:6px 0 0;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}html body .gal button{border:0;padding:0;background:var(--line);cursor:zoom-in;scroll-snap-align:start}.gal img{display:block;width:100%;height:120px;object-fit:cover}
-.two{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-top:14px;align-items:start}.two:has(>[hidden]){grid-template-columns:1fr}.vbox h2{font:800 18px var(--head);margin:0}
+html body header.hdr{position:static!important;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .fac{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}.fac li{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font:600 13px var(--head)}.fac li::before{content:"✓";color:var(--freec);margin-right:7px}
 .facts{margin:12px 0 0;display:grid;gap:10px}.facts div{display:grid;grid-template-columns:96px 1fr;gap:10px}.facts dt{color:var(--muted);font:600 13px/1.6 var(--head)}.facts dd{margin:0;overflow-wrap:anywhere}
 html body button.s{cursor:pointer}html body .next button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}.next button:hover{border-color:var(--freec)}
 .kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}html body .kinds button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:13px 8px;font:700 14.5px var(--head);cursor:pointer}html body .kinds .on{border-color:var(--acc);background:var(--accsoft);box-shadow:inset 0 0 0 1px var(--acc)}
-#ask label{display:block;font:600 13px var(--head);margin:14px 0 5px}html body #ask input,html body #ask select,html body #ask textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field,#fff);color:var(--ink);padding:10px 12px;font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}#ask textarea{min-height:100px;resize:vertical}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.err{color:#b3261e;font-weight:600;margin:12px 0 0}html[data-theme=dark] .err{color:#ff9d94}.hp{position:absolute;left:-9999px}
-html body #ask .vb{width:100%;justify-content:center;margin-top:16px;padding:14px;font-size:16px}
+html body :is(#ask,#mine) form .vb{width:100%;justify-content:center;margin-top:16px;padding:14px;font-size:16px}
 dialog.lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(12,12,10,.95);color:#fff}dialog.lb img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:calc(100dvh - 130px)}html body dialog.lb button{position:absolute;z-index:1;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.5);color:#fff;font:22px/1 Arial;cursor:pointer}#lx{top:14px;right:14px}#lp{left:14px;bottom:14px}#ln{right:14px;bottom:14px}#lc{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:600 14px var(--head)}
-@media(max-width:760px){.two{grid-template-columns:1fr}.gal{grid-auto-columns:38%}.gal img{height:92px}.vtop .vhero{padding:16px}}@media(max-width:420px){.g2{grid-template-columns:1fr}}
+@media(max-width:420px){.g2{grid-template-columns:1fr}}
 .msg{text-align:center;padding:60px 20px}.msg h1{font:800 24px var(--head)}
-@media(max-width:640px){main{padding:4px 10px 40px}.vbox{padding:16px;border-radius:16px}.vhero .acts{margin-left:0;width:100%}.vhero .acts .vb{flex:1;justify-content:center}
+@media(max-width:640px){main{padding:4px 10px 40px}.vbox{padding:16px;border-radius:16px}
  .cal{gap:3px}.day{min-height:70px;padding:4px;border-radius:9px}.s{padding:3px 2px;font-size:0;align-items:center}.s em{background:none!important;padding:0;font-size:9px;letter-spacing:0;text-transform:none}.s.p{font-size:9.5px}.head h2{font-size:17px;min-width:0;flex:1}.chips{margin-left:0;width:100%}}
-.vbox.vtop{padding:0}.vb{white-space:nowrap}@media(max-width:420px){.vhero .acts{flex-wrap:wrap}.vhero .acts [data-ask]{flex-basis:100%}}
+.vb{white-space:nowrap}
+/* the profile */
+html{scroll-padding-top:70px}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+main{max-width:1060px;padding-bottom:40px}html body header.hdr{max-width:1060px}html body #spaces .vchip.on{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on,#fff)!important}.vbox h2{font:800 19px var(--head);margin:0}.vbox{margin:0}
+#page{display:grid;gap:14px}#page[hidden]{display:none}
+.pcard{padding:0;overflow:hidden}html body .cover{display:block;width:100%;border:0;padding:0;border-radius:0;background:linear-gradient(120deg,#53583e,#8d8a6c 55%,#c9b98f);height:clamp(150px,29vw,310px);cursor:zoom-in}html body .cover:disabled{cursor:default;opacity:1}.cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.pin{padding:0 26px 22px}.plogo{width:148px;height:148px;border-radius:28px;border:5px solid var(--card);background:var(--accsoft,#e7e8de);color:var(--acc);margin-top:-84px;position:relative;display:grid;place-items:center;overflow:hidden;font:800 46px/1 var(--head);box-shadow:0 4px 16px rgba(30,25,15,.16)}.plogo img{width:100%;height:100%;object-fit:cover;background:#fff}
+.prow{display:flex;gap:14px 28px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin-top:14px}.pwho{min-width:0;flex:1 1 380px}.pwho h1{font:800 clamp(23px,3.4vw,32px)/1.15 var(--head);margin:0;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pwho .tag{font-size:16.5px;line-height:1.45;margin:6px 0 0}.pwho .sub{color:var(--muted);margin:6px 0 0;font-size:14.5px}
+html body .rate{display:inline-flex;align-items:center;gap:7px;margin-top:9px;font:600 14.5px var(--head);color:var(--ink);text-decoration:none}.rate:hover{text-decoration:underline}
+.stars{display:inline-flex;gap:1px;color:#c98a1b}.stars svg{width:17px;height:17px;fill:currentColor}.stars .o{color:var(--line2,#c9c3b6)}html[data-theme=dark] .stars{color:#e6b04e}
+.pacts{display:flex;gap:8px;flex-wrap:wrap}
+.pnav{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px;box-shadow:0 6px 18px rgba(30,25,15,.07)}.pnav::-webkit-scrollbar{display:none}
+html body .pnav a{flex:none;padding:15px 16px 12px;border-bottom:3px solid transparent;color:var(--muted);font:600 14.5px var(--head);text-decoration:none}html body .pnav a.on{color:var(--acc2,var(--acc));border-color:var(--acc)}html body .pnav a:hover{color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}.pmain,.pside{display:grid;gap:14px;min-width:0}.pside{position:sticky;top:66px}
+.txt{white-space:pre-line;margin:10px 0 0;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}.key div{border:1px solid var(--line);border-radius:12px;padding:11px 14px}.key small{display:block;color:var(--muted);font-size:13px}.key b{font:700 15px/1.35 var(--head);overflow-wrap:anywhere}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;border-radius:12px;overflow:hidden}html body .gal button{position:relative;border:0;border-radius:0;padding:0;background:var(--line);cursor:zoom-in;aspect-ratio:4/3;overflow:hidden}.gal img{display:block;width:100%;height:100%;object-fit:cover}.gal .more::after{content:attr(data-more);position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,14,10,.58);color:#fff;font:700 21px var(--head)}
+.pside .facts div{grid-template-columns:84px 1fr}.pside .next{grid-template-columns:1fr}
+.rsum{display:grid;grid-template-columns:auto 1fr;gap:8px 26px;align-items:center;margin-top:14px}.rsum .big{font:800 46px/1 var(--head)}.rsum small{color:var(--muted);font-size:13.5px}.bars{display:grid;gap:5px}.bars div{display:grid;grid-template-columns:14px 1fr 26px;gap:9px;align-items:center;font:600 13px var(--head);color:var(--muted)}.bars i{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bars i b{display:block;height:100%;border-radius:9px;background:#c98a1b}html[data-theme=dark] .bars i b{background:#e6b04e}
+.rev{border-top:1px solid var(--line);padding:18px 0 0;margin-top:18px;display:grid;grid-template-columns:44px 1fr;gap:4px 13px}.rev .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accsoft,#e7e8de);color:var(--acc);font:700 16px var(--head)}.rev .wh b{font:700 15px var(--head)}.rev .wh small{display:block;color:var(--muted);font-size:13px}.rev .bd{grid-column:2}.rev .bd p{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere}.rev .rp{margin-top:12px;border-left:3px solid var(--acc);padding:2px 0 2px 13px}.rev .rp b{font:700 13.5px var(--head)}.rev .rp p{margin:3px 0 0}
+#mine{border-color:var(--acc)}#mine .pick{display:flex;gap:4px;margin:12px 0 0;border:0;padding:0}html body #mine .pick label{cursor:pointer;color:#c9c3b6!important;padding:4px;margin:0;border-radius:8px}html body #mine .pick label.on{color:#c98a1b!important}html[data-theme=dark] body #mine .pick label:not(.on){color:#55564a!important}#mine .pick svg{display:block;width:36px;height:36px;fill:currentColor}#mine .pick input{position:absolute;opacity:0;width:1px;height:1px}#mine .pick label:focus-within{outline:2px solid var(--acc)}
+#ask label,#mine .l{display:block;font:600 13px var(--head);margin:14px 0 5px}html body :is(#ask,#mine) :is(input:not([type=radio]),select,textarea){width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--field,#fff);color:var(--ink);padding:10px 12px;font:16px/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif}:is(#ask,#mine) textarea{min-height:100px;resize:vertical}
+dialog.sheet{border:0;padding:0;width:min(560px,100vw);max-width:100vw;max-height:92dvh;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(20,18,10,.35)}dialog.sheet::backdrop{background:rgba(20,18,12,.55)}.sheet .sh{position:sticky;top:0;z-index:1;background:var(--card);display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}.sheet .sh h2{font:800 19px var(--head);margin:0;flex:1}.sheet .sb{padding:6px 20px 22px}
+.mbar{display:none}
+@media(max-width:860px){.pgrid{display:flex;flex-direction:column}.pmain,.pside{display:contents}.pgrid>*,.pgrid section{width:100%}#s-about{order:1}#s-contact{order:2}#s-dates{order:3}#s-next{order:4}#s-photos{order:5}#s-reviews{order:6}
+ .pin{padding:0 16px 18px}.plogo{width:104px;height:104px;margin-top:-58px;border-radius:22px;font-size:32px;border-width:4px}.pacts{width:100%}.pacts .vb{flex:1;justify-content:center}.pacts [data-ask]{flex-basis:100%}
+ .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s}.mbar.on{transform:none;visibility:visible}.mbar .vb{flex:1;justify-content:center;padding:13px 8px}.vfoot{padding-bottom:70px}
+ dialog.sheet{width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0}}
+@media(max-width:480px){.gal{grid-template-columns:1fr 1fr}.rsum{gap:8px 18px}html body .pnav a{padding:14px 12px 11px}}
 </style>
 </head>
 <body>
@@ -66,18 +88,30 @@ dialog.lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;m
 <main>
  <div id="msg" class="msg" hidden></div>
  <div id="page" hidden>
-  <section class="vbox vtop"><button class="cover" id="cover" type="button" hidden aria-label="See the pictures"></button><div class="gal" id="gal" hidden></div>
-   <div class="vhero"><div><div class="k" id="vType"></div><h1 id="vName"></h1><p id="vWhere"></p></div>
-   <div class="acts"><button class="vb" type="button" data-ask="quote">Get a quote</button><a class="vb l" id="vWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>WhatsApp</a><a class="vb l" id="vCall">Call</a></div></div></section>
-  <div class="two"><section class="vbox" id="aboutBox"><h2>About</h2><p id="vAbout" style="white-space:pre-line;margin:10px 0 0"></p><ul class="fac" id="fac"></ul></section>
-   <section class="vbox"><h2>Contact</h2><dl class="facts" id="facts"></dl></section></div>
-  <section class="vbox" style="margin-top:14px">
+  <section class="vbox" id="mine" hidden></section>
+  <section class="vbox pcard"><button class="cover" id="cover" type="button" aria-label="See the pictures"></button>
+   <div class="pin"><div class="plogo" id="logo"></div>
+    <div class="prow"><div class="pwho"><h1 id="vName"></h1><p class="tag" id="vTag"></p><p class="sub" id="vWhere"></p><a class="rate" id="vRate" href="#s-reviews"></a></div>
+    <div class="pacts"><button class="vb" type="button" data-ask="quote">Get a quote</button><a class="vb l" id="vWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.7-.1 1.3z"/></svg>WhatsApp</a><a class="vb l" id="vCall">Call</a><button class="vb l" type="button" id="vShare">Share</button></div></div></div></section>
+  <nav class="pnav" id="nav" aria-label="On this page"></nav>
+  <div class="pgrid"><div class="pmain">
+   <section class="vbox" id="s-about"><h2>About</h2><p class="txt" id="vAbout"></p><div class="key" id="key"></div><ul class="fac" id="fac"></ul></section>
+   <section class="vbox" id="s-photos"><h2>Photos</h2><div class="gal" id="gal"></div></section>
+   <section class="vbox" id="s-dates"><h2 style="margin-bottom:14px">Available dates</h2>
    <div class="head" style="margin-top:0"><button class="ib" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h2 id="mon"></h2><button class="ib" id="next" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="chips" id="spaces"></div></div>
    <div class="cal" id="cal"></div>
    <div class="legend"><b style="flex-basis:100%;color:var(--ink);font:600 14px var(--head)">Tap a free session to ask about it.</b><span><i style="background:var(--frees);outline:1px solid var(--freec)"></i>Available</span><span><i style="background:var(--holds)"></i>On hold</span><span><i style="background:var(--bk)"></i>Booked</span><span id="times"></span></div>
-  </section>
-  <section class="vbox" style="margin-top:14px"><h2 style="font:800 18px var(--head);margin:0">Next free dates</h2><div class="next" id="nextFree"></div></section>
-  <section class="vbox" id="ask" style="margin-top:14px"><h2 id="askH">Ask the venue</h2>
+   </section>
+   <section class="vbox" id="s-reviews"><h2>Reviews</h2><div id="revs"></div></section>
+  </div><div class="pside">
+   <section class="vbox" id="s-contact"><h2>Contact</h2><dl class="facts" id="facts"></dl><button class="vb l" type="button" data-ask="question" style="width:100%;justify-content:center;margin-top:16px">Ask a question</button></section>
+   <section class="vbox" id="s-next"><h2>Next free dates</h2><div class="next" id="nextFree"></div></section>
+  </div></div>
+  <div class="mbar" id="mbar"><button class="vb" type="button" data-ask="quote">Get a quote</button><a class="vb l" id="mWa" target="_blank" rel="noopener">WhatsApp</a><a class="vb l" id="mCall">Call</a></div>
+ </div>
+ <p class="vfoot">Calendar by <a href="/">Inshallah Invites</a> · animated invitations and Save the Date cards</p>
+</main>
+<dialog class="sheet" id="ask" aria-labelledby="askH"><div class="sh"><h2 id="askH">Ask the venue</h2><button class="ib" type="button" id="askX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sb">
    <form id="af" novalidate>
     <div class="kinds"><button type="button" data-k="quote">Get a quote</button><button type="button" data-k="question">Ask a question</button></div>
     <div class="g2"><div><label for="aN">Name</label><input id="aN" maxlength="80" autocomplete="name"></div><div><label for="aP">Phone (WhatsApp)</label><input id="aP" type="tel" maxlength="20" autocomplete="tel"></div></div>
@@ -87,10 +121,7 @@ dialog.lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;m
     <label for="aM" id="aMl">Anything else? (optional)</label><textarea id="aM" maxlength="1000"></textarea>
     <div class="hp" aria-hidden="true"><label for="aW">Leave this empty</label><input id="aW" tabindex="-1" autocomplete="off"></div>
     <p class="err" id="aErr" role="alert"></p><button class="vb" id="aB">Send</button><p style="font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0">Your details go only to this venue.</p>
-   </form><div id="aOk" hidden style="margin-top:10px" role="status"></div></section>
- </div>
- <p class="vfoot">Calendar by <a href="/">Inshallah Invites</a> · animated invitations and Save the Date cards</p>
-</main>
+   </form><div id="aOk" hidden style="margin-top:10px" role="status"></div></div></dialog>
 <dialog class="lb" id="lb" aria-label="Pictures"><img id="li" alt=""><button id="lx" type="button" aria-label="Close">×</button><button id="lp" type="button" aria-label="Previous picture">‹</button><button id="ln" type="button" aria-label="Next picture">›</button><div id="lc"></div></dialog>
 <script>
 {const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -102,18 +133,54 @@ dialog.lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;m
  /* pictures, details and contact */
  let PI=0;const pic=i=>{const n=V.photos.length;PI=(i+n)%n;$('#li').src=V.photos[PI];$('#li').alt=`${V.name}, picture ${PI+1}`;$('#lc').textContent=`${PI+1} of ${n}`;$('#lp').hidden=$('#ln').hidden=n<2;if(!$('#lb').open){$('#lb').showModal();document.documentElement.style.overflow='hidden'}};
  function extras(){const P=V.photos||(V.photos=[]),im=(u,i)=>`<img src="${esc(u)}" alt="${esc(V.name)}, picture ${i+1}"${i?' loading="lazy"':''}>`;
-  $('#cover').hidden=!P.length;if(P.length)$('#cover').innerHTML=im(P[0],0);$('#gal').hidden=P.length<2;$('#gal').innerHTML=P.slice(1).map((u,i)=>`<button type="button" data-p="${i+1}">${im(u,i+1)}</button>`).join('');
-  $('#fac').innerHTML=(V.facilities||[]).map(f=>`<li>${esc(f)}</li>`).join('');$('#fac').hidden=!(V.facilities||[]).length;$('#aboutBox').hidden=!V.about&&$('#fac').hidden;
+  $('#cover').disabled=!P.length;$('#cover').innerHTML=P.length?im(P[0],0):'';
+  const mx=matchMedia('(max-width:480px)').matches?4:6;$('#s-photos').hidden=!P.length;$('#gal').innerHTML=P.slice(0,mx).map((u,i)=>`<button type="button" data-p="${i}"${i===mx-1&&P.length>mx?` class="more" data-more="+${P.length-mx}"`:''}>${im(u,i)}</button>`).join('');
+  $('#logo').innerHTML=V.logo?`<img src="${esc(V.logo)}" alt="${esc(V.name)} logo">`:esc(V.name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>[...w][0]).join('').toUpperCase());
+  $('#fac').innerHTML=(V.facilities||[]).map(f=>`<li>${esc(f)}</li>`).join('');$('#fac').hidden=!(V.facilities||[]).length;
+  $('#key').innerHTML=[['Kind',V.type],['Guests',V.capacity?`Up to ${(+V.capacity).toLocaleString('en-IN')}`:''],[V.spaces.length>1?'Halls':'',V.spaces.length>1?V.spaces.join(', '):''],['Visiting hours',V.hours]].filter(x=>x[0]&&x[1]).map(([l,v])=>`<div><small>${l}</small><b>${esc(v)}</b></div>`).join('');
   const out=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`,ad=[V.address,V.city].filter(Boolean).join(', ');
-  $('#facts').innerHTML=[['Phone',V.phone&&`<a href="tel:+${phone()}">${esc(V.phone)}</a>`],['Email',V.email&&`<a href="mailto:${esc(V.email)}">${esc(V.email)}</a>`],['Address',esc(ad)+(V.map?`${ad?'<br>':''}${out(V.map,'Open in Google Maps')}`:'')],['Visiting',esc(V.hours)],['Guests',V.capacity?`Up to ${(+V.capacity).toLocaleString('en-IN')}`:''],[V.spaces.length>1?'Halls':'',V.spaces.length>1?esc(V.spaces.join(', ')):''],['Instagram',V.insta&&out('https://www.instagram.com/'+V.insta,'@'+V.insta)],['Website',V.website&&out(V.website,V.website.replace(/^https?:\/\//,''))]].filter(x=>x[1]).map(([l,h])=>`<div><dt>${l}</dt><dd>${h}</dd></div>`).join('');
+  $('#facts').innerHTML=[['Phone',V.phone&&`<a href="tel:+${phone()}">${esc(V.phone)}</a>`],['Email',V.email&&`<a href="mailto:${esc(V.email)}">${esc(V.email)}</a>`],['Address',esc(ad)+(V.map?`${ad?'<br>':''}${out(V.map,'Open in Google Maps')}`:'')],['Instagram',V.insta&&out('https://www.instagram.com/'+V.insta,'@'+V.insta)],['Website',V.website&&out(V.website,V.website.replace(/^https?:\/\//,''))]].filter(x=>x[1]).map(([l,h])=>`<div><dt>${l}</dt><dd>${h}</dd></div>`).join('');
   $('#aE').innerHTML=(V.eventTypes||[]).map(t=>`<option>${esc(t)}</option>`).join('');$('#aS').innerHTML='<option value="">Not sure yet</option>'+['am','pm','full'].map(k=>`<option value="${k}">${esc(lab(k))} (${esc(time(k))})</option>`).join('');
   $('#aH').innerHTML=V.spaces.map(x=>`<option>${esc(x)}</option>`).join('');$('#aHw').hidden=V.spaces.length<2;$('#aD').min=V.today;$('#aD').max=add(V.today,729);kind('quote')}
- $('#cover').onclick=()=>pic(0);$('#gal').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pic(+b.dataset.p)};$('#lx').onclick=()=>$('#lb').close();$('#lp').onclick=()=>pic(PI-1);$('#ln').onclick=()=>pic(PI+1);
+ /* reviews */
+ const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>';
+ const stars=n=>`<span class="stars" role="img" aria-label="${n} out of 5 stars">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(n)?'':'o'}" style="display:flex">${STAR}</i>`).join('')}</span>`;
+ const mon=m=>m?new Date(m+'-01T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'}):'';
+ let ALL=false;function drawRevs(){const R=V.reviews||[],g=V.rating||{n:0,avg:0,by:[]},av=(+g.avg).toFixed(1);$('#vRate').innerHTML=g.n?`${stars(g.avg)} ${av} · ${g.n} review${g.n>1?'s':''}`:'';$('#vRate').hidden=!g.n;
+  $('#revs').innerHTML=g.n?`<div class="rsum"><div><div class="big">${av}</div>${stars(g.avg)}<br><small>${g.n} review${g.n>1?'s':''}</small></div><div class="bars">${g.by.map((n,i)=>`<div><span>${5-i}</span><i><b style="width:${n/g.n*100}%"></b></i><span>${n}</span></div>`).join('')}</div></div>
+   ${R.slice(0,ALL?R.length:5).map(x=>`<article class="rev"><div class="av" aria-hidden="true">${esc([...x.name][0].toUpperCase())}</div><div class="wh"><b>${esc(x.name)}</b><small>${esc([x.event,mon(x.month)].filter(Boolean).join(' · '))}</small></div><div class="bd">${stars(x.stars)}${x.text?`<p>${esc(x.text)}</p>`:''}${x.reply?`<div class="rp"><b>Reply from ${esc(V.name)}</b><p>${esc(x.reply)}</p></div>`:''}</div></article>`).join('')}${R.length>5&&!ALL?`<button type="button" class="vb l" id="moreR" style="margin-top:18px">Show all ${R.length} reviews</button>`:''}`
+   :'<p class="txt">No reviews yet.</p>';
+  $('#revs').insertAdjacentHTML('beforeend','<p style="font-size:13px;color:var(--muted);margin:16px 0 0">Every review here is from a customer who booked this venue.</p>');const b=$('#moreR');if(b)b.onclick=()=>{ALL=true;drawRevs()}}
+ /* the customer's own review, from the link the venue sent them */
+ async function mine(){const k=new URLSearchParams(location.search).get('r');if(!k)return;const box=$('#mine');box.hidden=false;const say=(h,t)=>{box.innerHTML=`<h2>${esc(h)}</h2><p class="txt">${esc(t)}</p>`};
+  let j;try{const r=await fetch(`/api/stats?a=review&v=${encodeURIComponent(id)}&k=${encodeURIComponent(k)}`,{cache:'no-store'});j=await r.json();if(!r.ok)return say('This link is not working',j.error||'Please ask the venue for a new one.')}catch(e){return say('Could not load your review form','Please check your connection and try again.')}
+  if(j.sent)return say('Thank you for your review','You have already sent it. It is with the other reviews on this page.');
+  if(j.early)return say('Your review can wait a little',`Come back to this link from ${fmt(j.date)}, the day of your event.`);
+  box.innerHTML=`<h2>How was your ${esc(j.event||'event')} at ${esc(V.name)}?</h2><form id="rf" novalidate><fieldset class="pick"><legend class="hp">Stars</legend>${[1,2,3,4,5].map(i=>`<label title="${i} star${i>1?'s':''}"><input type="radio" name="st" value="${i}" aria-label="${i} star${i>1?'s':''}">${STAR}</label>`).join('')}</fieldset><label class="l" for="rT">Your review (optional)</label><textarea id="rT" maxlength="1000" placeholder="The hall, the food, the staff, parking…"></textarea><label class="l" for="rN">Your name, as shown on the page</label><input id="rN" maxlength="60" value="${esc(j.name)}"><p class="err" id="rErr" role="alert"></p><button class="vb" id="rB">Send my review</button><p style="font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0">Everyone who visits this page can see your name, event, month and review.</p></form>`;
+  let n=0;const F=$('#rf');F.onchange=e=>{if(e.target.name==='st'){n=+e.target.value;F.querySelectorAll('.pick label').forEach((l,i)=>l.classList.toggle('on',i<n))}};
+  F.onsubmit=async e=>{e.preventDefault();const er=$('#rErr'),b=$('#rB');er.textContent='';if(!n){er.textContent='Please choose the stars.';return}if(!$('#rN').value.trim()){er.textContent='Please add your name.';$('#rN').focus();return}
+   b.disabled=true;b.textContent='Sending…';const v={name:$('#rN').value.trim(),stars:n,text:$('#rT').value.trim()};
+   try{const r=await fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'review',v:id,k,review:v})}),o=await r.json().catch(()=>({}));if(!r.ok)throw new Error(o.error||'Could not send. Please try again.');
+    say('Thank you for your review',`${V.name} and everyone who visits this page can read it.`);if(!(V.reviews||[]).some(x=>x.name===v.name&&x.text===v.text)){const g=V.rating;V.reviews.unshift({...v,event:j.event,month:j.date.slice(0,7),reply:''});g.avg=Math.round((g.avg*g.n+n)/(g.n+1)*10)/10;g.n++;g.by[5-n]++}drawRevs()}
+   catch(x){er.textContent=x instanceof TypeError?'Please check your connection and try again.':x.message;b.disabled=false;b.textContent='Send my review'}}}
+ /* the section links, and the buttons that stay at the bottom on a phone */
+ function navs(){const L=[['about','About'],['photos','Photos'],['dates','Available dates'],['reviews','Reviews'],['contact','Contact']].filter(([k])=>!$('#s-'+k).hidden);if(matchMedia('(max-width:860px)').matches){const o=['about','contact','dates','photos','reviews'];L.sort((a,b)=>o.indexOf(a[0])-o.indexOf(b[0]))}
+  $('#nav').innerHTML=L.map(([k,t])=>`<a href="#s-${k}">${t}</a>`).join('');const A=[...$('#nav').children];let f=0,cur=-1;
+  const small=matchMedia('(max-width:860px)');
+  /* on a computer the contact box stays in view at the side, so it is never the section being read */
+  const upd=()=>{f=0;let a=0;A.forEach((x,i)=>{if((small.matches||L[i][0]!=='contact')&&$(x.getAttribute('href')).getBoundingClientRect().top<130)a=i});
+   if(scrollY>40&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)a=small.matches?A.length-1:L.findIndex(x=>x[0]==='reviews');
+   if(a!==cur){cur=a;A.forEach((x,i)=>{x.classList.toggle('on',i===a);if(i===a)x.setAttribute('aria-current','true');else x.removeAttribute('aria-current')});const n=$('#nav');n.scrollTo({left:A[a].offsetLeft-n.clientWidth/2+A[a].offsetWidth/2})}
+   $('#mbar').classList.toggle('on',$('.pacts').getBoundingClientRect().bottom<0)};
+  addEventListener('scroll',()=>{if(!f)f=requestAnimationFrame(upd)},{passive:true});upd()}
+ $('#vShare').onclick=async()=>{const u=`${location.origin}${location.pathname}?v=${encodeURIComponent(id)}`;if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:V.name,url:u})}catch(e){}return}try{await navigator.clipboard.writeText(u);$('#vShare').textContent='Link copied';setTimeout(()=>$('#vShare').textContent='Share',2000)}catch(e){prompt('Copy this link:',u)}};
+ $('#cover').onclick=()=>{if(V.photos.length)pic(0)};$('#gal').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pic(+b.dataset.p)};$('#lx').onclick=()=>$('#lb').close();$('#lp').onclick=()=>pic(PI-1);$('#ln').onclick=()=>pic(PI+1);
  $('#lb').addEventListener('close',()=>document.documentElement.style.overflow='');$('#lb').addEventListener('click',e=>{if(e.target===$('#lb'))$('#lb').close()});$('#lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')pic(PI-1);if(e.key==='ArrowRight')pic(PI+1)});
  let tx=0;$('#lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});$('#lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50&&V.photos.length>1)pic(PI+(d<0?1:-1))},{passive:true});
  /* ask for a quote, or send a question */
  let KD='quote';function kind(k){KD=k;document.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.setAttribute('aria-pressed',b.dataset.k===k)});$('#qBox').hidden=k!=='quote';$('#aMl').textContent=k==='quote'?'Anything else? (optional)':'Your question';$('#aB').textContent=k==='quote'?'Ask for a quote':'Send question'}
- function openAsk(k,d,ses){$('#af').hidden=false;$('#aOk').hidden=true;kind(k);if(d){$('#aD').value=d;$('#aS').value=ses||'';$('#aH').selectedIndex=SP}freeNote();$('#ask').scrollIntoView({behavior:'smooth',block:'start'})}
+ function openAsk(k,d,ses){$('#af').hidden=false;$('#aOk').hidden=true;kind(k);if(d){$('#aD').value=d;$('#aS').value=ses||'';$('#aH').selectedIndex=SP}freeNote();if(!$('#ask').open)$('#ask').showModal()}
+ $('#askX').onclick=()=>$('#ask').close();$('#ask').addEventListener('click',e=>{if(e.target===$('#ask'))$('#ask').close()});
  function freeNote(){const d=$('#aD').value,k=$('#aS').value,el=$('#aFree');if(!d||d<V.today){el.textContent='';return}const st=state(d,$('#aH').selectedIndex),ok=k==='full'?!st.am&&!st.pm:k?!st[k]:!st.am||!st.pm;el.textContent=ok?`${fmt(d)} is free${k?'':st.am||st.pm?' for one session':''}.`:'That is already taken. You can still ask about other dates.';el.style.color=ok?'var(--freec)':'var(--muted)'}
  ['aD','aS','aH'].forEach(i=>$('#'+i).addEventListener('change',freeNote));
  document.querySelector('.kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(b)kind(b.dataset.k)};
@@ -128,11 +195,11 @@ dialog.lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;m
  function fail(t,s){$('#msg').hidden=false;$('#msg').innerHTML=`<h1>${esc(t)}</h1><p class="muted">${esc(s)}</p>`}
  async function go(){if(!id)return fail('No calendar here','Please check the link you were sent.');
   try{const r=await fetch('/api/stats?a=avail&v='+encodeURIComponent(id)),j=await r.json();if(!r.ok)return fail('This calendar is not available',j.error||'Please check the link you were sent.');V=j}catch(e){return fail('Could not load the calendar','Please check your connection and try again.')}
-  document.title=`${V.name} · Pictures, free dates and quotes`;M=V.today.slice(0,7);$('#page').hidden=false;
-  $('#vType').textContent=V.type||'';$('#vName').textContent=V.name;$('#vWhere').textContent=[V.address,V.city].filter(Boolean).join(', ');$('#vAbout').textContent=V.about||'';$('#vAbout').hidden=!V.about;extras();
-  const ph=phone();$('#vWa').hidden=!ph;$('#vCall').hidden=!ph;if(ph){$('#vWa').href=`https://wa.me/${ph}?text=${encodeURIComponent(`Assalamu alaikum! I would like to ask about a booking at ${V.name}.`)}`;$('#vCall').href='tel:+'+ph}
+  document.title=`${V.name} · Photos, free dates and reviews`;M=V.today.slice(0,7);$('#page').hidden=false;
+  $('#vName').textContent=V.name;$('#vTag').textContent=V.tagline||'';$('#vTag').hidden=!V.tagline;$('#vWhere').textContent=[V.type,V.city||V.address].filter(Boolean).join(' · ');$('#vAbout').textContent=V.about||'';$('#vAbout').hidden=!V.about;extras();drawRevs();
+  const ph=phone();['vWa','vCall','mWa','mCall'].forEach(i=>$('#'+i).hidden=!ph);if(ph){$('#vWa').href=`https://wa.me/${ph}?text=${encodeURIComponent(`Assalamu alaikum! I would like to ask about a booking at ${V.name}.`)}`;$('#vCall').href=$('#mCall').href='tel:+'+ph;$('#mWa').href=$('#vWa').href}
   $('#times').textContent=`${V.sessions.am.label} ${V.sessions.am.from}–${V.sessions.am.to} · ${V.sessions.pm.label} ${V.sessions.pm.from}–${V.sessions.pm.to}`;
-  $('#spaces').innerHTML=V.spaces.length>1?V.spaces.map((s,i)=>`<button class="vchip${i?'':' on'}" data-sp="${i}">${esc(s)}</button>`).join(''):'';draw()}
+  $('#spaces').innerHTML=V.spaces.length>1?V.spaces.map((s,i)=>`<button class="vchip${i?'':' on'}" data-sp="${i}">${esc(s)}</button>`).join(''):'';draw();navs();mine()}
  function state(d,sp=SP){const T=V.taken.filter(x=>x[0]===d&&x[1]===sp),f=T.find(x=>x[2]==='full');return {am:f||T.find(x=>x[2]==='am'),pm:f||T.find(x=>x[2]==='pm')}}
  function draw(){const first=M+'-01',fw=new Date(first+'T00:00:00Z').getUTCDay(),days=new Date(Date.UTC(+M.slice(0,4),+M.slice(5),0)).getUTCDate();
   $('#mon').textContent=new Date(first+'T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});$('#prev').disabled=M<=V.today.slice(0,7);$('#next').disabled=M>=add(V.today,700).slice(0,7);
@@ -141,7 +208,7 @@ dialog.lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;m
    const cell=k=>{const x=st[k],L=V.sessions[k].label;if(past)return `<span class="s p">${esc(L)}</span>`;if(x)return `<span class="s ${x[3]==='h'?'h':'b'}">${esc(L)}<em>${x[3]==='h'?'Hold':'Booked'}</em></span>`;return `<button type="button" class="s free" data-ask="quote" data-d="${d}" data-s="${k}" aria-label="Ask about the ${esc(L)} of ${fmt(d)}">${esc(L)}<em>Available</em></button>`};
    h+=`<div class="day${past?' past':''}${d===V.today?' today':''}"><div class="n"><span>${i}</span></div>${cell('am')}${cell('pm')}</div>`}
   $('#cal').innerHTML=h;
-  const out=[];for(let d=V.today;out.length<8&&d<=add(V.today,365);d=add(d,1)){const st=state(d);if(!st.am&&!st.pm)out.push([d,'full']);else{if(!st.am)out.push([d,'am']);if(!st.pm&&out.length<8)out.push([d,'pm'])}}
+  const out=[];for(let d=V.today;out.length<6&&d<=add(V.today,365);d=add(d,1)){const st=state(d);if(!st.am&&!st.pm)out.push([d,'full']);else{if(!st.am)out.push([d,'am']);if(!st.pm&&out.length<6)out.push([d,'pm'])}}
   $('#nextFree').innerHTML=out.map(([d,k])=>`<button type="button" data-ask="quote" data-d="${d}" data-s="${k}"><div><b>${fmt(d,{weekday:'short',year:undefined})}</b><small>${k==='full'?'Whole day free':esc(V.sessions[k].label)+' free'}</small></div><span>Ask ›</span></button>`).join('')||'<p class="muted">No free dates in the next year.</p>'}
  $('#prev').onclick=()=>{M=add(M+'-01',-1).slice(0,7);draw()};$('#next').onclick=()=>{M=add(M+'-28',7).slice(0,7);draw()};
  $('#spaces').addEventListener('click',e=>{const c=e.target.closest('[data-sp]');if(!c)return;SP=+c.dataset.sp;$('#spaces').querySelectorAll('.vchip').forEach(x=>x.classList.toggle('on',x===c));draw()});

@@ -5,7 +5,7 @@ import { ENV, send, rzp, priceFor, redisOn, redis, istDay, zoneOfCurrency } from
 import { tokenOk } from './_admin.js';
 import { control, partnerControl } from './_control.js';
 import { partnerFrom } from './_lib.js';
-import { publicAvail, publicInvoice, publicForm, publicAsk } from './_biz.js';
+import { publicAvail, publicInvoice, publicForm, publicAsk, publicReview } from './_biz.js';
 
 const IST = 19800000, DAY = 864e5;
 const dayStart = d => Date.parse(`${d}T00:00:00+05:30`);
@@ -36,6 +36,8 @@ export default async function handler(req, res) {
   if (req.method === 'GET' && req.query && req.query.a === 'inv') return publicInvoice(req, res);
   /* the booking form a venue sent its customer (booking-form.html): read it, then send it once */
   if (((req.method === 'GET' ? req.query : req.body) || {}).a === 'form') return publicForm(req, res);
+  /* a customer's review of their venue (venue.html?r=...): read their booking, then send it once */
+  if (((req.method === 'GET' ? req.query : req.body) || {}).a === 'review') return publicReview(req, res);
   /* a quote or a question from a venue's customer page (venue.html) */
   if (req.method === 'POST' && (req.body || {}).a === 'ask') return publicAsk(req, res);
   if (!process.env.ADMIN_PASS_HASH) return send(res, 503, { error: 'Sign-in is not set up yet.' });

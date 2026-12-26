@@ -57,13 +57,14 @@ function cleanSettings(raw, p) {
   const types = [...new Set((Array.isArray(r.eventTypes) ? r.eventTypes : d.eventTypes).map(x => s(x, 40)).filter(Boolean))].slice(0, 40);
   return {
     venueName: s(r.venueName ?? d.venueName, 80) || d.venueName, bizType: BIZ_TYPES[r.bizType] ? r.bizType : d.bizType, city: s(r.city ?? d.city, 60),
-    address: s(r.address, 200), phone: s(r.phone ?? d.phone, 20), email: s(r.email ?? d.email, 120), about: sl(r.about, 600),
+    address: s(r.address, 200), phone: s(r.phone ?? d.phone, 20), email: s(r.email ?? d.email, 120), about: sl(r.about, 1500),
     spaces: spaces.length ? spaces : d.spaces, sessions: { am: ses('am'), pm: ses('pm') }, eventTypes: types.length ? types : d.eventTypes,
     publicOn: r.publicOn !== false, showHolds: r.showHolds !== false,
     /* the venue details added to every WhatsApp message to a customer */
     msgVenue: r.msgVenue !== false, mapUrl: /^https?:\/\/\S+$/i.test(s(r.mapUrl, 1000)) ? s(r.mapUrl, 1000) : '',
     custPhone: s(r.custPhone, 20), custNote: sl(r.custNote, 800),
-    /* the customer page (venue.html): pictures (first one is the cover), details and links */
+    /* the customer page (venue.html): logo, one line under the name, pictures (first one is the cover), details and links */
+    logo: PHOTO.test(String(r.logo || '')) ? String(r.logo) : '', tagline: s(r.tagline, 120),
     photos: [...new Set((Array.isArray(r.photos) ? r.photos : []).map(String).filter(u => PHOTO.test(u)))].slice(0, MAX_PHOTOS),
     facilities: [...new Set((Array.isArray(r.facilities) ? r.facilities : []).map(x => s(x, 40)).filter(Boolean))].slice(0, 30),
     capacity: Math.max(0, Math.min(100000, Math.round(+r.capacity || 0))), hours: s(r.hours, 80), showEmail: !!r.showEmail,
@@ -160,11 +161,11 @@ export async function bizRead(p) {
         const d = await r.json(), settings = cleanSettings(d.settings, p);
         const txns = Array.isArray(d.txns) ? d.txns : [];
         if (Array.isArray(d.expenses) && d.expenses.length) txns.push(...d.expenses.map(x => fromOldExpense(x, settings)));
-        return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], leads: Array.isArray(d.leads) ? d.leads : [], v: +d.v || 0 };
+        return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], leads: Array.isArray(d.leads) ? d.leads : [], reviews: Array.isArray(d.reviews) ? d.reviews : [], v: +d.v || 0 };
       }
     }
   } catch (e) { console.error('biz read', p.id, String(e.message || e).slice(0, 200)); throw new Error('Could not load your data just now. Please try again.'); }
-  return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], leads: [], v: 0 };
+  return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], leads: [], reviews: [], v: 0 };
 }
 async function bizWrite(p, data) {
   const old = (await list({ prefix: prefix(p.id) })).blobs.map(b => b.url);
@@ -361,7 +362,7 @@ const inbox = id => `bizinbox/${String(id).replace(/[^a-z0-9-]/g, '')}/`;
 const takenOf = (d, today) => { const S = d.settings, last = istDay(Date.now() + 730 * DAY);
   return d.bookings.filter(b => b.date >= today && b.date <= last && holding(b, today))
     .map(b => [b.date, S.spaces.indexOf(b.space), b.session, b.status === 'confirmed' || b.status === 'blocked' || !S.showHolds ? 'b' : 'h']); };
-async function takeInbox(p) {
+export async function takeInbox(p) {
   let blobs = [];
   try { blobs = (await list({ prefix: inbox(p.id) })).blobs; } catch (e) { console.error('inbox', p.id, String(e.message || e).slice(0, 200)); }
   const d = await bizRead(p);
@@ -372,6 +373,7 @@ async function takeInbox(p) {
       const r = await fetch(x.url, { cache: 'no-store' });
       if (!r.ok) continue;
       const f = await r.json(), b = f.booking;
+      if (f.review) { if (!d.reviews.some(y => y.booking === f.review.booking)) d.reviews = [f.review, ...d.reviews].slice(0, 2000); done.push(x.url); continue; }
       if (f.lead) { if (!d.leads.some(y => y.id === f.lead.id)) d.leads = [f.lead, ...d.leads].slice(0, 2000); done.push(x.url); continue; }
       if (!d.bookings.some(y => y.id === b.id)) d.bookings = [b, ...d.bookings].slice(0, 6000);
       d.forms = d.forms.filter(y => y.key !== f.key);
@@ -448,6 +450,44 @@ export async function publicAsk(req, res) {
   return send(res, 200, { ok: true });
 }
 
+/* ---------- reviews on the customer page ----------
+   Only a customer with a confirmed booking can write one, once, from the day of the event, on the link the venue sends:
+   venue.html?v=<business>&r=<the booking's key>. Kept as reviews: { id, booking, name, event, date, stars, text, at, reply, replyAt, hidden }.
+   It is written to the inbox like the forms, shows on the page at once, and joins the business's data when the dashboard loads.
+   The venue can answer a review but not remove it; only the admin can hide one. */
+async function reviewsOf(p, d) {
+  const out = [...d.reviews];
+  try {
+    const { blobs } = await list({ prefix: `${inbox(p.id)}rev-` });
+    for (const x of await Promise.all(blobs.slice(0, 100).map(b => fetch(b.url, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)))) if (x && x.review && !out.some(y => y.booking === x.review.booking)) out.push(x.review);
+  } catch (e) { console.error('reviews', p.id, String(e.message || e).slice(0, 200)); }
+  return out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+export async function publicReview(req, res) {
+  const post = req.method === 'POST', q = post ? req.body || {} : req.query || {};
+  const id = String(q.v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40), key = String(q.k || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  const nope = () => send(res, 404, { error: 'This review link is not working. Please ask the venue for a new one.' });
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (!id || key.length < 12) return nope();
+  const p = (await readStore('partners', [])).find(x => x.id === id);
+  if (!p || p.kind !== 'business' || !p.loginOn || p.status === 'ended' || !planOf(p).open) return nope();
+  const d = await bizRead(p), b = d.bookings.find(x => x.key && x.key === key), today = istDay();
+  if (!b || b.status !== 'confirmed' || !d.settings.publicOn) return nope();
+  const path = `${inbox(id)}rev-${b.id}.json`, sent = d.reviews.some(x => x.booking === b.id) || (await list({ prefix: path })).blobs.length > 0;
+  if (!post) return send(res, 200, { name: b.customer.name, event: b.event, date: b.date, sent, early: b.date > today });
+  if (sent) return send(res, 409, { error: 'You have already sent your review. Thank you!' });
+  if (b.date > today) return send(res, 400, { error: 'You can write your review from the day of the event.' });
+  const r = q.review || {}, stars = Math.round(+r.stars || 0);
+  if (stars < 1 || stars > 5) return send(res, 400, { error: 'Please choose the stars.' });
+  if (!s(r.name, 60)) return send(res, 400, { error: 'Please add your name.' });
+  const review = { id: rid(), booking: b.id, name: s(r.name, 60), event: b.event, date: b.date, stars, text: sl(r.text, 1000), at: new Date().toISOString(), reply: '', replyAt: '', hidden: false };
+  try { await put(path, JSON.stringify({ review }), { access: 'public', addRandomSuffix: false, contentType: 'application/json' }); }
+  catch (e) { console.error('review', id, String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send your review just now. Please try again.' }); }
+  const { notifyPartner } = await import('./_push.js');
+  await notifyPartner(id, { title: `${review.name} gave you ${stars} star${stars > 1 ? 's' : ''}`, body: review.text.slice(0, 120) || review.event || 'New review', url: '/business.html#page', tag: `rev-${review.id}` }).catch(() => {});
+  return send(res, 200, { ok: true });
+}
+
 /* ---------- public availability (venue.html), no sign-in ---------- */
 export async function publicAvail(req, res) {
   const id = String((req.query || {}).v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
@@ -456,13 +496,16 @@ export async function publicAvail(req, res) {
   if (!p || p.kind !== 'business' || !p.loginOn || p.status === 'ended' || !plan.open) return send(res, 404, { error: 'This calendar is not available.' });
   const d = await bizRead(p);
   if (!d.settings.publicOn) return send(res, 404, { error: 'This calendar is not shared.' });
-  const today = istDay(), S = d.settings, taken = takenOf(d, today);
+  const today = istDay(), S = d.settings, taken = takenOf(d, today), R = (await reviewsOf(p, d)).filter(x => !x.hidden);
   res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
   return send(res, 200, {
     name: S.venueName, type: BIZ_TYPES[S.bizType], city: S.city, address: S.address, about: S.about,
     phone: S.custPhone || S.phone, email: S.showEmail ? S.email : '', map: S.mapUrl, hours: S.hours, insta: S.insta, website: S.website,
     photos: S.photos, facilities: S.facilities, capacity: S.capacity, eventTypes: S.eventTypes,
-    spaces: S.spaces, sessions: S.sessions, today, taken,
+    spaces: S.spaces, sessions: S.sessions, today, taken, logo: S.logo, tagline: S.tagline,
+    /* the month of the event, never the day; the newest 100, with the average of all of them */
+    rating: { n: R.length, avg: R.length ? Math.round(R.reduce((t, x) => t + x.stars, 0) / R.length * 10) / 10 : 0, by: [5, 4, 3, 2, 1].map(k => R.filter(x => x.stars === k).length) },
+    reviews: R.slice(0, 100).map(x => ({ id: x.id, name: x.name, event: x.event, month: String(x.date).slice(0, 7), stars: x.stars, text: x.text, at: String(x.at).slice(0, 10), reply: x.reply || '' })),
   });
 }
 
@@ -479,14 +522,20 @@ export function mapLink(v) {
 }
 export const pageOf = (p, d) => {
   const S = d.settings;
-  return { venueName: S.venueName, bizType: S.bizType, city: S.city, address: S.address, mapUrl: S.mapUrl, phone: S.custPhone || S.phone, email: S.email, showEmail: S.showEmail, about: S.about,
+  return { logo: S.logo, tagline: S.tagline, reviews: d.reviews.map(x => ({ id: x.id, name: x.name, event: x.event, date: x.date, stars: x.stars, text: x.text, at: x.at, reply: x.reply, hidden: !!x.hidden })),
+    venueName: S.venueName, bizType: S.bizType, city: S.city, address: S.address, mapUrl: S.mapUrl, phone: S.custPhone || S.phone, email: S.email, showEmail: S.showEmail, about: S.about,
     capacity: S.capacity, hours: S.hours, facilities: S.facilities, insta: S.insta, website: S.website, photos: S.photos, publicOn: S.publicOn,
     open: !!(p.loginOn && p.status !== 'ended' && planOf(p).open) };
 };
 export async function adminPage(p, a, body) {
   const bad = (error, code = 400) => { const e = new Error(error); e.code = code; throw e; };
-  const d = await bizRead(p), S = d.settings;
-  if (a === 'partner.page.photo') S.photos = [...S.photos, await savePhoto(p, S, body.data, bad)];
+  const d = a === 'partner.page.review' ? await takeInbox(p) : await bizRead(p), S = d.settings;
+  if (a === 'partner.page.review') {
+    const x = d.reviews.find(y => y.id === String(body.review || ''));
+    if (!x) bad('That review is not there any more.', 404);
+    x.hidden = !!body.hidden;
+  } else if (a === 'partner.page.logo') { await setLogo(p, d, body.data, bad); return pageOf(p, d); }
+  else if (a === 'partner.page.photo') S.photos = [...S.photos, await savePhoto(p, S, body.data, bad)];
   else if (a === 'partner.page.photo.del') {
     const u = String(body.url || '');
     if (!S.photos.includes(u)) bad('That picture is not there any more.', 404);
@@ -498,7 +547,7 @@ export async function adminPage(p, a, body) {
     S.photos = [u, ...S.photos.filter(x => x !== u)];
   } else {
     const r = body.page && typeof body.page === 'object' ? body.page : {}, set = {};
-    for (const k of ['venueName', 'bizType', 'city', 'address', 'email', 'showEmail', 'about', 'capacity', 'hours', 'facilities', 'insta', 'website', 'publicOn']) if (r[k] !== undefined) set[k] = r[k];
+    for (const k of ['venueName', 'tagline', 'bizType', 'city', 'address', 'email', 'showEmail', 'about', 'capacity', 'hours', 'facilities', 'insta', 'website', 'publicOn']) if (r[k] !== undefined) set[k] = r[k];
     if (r.venueName !== undefined && !s(r.venueName, 80)) bad('Add the name shown to customers.');
     if (r.mapUrl !== undefined && r.mapUrl !== S.mapUrl) {
       set.mapUrl = mapLink(r.mapUrl);
@@ -512,8 +561,18 @@ export async function adminPage(p, a, body) {
   await bizWrite(p, d);
   return pageOf(p, d);
 }
+/* the logo or profile picture: data is a JPEG, or empty to take it away; the old one goes after the new one is saved */
+async function setLogo(p, d, data, bad) {
+  const old = d.settings.logo;
+  d.settings.logo = data ? await saveJpg(p, data, bad) : '';
+  await bizWrite(p, d);
+  if (old) await del(old).catch(() => {});
+}
 async function savePhoto(p, S, data, bad) {
   if (S.photos.length >= MAX_PHOTOS) bad(`There can be ${MAX_PHOTOS} pictures. Remove one first.`);
+  return saveJpg(p, data, bad);
+}
+async function saveJpg(p, data, bad) {
   const buf = Buffer.from(String(data || '').replace(/^data:image\/jpeg;base64,/, ''), 'base64');
   if (buf.length < 1000 || buf.length > 3 * 1024 * 1024 || buf[0] !== 0xff || buf[1] !== 0xd8) bad('That picture could not be read. Please try another one.');
   return (await put(`bizphotos/${p.id}/${rid()}.jpg`, buf, { access: 'public', addRandomSuffix: true, contentType: 'image/jpeg', cacheControlMaxAge: 31536000 })).url;
@@ -595,6 +654,16 @@ export async function bizControl(req, res, p, a, body) {
     }
     await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
   }
+  if (a === 'biz.logo') {
+    try { await setLogo(p, d, body.data, m => { const e = new Error(m); e.code = 400; throw e; }); } catch (e) { if (e.code === 400) return send(res, 400, { error: e.message }); throw e; }
+    return send(res, 200, { ok: true, data: d });
+  }
+  if (a === 'biz.review') {
+    const x = d.reviews.find(y => y.id === String(body.id || ''));
+    if (!x) return send(res, 404, { error: 'That review is not there any more.' });
+    x.reply = sl(body.reply, 600); x.replyAt = x.reply ? today : '';
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  }
   if (a === 'biz.photo') {
     /* a picture for the customer page: a JPEG the browser has already made smaller, as base64 */
     if (d.settings.photos.length >= MAX_PHOTOS) return send(res, 400, { error: `You can have ${MAX_PHOTOS} pictures. Remove one first.` });
@@ -657,6 +726,7 @@ export async function bizControl(req, res, p, a, body) {
     const set = cleanSettings({ ...d.settings, ...(body.settings || {}) }, p), had = d.settings.photos;
     /* settings may put the pictures in another order; adding and removing them is biz.photo and biz.photo.del */
     set.photos = [...set.photos.filter(u => had.includes(u)), ...had.filter(u => !set.photos.includes(u))];
+    set.logo = d.settings.logo;                                   // changed only by biz.logo
     /* a hall that still has bookings cannot disappear: its bookings would lose their place on the calendar */
     const gone = d.settings.spaces.filter(x => !set.spaces.includes(x));
     const used = gone.filter(x => d.bookings.some(b => b.space === x && b.status !== 'cancelled' && b.date >= today));
