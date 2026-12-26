@@ -63,6 +63,8 @@ function cleanSettings(raw, p) {
     /* the venue details added to every WhatsApp message to a customer */
     msgVenue: r.msgVenue !== false, mapUrl: /^https?:\/\/\S+$/i.test(s(r.mapUrl, 1000)) ? s(r.mapUrl, 1000) : '',
     custPhone: s(r.custPhone, 20), custNote: sl(r.custNote, 800),
+    /* how customers pay the balance (UPI ID, bank details), kept from the last balance reminder */
+    payInfo: sl(r.payInfo, 400),
     /* the customer page (venue.html): logo, one line under the name, pictures (first one is the cover), details and links */
     logo: PHOTO.test(String(r.logo || '')) ? String(r.logo) : '', tagline: s(r.tagline, 120),
     photos: [...new Set((Array.isArray(r.photos) ? r.photos : []).map(String).filter(u => PHOTO.test(u)))].slice(0, MAX_PHOTOS),
@@ -101,6 +103,13 @@ function nextNo(data, kind, date) {
 }
 /* where a payment went when the venue did not say: cash to the first cash account, anything else to the first other one */
 const accFor = (set, method) => { const A = set.accounts.filter(a => !a.closed); return ((method === 'cash' ? A.find(a => a.type === 'cash') : A.find(a => a.type !== 'cash')) || A[0] || {}).id || 'cash'; };
+/* a discount on a booking: ₹ or % off its price. total stays the amount to pay (price less discount), so everything
+   that reads total is right by itself. If total was changed on its own, that total wins and the discount goes. */
+function discountOf(b) {
+  const x = b.disc || {}, price = amt(b.price), t = x.t === 'p' ? 'p' : 'r', v = t === 'p' ? Math.min(100, amt(x.v)) : amt(x.v);
+  const off = Math.min(price, t === 'p' ? amt(price * v / 100) : v);
+  return off > 0 && Math.abs(amt(price - off) - amt(b.total)) < 0.02 ? { price, disc: { t, v, amt: off } } : {};
+}
 function cleanBooking(b, set, old) {
   const accIds = set.accounts.map(a => a.id), was = Object.fromEntries(((old && old.payments) || []).map(x => [x.id, x]));
   const pays = (Array.isArray(b.payments) ? b.payments : []).slice(0, 200).map(x => {
@@ -118,13 +127,15 @@ function cleanBooking(b, set, old) {
     holdUntil: dOk(b.holdUntil) ? b.holdUntil : '',
     customer: { name: s(c.name, 80), phone: s(c.phone, 20), email: s(c.email, 120) },
     event: s(b.event, 40), guests: Math.max(0, Math.min(100000, Math.round(+b.guests || 0))),
-    total: amt(b.total), notes: sl(b.notes, 1000), payments: pays,
+    total: amt(b.total), ...discountOf(b), notes: sl(b.notes, 1000), payments: pays,
     /* the GST rate is kept on the booking, so changing the rate later does not change old invoices */
     tax: inv ? +inv.rate || 0 : set.gst.on ? set.gst.rate : 0,
     bill: { gstin: s((b.bill || {}).gstin, 15).toUpperCase().replace(/[^0-9A-Z]/g, ''), address: s((b.bill || {}).address, 200), inter: !!(b.bill || {}).inter },
     ...(inv ? { invoice: { ...inv, note: iv.note != null ? sl(iv.note, 300) : inv.note || '' } } : {}),
     /* filled in by the customer on the form they were sent (booking-form.html) */
     ...(old && old.via ? { via: old.via } : {}),
+    /* balance reminders sent on WhatsApp: how many, and the day of the last one */
+    ...(old && old.reminded ? { reminded: old.reminded } : {}),
     /* the secret part of the customer's invoice link (invoice.html?v=<business>&k=<key>), made once and kept */
     ...(old && old.key ? { key: old.key } : {}),
     createdAt: s(b.createdAt, 30) || new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -144,6 +155,8 @@ function cleanTxn(x, set) {
     gst: type === 'transfer' ? 0 : Math.min(amt(x.gst), amt(x.amount)),
     status: unpaid ? 'unpaid' : 'paid', due: unpaid && dOk(x.due) ? x.due : '', paidOn: unpaid ? '' : dOk(x.paidOn) ? x.paidOn : '',
   };
+  /* an expense or income that belongs to one booking (the Expenses box inside the booking) */
+  if (type !== 'transfer' && x.booking) { const k = s(x.booking, 12).replace(/[^a-f0-9]/g, ''); if (k) o.booking = k; }
   if (type === 'transfer') { o.toAcc = accIds.includes(x.toAcc) && x.toAcc !== o.acc ? x.toAcc : ''; }
   return o;
 }
@@ -298,7 +311,7 @@ export async function subscriptionEvent(ev) {
 
 /* ---------- made by themselves when a booking is confirmed ---------- */
 function makeInvoice(d, b, date) {
-  b.invoice = { no: nextNo(d, 'inv', date), date, rate: d.settings.gst.on ? d.settings.gst.rate : 0, gst: !!d.settings.gst.on, total: +b.total, inter: !!(b.bill || {}).inter, note: '' };
+  b.invoice = { no: nextNo(d, 'inv', date), date, rate: d.settings.gst.on ? d.settings.gst.rate : 0, gst: !!d.settings.gst.on, total: +b.total, inter: !!(b.bill || {}).inter, note: '', ...(b.disc ? { disc: b.disc } : {}) };
   b.tax = b.invoice.rate;
 }
 function autoInvoice(d, b, today) {
@@ -631,6 +644,11 @@ export async function bizControl(req, res, p, a, body) {
       const other = d.bookings.find(x => x.id !== b.id && holding(x, today) && clash(x, b));
       if (other) return send(res, 409, { error: `${sesName(d.settings, other.session)} on ${dayName(other.date)}${d.settings.spaces.length > 1 ? ' in ' + other.space : ''} is already ${other.status === 'blocked' ? 'blocked' : other.status === 'hold' ? 'on hold' : 'booked'}${other.customer && other.customer.name ? ' for ' + other.customer.name : ''}.`, clash: other.id });
     }
+    /* the amount changed after the invoice was made: the invoice follows only when the venue asks for it */
+    if (body.updateInvoice === true && b.invoice && +b.total > 0 && (+b.invoice.total !== +b.total || JSON.stringify(b.invoice.disc || null) !== JSON.stringify(b.disc || null))) {
+      const { disc, ...inv } = b.invoice;
+      b.invoice = { ...inv, total: +b.total, revised: today, ...(b.disc ? { disc: b.disc } : {}) };
+    }
     /* when a booking becomes confirmed, its invoice and the customer's Save the Date code are made by themselves */
     const confirmedNow = b.status === 'confirmed' && (!old || old.status !== 'confirmed');
     const auto = confirmedNow ? autoInvoice(d, b, today) : null;
@@ -657,6 +675,13 @@ export async function bizControl(req, res, p, a, body) {
   if (a === 'biz.logo') {
     try { await setLogo(p, d, body.data, m => { const e = new Error(m); e.code = 400; throw e; }); } catch (e) { if (e.code === 400) return send(res, 400, { error: e.message }); throw e; }
     return send(res, 200, { ok: true, data: d });
+  }
+  if (a === 'biz.remind') {
+    const b = d.bookings.find(x => x.id === String(body.id || ''));
+    if (!b) return send(res, 404, { error: 'That booking is not there any more.' });
+    b.reminded = { n: Math.min(999, ((b.reminded && +b.reminded.n) || 0) + 1), last: today };
+    if (body.payInfo !== undefined) d.settings.payInfo = sl(body.payInfo, 400);
+    await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
   }
   if (a === 'biz.review') {
     const x = d.reviews.find(y => y.id === String(body.id || ''));

@@ -12,6 +12,11 @@
       inter = I && I.inter != null ? !!I.inter : !!(b.bill && b.bill.inter);
     return { rate: r, total: T, taxable: tx, gst: g, cgst: inter ? 0 : r2(g / 2), sgst: inter ? 0 : r2(g - r2(g / 2)), igst: inter ? g : 0 };
   }
+  /* the lines of an invoice with a discount: the price before it, what is taken off, and what is left (without GST on a tax invoice) */
+  function lines(b, T, G) {
+    const net = G ? T.taxable : T.total, d = b.invoice.disc, off = d && d.amt > 0 ? r2(G ? d.amt * 100 / (100 + T.rate) : d.amt) : 0;
+    return { net, off, gross: r2(net + off), label: off ? `Discount${d.t === 'p' ? ` (${d.v}%)` : ''}` : '' };
+  }
   function words(n) {
     const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'],
       b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
@@ -34,9 +39,10 @@
   }
 
   function invoice(b, S, opt) {
-    const T = taxOf(b), g = S.gst || {}, I = b.invoice, G = I.gst && T.rate > 0, paid = paidOf(b), multi = (S.spaces || []).length > 1, title = G ? 'Tax invoice' : 'Invoice';
-    return page(title, `<div class="two"><div class="box"><b>Bill to</b><br>${esc(b.customer.name)}${b.bill && b.bill.address ? '<br>' + esc(b.bill.address) : ''}${b.customer.phone ? '<br>' + esc(b.customer.phone) : ''}${b.bill && b.bill.gstin ? `<br>GSTIN ${esc(b.bill.gstin)}` : ''}</div><div class="box"><b>Invoice no.</b> ${esc(I.no)}<br><b>Date</b> ${fmt(I.date)}${G ? `<br><b>Place of supply</b> ${esc(b.bill && b.bill.inter ? 'Outside ' + (g.state || 'the state') : (g.state || 'Within the state'))}` : ''}</div></div>
- <table><tr><th>Description</th>${G ? '<th>SAC</th>' : ''}<th class="r">Amount</th></tr><tr><td>${esc(b.event || 'Event')} · venue hire${multi ? ' (' + esc(b.space) + ')' : ''}<br><span class="m">${fmt(b.date, { weekday: 'long' })} · ${esc(sesL(S, b.session))} (${esc(sesT(S, b.session))})${b.guests ? ' · ' + b.guests + ' guests' : ''}</span></td>${G ? `<td>${esc(g.sac || '')}</td>` : ''}<td class="r">${rs2(G ? T.taxable : T.total)}</td></tr>
+    const T = taxOf(b), g = S.gst || {}, I = b.invoice, G = I.gst && T.rate > 0, paid = paidOf(b), multi = (S.spaces || []).length > 1, title = G ? 'Tax invoice' : 'Invoice', N = lines(b, T, G);
+    return page(title, `<div class="two"><div class="box"><b>Bill to</b><br>${esc(b.customer.name)}${b.bill && b.bill.address ? '<br>' + esc(b.bill.address) : ''}${b.customer.phone ? '<br>' + esc(b.customer.phone) : ''}${b.bill && b.bill.gstin ? `<br>GSTIN ${esc(b.bill.gstin)}` : ''}</div><div class="box"><b>Invoice no.</b> ${esc(I.no)}<br><b>Date</b> ${fmt(I.date)}${I.revised ? `<br><b>Revised</b> ${fmt(I.revised)}` : ''}${G ? `<br><b>Place of supply</b> ${esc(b.bill && b.bill.inter ? 'Outside ' + (g.state || 'the state') : (g.state || 'Within the state'))}` : ''}</div></div>
+ <table><tr><th>Description</th>${G ? '<th>SAC</th>' : ''}<th class="r">Amount</th></tr><tr><td>${esc(b.event || 'Event')} · venue hire${multi ? ' (' + esc(b.space) + ')' : ''}<br><span class="m">${fmt(b.date, { weekday: 'long' })} · ${esc(sesL(S, b.session))} (${esc(sesT(S, b.session))})${b.guests ? ' · ' + b.guests + ' guests' : ''}</span></td>${G ? `<td>${esc(g.sac || '')}</td>` : ''}<td class="r">${rs2(N.gross)}</td></tr>
+ ${N.off ? `<tr><td ${G ? 'colspan="2"' : ''}>${N.label}</td><td class="r">−${rs2(N.off)}</td></tr>${G ? `<tr><td colspan="2">Taxable value</td><td class="r">${rs2(N.net)}</td></tr>` : ''}` : ''}
  ${G ? (T.igst ? `<tr><td colspan="2" class="r">IGST ${T.rate}%</td><td class="r">${rs2(T.igst)}</td></tr>` : `<tr><td colspan="2" class="r">CGST ${T.rate / 2}%</td><td class="r">${rs2(T.cgst)}</td></tr><tr><td colspan="2" class="r">SGST ${T.rate / 2}%</td><td class="r">${rs2(T.sgst)}</td></tr>`) : ''}
  <tr class="tot"><td ${G ? 'colspan="2"' : ''}>Total</td><td class="r">${rs2(T.total)}</td></tr><tr><td ${G ? 'colspan="2"' : ''}>Received</td><td class="r">${rs2(paid)}</td></tr><tr class="tot"><td ${G ? 'colspan="2"' : ''}>Balance due</td><td class="r">${rs2(Math.max(0, T.total - paid))}</td></tr></table>
  <p><b>Amount in words:</b> ${esc(words(T.total))}</p>${S.invNote ? `<p class="m">${esc(S.invNote)}</p>` : ''}`, S, opt);
@@ -50,7 +56,7 @@
     const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
     doc.addFileToVFS('r.ttf', INV_FONT.r); doc.addFont('r.ttf', 'R', 'normal');
     doc.addFileToVFS('b.ttf', INV_FONT.b); doc.addFont('b.ttf', 'R', 'bold');
-    const T = taxOf(b), g = S.gst || {}, I = b.invoice, G = I.gst && T.rate > 0, paid = paidOf(b), multi = (S.spaces || []).length > 1, title = G ? 'TAX INVOICE' : 'INVOICE';
+    const T = taxOf(b), g = S.gst || {}, I = b.invoice, G = I.gst && T.rate > 0, paid = paidOf(b), multi = (S.spaces || []).length > 1, title = G ? 'TAX INVOICE' : 'INVOICE', N = lines(b, T, G);
     const L = 18, R = 192, W = R - L, ink = [37, 38, 31], mute = [107, 106, 98], line = [221, 221, 221];
     const font = (w, sz, c) => { doc.setFont('R', w); doc.setFontSize(sz); doc.setTextColor(...(c || ink)); };
     let y = 22;
@@ -70,6 +76,7 @@
     if (b.customer.phone) left.push(['n', b.customer.phone]);
     if (b.bill && b.bill.gstin) left.push(['n', 'GSTIN ' + b.bill.gstin]);
     right.push(['kv', 'Invoice no.', I.no], ['kv', 'Date', fmt(I.date)]);
+    if (I.revised) right.push(['kv', 'Revised', fmt(I.revised)]);
     if (G) right.push(['kv', 'Place of supply', b.bill && b.bill.inter ? 'Outside ' + (g.state || 'the state') : (g.state || 'Within the state')]);
     const bh = Math.max(left.length, right.length) * 5 + 6;
     doc.setDrawColor(...line); doc.setLineWidth(0.3); doc.roundedRect(L, y, bw, bh, 2, 2); doc.roundedRect(L + bw + 6, y, bw, bh, 2, 2);
@@ -83,9 +90,10 @@
     const d1 = doc.splitTextToSize(`${b.event || 'Event'} · venue hire${multi ? ' (' + b.space + ')' : ''}`, (G ? cS - 6 : cA - 30) - L);
     const d2 = doc.splitTextToSize(`${fmt(b.date, { weekday: 'long' })} · ${sesL(S, b.session)} (${sesT(S, b.session)})${b.guests ? ' · ' + b.guests + ' guests' : ''}`, (G ? cS - 6 : cA - 30) - L);
     font('normal', 10); doc.text(d1, L + 3, y + 5.5); font('normal', 9, mute); doc.text(d2, L + 3, y + 5.5 + d1.length * 4.8);
-    font('normal', 10); if (G) doc.text(g.sac || '', cS, y + 5.5); doc.text(rs2(G ? T.taxable : T.total), cA, y + 5.5, { align: 'right' });
+    font('normal', 10); if (G) doc.text(g.sac || '', cS, y + 5.5); doc.text(rs2(N.gross), cA, y + 5.5, { align: 'right' });
     y += 5.5 + (d1.length + d2.length) * 4.8 + 1.5;
     const row = (label, val, bold) => { doc.setDrawColor(...line); doc.line(L, y, R, y); font(bold ? 'bold' : 'normal', 10); doc.text(label, G && !bold && /GST/.test(label) ? cA - 40 : L + 3, y + 5.5, G && /GST/.test(label) && !bold ? { align: 'right' } : undefined); doc.text(val, cA, y + 5.5, { align: 'right' }); y += 8; };
+    if (N.off) { row(N.label, '−' + rs2(N.off)); if (G) row('Taxable value', rs2(N.net)); }
     if (G) { if (T.igst) row(`IGST ${T.rate}%`, rs2(T.igst)); else { row(`CGST ${T.rate / 2}%`, rs2(T.cgst)); row(`SGST ${T.rate / 2}%`, rs2(T.sgst)); } }
     row('Total', rs2(T.total), true); row('Received', rs2(paid)); row('Balance due', rs2(Math.max(0, T.total - paid)), true);
     doc.setDrawColor(...line); doc.line(L, y, R, y); y += 8;
