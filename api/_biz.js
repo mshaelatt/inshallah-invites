@@ -136,6 +136,8 @@ function cleanBooking(b, set, old) {
     ...(old && old.via ? { via: old.via } : {}),
     /* balance reminders sent on WhatsApp: how many, and the day of the last one */
     ...(old && old.reminded ? { reminded: old.reminded } : {}),
+    /* review requests sent on WhatsApp: how many, and the day of the last one */
+    ...(old && old.asked ? { asked: old.asked } : {}),
     /* the secret part of the customer's invoice link (invoice.html?v=<business>&k=<key>), made once and kept */
     ...(old && old.key ? { key: old.key } : {}),
     createdAt: s(b.createdAt, 30) || new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -682,6 +684,15 @@ export async function bizControl(req, res, p, a, body) {
     b.reminded = { n: Math.min(999, ((b.reminded && +b.reminded.n) || 0) + 1), last: today };
     if (body.payInfo !== undefined) d.settings.payInfo = sl(body.payInfo, 400);
     await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
+  }
+  if (a === 'biz.askrev') {
+    /* the customer's review link needs the booking's key (older bookings get one here); mark notes that the link was sent */
+    const b = d.bookings.find(x => x.id === String(body.id || ''));
+    if (!b) return send(res, 404, { error: 'That booking is not there any more.' });
+    if (b.status !== 'confirmed' || b.date > today) return send(res, 400, { error: 'You can ask for a review from the day of the event.' });
+    if (!b.key) b.key = crypto.randomBytes(12).toString('base64url');
+    if (body.mark) b.asked = { n: Math.min(999, ((b.asked && +b.asked.n) || 0) + 1), last: today };
+    await bizWrite(p, d); return send(res, 200, { ok: true, booking: b, data: d });
   }
   if (a === 'biz.review') {
     const x = d.reviews.find(y => y.id === String(body.id || ''));
