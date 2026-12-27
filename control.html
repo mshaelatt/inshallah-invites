@@ -122,6 +122,19 @@ html[data-theme=dark] .toast{background:#ecebe6;color:#161711}
 .pushmenu button{border:0;background:none;color:var(--ink);text-align:left;font:600 13.5px var(--head);padding:10px 12px;border-radius:8px;cursor:pointer}.pushmenu button:hover{background:var(--card2)}
 #pushBtn[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft)}
 @media(max-width:700px){#pushBtn{padding:0 10px}#pushBtn .pl{display:none}}
+/* menu search, attention list, account tabs */
+.find{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:600 14px var(--head);padding:10px 12px;border-radius:12px;cursor:pointer;text-align:left}.find:hover{border-color:var(--line2);color:var(--ink)}
+.find svg,.fbar svg,.fico svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.find span{flex:1}.find kbd{font:600 12px var(--head);border:1px solid var(--line2);border-radius:5px;padding:0 6px;background:var(--card)}
+.fico{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+#dFind{margin-top:9vh;width:min(640px,94vw)}.fbar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--muted)}.fbar input{flex:1;min-width:0;border:0;font-size:16px;padding:8px 2px}.fbar input:focus{box-shadow:none}
+#fres{max-height:62vh;overflow:auto;padding:8px}#fres h3{font:600 12.5px var(--head);color:var(--muted);margin:12px 10px 4px}
+.fr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:10px;border-radius:10px;cursor:pointer;font:15px var(--ui)}.fr:hover,.fr:focus-visible{background:var(--card2)}.fr>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.fr small{display:block;color:var(--muted);font-size:13px}
+.nd{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.nd:last-child{border:0;padding-bottom:2px}.nd i{width:10px;height:10px;border-radius:50%;flex:none;background:#c98a12}.nd i.hi{background:#b3261e}.nd i.lo{background:var(--line2)}.nd .t{flex:1;min-width:0}.nd b{font:600 15px var(--head)}.nd .t div{font-size:13.5px;color:var(--muted)}
+.ptabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:18px 0 0}.ptabs button{border:0;background:none;color:var(--muted);font:600 14.5px var(--head);padding:11px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}.ptabs button:hover{color:var(--ink)}.ptabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.p-trial{color:#2d5b8a;background:#e6eef7}.p-due,.p-pending{color:#8a5a00;background:#fdf0d5}.p-locked,.p-failed{color:#b3261e;background:#fbe9e7}.p-paid,.p-paying{color:#1f7a45;background:#e6f4ea}.p-free,.p-left{color:var(--muted);background:var(--card2)}
+html[data-theme=dark] .p-trial{color:#a9c8ea;background:#1b2632}html[data-theme=dark] .p-due,html[data-theme=dark] .p-pending{background:#2e2414;color:#c4baa6}html[data-theme=dark] .p-locked,html[data-theme=dark] .p-failed{background:#2e1715;color:#ff9a8f}html[data-theme=dark] .p-paying{background:#16281d;color:#7fd3a0}
+@media(min-width:900px){.k4{grid-template-columns:repeat(4,1fr)}}#setNav{margin-bottom:16px}.stat{text-transform:none}
+@media(max-width:700px){.nd{flex-wrap:wrap}.nd .t{flex:1 0 calc(100% - 26px)}.nd .acts{margin-left:24px;justify-content:flex-start}.ptabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.find kbd{display:none}}
 /* Insights tab */
 .ins section{margin-top:16px}.ins .grid.k{margin-top:16px}
 .ins-bar{display:grid;gap:10px}.ins-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ins-row input[type=date]{width:auto;padding:7px 10px;font-size:14px}.ins-row .btn{margin-left:auto}
@@ -138,8 +151,9 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
 <body>
 <header id="hdr" hidden><div class="bar">
  <h1><i class="mk" aria-hidden="true"></i>Admin panel</h1>
- <nav class="tabs" id="tabs"><button data-t="overview" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/></svg>Overview</button><button data-t="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button><button data-t="invites"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Subdomains</button><button data-t="partners"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16 14.2a5 5 0 0 1 6 4.8"/></svg>Collaborators</button><button data-t="codes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Codes</button><button data-t="site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site</button><button data-t="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Activity</button></nav>
- <span class="hlinks"><button class="mode" type="button" id="modeBtn"></button><button class="mode" type="button" id="pushBtn"></button><a class="btn l" href="admin.html">Publish order</a><button class="btn l" id="out">Sign out</button></span>
+ <button type="button" class="find" id="findBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span><kbd>/</kbd></button>
+ <nav class="tabs" id="tabs"><button data-t="overview" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>Home</button><button data-t="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Orders</button><button data-t="invites"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Invitations</button><button data-t="venues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M9.5 21v-6h5v6"/></svg>Venues</button><button data-t="partners"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg>Partners</button><button data-t="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7"/><path d="M4 13h4.5l1.5 3h4l1.5-3H20v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Requests</button><button data-t="money"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/></svg>Money</button><button data-t="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button><button data-t="site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></nav>
+ <span class="hlinks"><button class="mode" type="button" id="modeBtn"></button><button class="mode" type="button" id="pushBtn"></button><button class="btn l" id="out">Sign out</button></span>
 </div></header>
 
 <div id="login" class="card" hidden>
@@ -150,18 +164,51 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
 </div>
 
 <main id="app" hidden>
- <!-- OVERVIEW -->
+ <!-- one account, put into Venues or Partners when it is opened -->
+ <div id="pdetail" hidden></div>
+ <!-- HOME -->
  <div data-p="overview">
   <div id="ovNotes"></div>
-  <div class="grid k" id="kpis"></div>
+  <section class="card" style="margin-top:0"><h2>Needs your attention <span class="tbadge" id="needN" style="margin-left:0" hidden></span></h2><div id="need"></div></section>
+  <div class="grid k k4" id="kpis" style="margin-top:16px"></div>
   <section class="grid two">
-   <div class="card"><h2>Ending in the next 7 days<span class="sp"><button class="btn l s" data-go="invites">All subdomains</button></span></h2><div id="soon"></div></div>
-   <div class="card"><h2>Recent changes<span class="sp"><button class="btn l s" data-go="activity">All</button></span></h2><ul class="act" id="ovAct"></ul></div>
+   <div class="card"><h2>Latest orders<span class="sp"><button class="btn l s" data-go="orders">All orders</button></span></h2><div id="ovOrders"></div></div>
+   <div class="card"><h2>Website<span class="sp"><button class="btn l s" data-go="site">Change</button></span></h2><div id="ovSite"></div></div>
   </section>
+ </div>
+
+ <!-- ORDERS -->
+ <div data-p="orders" hidden>
+  <div class="card">
+   <h2>Orders<span class="sp"><a class="btn s" href="admin.html">Publish an order</a></span></h2>
+   <div class="tools"><input type="search" id="oq" aria-label="Search orders" placeholder="Search address, phone, email or code" style="flex:1;min-width:220px"><div class="chips" id="ofilt"></div></div>
+   <div id="otab"></div>
+   <p class="dim small" style="margin:12px 0 0">Orders come from Razorpay and from codes. For one period, or a file for Excel, use <a href="#insights" data-go="insights">Insights</a>.</p>
+  </div>
+ </div>
+
+ <!-- VENUES -->
+ <div data-p="venues" hidden>
+  <div id="vlist">
+   <div class="grid k k4" id="vk"></div>
+   <section class="card">
+    <h2>Venues and event teams<span class="sp"><button class="btn s" id="addB">+ Add a venue</button></span></h2>
+    <div class="tools"><input type="search" id="vq" aria-label="Search venues" placeholder="Search name, town or phone" style="flex:1;min-width:220px"><div class="chips" id="vfilt"></div></div>
+    <div id="vtab"></div>
+    <p class="dim small" style="margin:12px 0 0">Record payment is for money you received by UPI, cash or bank. Autopay through Razorpay is counted by itself.</p>
+   </section>
+  </div>
+ </div>
+
+ <!-- MONEY -->
+ <div data-p="money" hidden>
+  <div class="tools"><div class="chips" id="mfilt"></div></div>
+  <div class="grid k k4" id="mk"></div>
   <section class="grid two">
-   <div class="card"><h2>Collaborators</h2><div id="ovPartners"></div></div>
-   <div class="card"><h2>Site switches</h2><div id="ovSite"></div></div>
+   <div class="card"><h2>Venue payments you recorded</h2><div id="mVen"></div></div>
+   <div class="card"><h2>Commission to pay</h2><div id="mCom"></div></div>
   </section>
+  <p class="dim small" style="margin:14px 2px 0">Venue payments made by Razorpay autopay are in your Razorpay account and are not added up here.</p>
  </div>
 
  <!-- INSIGHTS -->
@@ -199,7 +246,7 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
  <!-- SUBDOMAINS -->
  <div data-p="invites" hidden>
   <div class="card">
-   <h2>Couple subdomains<span class="sp"><button class="btn s" id="addInv">+ Add invitation</button><button class="btn l s" id="relInv">Refresh</button></span></h2>
+   <h2>Couples' invitations<span class="sp"><button class="btn s" id="addInv">+ Add invitation</button><button class="btn l s" id="relInv">Refresh</button></span></h2>
    <div class="tools">
     <input type="search" id="iq" placeholder="Search address, names, venue, order" style="flex:1;min-width:220px">
     <div class="chips" id="ifilt"></div>
@@ -210,24 +257,29 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
   </div>
  </div>
 
- <!-- COLLABORATORS -->
+ <!-- PARTNERS (creators, photographers, caterers) -->
  <div data-p="partners" hidden>
-  <div id="pdetail" hidden></div>
   <div id="plist">
-  <section class="card" id="reqBox" hidden style="margin-top:0;margin-bottom:16px;border-color:var(--acc)"><h2>Removal requests waiting<span class="sp muted small">Approving removes the page</span></h2><div id="reqList"></div></section>
-  <section class="card" id="joinBox" style="margin-top:0;margin-bottom:16px"><h2>Wedding services<span class="sp"><button class="btn l s" id="jCopy">Copy form link</button><a class="btn l s" id="jSend" target="_blank" rel="noopener" href="#">Send form on WhatsApp</a><a class="btn s" href="/join.html" target="_blank" rel="noopener">+ Add a service</a></span></h2>
-   <p class="muted small" style="margin:0 0 10px">Photographers, caterers, makeup artists and others fill in one short form. Review each request here. Approving makes their account, and you send them the invitation on WhatsApp.</p>
-   <div id="jList"></div><details id="jOld" hidden style="margin-top:12px"><summary class="small" style="cursor:pointer"></summary><div id="jOldL"></div></details></section>
   <div class="grid k" id="pk"></div>
   <section class="card">
-   <h2>Collaborators and businesses<span class="sp"><button class="btn l s" id="addB">+ Add business</button><button class="btn s" id="addP">+ Add collaborator</button></span></h2>
+   <h2>Partners<span class="sp"><button class="btn s" id="addP">+ Add a partner</button></span></h2>
    <div class="tools"><input type="search" id="pq" placeholder="Search name, handle, city" style="flex:1;min-width:220px"><div class="chips" id="pfilt"></div></div>
    <div class="scroll" id="ptab"></div>
-   <p class="dim small" style="margin:12px 0 0">Sales count every paid or free order that used one of the collaborator's codes. Visitors come from their referral link (<code>?ref=</code>) and need visit counting (Upstash Redis) to be on. Commission is worked out from those sales minus payouts you have recorded. Turn on an account to let a collaborator sign in at <a href="partner.html" target="_blank">partner.html</a> and make pages at their own price.</p>
+   <p class="dim small" style="margin:12px 0 0">Sales count every paid or free order that used one of the partner's codes. Visitors come from their referral link (<code>?ref=</code>) and need visit counting (Upstash Redis) to be on. Commission is worked out from those sales minus payouts you have recorded. Turn on an account to let a partner sign in at <a href="partner.html" target="_blank">partner.html</a> and make pages at their own price.</p>
   </section>
   </div>
  </div>
 
+ <!-- REQUESTS -->
+ <div data-p="requests" hidden>
+  <section class="card" id="reqBox" hidden style="margin-top:0;margin-bottom:16px;border-color:var(--acc)"><h2>Removal requests waiting<span class="sp muted small">Approving removes the page</span></h2><div id="reqList"></div></section>
+  <section class="card" id="joinBox" style="margin-top:0;margin-bottom:16px"><h2>Wedding services<span class="sp"><button class="btn l s" id="jCopy">Copy form link</button><a class="btn l s" id="jSend" target="_blank" rel="noopener" href="#">Send form on WhatsApp</a><a class="btn s" href="/join.html" target="_blank" rel="noopener">+ Add a service</a></span></h2>
+   <p class="muted small" style="margin:0 0 10px">Photographers, caterers, makeup artists and others fill in one short form. Review each request here. Approving makes their account, and you send them the invitation on WhatsApp.</p>
+   <div id="jList"></div><details id="jOld" hidden style="margin-top:12px"><summary class="small" style="cursor:pointer"></summary><div id="jOldL"></div></details></section>
+ </div>
+
+ <!-- SETTINGS: one bar of chips over codes, site, templates, password and activity -->
+ <div class="chips" id="setNav" hidden><button type="button" data-go="site">Website</button><button type="button" data-go="codes">Codes</button><button type="button" data-go="templates">Templates</button><button type="button" data-go="password">Password</button><button type="button" data-go="activity">Activity</button></div>
  <!-- CODES -->
  <div data-p="codes" hidden>
   <section class="card">
@@ -253,7 +305,11 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
    </div>
   </section>
   <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="sSave">Save site settings</button><span class="muted small">Saved to <code>site.js</code>; the switch for new orders works at once, the rest after the redeploy.</span></div>
-  <section class="card" id="apw">
+ </div>
+
+ <!-- PASSWORD -->
+ <div data-p="password" hidden>
+  <section class="card" id="apw" style="margin-top:0">
    <h2>Admin password</h2>
    <p class="muted small" style="margin-top:0">Set a new password for this panel and Insights. The old one stops working. Your password is never shown, only replaced.</p>
    <form id="apwForm"><div class="g3"><div><label class="f" for="apwCur">Current password</label><input id="apwCur" type="password" autocomplete="current-password" required></div><div><label class="f" for="apwNew">New password (10 or more characters)</label><input id="apwNew" type="password" autocomplete="new-password" minlength="10" required></div><div><label class="f" for="apwNew2">New password again</label><input id="apwNew2" type="password" autocomplete="new-password" minlength="10" required></div></div>
@@ -261,7 +317,11 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
     <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" id="apwBtn">Change password</button><span class="small" id="apwMsg"></span></div></form>
    <p class="dim small" style="margin:12px 0 0">Forgot it? Set a new <code>ADMIN_PASS_HASH</code> in Vercel and redeploy; that one works again until you change the password here.</p>
   </section>
-  <section class="card">
+ </div>
+
+ <!-- TEMPLATES -->
+ <div data-p="templates" hidden>
+  <section class="card" style="margin-top:0">
    <h2>Templates on the site<span class="sp"><button class="btn l s" id="tShow" disabled>Show selected</button><button class="btn l s" id="tHide" disabled>Hide selected</button></span></h2>
    <div class="tools"><input type="search" id="tq" placeholder="Search templates" style="flex:1;min-width:200px"><div class="chips" id="tfilt"></div></div>
    <div class="tpls" id="tgrid"></div>
@@ -271,9 +331,12 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
 
  <!-- ACTIVITY -->
  <div data-p="activity" hidden>
-  <section class="card"><h2>Site changes (GitHub, newest first)<span class="sp"><a class="btn l s" href="https://vercel.com/invites3/inshallah-invites/deployments" target="_blank" rel="noopener">Vercel deploys</a></span></h2><ul class="act" id="act"></ul></section>
+  <section class="card"><h2>Website changes, newest first<span class="sp"><a class="btn l s" href="https://vercel.com/invites3/inshallah-invites/deployments" target="_blank" rel="noopener">Vercel deploys</a></span></h2><ul class="act" id="act"></ul></section>
  </div>
 </main>
+
+<!-- search everything -->
+<dialog id="dFind" aria-label="Search"><div class="fbar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="fq" aria-label="Search everything" placeholder="Name, phone, address, order or code" autocomplete="off"><button type="button" class="btn l s" id="fx">Close</button></div><div id="fres"></div></dialog>
 
 <!-- invitation editor -->
 <dialog id="dInv"><form method="dialog" id="fInv">
@@ -310,9 +373,9 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
 
 <!-- collaborator -->
 <dialog id="dP"><form method="dialog" id="fP">
- <div class="dh"><h3 id="pT">Collaborator</h3><button class="btn l s x" value="cancel">Close</button></div>
+ <div class="dh"><h3 id="pT">Partner</h3><button class="btn l s x" value="cancel">Close</button></div>
  <div class="db">
-  <div class="g2"><div><label class="f" for="pKind">Kind of account</label><select id="pKind"><option value="creator">Collaborator (creator, planner, photographer)</option><option value="business">Business (venue, hall, event team)</option></select></div><div class="bizOnly"><label class="f" for="pBizType">Business</label><select id="pBizType"><option value="venue">Venue</option><option value="auditorium">Auditorium</option><option value="convention">Convention centre</option><option value="banquet">Banquet hall</option><option value="events">Event management</option><option value="team">Event team</option><option value="other">Other</option></select></div></div>
+  <div class="g2"><div><label class="f" for="pKind">Kind of account</label><select id="pKind"><option value="creator">Partner (photographer, caterer, creator)</option><option value="business">Venue (hall, auditorium, event team)</option></select></div><div class="bizOnly"><label class="f" for="pBizType">Business</label><select id="pBizType"><option value="venue">Venue</option><option value="auditorium">Auditorium</option><option value="convention">Convention centre</option><option value="banquet">Banquet hall</option><option value="events">Event management</option><option value="team">Event team</option><option value="other">Other</option></select></div></div>
   <div class="g3 bizOnly"><div><label class="f" for="pTrial">Free trial until</label><input id="pTrial" type="date"></div><div><label class="f" for="pCards">Save the Date cards a month</label><input id="pCards" type="number" min="0" step="1" placeholder="10"></div><div><label class="sw" style="margin-top:30px"><input type="checkbox" id="pFreePlan"> <span class="small"><b>Free plan</b> (no monthly fee)</span></label></div></div>
   <div class="g2"><div><label class="f" for="pName">Name</label><input id="pName" required></div><div><label class="f" for="pId">Referral id (for ?ref=)</label><input id="pId" placeholder="e.g. ayesha" pattern="[a-z0-9\-]{2,40}"></div></div>
   <div class="g3"><div><label class="f" for="pPlat">Platform</label><select id="pPlat"><option>Instagram</option><option>YouTube</option><option>Facebook</option><option>WhatsApp</option><option>Wedding planner</option><option>Photographer</option><option>Venue</option><option>Mehndi artist</option><option>Other</option></select></div><div><label class="f" for="pHandle">Handle</label><input id="pHandle" placeholder="@username"></div><div><label class="f" for="pFol">Followers</label><input id="pFol" placeholder="e.g. 48K"></div></div>
@@ -362,8 +425,8 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
  <div class="dh"><h3 id="jN"></h3></div>
  <div class="db"><table><tbody id="jInfo"></tbody></table>
   <p style="margin:18px 0 2px"><b>If you approve, make this account:</b></p>
-  <label class="sw"><input type="radio" name="jk" value="creator"> <span><b>Collaborator</b><br><span class="muted small">Signs in to make invitations at their own price, with their own referral link. No monthly plan.</span></span></label>
-  <label class="sw"><input type="radio" name="jk" value="business"> <span><b>Business</b><br><span class="muted small">Gets the calendar, bookings, enquiries and accounts, with the usual free first month and then the monthly plan.</span></span></label>
+  <label class="sw"><input type="radio" name="jk" value="creator"> <span><b>Partner</b><br><span class="muted small">Signs in to make invitations at their own price, with their own referral link. No monthly plan.</span></span></label>
+  <label class="sw"><input type="radio" name="jk" value="business"> <span><b>Venue or event team</b><br><span class="muted small">Gets the calendar, bookings, enquiries and accounts, with the usual free first month and then the monthly plan.</span></span></label>
   <label class="sw" id="jPayL" style="margin-left:26px"><input type="checkbox" id="jPay"> <span><b>Payment needed first</b><br><span class="muted small">No free month. The account stays closed until they pay.</span></span></label>
   <p id="jErr" role="alert" style="color:var(--bad,#b3261e);font-weight:600;margin:10px 0 0"></p></div>
  <div class="df"><button class="btn l" value="cancel" formnovalidate>Close</button><button class="btn d" type="button" id="jNo">Reject</button><button class="btn" id="jGo" value="ok">Approve and invite</button></div>
@@ -381,9 +444,9 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
 
 <!-- collaborator password, shown once -->
 <dialog id="dPw"><form method="dialog">
- <div class="dh"><h3>Collaborator sign-in</h3></div>
+ <div class="dh"><h3>Sign-in details</h3></div>
  <div class="db"><p>Send these to <b id="pwName"></b>. The password is shown only now; you can make a new one any time.</p>
-  <table><tbody><tr><td class="muted">Sign-in page</td><td><b id="pwUrl"></b></td></tr><tr><td class="muted">Collaborator id</td><td><code id="pwId"></code></td></tr><tr><td class="muted">Password</td><td><code id="pwPw" style="font-size:15px"></code></td></tr></tbody></table></div>
+  <table><tbody><tr><td class="muted">Sign-in page</td><td><b id="pwUrl"></b></td></tr><tr><td class="muted">Their id</td><td><code id="pwId"></code></td></tr><tr><td class="muted">Password</td><td><code id="pwPw" style="font-size:15px"></code></td></tr></tbody></table></div>
  <div class="df"><a class="btn l" id="pwWa" target="_blank" rel="noopener" href="#">Send on WhatsApp</a><button class="btn l" type="button" id="pwCopy">Copy all</button><button class="btn" value="ok">Done</button></div>
 </form></dialog>
 
@@ -391,7 +454,7 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
 <dialog id="dC"><form method="dialog" id="fC">
  <div class="dh"><h3 id="cT">Code</h3><button class="btn l s x" value="cancel">Close</button></div>
  <div class="db">
-  <div class="g2"><div><label class="f" for="cCode">Code</label><input id="cCode" style="text-transform:uppercase" maxlength="30" required></div><div><label class="f" for="cPartner">Collaborator</label><select id="cPartner"></select></div></div>
+  <div class="g2"><div><label class="f" for="cCode">Code</label><input id="cCode" style="text-transform:uppercase" maxlength="30" required></div><div><label class="f" for="cPartner">Partner</label><select id="cPartner"></select></div></div>
   <div class="g3"><div><label class="f" for="cKind">Discount</label><select id="cKind"><option value="pct">% off</option><option value="off">₹ off</option></select></div><div><label class="f" for="cVal">Amount</label><input id="cVal" type="number" min="1" required></div><div><label class="f" for="cMax">Uses allowed (empty = no limit)</label><input id="cMax" type="number" min="1"></div></div>
   <div class="g2"><div><label class="f" for="cUntil">Last day (empty = no end)</label><input id="cUntil" type="date"></div><div><label class="f" for="cTpl">Only these templates (ids, comma separated)</label><input id="cTpl" placeholder="e.g. cafe, letter"></div></div>
   <label class="f" for="cNoteI">Note</label><input id="cNoteI" maxlength="200" style="width:100%">
@@ -434,51 +497,143 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textC
 
 /* ---- tabs ---- */
 let TAB='overview';
-function show(t){if(t!=='partners'&&typeof closePartner==='function'&&PD)closePartner();TAB=t;$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);try{history.replaceState(null,'','#'+t)}catch(e){}
- if(t==='site'&&!S.site)loadSite();if(t==='activity')loadAct();window.scrollTo(0,0)}
+const SETS=['site','codes','templates','password','activity'],PANES=['overview','orders','invites','venues','partners','requests','money','insights',...SETS];
+function show(t){if(PD)closePartner();TAB=t;const set=SETS.includes(t);$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===(set?'site':t)));$('#setNav').hidden=!set;$$('#setNav button').forEach(b=>b.classList.toggle('on',b.dataset.go===t));$$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);try{history.replaceState(null,'','#'+t)}catch(e){}
+ if((t==='site'||t==='templates')&&!S.site)loadSite();if(t==='activity')loadAct();window.scrollTo(0,0)}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
-document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();show(g.dataset.go)}});
+window.iiShow=show;
 
 /* ---- state ---- */
-const S={requests:[],joins:[],services:{},invites:[],stats:null,partners:[],codes:{},envCodes:[],site:null,templates:[],commits:null,ifilt:'all',pfilt:'all',tfilt:'all',sel:new Set(),tsel:new Set()};
+const S={requests:[],joins:[],services:{},invites:[],stats:null,partners:[],codes:{},envCodes:[],site:null,templates:[],commits:null,ifilt:'all',pfilt:'all',tfilt:'all',vfilt:'all',ofilt:'all',mper:'month',omax:60,sel:new Set(),tsel:new Set()};
 
 async function start(){
  if(!key()){signedOut();return}
  $('#login').hidden=true;$('#app').hidden=false;$('#hdr').hidden=false;PUSH.refresh();
- const h=(location.hash||'').slice(1);show(['overview','insights','invites','partners','codes','site','activity'].includes(h)?h:'overview');
+ const h=(location.hash||'').slice(1);show(PANES.includes(h)?h:'overview');
  const jobs=[loadInvites(),loadPartnersCodes(),loadStats(),loadAct(true)];
  if(TAB!=='site')jobs.push(loadSite(true));
  await Promise.allSettled(jobs);renderOverview()}
 
-async function loadInvites(){try{const j=await api('invites');S.invites=j.invites;renderInvites()}catch(e){$('#itab').innerHTML=`<p class="note">${esc(e.message)}</p>`}renderOverview()}
+async function loadInvites(){try{const j=await api('invites');S.invites=j.invites;renderInvites()}catch(e){$('#itab').innerHTML=`<p class="note">${esc(e.message)}</p>`}S.invTried=true;renderOverview()}
 const NOLIST='Your saved list could not be loaded, so nothing can be saved now. Reload the page and try again.';
-async function loadPartnersCodes(){try{const[p,c,r]=await Promise.all([api('partners'),api('codes'),api('requests')]);S.partners=p.partners||[];S.codes=c.codes||{};S.hadP=S.partners.map(x=>x.id);S.hadC=Object.keys(S.codes);S.envCodes=c.env||[];S.requests=r.requests||[]}catch(e){toast(e.message,true)}try{const j=await api('joins');S.joins=j.joins||[];S.services=j.services||{}}catch(e){toast(e.message,true)}renderPartners();renderCodes();renderRequests();renderOverview()}
+async function loadPartnersCodes(){try{const[p,c,r]=await Promise.all([api('partners'),api('codes'),api('requests')]);S.partners=p.partners||[];S.codes=c.codes||{};S.hadP=S.partners.map(x=>x.id);S.hadC=Object.keys(S.codes);S.envCodes=c.env||[];S.requests=r.requests||[]}catch(e){toast(e.message,true)}S.partnersTried=true;try{const j=await api('joins');S.joins=j.joins||[];S.services=j.services||{}}catch(e){toast(e.message,true)}renderPartners();renderCodes();renderRequests();renderOverview()}
 async function loadStats(){/* all orders since launch, for codes and collaborators; views for the last 30 days */
- try{const r=await fetch(`/api/stats?from=2026-11-01&to=${today()}&g=month`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok)S.stats=j;else if(r.status===401){signedOut(j.error);return}}catch(e){}
+ try{const r=await fetch(`/api/stats?from=2026-11-01&to=${today()}&g=month`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok){S.stats=j;S.statsOk=true}else if(r.status===401){signedOut(j.error);return}}catch(e){}
  try{const r=await fetch(`/api/stats?from=${addDays(today(),-29)}&to=${today()}&g=day`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok)S.recent=j}catch(e){}
- renderInvites();renderPartners();renderCodes();renderOverview()}
+ S.statsTried=true;renderInvites();renderPartners();renderCodes();renderOverview()}
 async function loadSite(quiet){try{const j=await api('site');S.site=j.settings;S.templates=j.templates;fillSite();renderTemplates()}catch(e){if(!quiet)toast(e.message,true)}renderOverview()}
 async function loadAct(quiet){try{const j=await api('activity');S.commits=j.commits;renderAct()}catch(e){if(!quiet)toast(e.message,true)}}
 
 /* ---- overview ---- */
-function renderOverview(){
- const I=S.invites.filter(i=>i.status!=='demo'),t=today(),wk=addDays(t,7);
- const live=I.filter(i=>i.status==='live'),soon=live.filter(i=>i.until&&i.until<=wk).sort((a,b)=>a.until.localeCompare(b.until));
- const O=(S.recent&&S.recent.orders)||[],paid=O.filter(o=>o.status==='paid'),rev=paid.reduce((s,o)=>s+o.paid,0);
- const act=S.partners.filter(p=>p.status==='active').length;
- const tiles=[['Live subdomains',num(live.length),`${num(I.length)} in total`],['Ending in 7 days',num(soon.length),'renew or let them end'],['Paused',num(I.filter(i=>i.status==='paused').length),'hidden from guests'],['Ended',num(I.filter(i=>i.status==='expired').length),'can be removed'],
-  ['Requests waiting',num(S.requests.filter(r=>r.status==='pending').length),'from collaborators'],['Services to review',num(S.joins.filter(j=>j.status==='new').length),'asked to join'],['Sales · 30 days',S.recent?rs(rev):'–',S.recent?`${num(paid.length)} paid · ${num(O.filter(o=>o.status==='free').length)} free`:'needs Razorpay'],['Collaborators',num(S.partners.length),`${num(act)} active`]];
- $('#kpis').innerHTML=tiles.map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s)}</div></div>`).join('');
- $('#soon').innerHTML=soon.length?`<table><tbody>${soon.slice(0,8).map(i=>`<tr><td><a href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a><div class="dim small">${esc(i.couple)}</div></td><td>${fmtD(i.until)}</td><td class="r"><button class="btn l s" data-ext="${esc(i.slug)}">+30 days</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No live invitation ends this week.</p>';
- $('#ovAct').innerHTML=S.commits?S.commits.slice(0,6).map(actRow).join(''):'<li class="dim">Loading…</li>';
- const P=partnerRows().filter(p=>p.status==='active').sort((a,b)=>b.revenue-a.revenue).slice(0,5);
- $('#ovPartners').innerHTML=P.length?`<table><thead><tr><th>Name</th><th class="r">Sales</th><th class="r">Revenue</th><th class="r">Due</th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(p.name)}</td><td class="r">${num(p.sales)}</td><td class="r">${rs(p.revenue)}</td><td class="r">${rs(p.due)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No active collaborators yet. <a href="#partners" data-go="partners">Add one</a>.</p>';
+/* ---- shared bits ---- */
+const TN=Object.fromEntries((window.INVITE_TEMPLATES||[]).map(t=>[t.id,t.name])),waN=p=>String(p||'').replace(/\D/g,''),waL=(p,msg)=>{const n=waN(p);return `https://wa.me/${n.length===10?'91'+n:n}${msg?'?text='+encodeURIComponent(msg):''}`};
+const tilesHtml=T=>T.map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s)}</div></div>`).join('');
+const cash=(n,c)=>!c||c==='INR'?rs(n):`${c==='USD'?'$':c+' '}${num(Math.round(n*100)/100)}`;
+function cashSum(L,f){const by={};L.forEach(o=>{const c=o.currency||'INR';by[c]=(by[c]||0)+f(o)});const E=Object.entries(by).filter(([,v])=>v);E.sort((a,b)=>(b[0]==='INR')-(a[0]==='INR'));return E.length?E.map(([c,v],i)=>i?`<small style="font-size:.55em;display:block">+ ${esc(cash(v,c))}</small>`:esc(cash(v,c))).join(''):rs(0)}
+const dayOf=t=>new Date(t+19800000).toISOString().slice(0,10),dLeft=d=>Math.round((Date.parse(d)-Date.parse(today()))/864e5),inDays=n=>n<=0?'today':n===1?'tomorrow':`in ${n} days`;
+const pairs=()=>S.partners.filter(p=>p.kind==='business'&&p.status!=='ended'&&p.plan);
+const VST={trial:'Free month',active:'Paying',due:'Payment due',locked:'Not paid',free:'Never pays'},VCL={trial:'trial',active:'paying',due:'due',locked:'locked',free:'free'};
+const paidTo=P=>[P.paidUntil||'',(P.sub&&P.sub.paidTill)||''].sort().pop();
+const auto=P=>P.sub&&['authenticated','active'].includes(P.sub.status);
+
+/* ---- home: what needs doing, most urgent first ---- */
+function needs(){const N=[],add=(lvl,title,sub,acts)=>N.push({lvl,title,sub,acts}),t=today();
+ if(S.site&&S.site.ordersOpen===false)add('hi','New orders are paused','Customers cannot buy on the website.','<button class="btn s" data-go="site">Open settings</button>');
+ pairs().filter(p=>p.loginOn).forEach(p=>{const P=p.plan,ask=`<a class="btn l s" href="${esc(waL(p.phone,payMsg(p,P)))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`,rec=`<button class="btn s" data-pay="${esc(p.id)}">Record payment</button>`;
+  if(P.state==='due')add('hi',`${p.name}: payment is due`,`Paid until ${fmtD(paidTo(P))}. The account closes after ${fmtD(addDays(paidTo(P),3))}.`,rec+ask);
+  else if(P.state==='locked')add('hi',`${p.name} has not paid`,P.must?'The account is closed until they pay.':'Their time has ended and the account is closed.',rec+ask);
+  else if(P.state==='trial'&&P.daysLeft<=7&&!auto(P))add('',`${p.name}: free month ends ${inDays(dLeft(P.trialEnd))}`,`Then ₹${num(P.fee)} a month.`,rec+ask);
+  else if(P.state==='active'&&!auto(P)&&P.paidUntil&&dLeft(P.paidUntil)<=5)add('',`${p.name}: paid time ends ${inDays(dLeft(P.paidUntil))}`,'Ask for the next payment.',rec+ask)});
+ S.joins.filter(j=>j.status==='new').forEach(j=>add('',`${j.name} wants to join`,[jWhat(j),j.city].filter(Boolean).join(', '),`<button class="btn s" data-join="${esc(j.id)}">Review</button>`));
+ S.requests.filter(q=>q.status==='pending').forEach(q=>add('',`${q.name||q.pid} asks to remove ${q.slug}`,q.reason||'No reason given','<button class="btn s" data-go="requests">Review</button>'));
+ /* a failed payment counts only when the same customer did not pay afterwards */
+ const O=allOrders(),got=o=>O.some(x=>(x.status==='paid'||x.status==='free')&&x.at>=o.at&&((o.phone&&x.phone===o.phone)||(o.slug&&x.slug===o.slug))),seen=new Set();
+ O.filter(o=>o.status==='failed'&&Date.now()-o.at<3*864e5&&!got(o)).forEach(o=>{const k=o.phone||o.slug||o.id;if(seen.has(k))return;seen.add(k);
+  add('',`Payment failed${o.slug?' for '+o.slug:''}`,[cash(o.amount,o.currency),o.reason].filter(Boolean).join(', '),(o.phone?`<a class="btn s" href="${esc(waL(o.phone,`Assalamu alaikum,\n\nYour payment for your invitation on Inshallah Invites did not go through. Can we help you finish it?\n\nhttps://${DOM}`))}" target="_blank" rel="noopener">Help on WhatsApp</a>`:'')+`<button class="btn l s" data-oq="${esc(o.slug||o.phone||o.id)}">See order</button>`)});
+ S.invites.filter(i=>i.status==='live'&&i.until&&dLeft(i.until)<=7).sort((a,b)=>a.until.localeCompare(b.until)).forEach(i=>add('lo',`${i.slug} ends ${inDays(dLeft(i.until))}`,i.couple||'',`<button class="btn l s" data-ext="${esc(i.slug)}">+30 days</button><button class="btn l s" data-iq="${esc(i.slug)}">Open</button>`));
+ return N.sort((a,b)=>['hi','','lo'].indexOf(a.lvl)-['hi','','lo'].indexOf(b.lvl))}
+let NEEDALL=false;
+function renderOverview(){renderOrders();renderVenues();renderMoney();
+ const N=needs(),late=N.filter(x=>x.lvl!=='lo').length,O=(S.recent&&S.recent.orders)||[],paid=O.filter(o=>o.status==='paid'),td=paid.filter(o=>dayOf(o.at)===today()),live=S.invites.filter(i=>i.status==='live'),V=pairs();
+ $('#needN').hidden=!N.length;$('#needN').textContent=N.length;
+ const show8=NEEDALL?N:N.slice(0,8);
+ $('#need').innerHTML=(S.hadP?'':S.partnersTried?`<p class="note" style="margin:0 0 8px">${NOLIST}</p>`:'')+(N.length?show8.map(x=>`<div class="nd"><i class="${x.lvl}" aria-hidden="true"></i><div class="t"><b>${esc(x.title)}</b><div>${esc(x.sub)}</div></div><div class="acts">${x.acts}</div></div>`).join('')+(N.length>show8.length?`<button class="btn l s" id="needMore" style="margin-top:12px">Show ${N.length-show8.length} more</button>`:''):`<p class="empty">${S.partnersTried&&S.invTried?'Nothing is waiting for you.':'Loading…'}</p>`);
+ $('#kpis').innerHTML=tilesHtml([['Sales today',S.recent?cashSum(td,o=>o.paid):'–',S.recent?`${num(td.length)} paid`:'needs Razorpay'],['Sales, 30 days',S.recent?cashSum(paid,o=>o.paid):'–',S.recent?`${num(paid.length)} paid, ${num(O.filter(o=>o.status==='free').length)} free`:'needs Razorpay'],['Live invitations',num(live.length),`${num(S.invites.filter(i=>i.status!=='demo').length)} in total`],['Venues paying',num(V.filter(p=>p.plan.state==='active').length),`${num(V.length)} venues`]]);
+ const L=allOrders().slice(0,5);
+ $('#ovOrders').innerHTML=L.length?`<table><tbody>${L.map(o=>`<tr><td>${o.slug?`<b>${esc(o.slug)}</b>`:'<span class="dim">No address</span>'}<div class="dim small">${esc(oWhen(o.at))}</div></td><td><span class="pill stat p-${esc(o.status)}">${esc(OST[o.status]||o.status)}</span></td><td class="r">${o.status==='free'?'Free':esc(cash(o.amount,o.currency))}</td></tr>`).join('')}</tbody></table>`:`<p class="empty">${S.stats?'No orders yet.':'Loading…'}</p>`;
  const st=S.site;$('#ovSite').innerHTML=st?`<table><tbody>
   <tr><td>New orders</td><td class="r"><span class="pill p-${st.ordersOpen!==false?'on':'off'}">${st.ordersOpen!==false?'Open':'Paused'}</span></td></tr>
   <tr><td>Razorpay automatic payments</td><td class="r"><span class="pill p-${st.autoPay?'on':'off'}">${st.autoPay?'On':'Off'}</span></td></tr>
-  <tr><td>Homepage notice</td><td class="r small">${st.notice?esc(st.notice):'<span class="dim">none</span>'}</td></tr>
-  <tr><td>Templates shown</td><td class="r">${num(S.templates.filter(t=>t.enabled).length)} of ${num(S.templates.length)}</td></tr></tbody></table><p style="margin:12px 0 0"><button class="btn l s" data-go="site">Change</button></p>`:'<p class="empty">Loading…</p>';
- const n=[];if(S.stats&&S.stats.notes)n.push(...S.stats.notes);$('#ovNotes').innerHTML=n.map(x=>`<div class="note">${esc(x)}</div>`).join('')}
+  <tr><td>Homepage notice</td><td class="r small">${st.notice?esc(st.notice):'<span class="dim">None</span>'}</td></tr>
+  <tr><td>Templates shown</td><td class="r">${num(S.templates.filter(t=>t.enabled).length)} of ${num(S.templates.length)}</td></tr></tbody></table>`:'<p class="empty">Loading…</p>';
+ const n=[];if(S.stats&&S.stats.notes)n.push(...S.stats.notes);$('#ovNotes').innerHTML=n.map(x=>`<div class="note">${esc(x)}</div>`).join('');
+ const vb=pairs().filter(p=>p.loginOn&&['due','locked'].includes(p.plan.state)).length;badge('venues',vb)}
+function badge(t,n){const b0=$(`#tabs [data-t=${t}]`);let b=b0.querySelector('.tbadge');if(n){if(!b){b=document.createElement('span');b.className='tbadge';b0.appendChild(b)}if(b.textContent!==String(n))b.textContent=n}else if(b)b.remove()}
+document.addEventListener('click',e=>{const g=k=>e.target.closest(`[data-${k}]`);
+ if(e.target.id==='needMore'){NEEDALL=true;renderOverview();return}
+ const y=g('pay');if(y){const p=S.partners.find(x=>x.id===y.dataset.pay);if(p)recordPay(p,p.plan);return}
+ const j=g('join');if(j){show('requests');const b=$(`#jList [data-ji="${CSS.escape(j.dataset.join)}"]`);if(b)b.click();return}
+ const o=g('oq');if(o){S.ofilt='all';$('#oq').value=o.dataset.oq;show('orders');renderOrders();return}
+ const i=g('iq');if(i){S.ifilt='all';$('#iq').value=i.dataset.iq;show('invites');renderInvites();return}
+ const a=g('acc');if(a)openPartner(a.dataset.acc)});
+
+/* ---- orders ---- */
+const OST={paid:'Paid',free:'Free with a code',failed:'Payment failed',pending:'Not finished',left:'Left at payment'};
+const allOrders=()=>(S.stats&&S.stats.orders)||[],oWhen=t=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const digits=q=>{const d=q.replace(/\D/g,'');return d.length>=4&&/^[\d\s+()-]+$/.test(q)?d:''};
+const oHit=(o,q,d)=>[o.slug,o.email,o.code,o.id,o.phone].join(' ').toLowerCase().includes(q)||(d&&waN(o.phone).includes(d));
+function renderOrders(){const O=allOrders(),K={all:['All',()=>true],paid:['Paid',o=>o.status==='paid'],free:['Free',o=>o.status==='free'],not:['Did not finish',o=>['failed','pending','left'].includes(o.status)]};
+ $('#ofilt').innerHTML=Object.entries(K).map(([k,[l,f]])=>`<button type="button" data-f="${k}" class="${S.ofilt===k?'on':''}">${l} · ${num(O.filter(f).length)}</button>`).join('');
+ if(!S.stats){$('#otab').innerHTML=`<p class="empty">${S.statsTried?'Orders could not be loaded. Reload the page to try again.':'Loading…'}</p>`;return}
+ const q=$('#oq').value.trim().toLowerCase(),d=digits(q),L=O.filter(o=>K[S.ofilt][1](o)&&(!q||oHit(o,q,d))),M=L.slice(0,S.omax),has=new Set(S.invites.map(i=>i.slug));
+ $('#otab').innerHTML=L.length?`<table class="cards"><thead><tr><th>When</th><th>Address</th><th>Design</th><th class="r">Amount</th><th>Status</th><th>Customer</th><th></th></tr></thead><tbody>${M.map(o=>`<tr><td data-l="When" class="small">${esc(oWhen(o.at))}</td><td data-l="Address">${o.slug?`<b>${esc(o.slug)}</b>`:'<span class="dim">None</span>'}${o.code?`<div class="dim small">Code ${esc(o.code)}</div>`:''}</td><td data-l="Design" class="small">${esc(TN[o.tpl]||o.tpl||'')}</td><td data-l="Amount" class="r">${o.status==='free'?'Free':esc(cash(o.amount,o.currency))}</td>
+  <td data-l="Status"><span class="pill stat p-${esc(o.status)}">${esc(OST[o.status]||o.status)}</span>${o.reason?`<div class="dim small">${esc(o.reason)}</div>`:''}</td><td data-l="Customer" class="small">${esc(o.phone||'')}${o.email?`<div class="dim" style="overflow-wrap:anywhere">${esc(o.email)}</div>`:''}</td>
+  <td data-l="" class="ac"><div class="acts">${o.phone?`<a class="btn l s" href="${esc(waL(o.phone))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${o.slug&&has.has(o.slug)?`<button class="btn l s" data-iq="${esc(o.slug)}">Invitation</button>`:''}</div></td></tr>`).join('')}</tbody></table>${L.length>M.length?`<button class="btn l" id="oMore" style="margin-top:14px">Show more (${num(L.length-M.length)})</button>`:''}`:`<p class="empty">${O.length?'Nothing matches.':'No orders yet.'}</p>`}
+$('#ofilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.ofilt=b.dataset.f;S.omax=60;renderOrders()}});$('#oq').addEventListener('input',renderOrders);
+$('#otab').addEventListener('click',e=>{if(e.target.id==='oMore'){S.omax+=100;renderOrders()}});
+
+/* ---- venues and who has paid ---- */
+function renderVenues(){const V=S.partners.filter(p=>p.kind==='business'&&p.plan),K={all:['All',()=>true],must:['Not paid',p=>['due','locked'].includes(p.plan.state)],trial:['Free month',p=>p.plan.state==='trial'],active:['Paying',p=>p.plan.state==='active'],free:['Never pays',p=>p.plan.state==='free']};
+ const c=k=>V.filter(K[k][1]).length;
+ $('#vk').innerHTML=tilesHtml([['Venues',num(V.length),`${num(V.filter(p=>p.loginOn).length)} with sign-in on`],['Paying',num(c('active')),'paid or on autopay'],['Free month',num(c('trial')),`${num(V.filter(p=>p.plan.state==='trial'&&p.plan.daysLeft<=7).length)} end in 7 days`],['Not paid',num(c('must')),'due or closed']]);
+ $('#vfilt').innerHTML=Object.entries(K).filter(([k])=>k==='all'||c(k)).map(([k,[l]])=>`<button type="button" data-f="${k}" class="${S.vfilt===k?'on':''}">${l} · ${num(c(k))}</button>`).join('');
+ if(!S.hadP){$('#vtab').innerHTML=`<p class="empty">${S.partnersTried?NOLIST:'Loading…'}</p>`;return}
+ if(S.vfilt!=='all'&&!c(S.vfilt))S.vfilt='all';
+ const q=$('#vq').value.trim().toLowerCase(),d=digits(q),ord=['locked','due','trial','active','free'],L=V.filter(p=>K[S.vfilt][1](p)&&(!q||pHit(p,q,d))).sort((a,b)=>ord.indexOf(a.plan.state)-ord.indexOf(b.plan.state)||a.name.localeCompare(b.name));
+ $('#vtab').innerHTML=!V.length?'<p class="empty">No venues yet. Add one, or approve a request from a hall.</p>':L.length?`<table class="cards"><thead><tr><th>Venue</th><th>Payment</th><th>Until</th><th>Last payment</th><th></th></tr></thead><tbody>${L.map(p=>{const P=p.plan,x=(p.planPays||[]).slice(-1)[0],until=P.state==='trial'?P.trialEnd:P.state==='free'?'':paidTo(P);
+  return `<tr><td data-l=""><b>${esc(p.name)}</b>${p.city?`<div class="dim small">${esc(p.city)}</div>`:''}${p.loginOn?'':'<div class="small" style="color:var(--bad)">Sign-in is off</div>'}</td><td data-l="Payment"><span class="pill stat p-${VCL[P.state]}">${VST[P.state]}</span>${auto(P)?'<div class="dim small">Autopay on</div>':''}</td><td data-l="Until" class="small">${until?fmtD(until):'<span class="dim">–</span>'}${P.state==='trial'?`<div class="dim">ends ${inDays(dLeft(P.trialEnd))}</div>`:''}</td><td data-l="Last payment" class="small">${x?`${rs(x.amount)}<div class="dim">${fmtD(x.date)}, ${esc(x.by)}</div>`:'<span class="dim">None recorded</span>'}</td>
+  <td data-l="" class="ac"><div class="acts">${P.state==='free'?'':`<button class="btn l s" data-pay="${esc(p.id)}">Record payment</button>${P.state!=='active'&&p.phone?`<a class="btn l s" href="${esc(waL(p.phone,payMsg(p,P)))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`:''}`}<button class="btn s" data-acc="${esc(p.id)}">Open</button></div></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Nothing matches.</p>'}
+const pHit=(p,q,d)=>[p.name,p.city,p.id,p.handle,p.platform,p.email,p.phone].join(' ').toLowerCase().includes(q)||(d&&waN(p.phone).includes(d));
+$('#vfilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.vfilt=b.dataset.f;renderVenues()}});$('#vq').addEventListener('input',renderVenues);
+
+/* ---- money ---- */
+function renderMoney(){const m=today().slice(0,7),prev=addDays(m+'-01',-1).slice(0,7),PER={month:['This month',m],last:['Last month',prev],all:['Since the start','']},on=d=>String(d).startsWith(PER[S.mper][1]);
+ $('#mfilt').innerHTML=Object.entries(PER).map(([k,[l]])=>`<button type="button" data-f="${k}" class="${S.mper===k?'on':''}">${l}</button>`).join('');
+ const O=allOrders().filter(o=>o.status==='paid'&&on(dayOf(o.at))),V=S.partners.flatMap(p=>(p.planPays||[]).filter(x=>on(x.date)).map(x=>({...x,p}))).sort((a,b)=>b.date.localeCompare(a.date)),R=partnerRows(),due=R.filter(p=>p.due>0).sort((a,b)=>b.due-a.due),out=R.flatMap(p=>(p.payouts||[]).filter(x=>on(x.date))),sum=(L,f)=>L.reduce((a,x)=>a+(+f(x)||0),0);
+ $('#mk').innerHTML=tilesHtml([['Invitation sales',S.stats?cashSum(O,o=>o.paid):'–',`${num(O.length)} paid orders`],['Venue payments',rs(sum(V,x=>x.amount)),`${num(V.length)} recorded`],['Commission to pay',rs(sum(due,p=>p.due)),`to ${num(due.length)} partner${due.length===1?'':'s'}, today`],['Commission paid',rs(sum(out,x=>x.amount)),PER[S.mper][0].toLowerCase()]]);
+ $('#mVen').innerHTML=V.length?`<table><tbody>${V.map(x=>`<tr><td><b>${esc(x.p.name)}</b><div class="dim small">${fmtD(x.date)}, ${esc(x.by)}, ${num(x.months)} month${x.months===1?'':'s'}</div></td><td class="r"><b>${rs(x.amount)}</b></td><td class="r"><button class="btn l s" data-acc="${esc(x.p.id)}">Open</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No venue payment recorded in this time. Use Record payment in Venues.</p>';
+ $('#mCom').innerHTML=due.length?`<table><tbody>${due.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="dim small">${rs(p.earned)} earned, ${rs(p.paidOut)} paid</div></td><td class="r"><b>${rs(p.due)}</b></td><td class="r"><button class="btn l s" data-acc="${esc(p.id)}">Open</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No commission to pay.</p>'}
+$('#mfilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.mper=b.dataset.f;renderMoney()}});
+
+/* ---- search everything ---- */
+let FR=[];
+function openFind(){const d=$('#dFind');if(d.open)return;$('#fq').value='';drawFind();d.showModal();$('#fq').focus()}
+function drawFind(){const q=$('#fq').value.trim().toLowerCase(),d=digits(q);FR=[];
+ if(q.length<2){$('#fres').innerHTML='<p class="empty" style="padding:10px">Type at least 2 letters. It looks in invitations, orders, venues, partners, requests and codes.</p>';return}
+ const G=(name,L,f)=>L.length?`<h3>${name}</h3>${L.slice(0,6).map(x=>{const[t,sub,pill,run]=f(x);FR.push(run);return `<button type="button" class="fr" data-fr="${FR.length-1}"><span>${esc(t)}<small>${esc(sub)}</small></span>${pill||''}</button>`}).join('')}${L.length>6?`<p class="dim small" style="margin:2px 10px">and ${num(L.length-6)} more</p>`:''}`:'';
+ const acct=p=>[p.name,[p.city,p.phone].filter(Boolean).join(', '),p.plan?`<span class="pill stat p-${VCL[p.plan.state]}">${VST[p.plan.state]}</span>`:'',()=>openPartner(p.id)];
+ const P=S.partners.filter(p=>pHit(p,q,d));
+ const h=G('Invitations',S.invites.filter(i=>[i.slug,i.couple,i.groom,i.bride,i.venue,i.orderId,i.note].join(' ').toLowerCase().includes(q)),i=>[i.slug,[i.couple,i.date?fmtD(i.date):''].filter(Boolean).join(', '),`<span class="pill p-${esc(i.status)}">${esc(i.status)}</span>`,()=>{S.ifilt='all';$('#iq').value=i.slug;show('invites');renderInvites()}])
+  +G('Venues',P.filter(p=>p.kind==='business'),acct)+G('Partners',P.filter(p=>p.kind!=='business'),acct)
+  +G('Orders',allOrders().filter(o=>oHit(o,q,d)),o=>[o.slug||o.phone||o.id,[oWhen(o.at),o.phone].filter(Boolean).join(', '),`<span class="pill stat p-${esc(o.status)}">${esc(OST[o.status]||o.status)}</span>`,()=>{S.ofilt='all';$('#oq').value=o.slug||o.phone||o.id;show('orders');renderOrders()}])
+  +G('Requests',S.joins.filter(j=>[j.name,j.contact,j.city,j.phone,jWhat(j)].join(' ').toLowerCase().includes(q)||(d&&waN(j.phone).includes(d))),j=>[j.name,[jWhat(j),j.city].filter(Boolean).join(', '),'',()=>{show('requests');if(j.status!=='new')$('#jOld').open=true}])
+  +G('Codes',Object.entries(S.codes).filter(([k,c])=>(k+' '+(c.note||'')).toLowerCase().includes(q)),([k,c])=>[k,c.pct?c.pct+'% off':rs(c.off)+' off','',()=>{show('codes');editCode(k)}]);
+ $('#fres').innerHTML=h||'<p class="empty" style="padding:10px">Nothing found. Try a shorter word or the last digits of a phone number.</p>'}
+$('#findBtn').onclick=openFind;$('#fx').onclick=()=>$('#dFind').close();$('#fq').addEventListener('input',drawFind);window.iiFind=openFind;
+$('#dFind').addEventListener('click',e=>{if(e.target===e.currentTarget)return e.currentTarget.close();const b=e.target.closest('[data-fr]');if(b){$('#dFind').close();FR[+b.dataset.fr]()}});
+$('#dFind').addEventListener('keydown',e=>{const B=$$('#fres .fr');if(e.key==='Enter'&&e.target.id==='fq'){e.preventDefault();if(B[0])B[0].click()}else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&B.length){e.preventDefault();const i=B.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1);i<0?$('#fq').focus():B[Math.min(i,B.length-1)].focus()}});
+document.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector('dialog[open]')||$('#app').hidden)return;e.preventDefault();openFind()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ext]');if(b)extend(b.dataset.ext,30,b)});
 
 /* ---- subdomains ---- */
@@ -544,13 +699,13 @@ function partnerRows(){const U=codeUses(),src=(S.stats&&S.stats.traffic&&S.stats
   const earned=p.commType==='flat'?p.commValue*paidN:revenue*p.commValue/100,paid=(p.payouts||[]).reduce((s,x)=>s+(+x.amount||0),0);
   const s=src.find(x=>x.k===p.id);return {...p,codes,sales,paidN,revenue,earned,paidOut:paid,due:Math.max(0,earned-paid),visitors:s?s.visitors:null}})}
 function renderPartners(){
- const R=partnerRows(),cnt=k=>k==='all'?R.length:R.filter(p=>p.status===k).length;
+ const R=partnerRows().filter(p=>p.kind!=='business'),cnt=k=>k==='all'?R.length:R.filter(p=>p.status===k).length;
  const tot=R.reduce((a,p)=>({rev:a.rev+p.revenue,sales:a.sales+p.sales,earned:a.earned+p.earned,due:a.due+p.due}),{rev:0,sales:0,earned:0,due:0});
- $('#pk').innerHTML=[['Collaborators',num(R.length),`${num(cnt('active'))} active`],['Sales through them',num(tot.sales),'orders with their codes'],['Revenue through them',rs(tot.rev),'paid by customers'],['Commission earned',rs(tot.earned),'all time'],['Still to pay',rs(tot.due),'after recorded payouts']].map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s)}</div></div>`).join('');
+ $('#pk').innerHTML=[['Partners',num(R.length),`${num(cnt('active'))} active`],['Sales through them',num(tot.sales),'orders with their codes'],['Revenue through them',rs(tot.rev),'paid by customers'],['Commission earned',rs(tot.earned),'all time'],['Still to pay',rs(tot.due),'after recorded payouts']].map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s)}</div></div>`).join('');
  $('#pfilt').innerHTML=['all','prospect','contacted','active','paused','ended'].filter(k=>k==='all'||cnt(k)).map(k=>`<button data-f="${k}" class="${S.pfilt===k?'on':''}">${k[0].toUpperCase()+k.slice(1)} · ${cnt(k)}</button>`).join('');
  const q=$('#pq').value.trim().toLowerCase(),L=R.filter(p=>(S.pfilt==='all'||p.status===S.pfilt)&&(!q||[p.name,p.handle,p.city,p.platform,p.id,p.codes.join(' ')].join(' ').toLowerCase().includes(q)));
  if(!S.hadP){$('#ptab').innerHTML=`<p class="empty">${NOLIST}</p>`;return}
- if(!R.length){$('#ptab').innerHTML='<p class="empty">No collaborators yet. Add the creators, planners and photographers you work with, give each a code, and their sales and commission are counted here.</p>';return}
+ if(!R.length){$('#ptab').innerHTML='<p class="empty">No partners yet. Add the creators, planners and photographers you work with, give each a code, and their sales and commission are counted here.</p>';return}
  $('#ptab').innerHTML=`<table class="cards"><thead><tr><th>Name</th><th>Platform</th><th>Status</th><th>Account</th><th>Codes</th><th>Referral link</th><th class="r">Visitors</th><th class="r">Sales</th><th class="r">Revenue</th><th class="r">Commission</th><th class="r">Due</th><th></th></tr></thead><tbody>${L.map(p=>{const link=`https://${DOM}/?ref=${p.id}`,wa=String(p.phone||'').replace(/\D/g,'');
   return `<tr><td data-l=""><b>${esc(p.name)}</b>${p.kind==='business'?' <span class="pill p-on">Business</span>':''}${p.handle?`<div class="dim small">@${esc(p.handle)}${p.followers?' · '+esc(p.followers):''}</div>`:''}</td><td data-l="Platform" class="small">${esc(p.platform)}${p.city?`<div class="dim">${esc(p.city)}</div>`:''}</td><td data-l="Status"><span class="pill p-${esc(p.status)}">${esc(p.status)}</span></td>
   <td data-l="Account">${p.loginOn?'<span class="pill p-on">On</span>':p.hasLogin?'<span class="pill p-off">Off</span>':'<span class="dim small">none</span>'}${p.discountPct||p.freePages?`<div class="dim small">${p.discountPct?p.discountPct+'% off':''}${p.discountPct&&p.freePages?' · ':''}${p.freePages?p.freePages+' free':''}</div>`:''}</td>
@@ -568,7 +723,7 @@ function editPartner(id,pre){const p=S.partners.find(x=>x.id===id)||Object.assig
  const biz=()=>{const b=$('#pKind').value==='business';document.querySelectorAll('#dP .bizOnly').forEach(x=>x.hidden=!b);if(b&&!PE&&$('#pPlat').value==='Instagram')$('#pPlat').value='Venue'};
  $('#pKind').value=p.kind==='business'?'business':'creator';$('#pBizType').value=p.bizType||'venue';$('#pTrial').value=p.trialEnd||(p.kind==='business'?addDays(p.since||today(),30):'');$('#pCards').value=p.cardsPerMonth??(p.kind==='business'?10:'');$('#pFreePlan').checked=p.planOverride==='free';
  $('#pKind').onchange=()=>{if($('#pKind').value==='business'){if(!$('#pTrial').value)$('#pTrial').value=addDays($('#pSince').value||today(),30);if($('#pCards').value==='')$('#pCards').value=10}biz()};setTimeout(biz,0);
- $('#pT').textContent=id?p.name:p.kind==='business'?'Add a business':'Add a collaborator';$('#pErr').textContent='';$('#pDel').hidden=!id;
+ $('#pT').textContent=id?p.name:p.kind==='business'?'Add a venue':'Add a partner';$('#pErr').textContent='';$('#pDel').hidden=!id;
  [['pDisc','discountPct'],['pFree','freePages'],['pName','name'],['pId','id'],['pHandle','handle'],['pFol','followers'],['pPhone','phone'],['pEmail','email'],['pCity','city'],['pStatus','status'],['pCT','commType'],['pCV','commValue'],['pSince','since'],['pNotes','notes'],['pPlat','platform']].forEach(([el,k])=>$('#'+el).value=p[k]??'');
  $('#pId').disabled=!!id;$('#pName').oninput=()=>{if(!PE)$('#pId').value=slugify($('#pName').value)};
  const codes=id?Object.entries(S.codes).filter(([,c])=>c.partner===id).map(([k])=>k):[];$('#pCodes').innerHTML=codes.length?codes.map(k=>`<code>${esc(k)}</code>`).join(' '):'None yet. Save, then use "+ code".';
@@ -581,20 +736,20 @@ async function savePartners(list,btn,msg){return busy(btn,async()=>{if(!S.hadP)t
 $('#fP').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();
  const id=PE||slugify($('#pId').value||$('#pName').value);if(!id){$('#pErr').textContent='Give a name.';return}
  if(!PE&&S.partners.some(p=>p.id===id)){$('#pErr').textContent=`The referral id "${id}" is already used.`;return}
- const p={id,name:$('#pName').value.trim(),handle:$('#pHandle').value,followers:$('#pFol').value,platform:$('#pPlat').value,phone:$('#pPhone').value,email:$('#pEmail').value,city:$('#pCity').value,status:$('#pStatus').value,commType:$('#pCT').value,commValue:+$('#pCV').value||0,since:$('#pSince').value,notes:$('#pNotes').value,payouts:PAYS,discountPct:+$('#pDisc').value||0,freePages:+$('#pFree').value||0,loginOn:$('#pLogin').checked,
+ const was=S.partners.find(x=>x.id===PE);
+ const p={...(was||{}),id,name:$('#pName').value.trim(),handle:$('#pHandle').value,followers:$('#pFol').value,platform:$('#pPlat').value,phone:$('#pPhone').value,email:$('#pEmail').value,city:$('#pCity').value,status:$('#pStatus').value,commType:$('#pCT').value,commValue:+$('#pCV').value||0,since:$('#pSince').value,notes:$('#pNotes').value,payouts:PAYS,discountPct:+$('#pDisc').value||0,freePages:+$('#pFree').value||0,loginOn:$('#pLogin').checked,
   kind:$('#pKind').value,bizType:$('#pKind').value==='business'?$('#pBizType').value:'',trialEnd:$('#pKind').value==='business'?$('#pTrial').value:'',cardsPerMonth:$('#pKind').value==='business'?Math.max(0,+$('#pCards').value||0):0,planOverride:$('#pKind').value==='business'&&$('#pFreePlan').checked?'free':''};
- const was=S.partners.find(x=>x.id===PE);if(was&&was.sub)p.sub=was.sub;
  const list=PE?S.partners.map(x=>x.id===PE?p:x):[...S.partners,p];
  if(await savePartners(list,$('#pSave'),`Saved ${p.name}.`))$('#dP').close()});
 $('#pDel').onclick=async()=>{const p=S.partners.find(x=>x.id===PE);if(!p||!confirm(`Delete ${p.name}? Their codes keep working until you switch them off.`))return;if(await savePartners(S.partners.filter(x=>x.id!==PE),$('#pDel'),`Deleted ${p.name}.`))$('#dP').close()};
 $('#addP').onclick=()=>editPartner(null);$('#addB').onclick=()=>editPartner(null,{kind:'business',status:'active',platform:'Venue',cardsPerMonth:10});
 
 /* ---- removal requests from collaborators ---- */
-function reqRows(list,withName){return `<table class="cards"><thead><tr><th>Asked</th>${withName?'<th>Collaborator</th>':''}<th>Page</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td data-l="Asked" class="small">${fmtD(String(r.at).slice(0,10))}</td>${withName?`<td data-l="Collaborator">${esc(r.name||r.pid)}</td>`:''}<td data-l="Page"><a class="link" href="https://${esc(r.slug)}.${DOM}" target="_blank" rel="noopener">${esc(r.slug)}</a></td><td data-l="Reason" class="small">${esc(r.reason||'–')}</td><td data-l="Status"><span class="pill p-${r.status==='pending'?'paused':r.status==='approved'?'on':'off'}">${esc(r.status)}</span>${r.answer?`<div class="dim small">${esc(r.answer)}</div>`:''}</td><td data-l="" class="ac"><div class="acts">${r.status==='pending'?`<button class="btn d s" data-rqa="${esc(r.rid)}">Approve &amp; remove</button><button class="btn l s" data-rqr="${esc(r.rid)}">Reject</button>`:''}</div></td></tr>`).join('')}</tbody></table>`}
+function reqRows(list,withName){return `<table class="cards"><thead><tr><th>Asked</th>${withName?'<th>From</th>':''}<th>Page</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td data-l="Asked" class="small">${fmtD(String(r.at).slice(0,10))}</td>${withName?`<td data-l="Partner">${esc(r.name||r.pid)}</td>`:''}<td data-l="Page"><a class="link" href="https://${esc(r.slug)}.${DOM}" target="_blank" rel="noopener">${esc(r.slug)}</a></td><td data-l="Reason" class="small">${esc(r.reason||'–')}</td><td data-l="Status"><span class="pill p-${r.status==='pending'?'paused':r.status==='approved'?'on':'off'}">${esc(r.status)}</span>${r.answer?`<div class="dim small">${esc(r.answer)}</div>`:''}</td><td data-l="" class="ac"><div class="acts">${r.status==='pending'?`<button class="btn d s" data-rqa="${esc(r.rid)}">Approve &amp; remove</button><button class="btn l s" data-rqr="${esc(r.rid)}">Reject</button>`:''}</div></td></tr>`).join('')}</tbody></table>`}
 function renderRequests(){const P=S.requests.filter(r=>r.status==='pending');$('#reqBox').hidden=!P.length;$('#reqList').innerHTML=P.length?reqRows(P,true):'';
- renderJoins();const n=P.length+S.joins.filter(j=>j.status==='new').length,t=$('#tabs [data-t=partners]');let b=t.querySelector('.tbadge');if(n){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n}else if(b)b.remove()}
+ renderJoins();badge('requests',P.length+S.joins.filter(j=>j.status==='new').length)}
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-rqa]'),r=e.target.closest('[data-rqr]');if(!a&&!r)return;const rid=(a||r).dataset[a?'rqa':'rqr'],q=S.requests.find(x=>x.rid===rid);if(!q)return;
- let answer='';if(a){if(!confirm(`Remove ${q.slug}.${DOM} for ${q.name}? Guests will see "Invitation not found".`))return}else{answer=await ask('Reject this request','A short answer for '+(q.name||'the collaborator')+' (optional)','','They see this on their dashboard.');if(answer===null)return}
+ let answer='';if(a){if(!confirm(`Remove ${q.slug}.${DOM} for ${q.name}? Guests will see "Invitation not found".`))return}else{answer=await ask('Reject this request','A short answer for '+(q.name||'them')+' (optional)','','They see this on their dashboard.');if(answer===null)return}
  await busy(a||r,async()=>{const j=await post('request.decide',{rid,approve:!!a,answer,media:!!a});const k=S.requests.findIndex(x=>x.rid===rid);S.requests[k]=j.request;if(j.removed){S.invites=S.invites.filter(i=>i.slug!==q.slug);renderInvites()}renderRequests();renderOverview();if(PD)openPartner(PD,true);toast(a?(j.removed?`Removed ${q.slug}.`:`Approved; ${q.slug} was already gone.`):'Request rejected.')})});
 
 /* ---- wedding services that filled in join.html ---- */
@@ -618,21 +773,26 @@ $('#fJ').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==
 
 /* ---- one collaborator's full page ---- */
 let PD=null;
-async function openPartner(id,quiet){PD=id;const p0=S.partners.find(x=>x.id===id);if(!p0)return closePartner();
- $('#plist').hidden=true;$('#pdetail').hidden=false;if(!quiet){$('#pdetail').innerHTML='<p class="empty">Loading…</p>';window.scrollTo(0,0)}
+let PT='over';
+async function openPartner(id,quiet){const p0=S.partners.find(x=>x.id===id);if(!p0)return closePartner();
+ const home=p0.kind==='business'?'venues':'partners';if(TAB!==home)show(home);if(PD!==id)PT='over';PD=id;
+ $('[data-p='+home+']').prepend($('#pdetail'));$('#plist').hidden=$('#vlist').hidden=true;$('#pdetail').hidden=false;if(!quiet){$('#pdetail').innerHTML='<p class="empty">Loading…</p>';window.scrollTo(0,0)}
  let d;try{d=await api('partner.detail',{id})}catch(e){$('#pdetail').innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
  if(PD!==id)return;const p={...p0,...d.partner},row=partnerRows().find(x=>x.id===id)||{codes:[],sales:0,revenue:0,earned:0,due:0,paidOut:0};
  const L=d.ledger||[],spent=L.reduce((a,x)=>a+(+x.amount||0),0),freeUsed=L.filter(x=>x.free).length,live=(d.pages||[]).filter(x=>x.status==='live').length,wa=String(p.phone||'').replace(/\D/g,'');
  const tiles=[['Pages created',num(L.length),`${num(live)} live now`],['Paid by them',rs(spent),'for their own pages'],['Free pages',p.freePages?`${num(freeUsed)} / ${num(p.freePages)}`:'–',p.freePages?`${num(Math.max(0,p.freePages-freeUsed))} left`:'none allocated'],
   ['Sales from codes',num(row.sales),rs(row.revenue)+' revenue'],['Commission',rs(row.earned),`${rs(row.paidOut)} paid`],['Due to them',rs(row.due),'after payouts']];
  const U=d.uses||[];
- $('#pdetail').innerHTML=`<div class="tools"><button class="btn l s" id="pdBack">← All collaborators</button></div>
+ $('#pdetail').innerHTML=`<div class="tools"><button class="btn l s" id="pdBack">← ${p.kind==='business'?'All venues':'All partners'}</button></div>
  <section class="card" style="margin-top:0"><h2 style="font-size:22px;margin-bottom:6px">${esc(p.name)} <span class="pill p-${esc(p.status)}">${esc(p.status)}</span>${p.loginOn?'<span class="pill p-on">Account on</span>':''}
   <span class="sp"><button class="btn l s" id="pdEdit">Edit details</button>${wa?`<a class="btn l s" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="btn s" id="pdPw">${p.hasLogin?'Reset password':'Create account'}</button>${p.hasLogin?`<button class="btn l s" id="pdLogin">${p.loginOn?'Turn sign-in off':'Turn sign-in on'}</button>`:''}</span></h2>
   <p class="muted small" style="margin:0">${[p.platform,p.handle?'@'+p.handle:'',p.followers?p.followers+' followers':'',p.city,p.since?'since '+fmtD(p.since):''].filter(Boolean).map(esc).join(' · ')} · id <code>${esc(p.id)}</code></p></section>
- <div class="grid k" style="margin-top:16px">${tiles.map(([l,n,s2])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s2)}</div></div>`).join('')}</div>
- ${d.biz?bizCard(p,d.biz)+pageCard(p,d.biz):''}
- <section class="grid two">
+ <div class="ptabs" role="tablist" aria-label="Account">${[['over','Overview'],...(d.biz?[['pay','Payment'],['page','Customer page']]:[]),['pages','Invitations'],['deal','Prices and codes'],['acc','Access']].map(([k,l])=>`<button type="button" role="tab" data-ptab="${k}">${l}</button>`).join('')}</div>
+ <div data-pt="over"><div class="grid k" style="margin-top:16px">${tilesHtml(d.biz?[...bizTiles(d.biz),...tiles.slice(0,2)]:tiles)}</div>
+ ${(d.requests||[]).length?`<section class="card"><h2>Their removal requests</h2>${reqRows(d.requests,false)}</section>`:''}
+ ${p.notes?`<section class="card"><h2>Notes</h2><p style="margin:0;white-space:pre-wrap">${esc(p.notes)}</p></section>`:''}</div>
+ ${d.biz?`<div data-pt="pay">${bizCard(p,d.biz)}</div><div data-pt="page">${pageCard(p,d.biz)||'<section class="card"><p class="empty">Their page could not be loaded just now.</p></section>'}</div>`:''}
+ <div data-pt="deal"><section class="grid two">
   <div class="card"><h2>Their discount</h2><p class="muted small" style="margin-top:0">Applied on its own when they make a page while signed in to their account. Free pages are used first.</p>
    <div class="g2"><div><label class="f" for="pdDisc">% off every design</label><input id="pdDisc" type="number" min="0" max="100" value="${+p.discountPct||0}"></div><div><label class="f" for="pdFree">Free pages</label><input id="pdFree" type="number" min="0" value="${+p.freePages||0}"></div></div>
    <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="pdSaveDeal">Save discount</button><span class="muted small" id="pdDealNote"></span></div></div>
@@ -641,19 +801,20 @@ async function openPartner(id,quiet){PD=id;const p0=S.partners.find(x=>x.id===id
    ${row.codes.length?`<table><tbody>${row.codes.map(k=>{const c=S.codes[k]||{};return `<tr><td><code>${esc(k)}</code></td><td>${c.pct?c.pct+'%':rs(c.off)} off</td><td class="r small">${c.disabled?'<span class="pill p-off">off</span>':'<span class="pill p-on">on</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No codes yet.</p>'}
    <p class="muted small" style="margin:10px 0 0">Commission: ${p.commType==='flat'?rs(p.commValue)+' per paid order':(+p.commValue||0)+'% of each sale'} with their codes.</p></div>
  </section>
- <section class="card"><h2>Pages on the site (${num((d.pages||[]).length)})</h2>${(d.pages||[]).length?`<div class="scroll"><table class="cards"><thead><tr><th>Address</th><th>Couple</th><th>Template</th><th>Live until</th><th>Status</th><th></th></tr></thead><tbody>${d.pages.map(i=>`<tr><td data-l="Address"><a class="link" href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a></td><td data-l="Couple">${esc(i.couple)}</td><td data-l="Template" class="small">${esc(i.template)}</td><td data-l="Live until" class="small">${fmtD(i.pausedUntil||i.until)}</td><td data-l="Status"><span class="pill p-${esc(i.status)}">${esc(i.status)}</span></td><td data-l="" class="ac"><div class="acts"><button class="btn l s" data-pgo="${esc(i.slug)}">Manage</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">None of their pages are on the site right now.</p>'}</section>
- <section class="grid two">
-  <div class="card"><h2>Track record (${num(L.length)})</h2>${L.length?`<div class="scroll"><table class="cards"><thead><tr><th>Date</th><th>Address</th><th>Template</th><th class="r">Price</th></tr></thead><tbody>${L.map(e=>`<tr><td data-l="Date" class="small">${fmtD(String(e.at).slice(0,10))}</td><td data-l="Address"><b>${esc(e.slug)}</b><div class="dim small">${esc(e.couple||'')}</div></td><td data-l="Template" class="small">${esc(e.tpl)}</td><td data-l="Price" class="r">${e.free?'<span class="pill p-demo">Free</span>':rs(e.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Every page they make while signed in is recorded here, and stays here after it ends.</p>'}</div>
+ <section>
   <div class="card"><h2>Sales from their codes (${num(U.length)})</h2>${U.length?`<div class="scroll"><table class="cards"><thead><tr><th>Date</th><th>Code</th><th>Address</th><th class="r">Sale</th></tr></thead><tbody>${U.map(u=>`<tr><td data-l="Date" class="small">${fmtD(String(u.at).slice(0,10))}</td><td data-l="Code"><code>${esc(u.code)}</code></td><td data-l="Address" class="small">${esc(u.slug)}</td><td data-l="Sale" class="r">${u.free?'Free':u.amount?rs(u.amount):'Paid'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No one has used their codes yet.</p>'}
    <h2 style="margin-top:18px">Payouts<span class="sp"><button class="btn l s" id="pdPay">+ Record payout</button></span></h2>${(p.payouts||[]).length?`<table><tbody>${p.payouts.map(x=>`<tr><td>${fmtD(x.date)}</td><td class="r"><b>${rs(x.amount)}</b></td><td class="small muted">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No payouts recorded.</p>'}</div>
- </section>
- <section class="grid two">
+ </section></div>
+ <div data-pt="pages"><section class="card"><h2>Invitations on the site (${num((d.pages||[]).length)})</h2>${(d.pages||[]).length?`<div class="scroll"><table class="cards"><thead><tr><th>Address</th><th>Couple</th><th>Template</th><th>Live until</th><th>Status</th><th></th></tr></thead><tbody>${d.pages.map(i=>`<tr><td data-l="Address"><a class="link" href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a></td><td data-l="Couple">${esc(i.couple)}</td><td data-l="Template" class="small">${esc(i.template)}</td><td data-l="Live until" class="small">${fmtD(i.pausedUntil||i.until)}</td><td data-l="Status"><span class="pill p-${esc(i.status)}">${esc(i.status)}</span></td><td data-l="" class="ac"><div class="acts"><button class="btn l s" data-pgo="${esc(i.slug)}">Manage</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">None of their pages are on the site right now.</p>'}</section>
+ <section>
+  <div class="card"><h2>Every invitation they made (${num(L.length)})</h2>${L.length?`<div class="scroll"><table class="cards"><thead><tr><th>Date</th><th>Address</th><th>Template</th><th class="r">Price</th></tr></thead><tbody>${L.map(e=>`<tr><td data-l="Date" class="small">${fmtD(String(e.at).slice(0,10))}</td><td data-l="Address"><b>${esc(e.slug)}</b><div class="dim small">${esc(e.couple||'')}</div></td><td data-l="Template" class="small">${esc(e.tpl)}</td><td data-l="Price" class="r">${e.free?'<span class="pill p-demo">Free</span>':rs(e.amount)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Every page they make while signed in is recorded here, and stays here after it ends.</p>'}</div>
+ </section></div>
+ <div data-pt="acc"><section class="grid two">
   <div class="card"><h2>What they can do</h2>${[['create','Make pages','Design and publish invitations at their own price'],['sales','See their sales graph','Sales, commission and payouts on their dashboard'],['password','Change their password','From their own dashboard'],['activity','See their sign-in activity','Their recent sign-ins and wrong passwords'],['codes','Make their own discount codes','Up to the maximum below'],['domains','Ask to remove their pages','You approve or reject each request']].map(([k,l,d2])=>`<label class="perm"><input type="checkbox" data-perm="${k}" ${(p.perms||{})[k]!==false&&!(k==='codes'&&!(p.perms||{}).codes)?'checked':''}><span><b>${l}</b>${d2}</span></label>`).join('')}
    <div class="g2" style="align-items:end"><div><label class="f" for="pdMax">Their codes: at most % off</label><input id="pdMax" type="number" min="1" max="100" value="${+p.codeMaxPct||10}"></div><div><button class="btn" id="pdSavePerm" style="margin-bottom:2px">Save what they can do</button></div></div></div>
   <div class="card"><h2>Sign-in activity</h2>${(d.logins||[]).length?`<div class="scroll" style="max-height:330px"><table class="cards"><thead><tr><th>When</th><th>Result</th><th>Device</th><th>Place</th><th>IP</th></tr></thead><tbody>${d.logins.map(x=>`<tr><td data-l="When" class="small">${new Date(x.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td data-l="Result">${x.ok?'<span class="pill p-on">Signed in</span>':'<span class="pill p-off">Wrong password</span>'}</td><td data-l="Device" class="small">${esc(x.device||'')}</td><td data-l="Place" class="small">${esc([x.city,x.country].filter(Boolean).join(', ')||'–')}</td><td data-l="IP" class="small dim">${esc(x.ip||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No sign-ins yet.</p>'}</div>
- </section>
- ${(d.requests||[]).length?`<section class="card"><h2>Their removal requests</h2>${reqRows(d.requests,false)}</section>`:''}
- ${p.notes?`<section class="card"><h2>Notes</h2><p style="margin:0;white-space:pre-wrap">${esc(p.notes)}</p></section>`:''}`;
+ </section></div>`;
+ const pt=k=>{PT=$('#pdetail [data-ptab='+k+']')?k:'over';$('#pdetail').querySelectorAll('[data-ptab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ptab===PT));$('#pdetail').querySelectorAll('[data-pt]').forEach(x=>x.hidden=x.dataset.pt!==PT)};pt(PT);$('#pdetail').querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>pt(b.dataset.ptab));
  $('#pdBack').onclick=closePartner;$('#pdEdit').onclick=()=>editPartner(id);const be=$('#pdBizEdit');if(be)be.onclick=()=>editPartner(id);$('#pdPay').onclick=()=>editPartner(id);if(d.biz)wirePay(p,d.biz.plan);const pg=$('#pdPage');if(pg)pg.onclick=()=>editPage(p,d.biz);
  $('#pdPw').onclick=e=>busy(e.target,async()=>{if(p.hasLogin&&!confirm(`Make a new password for ${p.name}? Their old one stops working.`))return;const j=await post('partner.password',{id});const k=S.partners.findIndex(x=>x.id===id);if(k>=0)S.partners[k]=j.partner;showPw(j.partner,j.password);renderPartners();openPartner(id,true)});
  const lg=$('#pdLogin');if(lg)lg.onclick=e=>savePartners(S.partners.map(x=>x.id===id?{...x,loginOn:!x.loginOn}:x),e.target,`${p.name}: sign-in ${p.loginOn?'off':'on'}.`);
@@ -661,25 +822,27 @@ async function openPartner(id,quiet){PD=id;const p0=S.partners.find(x=>x.id===id
  $('#pdSaveDeal').onclick=e=>{const v=Math.max(0,Math.min(100,+$('#pdDisc').value||0)),f=Math.max(0,+$('#pdFree').value||0);savePartners(S.partners.map(x=>x.id===id?{...x,discountPct:v,freePages:f}:x),e.target,`Saved: ${p.name} gets ${v}% off${f?` and ${f} free pages`:''}.`)};
  $('#pdetail').querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{show('invites');$('#iq').value=b.dataset.pgo;renderInvites()});
  $('#pdetail').querySelectorAll('[data-newcode]').forEach(b=>b.onclick=()=>editCode(null,b.dataset.newcode))}
+const bizTiles=b=>[['Bookings',num(b.bookings),`${num(b.upcoming)} upcoming`],['Money in this month',rs(b.collectedMonth),'recorded by them'],['Save the Date cards',`${num(b.cardsUsed)} / ${num(b.plan.cardsPerMonth)}`,'used this month']];
 function bizCard(p,b){const P=b.plan,st={trial:['Free trial','paused'],active:['Paying','on'],due:['Payment due','paused'],locked:[P.must?'Payment needed':'Ended','off'],free:['Free plan','on']}[P.state]||[P.state,'off'];
  return `<section class="card"><h2>Business plan <span class="pill p-${st[1]}">${st[0]}</span><span class="sp"><a class="btn l s" href="${esc(b.publicUrl)}" target="_blank" rel="noopener">Public calendar</a><button class="btn l s" id="pdBizEdit">Change plan</button></span></h2>
-  <div class="grid k" style="margin-top:0">${[['Trial until',P.must?'–':fmtD(P.trialEnd),P.must?'no free month':P.state==='trial'?P.daysLeft+' days left':''],['Monthly fee','₹'+P.fee,P.sub?('Autopay: '+(P.sub.status||'–')):'No autopay yet'],['Paid until',fmtD([P.paidUntil||'',(P.sub&&P.sub.paidTill)||''].sort().pop())||'–',P.sub&&P.sub.nextCharge?'next '+fmtD(P.sub.nextCharge):''],['Save the Date cards',`${num(b.cardsUsed)} / ${num(P.cardsPerMonth)}`,'used this month'],['Bookings',num(b.bookings),`${num(b.upcoming)} upcoming`],['Money in this month',rs(b.collectedMonth),'recorded by them']].map(([l,n,s2])=>`<div class="tile" style="padding:4px 0"><div class="l">${esc(l)}</div><div class="n" style="font-size:20px">${esc(n)}</div><div class="s">${esc(s2)}</div></div>`).join('')}</div>
+  <div class="grid k" style="margin-top:0">${[['Trial until',P.must?'–':fmtD(P.trialEnd),P.must?'no free month':P.state==='trial'?P.daysLeft+' days left':''],['Monthly fee','₹'+P.fee,P.sub?('Autopay: '+(P.sub.status||'–')):'No autopay yet'],['Paid until',fmtD([P.paidUntil||'',(P.sub&&P.sub.paidTill)||''].sort().pop())||'–',P.sub&&P.sub.nextCharge?'next '+fmtD(P.sub.nextCharge):'']].map(([l,n,s2])=>`<div class="tile" style="padding:4px 0"><div class="l">${esc(l)}</div><div class="n" style="font-size:20px">${esc(n)}</div><div class="s">${esc(s2)}</div></div>`).join('')}</div>
   <p class="muted small" style="margin:8px 0 0">${esc(b.venue||p.name)} · ${num(b.spaces)} hall${b.spaces===1?'':'s'} or team${b.spaces===1?'':'s'}. They sign in at <a href="/business.html" target="_blank">business.html</a>. Extend the trial or change the cards a month with <b>Change plan</b>.</p>${payBox(p,P)}</section>`}
 /* must this business pay before it can use its account, and payments taken by hand */
 const PAYM={'':['Free month first','They try it free, then pay every month.'],pay:['Payment needed','Closed until they pay. No free days.'],free:['Never pays','A free account from you.']};
-function payBox(p,P){const m=p.planOverride||'',L=p.planPays||[],w=String(p.phone||'').replace(/\D/g,''),ask=P.state==='locked'||P.state==='due'||P.state==='trial';
- const msg=`Assalamu alaikum ${p.name},\n\n${P.state==='trial'?`Your free month with Inshallah Invites runs until ${fmtD(P.trialEnd)}. After that the monthly plan is ₹${P.fee}.`:`Your Inshallah Invites business account needs its monthly payment of ₹${P.fee} to stay open.`}\n\nYou can pay by card or UPI in your account under Settings:\nhttps://${DOM}/business.html#settings\n\nYour bookings and accounts are safe. Thank you!`;
+const payMsg=(p,P)=>`Assalamu alaikum ${p.name},\n\n${P.state==='trial'?`Your free month with Inshallah Invites runs until ${fmtD(P.trialEnd)}. After that the monthly plan is ₹${P.fee}.`:`Your Inshallah Invites business account needs its monthly payment of ₹${P.fee} to stay open.`}\n\nYou can pay by card or UPI in your account under Settings:\nhttps://${DOM}/business.html#settings\n\nYour bookings and accounts are safe. Thank you!`;
+function payBox(p,P){const m=p.planOverride||'',L=p.planPays||[],ask=P.state==='locked'||P.state==='due'||P.state==='trial';
  return `<div id="payBox" style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px"><h3 style="margin:0 0 8px;font-size:16px">Payment</h3>
   <div class="grid pm3" role="radiogroup" aria-label="Payment">${Object.entries(PAYM).map(([k,[t,d]])=>`<label class="sw" style="margin:0"><input type="radio" name="pmode" value="${k}" ${m===k?'checked':''}> <span><b>${t}</b><br><span class="muted small">${d}</span></span></label>`).join('')}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn s" id="payAdd">+ Record a payment</button>${ask&&m!=='free'?`<a class="btn l s" id="payAsk" href="https://wa.me/${w}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Ask for payment on WhatsApp</a>`:''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn s" id="payAdd">+ Record a payment</button>${ask&&m!=='free'?`<a class="btn l s" id="payAsk" href="${esc(waL(p.phone,payMsg(p,P)))}" target="_blank" rel="noopener">Ask for payment on WhatsApp</a>`:''}</div>
   ${L.length?`<table style="margin-top:12px"><tbody>${L.map((x,i)=>`<tr><td>${fmtD(x.date)}</td><td><b>${rs(x.amount)}</b> <span class="muted small">${esc(x.by)} · ${num(x.months)} month${x.months===1?'':'s'}</span></td><td class="small">Until ${fmtD(x.until)}</td><td class="r">${i===L.length-1?'<button class="btn d s" id="payUndo">Take back</button>':''}</td></tr>`).reverse().join('')}</tbody></table>`:''}</div>`}
-async function setPlan(id,body,el,msg){const done=await busy(el,async()=>{const r=await post('partner.plan',{id,...body});S.partners=S.partners.map(x=>x.id===id?r.partner:x);renderPartners();toast(msg);return true});await openPartner(id,true);return done}
+async function setPlan(id,body,el,msg){const done=await busy(el,async()=>{const r=await post('partner.plan',{id,...body});S.partners=S.partners.map(x=>x.id===id?r.partner:x);renderPartners();renderOverview();toast(msg);return true});await openPartner(id,true);return done}
+function recordPay(p,P){$('#yN').textContent=p.name;$('#yErr').textContent='';$('#yAmt').value=P.fee;$('#yMon').value='1';$('#yBy').value='UPI';$('#yDate').value=$('#yDate').max=today();$('#yMon').onchange=()=>{$('#yAmt').value=P.fee*$('#yMon').value};
+  $('#yGo').onclick=async e=>{e.preventDefault();await busy(e.target,async()=>{try{const r=await post('partner.plan',{id:p.id,do:'paid',amount:+$('#yAmt').value,months:+$('#yMon').value,by:$('#yBy').value,date:$('#yDate').value});S.partners=S.partners.map(x=>x.id===p.id?r.partner:x);$('#dY').close();renderPartners();renderOverview();toast(`Saved. ${p.name} is paid until ${fmtD(r.partner.paidUntil)}.`);if(PD===p.id)openPartner(p.id,true)}catch(er){$('#yErr').textContent=er.message}})};$('#dY').showModal()}
 function wirePay(p,P){const B=$('#payBox');if(!B)return;
  B.querySelectorAll('[name=pmode]').forEach(i=>i.onchange=()=>{const k=i.value,paid=P.state==='active';
   if(k==='pay'&&!paid&&!confirm(`Ask ${p.name} to pay first?\n\nUntil they pay, they can see their data but cannot add bookings, and their page is taken off Find a venue. Nothing is deleted.`)){openPartner(p.id,true);return}
   setPlan(p.id,{do:'mode',mode:k},null,k==='pay'?(paid?`${p.name} must pay to continue when their paid time ends.`:`${p.name} is closed until they pay.`):k==='free'?`${p.name} never pays.`:`${p.name} has the usual free month, then pays.`)});
- $('#payAdd').onclick=()=>{$('#yN').textContent=p.name;$('#yErr').textContent='';$('#yAmt').value=P.fee;$('#yMon').value='1';$('#yBy').value='UPI';$('#yDate').value=$('#yDate').max=today();$('#yMon').onchange=()=>{$('#yAmt').value=P.fee*$('#yMon').value};
-  $('#yGo').onclick=async e=>{e.preventDefault();await busy(e.target,async()=>{try{const r=await post('partner.plan',{id:p.id,do:'paid',amount:+$('#yAmt').value,months:+$('#yMon').value,by:$('#yBy').value,date:$('#yDate').value});S.partners=S.partners.map(x=>x.id===p.id?r.partner:x);$('#dY').close();renderPartners();toast(`Saved. ${p.name} is paid until ${fmtD(r.partner.paidUntil)}.`);openPartner(p.id,true)}catch(er){$('#yErr').textContent=er.message}})};$('#dY').showModal()};
+ $('#payAdd').onclick=()=>recordPay(p,P);
  const u=$('#payUndo');if(u)u.onclick=()=>{if(confirm('Take back the last payment? Their paid time goes back to what it was before.'))setPlan(p.id,{do:'undo'},u,'The payment is taken back.')}}
 /* the business's customer page (venue.html), edited for them */
 function pageCard(p,b){const g=b.page;if(!g)return '';const ad=[g.address,g.city].filter(Boolean).join(', '),on=g.open&&g.publicOn;
@@ -710,7 +873,7 @@ $('#gPhs').onclick=e=>{const f=e.target.closest('[data-gf]'),x=e.target.closest(
 $('#fPg').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();$('#gErr').textContent='';
  const gg=$('#gGeo').value.trim(),gm=gg.match(/^\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?$/);if(gg&&!gm){$('#gErr').textContent='The map numbers should look like 11.05100, 76.07110';return}
  await busy($('#gSave'),async()=>{try{const j=await post('partner.page',{id:PG.id,page:{venueName:$('#gName').value.trim(),bizType:$('#gType').value,address:$('#gAddr').value.trim(),city:$('#gCity').value.trim(),mapUrl:$('#gMap').value.trim(),phone:$('#gPhone').value.trim(),email:$('#gEmail').value.trim(),showEmail:$('#gShowEmail').checked,tagline:$('#gTag').value.trim(),about:$('#gAbout').value,capacity:+$('#gCap').value||0,hours:$('#gHours').value.trim(),facilities:$('#gFac').value.split('\n').map(x=>x.trim()).filter(Boolean),insta:$('#gInsta').value.trim(),website:$('#gWeb').value.trim(),publicOn:$('#gOn').checked,listed:$('#gList').checked,...(gg!==PG.geo?{geo:gm?{lat:+gm[1],lng:+gm[2]}:null}:{})}});PG.page=j.page;PG.dirty=true;$('#dPg').close();toast('Saved. The page shows it within a few minutes.')}catch(er){$('#gErr').textContent=er.message}})});
-function closePartner(){PD=null;$('#pdetail').hidden=true;$('#plist').hidden=false}
+function closePartner(){PD=null;$('#pdetail').hidden=true;$('#pdetail').innerHTML='';$('#plist').hidden=$('#vlist').hidden=false}
 function showPw(p,pw){const B=p.kind==='business',url=`https://${DOM}/${B?'business':'partner'}.html`;$('#pwName').textContent=p.name;$('#pwUrl').textContent=url;$('#pwId').textContent=p.id;$('#pwPw').textContent=pw;
  const msg=B?`Assalamu alaikum ${p.name}! Your Inshallah Invites business account is ready.\n\nSign in: ${url}\nBusiness id: ${p.id}\nPassword: ${pw}\n\nKeep your calendar, bookings, payments and reports in one place, share your free dates with customers, and make Save the Date cards for them. Your first month is free.`:`Assalamu alaikum ${p.name}! Your Inshallah Invites collaborator account is ready.\n\nSign in: ${url}\nCollaborator id: ${p.id}\nPassword: ${pw}\n\nInvitations you make while signed in get your own price and are saved to your account.`;
  const w=String(p.phone||'').replace(/\D/g,'');$('#pwWa').href=w?`https://wa.me/${w}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -720,8 +883,8 @@ function renderCodes(){const U=codeUses(),C=S.codes,env=S.envCodes.filter(k=>!C[
  $('#cNote').innerHTML=env.length?`<p class="muted small">Also active from the Vercel setting: ${env.map(k=>`<code>${esc(k)}</code>`).join(' ')}. Make a code here with the same name to change or switch one off.</p>`:'';
  const rows=Object.entries(C).sort((a,b)=>a[0].localeCompare(b[0]));
  if(!rows.length){$('#ctab').innerHTML='<p class="empty">No codes made here yet.</p>';return}
- $('#ctab').innerHTML=`<table class="cards"><thead><tr><th>Code</th><th>Discount</th><th>Collaborator</th><th class="r">Used</th><th>Limit</th><th>Ends</th><th class="r">Revenue</th><th class="r">Discount given</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(([k,c])=>{const u=U[k]||{n:0,revenue:0,discount:0},exp=c.until&&c.until<today(),full=c.max&&u.n>=c.max,st=c.disabled?'off':exp?'expired':full?'used up':'on';
-  return `<tr><td data-l=""><b><code>${esc(k)}</code></b>${c.note?`<div class="dim small">${esc(c.note)}</div>`:''}</td><td data-l="Discount">${c.pct?c.pct+'%':rs(c.off)}${c.pct===100?' <span class="dim small">redeem</span>':''}${c.tpl?`<div class="dim small">${esc(c.tpl.join(', '))}</div>`:''}</td><td data-l="Collaborator" class="small">${esc(PN[c.partner]||'')||'<span class="dim">–</span>'}</td>
+ $('#ctab').innerHTML=`<table class="cards"><thead><tr><th>Code</th><th>Discount</th><th>Partner</th><th class="r">Used</th><th>Limit</th><th>Ends</th><th class="r">Revenue</th><th class="r">Discount given</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(([k,c])=>{const u=U[k]||{n:0,revenue:0,discount:0},exp=c.until&&c.until<today(),full=c.max&&u.n>=c.max,st=c.disabled?'off':exp?'expired':full?'used up':'on';
+  return `<tr><td data-l=""><b><code>${esc(k)}</code></b>${c.note?`<div class="dim small">${esc(c.note)}</div>`:''}</td><td data-l="Discount">${c.pct?c.pct+'%':rs(c.off)}${c.pct===100?' <span class="dim small">redeem</span>':''}${c.tpl?`<div class="dim small">${esc(c.tpl.join(', '))}</div>`:''}</td><td data-l="Partner" class="small">${esc(PN[c.partner]||'')||'<span class="dim">–</span>'}</td>
   <td data-l="Used" class="r">${num(u.n)}</td><td data-l="Limit" class="small">${c.max?num(c.max):'<span class="dim">none</span>'}</td><td data-l="Ends" class="small">${c.until?fmtD(c.until):'<span class="dim">none</span>'}</td><td data-l="Revenue" class="r">${rs(u.revenue)}</td><td data-l="Discount given" class="r">${rs(u.discount)}</td>
   <td data-l="Status"><span class="pill p-${st==='on'?'on':'off'}">${esc(st)}</span></td><td data-l="" class="ac"><div class="acts"><button class="btn l s" data-ct="${esc(k)}">${c.disabled?'Turn on':'Turn off'}</button><button class="btn l s" data-ce="${esc(k)}">Edit</button></div></td></tr>`}).join('')}</tbody></table>`}
 $('#ctab').addEventListener('click',async e=>{const b=e.target.closest('[data-ce]');if(b)editCode(b.dataset.ce);const t=e.target.closest('[data-ct]');if(t){const k=t.dataset.ct,c={...S.codes[k]};c.disabled=!c.disabled;if(!c.disabled)delete c.disabled;await saveCodes({...S.codes,[k]:c},t,`${k} is ${c.disabled?'off':'on'}.`)}});
@@ -729,7 +892,7 @@ async function saveCodes(codes,btn,msg){return busy(btn,async()=>{if(!S.hadC)thr
 let CE=null;
 function editCode(k,partner){CE=k;const c=k?S.codes[k]:{pct:10};$('#cT').textContent=k?`Code ${k}`:'New code';$('#cErr').textContent='';$('#cDel').hidden=!k;
  $('#cCode').value=k||'';$('#cCode').disabled=!!k;$('#cKind').value=c.off&&!c.pct?'off':'pct';$('#cVal').value=c.pct||c.off||'';$('#cMax').value=c.max||'';$('#cUntil').value=c.until||'';$('#cTpl').value=(c.tpl||[]).join(', ');$('#cNoteI').value=c.note||'';$('#cOn').checked=!c.disabled;
- $('#cPartner').innerHTML='<option value="">No collaborator</option>'+S.partners.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('#cPartner').value=partner||c.partner||'';
+ $('#cPartner').innerHTML='<option value="">No partner</option>'+S.partners.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('#cPartner').value=partner||c.partner||'';
  if(!k&&partner){const p=S.partners.find(x=>x.id===partner);if(p)$('#cCode').value=(p.id.replace(/-/g,'').toUpperCase().slice(0,12)+'10')}
  $('#dC').showModal()}
 $('#addC').onclick=()=>editCode(null);
@@ -889,22 +1052,25 @@ const first=()=>{if(!panel.hidden&&!seen&&key()){seen=true;load()}};new Mutation
 /* App view: bottom bar, + button and More sheet (appview.js). They press the panel's own tab and add buttons. */
 addEventListener('DOMContentLoaded',()=>{
  const q=s=>document.querySelector(s),tab=t=>{const b=q('#tabs [data-t="'+t+'"]');if(b)b.click()},cur=()=>{const b=q('#tabs button.on');return b?b.dataset.t:'overview'};
- const then=(t,sel)=>()=>{tab(t);setTimeout(()=>{const b=q(sel);if(b)b.click()},80)},reqs=()=>{const b=q('#tabs [data-t=partners] .tbadge');return b?+b.textContent||0:0};
- IIApp({kicker:'Admin panel',app:'#app',hide:'#hdr',watch:'#tabs',switchSlot:'.hlinks',current:cur,go:tab,
-  titles:{overview:'Overview',insights:'Insights',invites:'Subdomains',partners:'Collaborators',codes:'Codes',site:'Site',activity:'Activity'},
-  group:{partners:'more',codes:'more',site:'more',activity:'more'},badge:id=>id==='more'?reqs():0,
-  tabs:[{id:'overview',label:'Home',icon:'home'},{id:'insights',label:'Insights',icon:'chart'},{id:'invites',label:'Pages',icon:'globe'},
+ const go=t=>window.iiShow(t),then=(t,sel)=>()=>{go(t);setTimeout(()=>{const b=q(sel);if(b)b.click()},80)},bd=t=>{const b=q('#tabs [data-t='+t+'] .tbadge');return b?+b.textContent||0:0},reqs=()=>bd('requests');
+ IIApp({kicker:'Admin panel',app:'#app',hide:'#hdr',watch:'#tabs',switchSlot:'.hlinks',current:cur,go,
+  titles:{overview:'Home',orders:'Orders',invites:'Invitations',venues:'Venues',partners:'Partners',requests:'Requests',money:'Money',insights:'Insights',site:'Settings'},
+  group:{invites:'more',partners:'more',requests:'more',money:'more',insights:'more',site:'more'},badge:id=>id==='more'?reqs():id==='venues'?bd('venues'):0,
+  tabs:[{id:'overview',label:'Home',icon:'home'},{id:'orders',label:'Orders',icon:'list'},{id:'venues',label:'Venues',icon:'grid'},
    {id:'more',label:'More',icon:'more',sheet:{title:'More',items:()=>[
-    {label:'Collaborators',sub:reqs()?reqs()+(reqs()===1?' request':' requests')+' waiting':'Partners, payouts and requests',icon:'users',run:()=>tab('partners')},
-    {label:'Codes',sub:'Discount and redeem codes',icon:'tag',run:()=>tab('codes')},
-    {label:'Site',sub:'Settings, templates and password',icon:'gear',run:()=>tab('site')},
-    {label:'Activity',sub:'Recent changes',icon:'clock',run:()=>tab('activity')},
-    {label:'Publish an order',sub:'From a WhatsApp order',icon:'send',href:'admin.html'},'-','theme','web','out']}}],
+    {label:'Invitations',sub:"Couples' pages",icon:'mail',run:()=>go('invites')},
+    {label:'Requests',sub:reqs()?reqs()+' waiting':'Nothing waiting',icon:'card',run:()=>go('requests')},
+    {label:'Partners',sub:'Photographers, creators and commission',icon:'users',run:()=>go('partners')},
+    {label:'Money',sub:'Sales, venue payments and commission',icon:'wallet',run:()=>go('money')},
+    {label:'Insights',sub:'Visitors and what sells',icon:'chart',run:()=>go('insights')},
+    {label:'Settings',sub:'Website, codes, templates and password',icon:'gear',run:()=>go('site')},'-','theme','web','out']}}],
   fab:{label:'New',title:'Create',items:[
-   {label:'Add an invitation',sub:'Put a couple\'s page online',icon:'globe',run:then('invites','#addInv')},
-   {label:'Add a collaborator',sub:'A creator or partner account',icon:'users',run:then('partners','#addP')},
-   {label:'New code',sub:'Discount or redeem code',icon:'tag',run:then('codes','#addC')},
-   {label:'Publish an order',sub:'From a WhatsApp order',icon:'send',href:'admin.html'}]}});
+   {label:'Publish an order',sub:'From a WhatsApp order',icon:'send',href:'admin.html'},
+   {label:'Add an invitation',sub:"Put a couple's page online",icon:'mail',run:then('invites','#addInv')},
+   {label:'Add a venue',sub:'A hall or event team',icon:'grid',run:then('venues','#addB')},
+   {label:'Add a partner',sub:'A photographer, creator or caterer',icon:'users',run:then('partners','#addP')},
+   {label:'New code',sub:'Discount or redeem code',icon:'tag',run:then('codes','#addC')}]}});
+ const f=document.createElement('button');f.type='button';f.className='fico';f.setAttribute('aria-label','Search');f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';f.onclick=()=>window.iiFind();q('.ap-ic').prepend(f);
 });
 </script>
 </body>

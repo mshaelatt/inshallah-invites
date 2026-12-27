@@ -190,7 +190,7 @@ function newPass() {
   for (let i = ch.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [ch[i], ch[j]] = [ch[j], ch[i]]; }
   return ch.join('');
 }
-const safePartner = p => { const { passHash, ...rest } = p; return { ...rest, hasLogin: !!passHash }; };
+const safePartner = p => { const { passHash, ...rest } = p; return { ...rest, hasLogin: !!passHash, ...(p.kind === 'business' ? { plan: planOf(p) } : {}) }; };
 /* every recorded use of the collaborator's codes (codes/<CODE>/...), with the amount when it was recorded */
 async function codeUsesFor(id) {
   const codes = Object.entries(await readStore('codes', {})).filter(([, c]) => c.partner === id).map(([k]) => k);
@@ -244,8 +244,8 @@ export async function partnerControl(req, res, p) {
       if (all.some(r => r.slug === slug && r.status === 'pending')) return send(res, 409, { error: 'You have already asked for this page to be removed.' });
       const r = { rid: crypto.randomBytes(6).toString('hex'), pid: p.id, name: p.name, slug, kind: 'delete', reason: String(body.reason || '').slice(0, 300), at: new Date().toISOString(), status: 'pending' };
       all.unshift(r); await writeStore('requests', all.slice(0, 500));
-      await notifyAdmin({ title: 'Removal request', body: `${p.name} asks to remove ${slug}.${ENV.domain}${r.reason ? ' · ' + r.reason.slice(0, 80) : ''}`, url: '/control.html#partners', tag: `req-${r.rid}` });
-      if (ENV.ownerEmail) await mail(ENV.ownerEmail, `Removal request: ${slug}`, `<p><b>${esc(p.name)}</b> asks to remove <b>${esc(slug)}.${esc(ENV.domain)}</b>.</p><p>Reason: ${esc(r.reason || '-')}</p><p>Approve or reject it in the admin panel: https://${esc(ENV.domain)}/control.html#partners</p>`).catch(() => {});
+      await notifyAdmin({ title: 'Removal request', body: `${p.name} asks to remove ${slug}.${ENV.domain}${r.reason ? ' · ' + r.reason.slice(0, 80) : ''}`, url: '/control.html#requests', tag: `req-${r.rid}` });
+      if (ENV.ownerEmail) await mail(ENV.ownerEmail, `Removal request: ${slug}`, `<p><b>${esc(p.name)}</b> asks to remove <b>${esc(slug)}.${esc(ENV.domain)}</b>.</p><p>Reason: ${esc(r.reason || '-')}</p><p>Approve or reject it in the admin panel: https://${esc(ENV.domain)}/control.html#requests</p>`).catch(() => {});
       return send(res, 200, { ok: true, request: r });
     }
     if (a === 'push.key') return send(res, 200, { key: await publicKey() });

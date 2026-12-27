@@ -538,7 +538,7 @@ export async function publicJoin(req, res) {
     await put(`joinbox/${join.id}.json`, JSON.stringify({ join }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }); await boxFull('joinbox/');
   } catch (e) { console.error('join', String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send just now. Please try again.' }); }
   const { notifyAdmin } = await import('./_push.js');
-  await notifyAdmin({ title: `${join.name} wants to join`, body: [join.other || SERVICES[service], join.city].join(' · '), url: '/control.html#partners', tag: `join-${join.id}` }).catch(() => {});
+  await notifyAdmin({ title: `${join.name} wants to join`, body: [join.other || SERVICES[service], join.city].join(' · '), url: '/control.html#requests', tag: `join-${join.id}` }).catch(() => {});
   return send(res, 200, { ok: true });
 }
 export async function takeJoins() {
