@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Animated Invitations &amp; Save the Date Cards Online · Inshallah Invites</title>
+<title>Wedding Planner: Venues, Save the Date Cards &amp; Invitations · Inshallah Invites</title>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Inshallah Invites"><meta property="og:url" content="https://inshallahinvites.com/">
-<meta property="og:title" content="Inshallah Invites · Animated wedding invitations and save the date cards"><meta property="og:description" content="Design an animated wedding invitation in minutes.">
+<meta property="og:title" content="Inshallah Invites · Plan your whole wedding in one place"><meta property="og:description" content="Find a wedding venue free on your date, then send your Save the Date and invitation.">
 <meta property="og:image" content="https://inshallahinvites.com/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Online wedding invitations and save the date cards for Muslim weddings. Design an animated Nikah or Walima e-invite in minutes: 14 animated invitations and 116 save the date cards.">
+<meta name="description" content="Plan your wedding in one place. Find auditoriums and halls near you that are free on your date, and make animated Save the Date cards and Nikah and Walima invitations.">
 <link rel="canonical" href="https://inshallahinvites.com/">
 <script>/* couple subdomains are private invitations: keep them out of search results */
 (function(){var h=location.hostname.toLowerCase();if(/\.inshallahinvites\.com$/.test(h)&&!/^www\./.test(h)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}})();</script>
@@ -18,75 +18,56 @@
 (function(){var d=String((window.SITE||{}).domain||'').toLowerCase(),h=location.hostname.toLowerCase();if(d&&h.slice(-(d.length+1))==='.'+d){var s=h.slice(0,-(d.length+1));if(s&&s!=='www'&&s.indexOf('.')<0){document.documentElement.style.cssText='background:#1d120b;visibility:hidden';}if(s&&s!=='www'&&s.indexOf('.')<0)location.replace('/i/'+location.search)}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Alex+Brush&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="ui.css">
 <script src="fonts.js"></script><script src="i/ornaments.js"></script><script src="i/themes-data.js"></script><script src="i/themes.js"></script><script src="occasions.js"></script><script src="templates.js"></script><script src="ui.js"></script>
 <style>
 html{scroll-behavior:smooth}
-body{margin:0;background:#070605}
-/* front screen: a fixed 760x480 stage scaled to the window (u = one stage pixel) */
-.front{position:relative;height:100svh;min-height:420px;background:#070605;overflow:hidden;color:#efe6d2;font:14px/1.5 Georgia,serif;--u:min(calc(100svh/480),calc(100vw/760))}
-.front .film{position:absolute;inset:calc(34*var(--u)) 0;overflow:hidden;background:radial-gradient(55% 80% at 64% 45%,#1e1813,#060504 80%)}
-.front .bar{position:absolute;left:0;right:0;height:calc(34*var(--u));background:#000;z-index:5}.front .bar.t{top:0}.front .bar.bt{bottom:0}
-.front .vig{position:absolute;inset:0;z-index:3;background:radial-gradient(70% 70% at 55% 50%,transparent 55%,rgba(0,0,0,.75));pointer-events:none}
-.front .paper{position:absolute;left:58%;top:0;width:calc(300*var(--u));margin-left:calc(-150*var(--u));min-height:calc(1500*var(--u));padding:calc(240*var(--u)) calc(26*var(--u)) calc(600*var(--u));background:#e9d9b2;background-image:radial-gradient(calc(110*var(--u)) calc(80*var(--u)) at 18% 12%,rgba(150,105,40,.16),transparent 70%),radial-gradient(calc(140*var(--u)) calc(110*var(--u)) at 82% 38%,rgba(150,105,40,.12),transparent 70%),radial-gradient(calc(90*var(--u)) calc(70*var(--u)) at 30% 70%,rgba(120,80,30,.10),transparent 70%),radial-gradient(rgba(90,60,20,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(110,75,25,.22),transparent 9%,transparent 91%,rgba(110,75,25,.22));background-size:100% calc(800*var(--u)),100% calc(800*var(--u)),100% calc(800*var(--u)),4px 4px,100% 100%;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);transition:transform .26s cubic-bezier(.3,1.6,.5,1);text-align:center;z-index:1}
-.front .paper.out{transition:transform .9s cubic-bezier(.6,0,.4,1)}
-.front .ln{min-height:calc(20*var(--u));white-space:pre;font:calc(13*var(--u))/calc(20*var(--u)) 'Courier New',Courier,monospace;letter-spacing:.02em;color:#2b2118;text-shadow:0 0 .6px rgba(43,33,24,.6)}
-.front .ln span{display:inline-block;white-space:pre}
-.front .ar{font:calc(23*var(--u))/calc(38*var(--u)) 'Times New Roman',serif;direction:rtl;letter-spacing:0}.front .ar span{display:inline}
-.front .ar2{font:calc(15*var(--u))/calc(24*var(--u)) Amiri,'Times New Roman',serif;direction:rtl;letter-spacing:0}.front .ar2 span{display:inline}
-.front .ar.nma{font:700 calc(30*var(--u))/calc(42*var(--u)) Amiri,'Times New Roman',serif}
-.front .ar2.sm{font-size:calc(13*var(--u));font-style:normal;letter-spacing:0}.front .ar2.it{font-style:normal}.front .ar2.cr{font-size:calc(14*var(--u))}
-.front .sm{font-size:calc(11*var(--u));letter-spacing:.06em;color:#5a4a36;font-style:italic}
-.front .nm{font:bold calc(28*var(--u))/calc(38*var(--u)) 'Courier New',monospace;letter-spacing:.14em;color:#2b2118}
-.front .it{font:italic calc(14*var(--u))/calc(22*var(--u)) Georgia,serif;color:#6a5640}
-.front .cr{text-align:left;display:block;width:max-content;margin:0 auto;font-size:calc(12*var(--u))}
-.front .end{min-height:calc(110*var(--u));padding-top:calc(8*var(--u))}
-.front .end .mk{display:inline-block;width:calc(72*var(--u));height:calc(92*var(--u));background:linear-gradient(160deg,#6e4e1c,#b8903f 35%,#7a5418 60%,#a67c34);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat;clip-path:inset(0 0 0 100%);animation:ink 1.8s ease-out forwards}
-.front.letter .end .mk{background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f)}
-@keyframes ink{to{clip-path:inset(0 0 0 0)}}
-.front .car{display:inline-block;width:.55em;height:1em;background:#2b2118;vertical-align:-.12em;margin-left:1px;animation:bk .8s steps(1) infinite}
-.front .ar .car,.front .end .car{margin:0 2px}
-@keyframes bk{50%{opacity:0}}
-.front .bail{position:absolute;left:58%;width:calc(350*var(--u));margin-left:calc(-175*var(--u));top:calc(50% + 10*var(--u));height:calc(12*var(--u));background:linear-gradient(#5a5d61,#34373b 60%,#1f2124);border-radius:calc(6*var(--u));box-shadow:0 3px 8px rgba(0,0,0,.6);z-index:2}
-.front .bail::before,.front .bail::after{content:"";position:absolute;top:calc(-3*var(--u));width:calc(22*var(--u));height:calc(18*var(--u));border-radius:calc(5*var(--u));background:#0c0b0a;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.front .bail::before{left:calc(70*var(--u))}.front .bail::after{right:calc(70*var(--u))}
-.front .hdr{position:absolute;left:calc(18*var(--u));right:calc(18*var(--u));top:calc(44*var(--u));z-index:6;display:flex;justify-content:space-between;align-items:center;font:calc(11*var(--u))/1 'Courier New',monospace;letter-spacing:.2em;color:#cdb48a;text-transform:uppercase}
-.front .hdr .brand{display:flex;align-items:center;gap:calc(9*var(--u))}
-.front .hdr .mk{display:inline-block;flex:none;width:calc(24*var(--u));height:calc(31*var(--u));background:linear-gradient(160deg,#8e6a2a,#e2c47c 35%,#a67c34 60%,#d9b66a);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(226,194,124,.25))}
-.front .tabs{display:flex;gap:calc(6*var(--u))}
-.front .tabs button{background:rgba(0,0,0,.5);color:#e8d6b0;border:1px solid rgba(232,214,176,.3);font:calc(11*var(--u)) 'Courier New',monospace;letter-spacing:.12em;padding:calc(7*var(--u)) calc(10*var(--u));cursor:pointer;text-transform:uppercase;border-radius:0}
-.front .tabs button[aria-pressed=true]{background:#e2c27c;color:#1c120a;border-color:#e2c27c}
-.front .cap{position:absolute;left:calc(24*var(--u));bottom:calc(100*var(--u));z-index:6;max-width:calc(220*var(--u))}
-.front .cap h1{font:400 calc(29*var(--u))/1.04 Georgia,serif;letter-spacing:-.01em;margin:0;color:#efe6d2}
-.front .cap h1 i{color:#e2c27c}
-.front .cap p{color:#a89a82;font-size:calc(13*var(--u));margin-top:calc(8*var(--u))}
-.front .sticky{position:absolute;left:calc(16*var(--u));right:calc(16*var(--u));bottom:calc(44*var(--u));z-index:6;display:flex;align-items:center;gap:calc(12*var(--u));background:rgba(11,9,8,.86);border:1px solid rgba(226,194,124,.3);padding:calc(8*var(--u)) calc(8*var(--u)) calc(8*var(--u)) calc(14*var(--u));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.front .sticky .p{flex:1;height:calc(3*var(--u));background:rgba(255,255,255,.12);position:relative}
-.front .sticky .p i{position:absolute;left:0;top:0;bottom:0;background:#e2c27c;width:0;transition:width .3s}
-.front .sticky span{font:calc(11*var(--u)) 'Courier New',monospace;color:#cdb48a;letter-spacing:.08em;white-space:nowrap}
-.front .go{background:linear-gradient(#e8ca86,#b88a3e);color:#1c120a;border:0;font:calc(14*var(--u)) 'Courier New',monospace;letter-spacing:.04em;padding:calc(10*var(--u)) calc(16*var(--u));cursor:pointer;white-space:nowrap;text-decoration:none}
-.front .cap .go{display:inline-block;margin-top:calc(18*var(--u));font-size:calc(15*var(--u));padding:calc(11*var(--u)) calc(22*var(--u))}
-html body #goOwn{display:table;margin:calc(10*var(--u)) 0 0;background:var(--card,#fff)!important;color:var(--ink)!important;border:1px solid var(--line2,rgba(174,163,142,.6))!important;box-shadow:0 1px 2px rgba(30,25,15,.06)!important}html body #goOwn:hover{border-color:var(--acc)!important;color:var(--acc)!important}
-.front .go:hover{text-decoration:none;filter:brightness(1.06)}
-.front .replay{position:absolute;right:calc(24*var(--u));bottom:calc(100*var(--u));z-index:6;background:rgba(0,0,0,.4);border:1px solid rgba(226,194,124,.5);color:#e2c27c;border-radius:50%;width:calc(38*var(--u));height:calc(38*var(--u));cursor:pointer;font-size:calc(15*var(--u))}
-.front.letter .paper{background:#f7f0e1;background-image:radial-gradient(rgba(120,95,60,.05) 1px,transparent 1px);background-size:5px 5px}
-.front.letter .ln{color:#2a241e;text-shadow:none;font-family:Georgia,serif}.front.letter .nm{color:#8a6a2a;font-family:Georgia,serif;font-weight:400}
-.front.letter .sm{color:#6a5a46}.front.letter .end{color:#8a6a2a}.front.letter .car{background:#2a241e}
-/* phones held upright: the same pieces on a 390x780 stage, paper on top, words below */
-@media (orientation:portrait){
- .front{--u:min(calc(100vw/390),calc(100svh/780))}
- .front .paper,.front .bail{left:50%}
- .front .film{top:calc(84*var(--u));bottom:calc(34*var(--u))}
- .front .bail{top:calc(40% + 10*var(--u))}
- .front .cap{left:calc(22*var(--u));right:calc(22*var(--u));bottom:calc(60*var(--u));max-width:none;background:linear-gradient(transparent,rgba(7,6,5,.92) 22%);padding-top:calc(30*var(--u))}
- .front .cap h1{font-size:calc(34*var(--u))}.front .cap p{font-size:calc(14*var(--u))}
- .front .replay{bottom:calc(230*var(--u))}
- .front .sticky{bottom:calc(52*var(--u))}
- .front .sticky span:nth-of-type(2){display:none}
- .front .go{font-size:calc(15*var(--u))}
- .front .hdr{font-size:calc(10*var(--u));letter-spacing:.14em}.front .tabs button{font-size:calc(10*var(--u));letter-spacing:.06em;padding:calc(7*var(--u)) calc(8*var(--u))}}
-@media(prefers-reduced-motion:reduce){.front .paper{transition:none}.front .car{animation:none}}
+body{margin:0;background:#dddbd7}
+/* the planner: a green table with the couple's own list on handmade paper, and the venue search beside it */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html body header.hdr{display:flex;align-items:center;gap:8px;padding:12px max(18px,calc(50vw - 600px))}
+.hdr .brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;white-space:nowrap}
+.hdr .mk{width:24px;height:31px;flex:none;background:linear-gradient(160deg,#8e6a2a,#e2c47c 35%,#a67c34 60%,#d9b66a);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+.hdr nav{display:flex;gap:4px;margin-right:10px}html body .hdr nav a{color:var(--ink);text-decoration:none;font:600 14.5px Montserrat,'Helvetica Neue',Arial,sans-serif;padding:9px 13px;border-radius:9px}html body .hdr nav a:hover{background:var(--accsoft)}
+.plan{background:#464b34;color:#f4f2ea;overflow:hidden}html[data-theme=dark] .plan{background:#2b2f20}
+.plan .in{max-width:1200px;margin:0 auto;padding:clamp(40px,5vw,76px) max(18px,2vw) clamp(44px,5vw,80px);display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(30px,5vw,76px);align-items:center}
+html body .plan h1{font-weight:800!important;font-size:clamp(36px,5.3vw,68px);line-height:1.03;letter-spacing:-.035em!important;margin:0;color:#fff;text-wrap:balance}
+.plan .ld{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:#dcdaca;margin:18px 0 0;max-width:44ch}
+.vs{margin:32px 0 0;background:var(--card);border-radius:16px;padding:18px;color:var(--ink);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:12px;align-items:end;max-width:640px}
+.vs>*{min-width:0}html body .vs label{display:block;color:var(--muted)!important;margin:0 0 5px}
+html body .vs input{width:100%;height:50px;max-width:100%;min-width:0;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);padding:0 13px;font-size:16px;margin:0}
+.vs input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}.vs input::-webkit-date-and-time-value{text-align:left;margin:0}
+html body .vs button{height:50px;padding:0 22px;border:0;border-radius:10px;background:#53583e;color:#fff;font-weight:700;font-size:15.5px;cursor:pointer;white-space:nowrap}html body .vs button:hover{background:#43472f}
+.plan .alt{margin:20px 0 0;color:#dcdaca;font-size:15.5px}html body .plan .alt a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.5)}
+.sheet{position:relative;max-width:470px;width:100%;margin:0 auto;padding:clamp(40px,9%,54px) clamp(30px,10%,52px) 46px;color:#3b2a20;transform:rotate(1.6deg);background:url(assets/deckle/paper.webp) center/100% 100% no-repeat;filter:drop-shadow(0 22px 30px rgba(15,17,8,.42))}
+html body .sheet h2{font-weight:400!important;font-size:clamp(38px,3.6vw,46px);line-height:1;letter-spacing:0!important;margin:0;color:#3b2a20}
+.sheet .day{margin:7px 0 0;font-size:14.5px;color:#6d5a49;min-height:22px}
+.sheet ul{list-style:none;margin:14px 0 0;padding:0}.sheet li{display:flex;align-items:center;gap:4px;border-bottom:1px solid rgba(110,85,60,.22);min-height:46px}
+html body .sheet li label{flex:1;display:flex;align-items:center;gap:12px;font-size:16px!important;font-weight:600!important;color:#3b2a20!important;padding:9px 0;cursor:pointer;margin:0;line-height:1.25}
+.sheet input{-webkit-appearance:none;appearance:none;flex:none;width:21px;height:21px;margin:0;border:1.6px solid #8a6f58;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center}
+.sheet input:checked{background:#8d1f24;border-color:#8d1f24}.sheet input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.sheet label span{background:linear-gradient(#8d1f24,#8d1f24) 0 54%/0 1.6px no-repeat;transition:background-size .3s}.sheet input:checked+span{background-size:100% 1.6px;color:#7d6b5b}
+html[lang=ar] .sheet label span{background-position:100% 54%}
+html body .sheet li a{flex:none;color:#8d1f24;font-weight:700;font-size:14.5px;padding:9px 0 9px 10px;text-decoration:underline;text-underline-offset:3px}
+.sheet .sn{flex:none;font-size:13.5px;color:#7a6756}
+.sheet .seal{position:absolute;right:7%;top:-22px;width:92px;height:92px;background:url(assets/deckle/seal.webp) center/contain no-repeat;filter:drop-shadow(0 4px 5px rgba(50,12,8,.4))}
+.sheet .cnt{margin:14px 0 0;font-size:14px;color:#6d5a49}
+html[lang=ar] .sheet .seal{right:auto;left:7%}html[lang=ar] body header.hdr .lang-tg{margin:0}
+/* what is ready now, in the order a wedding needs it */
+.steps{max-width:1200px;margin:0 auto;padding:clamp(52px,6.5vw,96px) max(18px,2vw) clamp(30px,4vw,56px)}
+html body .steps>h2{font-weight:800!important;font-size:clamp(28px,3.4vw,44px);line-height:1.1;letter-spacing:-.03em!important;margin:0 0 28px;max-width:30ch;text-wrap:balance}
+.sg{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:26px}
+html body .st{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}.st .im{position:relative;height:300px;overflow:hidden;background:#d2cdc2}.st:nth-child(1) .im{border-radius:18px}.st:nth-child(2) .im{border-radius:150px 150px 18px 18px;background:#cfcabf}.st:nth-child(3) .im{border-radius:18px;background:#6d0f1b}
+.st .im>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.st:nth-child(1) .im>img{object-position:50% 100%}
+html body .st h3{font-size:21px;margin:18px 0 6px;line-height:1.2}.st p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.5}.st b{margin-top:12px;color:var(--link);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.join{background:var(--accsoft);margin:10px 0 40px}.join .in{max-width:1200px;margin:0 auto;padding:34px max(18px,2vw);display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+html body .join h2{font-size:clamp(21px,2.2vw,27px);margin:0;line-height:1.2}.join p{margin:7px 0 0;color:var(--muted);max-width:62ch;font-size:15.5px;line-height:1.5}
+html body .join a{flex:none;display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:10px;background:var(--acc);color:var(--on,#fff);font-weight:700;font-size:15px;text-decoration:none}
+@media(max-width:900px){.hdr nav{display:none}.plan .in{grid-template-columns:minmax(0,1fr)}.sg{grid-template-columns:1fr 1fr}.st:nth-child(1){grid-column:1/-1}}
+@media(max-width:560px){.vs{grid-template-columns:1fr;padding:15px}.sg{grid-template-columns:1fr}.st .im{height:240px}.st:nth-child(2) .im{height:300px}.sheet{padding:44px 32px 46px}.sheet .seal{width:78px;height:78px;top:-16px}.join a{width:100%;justify-content:center}}
+@media(max-width:380px){.hdr .brand span{font-size:14px}.sheet{padding-left:24px;padding-right:24px}}
+@media(prefers-reduced-motion:reduce){.sheet label span{transition:none}}
 /* templates */
 .tsec{max-width:1240px;margin:0 auto;padding:clamp(56px,8vw,96px) max(18px,4vw) 64px}
 .tsec .sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 22px;flex-wrap:wrap}
@@ -229,13 +210,20 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
 <body>
 <div id="siteNotice" role="status" hidden style="background:#e2c27c;color:#1c120a;font:14px/1.45 'Courier New',monospace;text-align:center;padding:9px 16px"></div>
 <script>(function(){var n=String((window.SITE||{}).notice||"").trim(),e=document.getElementById("siteNotice");if(n&&e){e.textContent=n;e.hidden=false}})();</script>
-<section class="front" id="front" aria-labelledby="hH">
- <div class="film"><div class="paper" id="pp" aria-hidden="true"></div><div class="bail"></div></div>
- <div class="vig"></div><div class="bar t"></div><div class="bar bt"></div>
- <div class="hdr"><span class="brand"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></span></div>
- <div class="cap"><h1 id="hH">Watch it first.<br><i>Then make it yours.</i></h1><p>Typed live on every guest's phone, in about 45 seconds.</p><a class="go" id="go" href="#templates">Make yours</a><a class="go own" id="goOwn" href="make-your-own-studio.html">Design your own card</a></div>
- <button class="replay" type="button" id="rp" aria-label="Replay">↺</button>
-</section>
+<header class="hdr"><a class="brand" href="/"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></a><nav aria-label="Main"><a href="venues.html">Venues</a><a href="#templates" data-kind="std">Save the Date</a><a href="#templates" data-kind="inv">Invitations</a><a href="#contact">Contact</a></nav></header>
+<section class="plan" aria-labelledby="hH"><div class="in">
+ <div><h1 id="hH">Plan your whole wedding in one place</h1>
+  <p class="ld">Find a hall that is free on your day, then tell everyone with a Save the Date and an invitation they will keep.</p>
+  <form class="vs" action="venues.html" role="search" aria-label="Find your venue"><div><label for="vq">Town or venue name</label><input id="vq" name="q" type="text" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="Perinthalmanna"></div><div><label for="vd">Wedding date</label><input id="vd" name="d" type="date"></div><button>Find venues</button></form>
+  <p class="alt">Venue already booked? <a href="#templates" data-kind="std">Make your Save the Date</a></p></div>
+ <div class="sheet"><i class="seal" aria-hidden="true"></i><h2 style="font-family:'Alex Brush',Amiri,cursive">Our wedding list</h2><p class="day" id="plDay">Tick things off as you go.</p><ul id="plan"><li><label><input type="checkbox" data-pl="venue"><span>Find your venue</span></label><a href="venues.html" aria-label="Search: Find your venue">Search</a></li><li><label><input type="checkbox" data-pl="std"><span>Save the Date card</span></label><a href="#templates" data-kind="std" aria-label="Make one: Save the Date card">Make one</a></li><li><label><input type="checkbox" data-pl="inv"><span>Wedding invitation</span></label><a href="#templates" data-kind="inv" aria-label="Make one: Wedding invitation">Make one</a></li><li><label><input type="checkbox" data-pl="photo"><span>Photographer</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="food"><span>Catering</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="decor"><span>Stage and decoration</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="mehndi"><span>Mehndi and makeup</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="dress"><span>Wedding clothes</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="car"><span>Cars and travel</span></label><i class="sn" style="font-style:normal">Coming soon</i></li></ul><p class="cnt" id="plCnt" role="status"></p></div>
+</div></section>
+<section class="steps" aria-labelledby="sH"><h2 id="sH">Start with the hall. Everything else follows the date.</h2>
+ <div class="sg">
+  <a class="st" href="venues.html"><div class="im"><img src="assets/home-venue.webp" alt="" loading="lazy"></div><h3>Find your venue</h3><p>Auditoriums and halls near you, with photos, reviews and the dates that are still free. Ask for a quote from the same page.</p><b>Find a venue</b></a>
+  <a class="st" href="#templates" data-kind="std"><div class="im"><img src="assets/std/std-botanical.webp" alt="" loading="lazy"></div><h3>Save the Date</h3><p>Once the hall is booked, send a moving card with your names, date and venue on WhatsApp.</p><b>Choose a card</b></a>
+  <a class="st" href="#templates" data-kind="inv"><div class="im"><img src="assets/tpl-ivory-arch.webp" alt="" loading="lazy"></div><h3>Wedding invitation</h3><p>An animated invitation with its own link, your song, the times and the way to the hall.</p><b>Choose an invitation</b></a>
+ </div></section>
 
 <main class="tsec" id="templates">
  <div class="whead">
@@ -255,15 +243,16 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
  <div class="tempty" id="tempty" hidden><b>No template matches</b>Try another word, clear the filters, or ask us for your own design.</div>
 </main>
 <dialog class="wprev" id="wprev" aria-label="Template preview"><div class="wpbox"><iframe id="wpframe" title="Template preview" allow="autoplay"></iframe></div><div class="wpbar"><b id="wpname"></b><span id="wpprice"></span><a class="btn primary" id="wpgo" href="#">Customize this design</a><button class="btn light" type="button" id="wpclose">Close</button></div></dialog>
+<section class="join" aria-labelledby="jH"><div class="in"><div><h2 id="jH">Do you run a hall or offer a wedding service?</h2><p>Halls can join now with their own page, calendar and enquiries. Photographers, caterers, decorators and others can tell us about their work and be among the first when we add them.</p></div><a id="jWa" href="contact.html" target="_blank" rel="noopener">Message us on WhatsApp</a></div></section>
 <section class="contact" id="contact" aria-labelledby="cH">
- <div><h2 id="cH">Questions? <i>Talk to us.</i></h2><p>About a template, your order, payment or a custom design. Write to us and a real person will answer.</p></div>
+ <div><h2 id="cH">Questions? <i>Talk to us.</i></h2><p>About a venue, a design, your order or payment. Write to us and a real person will answer.</p></div>
  <div class="cbtns">
   <a class="cbtn wa" id="cWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg><span><b>WhatsApp</b><small id="cWaNum"></small></span></a>
   <a class="cbtn em" id="cEm" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.4V17h16V7.4l-8 5.3-8-5.3ZM5.6 7 12 11.2 18.4 7H5.6Z"/></svg><span><b>Email</b><small id="cEmAddr"></small></span></a>
   <a class="cbtn ig" id="cIg" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.3-3.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg><span><b>Instagram</b><small id="cIgName"></small></span></a>
  </div>
 </section>
-<div class="foot"><span>© <span id="yr"></span> <span data-site="brand">Inshallah Invites</span></span><span class="fl"><a id="fWa" href="#" target="_blank" rel="noopener">WhatsApp</a><a data-email href="#">Email us</a><a id="fIg" href="#" target="_blank" rel="noopener">Instagram</a><a href="wedding-invitations/">Wedding invitations</a><a href="templates/">Templates</a><a href="save-the-date/">Save the date cards</a><a href="guides/">Wording guides</a><a href="about.html">About</a><a href="invitations/">All occasions</a><a href="pricing.html">Pricing</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="shipping.html">Delivery</a></span></div>
+<div class="foot"><span>© <span id="yr"></span> <span data-site="brand">Inshallah Invites</span></span><span class="fl"><a id="fWa" href="#" target="_blank" rel="noopener">WhatsApp</a><a data-email href="#">Email us</a><a id="fIg" href="#" target="_blank" rel="noopener">Instagram</a><a href="venues.html">Find a venue</a><a href="wedding-invitations/">Wedding invitations</a><a href="templates/">Templates</a><a href="save-the-date/">Save the date cards</a><a href="guides/">Wording guides</a><a href="about.html">About</a><a href="invitations/">All occasions</a><a href="pricing.html">Pricing</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a><a href="shipping.html">Delivery</a></span></div>
 
 <script>
 {
@@ -280,44 +269,18 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
  $('#cIg').href=igHref;$('#cIg').hidden=!ig;$('#cIgName').textContent=ig?'@'+ig:'';$('#fIg').href=igHref;$('#fIg').hidden=!ig;
  if(!wa&&!SITE.email&&!ig)$('#contact').hidden=true;}
 
-/* front screen: the sample invitation is typed line by line and the paper feeds up */
-(()=>{const pp=$('#pp'),box=$('#front');let run=0,T=[],seen=true,paused=false,resume=null,tpl='typewriter';
- const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const dots=(a,b)=>{const n=Math.max(2,28-a.length-b.length);return a+' '+'.'.repeat(n-2)+' '+b};
- /* the Arabic website types an Arabic sample (theme.js sets lang="ar" before this runs) */
- const AR=document.documentElement.lang==='ar';
- const L=AR?[{t:'بسم الله الرحمن الرحيم',c:'ar',s:65,p:700},{t:''},
-  {t:'يسرّنا دعوتكم لحضور',c:'ar2',p:80},{t:'حفل زفاف',c:'ar2',p:300},{t:''},
-  {t:'زيد',c:'ar nma',s:120,p:200},{t:'نجل يوسف وخديجة',c:'ar2 sm',p:250},{t:'و',c:'ar2 it',p:250},
-  {t:'أميرة',c:'ar nma',s:120,p:200},{t:'كريمة إبراهيم وصفية',c:'ar2 sm',p:900},{t:''},{t:''},
-  {t:dots('التاريخ','الجمعة 15 يناير 2027'),c:'ar2 cr'},{t:dots('الاستقبال','4 – 9 مساءً'),c:'ar2 cr'},{t:dots('المكان','النور، كاليكوت'),c:'ar2 cr'},{t:dots('الموسيقى','أغنيتك الخاصة'),c:'ar2 cr',p:700},{t:''},
-  {mark:1,c:'end',p:3600}]:[{t:'بسم الله الرحمن الرحيم',c:'ar',s:65,p:700},{t:''},
-  {t:'We welcome you to the',p:80},{t:'wedding of',p:300},{t:''},
-  {t:'ZAYD',c:'nm',s:120,p:200},{t:'son of Yusuf & Khadija',c:'sm',p:250},{t:'and',c:'it',p:250},
-  {t:'AMIRA',c:'nm',s:120,p:200},{t:'daughter of Ibrahim & Safiya',c:'sm',p:900},{t:''},{t:''},
-  {t:dots('Date','Fri, 15 Jan 2027'),c:'cr'},{t:dots('Reception','4 – 9 PM'),c:'cr'},{t:dots('Venue','Al Noor, Calicut'),c:'cr'},{t:dots('Music','Your own song'),c:'cr',p:700},{t:''},
-  {mark:1,c:'end',p:3600}];
- const later=(f,ms,r)=>T.push(setTimeout(()=>{if(r!==run)return;if(paused){resume=f;return}f()},ms));
- const feed=el=>{const h=pp.parentNode.offsetHeight,line=matchMedia('(orientation:portrait)').matches?.4:.5;pp.style.transform='translateY('+Math.round(h*line-(el.offsetTop+el.offsetHeight))+'px)'};
- const prog=()=>{};
- function start(){run++;T.forEach(clearTimeout);T=[];resume=null;const r=run;let i=0;pp.className='paper';pp.innerHTML='';pp.style.transform='translateY(0)';prog(0);
-  if(RM){L.forEach(d=>{const el=document.createElement('div');el.className='ln '+(d.c||'');if(d.mark)el.innerHTML='<i class="mk" role="img" aria-label="إن شاء الله" style="animation:none;clip-path:none"></i>';else el.textContent=d.t;pp.appendChild(el)});feed(pp.children[9]);prog(L.length);return}
-  const next=()=>{prog(i);if(i>=L.length){later(()=>{pp.className='paper out';pp.style.transform='translateY(-200%)';later(start,1100,r)},400,r);return}
-   const d=L[i++],el=document.createElement('div');el.className='ln '+(d.c||'');pp.appendChild(el);
-   if(d.mark){el.innerHTML='<i class="mk" role="img" aria-label="إن شاء الله"></i>';feed(el);later(next,d.p,r);return}
-   const car=document.createElement('i');car.className='car';el.appendChild(car);feed(el);
-   if(!d.t){later(()=>{car.remove();next()},d.p||150,r);return}
-   const rtl=AR||d.c==='ar'||d.c==='end',sp=d.s||40;let k=0,tx;if(rtl){tx=document.createElement('span');el.insertBefore(tx,car)}
-   const type=()=>{if(k>=d.t.length){later(()=>{car.remove();next()},d.p||120,r);return}const ch=d.t[k++];
-    if(rtl){tx.textContent=d.t.slice(0,k)}else{const s=document.createElement('span');s.textContent=ch;if(ch!==' '){s.style.opacity=(.72+Math.random()*.28).toFixed(2);s.style.transform=`translateY(${(Math.random()*1.2-.6).toFixed(1)}px) rotate(${(Math.random()*2-1).toFixed(1)}deg)`}el.insertBefore(s,car)}
-    later(type,ch===' '?sp*.6:sp*(.6+Math.random()*.9),r)};type()};
-  later(next,600,r)}
- const setP=v=>{paused=v;if(!v&&resume){const f=resume;resume=null;f()}};
- new IntersectionObserver(es=>{seen=es[0].isIntersecting;setP(!seen||document.hidden)}).observe(box);
- document.addEventListener('visibilitychange',()=>setP(!seen||document.hidden));
- $('#rp').addEventListener('click',start);
- let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const l=pp.lastElementChild;if(l)feed(l)},150)});
- start()})();
+/* the wedding list: ticks and the date stay on this device */
+{const K='ii-plan',box=$('#plan'),AR=document.documentElement.lang==='ar',N=box.querySelectorAll('input').length;let P={};try{P=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+ const keep=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}},iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,T=iso(new Date()),d=$('#vd');d.min=T;
+ const show=()=>{const n=box.querySelectorAll('input:checked').length;$('#plCnt').textContent=n?(AR?`تم ${n} من ${N}`:`${n} of ${N} done`):'';
+  if(P.day&&P.day>=T){const g=Math.round((Date.parse(P.day)-Date.parse(T))/864e5),t=new Date(P.day+'T00:00:00Z').toLocaleDateString(AR?'ar-u-nu-latn-ca-gregory':'en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});$('#plDay').textContent=g?(AR?`${t}، بعد ${g} يومًا`:`${t}, ${g} day${g===1?'':'s'} to go`):(AR?`${t}، اليوم`:`${t}, today`)}else $('#plDay').textContent=AR?'ضع علامة على ما أنجزته.':'Tick things off as you go.'};
+ box.querySelectorAll('input').forEach(i=>i.checked=!!(P.done||{})[i.dataset.pl]);if(P.day>=T)d.value=P.day;
+ box.onchange=e=>{const k=e.target.dataset.pl;if(!k)return;P.done=P.done||{};if(e.target.checked)P.done[k]=1;else delete P.done[k];keep();show()};
+ d.onchange=()=>{P.day=d.value&&d.value>=T?d.value:'';keep();show()};show();
+ $('.vs').onsubmit=()=>{[...$('.vs').elements].forEach(x=>{if(x.name&&!x.value.trim()){x.disabled=true;setTimeout(()=>x.disabled=false,500)}})};
+ /* Save the Date and Invitations open their own tab of the design wall */
+ document.addEventListener('click',e=>{const a=e.target.closest('a[data-kind]');if(!a)return;const b=$(`#wtabs [data-k="${a.dataset.kind}"]`);if(b)b.click()});
+ const wa=String(SITE.whatsapp||'').replace(/\D/g,'');if(wa)$('#jWa').href=`https://wa.me/${wa}?text=${encodeURIComponent('Assalamu alaikum! I would like to add my wedding business to Inshallah Invites. My work is: ')}`}
 
 /* templates */
 /* a template's colour styles (parent:'<id>') are not tiles of their own: they are chosen inside its designer; their names still find it */
