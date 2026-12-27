@@ -121,7 +121,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
 .chart svg{display:block;width:100%;height:auto;overflow:visible}.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-size:14px;max-width:92vw;box-shadow:var(--shadow2)}
 #login{max-width:420px;margin:12vh auto;padding:0 16px}#login .card{padding:26px}#login h1{font-size:24px;margin:0 0 6px}
-.switch{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}.switch input{width:auto;margin-top:3px;accent-color:var(--acc)}
+.switch{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}.switch input{flex:none;width:16px;height:16px;margin-top:3px;accent-color:var(--acc)}
 .rows input{margin-bottom:6px}
 .pos{color:var(--good)}.neg{color:var(--bad)}
 .acctabs{flex-wrap:wrap}.acctabs button{padding:9px 14px}
@@ -240,6 +240,10 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.
    <div class="card" id="shareCard"><h2>Share your page</h2><p class="muted small" style="margin:0">Customers see your pictures, details and free dates, and can ask for a quote. They never see who booked or any amounts.</p>
      <label class="switch"><input type="checkbox" id="pubOn"><span><b>My page is on</b><br><span class="small muted">Anyone with the link can see it</span></span></label>
      <label class="switch"><input type="checkbox" id="pubHolds"><span><b>Show holds as "on hold"</b><br><span class="small muted">Off shows them as booked</span></span></label>
+     <label class="switch"><input type="checkbox" id="pubList"><span><b>Show my venue in Find a venue</b><br><span class="small muted">Customers looking for a venue near them, or free on their date, can find you. <a href="/venues.html" target="_blank" rel="noopener">See the list</a></span></span></label>
+     <div id="geoBox" style="padding:4px 0 0"><label class="f" for="geoIn">Where your venue is</label><p class="small" id="geoSt" style="margin:0 0 6px"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn l s" id="geoHere" type="button">I am at the venue now</button><button class="btn l s" id="geoType" type="button">Type the map numbers</button></div>
+      <div id="geoW" hidden style="margin-top:8px"><input id="geoIn" maxlength="60" autocapitalize="none" placeholder="11.05100, 76.07110"><p class="small muted" style="margin:6px 0 0">In Google Maps, press and hold on your venue. Copy the two numbers it shows and paste them here.</p></div><p class="err" id="geoErr" role="alert"></p></div>
      <div class="copy" style="margin-top:8px"><span id="pubUrl"></span><button class="btn l s" id="pubCopy">Copy</button><a class="btn l s" id="pubOpen" data-title="My page" target="_blank" rel="noopener">Open</a></div>
      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn l s" id="pubWa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn s" data-save="public">Save</button></div></div>
    <div class="card mt"><h2>Logo or profile picture</h2><p class="muted small" style="margin:0">Shown beside your name at the top of your page.</p>
@@ -1059,9 +1063,16 @@ function renderSettings(){const s=S();
  $('#iPre').value=s.invPrefix||'INV';$('#rPre').value=s.rcptPrefix||'RCPT';$('#iNote').value=s.invNote||'';
  $('#cInc').value=(s.incomeCats||[]).join('\n');ECR=(s.expenseCats||[]).map(c=>({c,b:(s.budgets||{})[c]||''}));drawCats();
  $('#sCap').value=s.capacity||'';$('#sHours').value=s.hours||'';$('#sFac').value=(s.facilities||[]).join('\n');$('#sInsta').value=s.insta||'';$('#sWeb').value=s.website||'';$('#sShowEmail').checked=!!s.showEmail;drawPhotos();
- $('#pubOn').checked=s.publicOn;$('#pubHolds').checked=s.showHolds;$('#pubUrl').textContent=J.publicUrl;$('#pubOpen').href=J.publicUrl;
+ $('#pubOn').checked=s.publicOn;$('#pubHolds').checked=s.showHolds;$('#pubList').checked=s.listed!==false;GEO=undefined;$('#geoIn').value='';geoSay();$('#pubUrl').textContent=J.publicUrl;$('#pubOpen').href=J.publicUrl;
  $('#pubWa').href=`https://wa.me/?text=${encodeURIComponent(`See ${s.venueName}, our pictures and free dates, and ask for a quote: ${J.publicUrl}`)}`;
  planBox()}
+/* where the venue is, for Find a venue: from its Google Maps link, or set here (GEO: undefined = not changed) */
+let GEO;function geoSay(){const g=GEO||S().geo;$('#geoErr').textContent='';$('#geoSt').innerHTML=g?`${GEO?'<b>New place set. Press Save to keep it.</b> ':'Set. '}<a href="https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}" target="_blank" rel="noopener">Check it on the map</a>`:'<span class="neg">Not set yet, so customers near you will not see how far you are.</span>'}
+$('#geoHere').onclick=e=>{const b=e.currentTarget;if(!navigator.geolocation){$('#geoErr').textContent='This device cannot give its location.';return}b.disabled=true;b.textContent='Finding…';const end=()=>{b.disabled=false;b.textContent='I am at the venue now'};
+ navigator.geolocation.getCurrentPosition(p=>{end();GEO={lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5)};geoSay();if(p.coords.accuracy>300)$('#geoErr').textContent='Your device is not sure of the exact place. Check it on the map before you save.'},x=>{end();$('#geoErr').textContent=x.code===1?'Allow location for this page in your browser, then try again.':'Could not find where you are. Try again, or type the map numbers.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+$('#geoType').onclick=()=>{$('#geoW').hidden=!$('#geoW').hidden;if(!$('#geoW').hidden)$('#geoIn').focus()};
+const geoRead=t=>{const m=String(t).match(/^\s*\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?\s*$/);return m&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180&&(+m[1]||+m[2])?{lat:+m[1],lng:+m[2]}:null};
+$('#geoIn').oninput=()=>{const t=$('#geoIn').value.trim();GEO=geoRead(t)||undefined;geoSay();if(t&&!GEO)$('#geoErr').textContent='Paste both numbers, like 11.05100, 76.07110'};
 let ACR=[],ECR=[];
 function drawAccs(){$('#accRows').innerHTML=ACR.map((a,i)=>`<div style="display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:center${a.closed?';opacity:.55':''}"><input data-ai="${i}" data-k="name" value="${esc(a.name)}" maxlength="40" placeholder="e.g. HDFC current account"><select data-ai="${i}" data-k="type">${Object.entries(ACCT).map(([k,v])=>`<option value="${k}" ${k===a.type?'selected':''}>${v}</option>`).join('')}</select><input data-ai="${i}" data-k="opening" type="number" step="0.01" inputmode="decimal" value="${a.opening||''}" placeholder="Opening ₹"><button type="button" class="btn l s" data-acl="${i}">${a.id&&D.txns&&(TX().some(t=>t.acc===a.id||t.toAcc===a.id)||D.bookings.some(b=>(b.payments||[]).some(y=>(y.acc||accDef(y.method))===a.id)))?(a.closed?'Reopen':'Close'):'Remove'}</button></div>`).join('')}
 $('#accRows').addEventListener('input',e=>{const t=e.target,i=t.dataset.ai;if(i!=null)ACR[+i][t.dataset.k]=t.dataset.k==='opening'?+t.value||0:t.value});
@@ -1083,7 +1094,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-save]');if
  if(k==='profile'&&set.website&&!/^https?:\/\/\S+$/i.test(set.website)){toast('The website should start with https://');return}
  if(k==='halls'){const L=SPS.map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);if(!L.length){toast('Keep at least one hall or team.');return}L.forEach(x=>{if(x.was&&x.was!==x.n)rename[x.was]=x.n});
   set={spaces:L.map(x=>x.n),sessions:{am:{label:$('#amL').value,from:$('#amF').value,to:$('#amT').value},pm:{label:$('#pmL').value,from:$('#pmF').value,to:$('#pmT').value}},eventTypes:$('#sTypes').value.split('\n')}}
- if(k==='public')set={publicOn:$('#pubOn').checked,showHolds:$('#pubHolds').checked};
+ if(k==='public'){if($('#geoIn').value.trim()&&!GEO){toast('Check the map numbers.');return}set={publicOn:$('#pubOn').checked,showHolds:$('#pubHolds').checked,listed:$('#pubList').checked,...(GEO?{geo:GEO}:{})}}
  if(k==='money'){const L=ACR.map(a=>({...a,name:String(a.name||'').trim()})).filter(a=>a.name);if(!L.length){toast('Keep at least one account.');return}set={accounts:L,openingDate:$('#openD').value}}
  if(k==='gst'){const gi=$('#gIn').value.trim().toUpperCase();if($('#gOn').checked&&gi&&!/^[0-9]{2}[A-Z0-9]{13}$/.test(gi)){toast('A GSTIN has 15 letters and numbers, starting with your 2-digit state code.');return}
   set={gst:{on:$('#gOn').checked,gstin:gi,rate:+$('#gRate').value,legalName:$('#gName').value,state:$('#gState').value,sac:$('#gSac').value},invPrefix:$('#iPre').value,rcptPrefix:$('#rPre').value,invNote:$('#iNote').value}}

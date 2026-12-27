@@ -84,7 +84,7 @@ dialog.sheet{border:0;padding:0;width:min(560px,100vw);max-width:100vw;max-heigh
 </style>
 </head>
 <body>
-<header class="hdr"><a class="vbrand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites</a></header>
+<header class="hdr"><a class="vbrand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites</a><a class="vb l" href="/venues.html" id="allV" hidden>All venues</a></header>
 <main>
  <div id="msg" class="msg" hidden></div>
  <div id="page" hidden>
@@ -199,7 +199,8 @@ dialog.sheet{border:0;padding:0;width:min(560px,100vw);max-width:100vw;max-heigh
   $('#vName').textContent=V.name;$('#vTag').textContent=V.tagline||'';$('#vTag').hidden=!V.tagline;$('#vWhere').textContent=[V.type,V.city||V.address].filter(Boolean).join(' · ');$('#vAbout').textContent=V.about||'';$('#vAbout').hidden=!V.about;extras();drawRevs();
   const ph=phone();['vWa','vCall','mWa','mCall'].forEach(i=>$('#'+i).hidden=!ph);if(ph){$('#vWa').href=`https://wa.me/${ph}?text=${encodeURIComponent(`Assalamu alaikum! I would like to ask about a booking at ${V.name}.`)}`;$('#vCall').href=$('#mCall').href='tel:+'+ph;$('#mWa').href=$('#vWa').href}
   $('#times').textContent=`${V.sessions.am.label} ${V.sessions.am.from}–${V.sessions.am.to} · ${V.sessions.pm.label} ${V.sessions.pm.from}–${V.sessions.pm.to}`;
-  $('#spaces').innerHTML=V.spaces.length>1?V.spaces.map((s,i)=>`<button class="vchip${i?'':' on'}" data-sp="${i}">${esc(s)}</button>`).join(''):'';draw();navs();mine()}
+  $('#spaces').innerHTML=V.spaces.length>1?V.spaces.map((s,i)=>`<button class="vchip${i?'':' on'}" data-sp="${i}">${esc(s)}</button>`).join(''):'';/* the way back shows only to someone who came from the list, never on the link a venue shares */
+  $('#allV').hidden=new URLSearchParams(location.search).get('from')!=='list';$('#allV').onclick=e=>{if(/\/venues(\.html)?(\?|$)/.test(document.referrer)&&history.length>1){e.preventDefault();history.back()}};const wd=new URLSearchParams(location.search).get('d')||'';if(/^\d{4}-\d\d-\d\d$/.test(wd)&&wd>=V.today&&wd<=add(V.today,700)){M=wd.slice(0,7);$('#aD').value=wd}draw();navs();mine()}
  function state(d,sp=SP){const T=V.taken.filter(x=>x[0]===d&&x[1]===sp),f=T.find(x=>x[2]==='full');return {am:f||T.find(x=>x[2]==='am'),pm:f||T.find(x=>x[2]==='pm')}}
  function draw(){const first=M+'-01',fw=new Date(first+'T00:00:00Z').getUTCDay(),days=new Date(Date.UTC(+M.slice(0,4),+M.slice(5),0)).getUTCDate();
   $('#mon').textContent=new Date(first+'T00:00:00Z').toLocaleDateString('en-IN',{month:'long',year:'numeric',timeZone:'UTC'});$('#prev').disabled=M<=V.today.slice(0,7);$('#next').disabled=M>=add(V.today,700).slice(0,7);

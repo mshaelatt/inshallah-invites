@@ -50,6 +50,36 @@ export const defaultSettings = p => ({
 export const ACC_TYPES = { cash: 'Cash', bank: 'Bank', upi: 'UPI / wallet', card: 'Card', other: 'Other' };
 export const MAX_PHOTOS = 12;
 const PHOTO = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/bizphotos\/[A-Za-z0-9._/-]+$/;
+const cleanGeo = g => {
+  const la = g && g.lat != null && g.lat !== '' ? +g.lat : NaN, ln = g && g.lng != null && g.lng !== '' ? +g.lng : NaN;
+  return Math.abs(la) <= 90 && Math.abs(ln) <= 180 && (la || ln) ? { lat: Math.round(la * 1e5) / 1e5, lng: Math.round(ln * 1e5) / 1e5, by: g.by === 'pin' ? 'pin' : 'map' } : null;
+};
+/* the place a Google Maps address points at, when the address says it */
+function geoIn(u) {
+  let t = String(u || ''); try { t = decodeURIComponent(t); } catch { /* as it is */ }
+  const m = [...t.matchAll(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/g)].pop() || t.match(/[?&](?:q|query|ll|destination|center)=(?:loc:)?\s*(-?\d{1,2}\.\d+),[\s+]*(-?\d{1,3}\.\d+)/) || t.match(/\/(?:search|place|dir)\/(-?\d{1,2}\.\d+),[\s+]*(-?\d{1,3}\.\d+)/) || t.match(/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/);
+  return m ? cleanGeo({ lat: m[1], lng: m[2] }) : null;
+}
+/* short links (maps.app.goo.gl) are followed, only from one Google Maps address to the next, to read the place from the full address */
+async function geoOf(link) {
+  let u = mapLink(link);
+  for (let i = 0; u && i < 5; i++) {
+    const g = geoIn(u);
+    if (g) return g;
+    let to = '';
+    try { const r = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(4000) }); to = r.headers.get('location') || ''; if (to) to = new URL(to, u).href; } catch { return null; }
+    if (/^https:\/\/consent\.google\./.test(to)) { try { to = new URL(to).searchParams.get('continue') || ''; } catch { to = ''; } }
+    u = mapLink(to);
+  }
+  return null;
+}
+/* after the settings change: a place set by hand counts; a new Google Maps link moves the venue when the link says where it is */
+async function placeVenue(set, old, sent) {
+  if (sent && sent.geo !== undefined) { set.geo = sent.geo ? cleanGeo({ ...sent.geo, by: 'pin' }) : null; if (set.geo) return; }
+  if (set.mapUrl === old.mapUrl && set.geo) return;
+  const g = set.mapUrl ? await geoOf(set.mapUrl) : null;
+  if (g) set.geo = g; else if (set.geo && set.geo.by === 'map') set.geo = null;
+}
 function cleanSettings(raw, p) {
   const d = defaultSettings(p), r = raw && typeof raw === 'object' ? raw : {};
   const ses = k => { const x = (r.sessions || {})[k] || {}; return { label: s(x.label, 30) || d.sessions[k].label, from: tOk(x.from) ? x.from : d.sessions[k].from, to: tOk(x.to) ? x.to : d.sessions[k].to }; };
@@ -60,6 +90,8 @@ function cleanSettings(raw, p) {
     address: s(r.address, 200), phone: s(r.phone ?? d.phone, 20), email: s(r.email ?? d.email, 120), about: sl(r.about, 1500),
     spaces: spaces.length ? spaces : d.spaces, sessions: { am: ses('am'), pm: ses('pm') }, eventTypes: types.length ? types : d.eventTypes,
     publicOn: r.publicOn !== false, showHolds: r.showHolds !== false,
+    /* Find a venue (venues.html): shown in the list or not, and where the venue is ({ lat, lng, by: 'map' from its Google Maps link, 'pin' set by hand }) */
+    listed: r.listed !== false, geo: cleanGeo(r.geo),
     /* the venue details added to every WhatsApp message to a customer */
     msgVenue: r.msgVenue !== false, mapUrl: /^https?:\/\/\S+$/i.test(s(r.mapUrl, 1000)) ? s(r.mapUrl, 1000) : '',
     custPhone: s(r.custPhone, 20), custNote: sl(r.custNote, 800),
@@ -524,6 +556,29 @@ export async function publicAvail(req, res) {
   });
 }
 
+/* ---------- Find a venue (venues.html), no sign-in ----------
+   Every venue whose customer page is on and who did not switch the list off: what its own page shows already, in short, with its
+   taken sessions for a year, so the page can search by date by itself. Where the customer is never comes here. */
+const LISTED = new Set(['venue', 'auditorium', 'convention', 'banquet', 'other']);
+const geoSeen = new Map();
+export async function publicVenues(req, res) {
+  const P = (await readStore('partners', [])).filter(p => p.kind === 'business' && p.loginOn && p.status !== 'ended' && planOf(p).open), today = istDay(), last = istDay(Date.now() + 366 * DAY), out = [];
+  const one = async p => {
+    const d = await bizRead(p), S = d.settings;
+    if (!S.publicOn || !S.listed || !LISTED.has(S.bizType)) return;
+    /* a venue that had its map link before this list existed */
+    if (!S.geo && S.mapUrl) { if (!geoSeen.has(S.mapUrl)) geoSeen.set(S.mapUrl, await geoOf(S.mapUrl)); S.geo = geoSeen.get(S.mapUrl); }
+    const R = d.reviews.filter(x => !x.hidden);
+    out.push({ id: p.id, name: S.venueName, type: BIZ_TYPES[S.bizType], city: S.city, address: S.address, tagline: S.tagline, photo: S.photos[0] || '', logo: S.logo, capacity: S.capacity,
+      geo: S.geo ? [S.geo.lat, S.geo.lng] : null, halls: S.spaces.length, am: S.sessions.am.label, pm: S.sessions.pm.label,
+      rating: R.length ? [Math.round(R.reduce((t, x) => t + x.stars, 0) / R.length * 10) / 10, R.length] : null, taken: takenOf(d, today).filter(x => x[0] <= last) });
+  };
+  for (let i = 0; i < P.length; i += 12) await Promise.all(P.slice(i, i + 12).map(p => one(p).catch(e => console.error('venues', p.id, String(e.message || e).slice(0, 200)))));
+  out.sort((a, b) => a.name.localeCompare(b.name));
+  res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=600');
+  return send(res, 200, { today, last, venues: out });
+}
+
 /* ---------- the customer page, edited by the admin (control.html, Collaborators, Open, Customer page) ---------- */
 /* a Google Maps link, also picked out of the text the Maps app shares ("Name https://maps.app.goo.gl/...") */
 export function mapLink(v) {
@@ -539,7 +594,7 @@ export const pageOf = (p, d) => {
   const S = d.settings;
   return { logo: S.logo, tagline: S.tagline, reviews: d.reviews.map(x => ({ id: x.id, name: x.name, event: x.event, date: x.date, stars: x.stars, text: x.text, at: x.at, reply: x.reply, hidden: !!x.hidden })),
     venueName: S.venueName, bizType: S.bizType, city: S.city, address: S.address, mapUrl: S.mapUrl, phone: S.custPhone || S.phone, email: S.email, showEmail: S.showEmail, about: S.about,
-    capacity: S.capacity, hours: S.hours, facilities: S.facilities, insta: S.insta, website: S.website, photos: S.photos, publicOn: S.publicOn,
+    capacity: S.capacity, hours: S.hours, facilities: S.facilities, insta: S.insta, website: S.website, photos: S.photos, publicOn: S.publicOn, listed: S.listed, geo: S.geo,
     open: !!(p.loginOn && p.status !== 'ended' && planOf(p).open) };
 };
 export async function adminPage(p, a, body) {
@@ -562,7 +617,7 @@ export async function adminPage(p, a, body) {
     S.photos = [u, ...S.photos.filter(x => x !== u)];
   } else {
     const r = body.page && typeof body.page === 'object' ? body.page : {}, set = {};
-    for (const k of ['venueName', 'tagline', 'bizType', 'city', 'address', 'email', 'showEmail', 'about', 'capacity', 'hours', 'facilities', 'insta', 'website', 'publicOn']) if (r[k] !== undefined) set[k] = r[k];
+    for (const k of ['venueName', 'tagline', 'bizType', 'city', 'address', 'email', 'showEmail', 'about', 'capacity', 'hours', 'facilities', 'insta', 'website', 'publicOn', 'listed']) if (r[k] !== undefined) set[k] = r[k];
     if (r.venueName !== undefined && !s(r.venueName, 80)) bad('Add the name shown to customers.');
     if (r.mapUrl !== undefined && r.mapUrl !== S.mapUrl) {
       set.mapUrl = mapLink(r.mapUrl);
@@ -572,6 +627,7 @@ export async function adminPage(p, a, body) {
     /* the page shows the customer number when the venue has set one, otherwise its own phone */
     if (r.phone !== undefined) set[S.custPhone ? 'custPhone' : 'phone'] = r.phone;
     d.settings = cleanSettings({ ...S, ...set }, p);
+    await placeVenue(d.settings, S, r);
   }
   await bizWrite(p, d);
   return pageOf(p, d);
@@ -772,6 +828,7 @@ export async function bizControl(req, res, p, a, body) {
     if (usedAcc.length) return send(res, 409, { error: `${usedAcc.map(x => x.name).join(', ')} already ${usedAcc.length > 1 ? 'have' : 'has'} entries. Close it instead of removing it.` });
     const renamed = body.rename && typeof body.rename === 'object' ? body.rename : {};
     for (const [from, to] of Object.entries(renamed)) if (set.spaces.includes(to)) d.bookings.forEach(b => { if (b.space === from) b.space = to; });
+    await placeVenue(set, d.settings, body.settings);
     d.settings = set;
     await bizWrite(p, d); return send(res, 200, { ok: true, data: d });
   }

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Find a venue near you · Inshallah Invites</title>
+<meta name="description" content="Auditoriums, convention centres and banquet halls near you. See which are free on your date, look at photos and reviews, and ask for a quote.">
+<link rel="canonical" href="https://inshallahinvites.com/venues.html">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="theme-color" content="#dddbd7">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<script src="site.js"></script>
+<script src="count.js" defer></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+:root{--freec:#1f7a45;--frees:#e3f3e8;--holds:#f8dc8c;--holdc:#5c3d00;--bk:#fbe4e1;--bkc:#a3231a;--star:#c98a1b;--head:Montserrat,"Helvetica Neue",Arial,sans-serif}
+html[data-theme=dark]{--freec:#7fd3a0;--frees:#16281d;--holds:#4a3a12;--holdc:#f3d58d;--bk:#38201c;--bkc:#ff9d94;--star:#e6b04e}
+html body header.hdr{position:static!important;display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;padding:14px 18px;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+html body .vbrand{display:flex;align-items:center;gap:9px;font:700 14px var(--head);color:var(--ink);text-decoration:none;margin-right:auto}
+.vbrand .mk{width:20px;height:26px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+main{max-width:1100px;margin:0 auto;padding:6px 18px 50px}
+h1{font:800 clamp(25px,4.2vw,38px)/1.12 var(--head);letter-spacing:-.02em;margin:12px 0 0;text-wrap:balance}.lead{color:var(--muted);margin:8px 0 0;font-size:16.5px;max-width:60ch}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(30,25,15,.05),0 10px 30px rgba(30,25,15,.07);padding:18px;margin-top:18px}
+.vb{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:0 18px;height:48px;font:600 15px var(--head);text-decoration:none;border:1px solid var(--acc);background:var(--acc);color:var(--on,#fff);cursor:pointer;white-space:nowrap}
+html body .vb.on{background:var(--accsoft);color:var(--acc2)}.vb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top1{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center}.or{color:var(--soft);font-size:14px}
+.top2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}.top2>div{min-width:0}
+.box label{display:block;margin:0 0 5px}
+html body .box :is(input,select){width:100%;min-width:0;max-width:100%;height:48px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font:16px "Helvetica Neue",Helvetica,Arial,sans-serif;margin:0}
+input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.note{margin:12px 0 0;font-size:14px;color:var(--muted)}.note.bad{color:var(--bkc)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:24px 0 12px}.bar h2{font:800 19px var(--head);margin:0;margin-right:auto}
+html body .lnk{border:0;background:none;padding:8px 0;color:var(--link);font:600 14px var(--head);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+html body .v{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(30,25,15,.05);transition:box-shadow .15s}
+html body .v:hover{box-shadow:0 10px 30px rgba(30,25,15,.16)}.v.off{opacity:.72}
+.pic{position:relative;aspect-ratio:16/10;background:linear-gradient(120deg,#53583e,#8d8a6c 55%,#c9b98f);display:grid;place-items:center;overflow:hidden}.pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic .in{font:800 44px var(--head);color:rgba(255,255,255,.9)}
+.km{position:absolute;left:12px;bottom:12px;background:rgba(20,20,14,.82);color:#fff;border-radius:999px;padding:5px 12px;font:700 13px var(--head)}
+.bd{padding:15px 17px 17px;display:flex;flex-direction:column;gap:5px;flex:1}.bd h3{font:700 18px/1.25 var(--head);margin:0;overflow-wrap:anywhere}.bd p{margin:0;color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.mt{display:flex;gap:5px 14px;flex-wrap:wrap;font-size:14.5px;color:var(--ink)}.mt .st{color:var(--star)}
+.av{align-self:flex-start;border-radius:8px;padding:6px 11px;font:700 13px/1.35 var(--head);margin-top:6px}.av.y{background:var(--frees);color:var(--freec)}.av.h{background:var(--holds);color:var(--holdc)}.av.n{background:var(--bk);color:var(--bkc)}
+html body .see{margin-top:auto;padding-top:10px;color:var(--link);font:700 14px var(--head)}
+.empty{text-align:center;padding:46px 18px;color:var(--muted)}.empty b{display:block;font:800 20px var(--head);color:var(--ink);margin-bottom:6px}
+.own{text-align:center;color:var(--soft);font-size:14px;margin-top:34px}
+@media(max-width:760px){.top2{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){main{padding:4px 12px 40px}.box{padding:15px}.top1{grid-template-columns:1fr}.or{display:none}.list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hdr"><a class="vbrand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites</a></header>
+<main>
+ <h1>Find a venue for your event</h1>
+ <p class="lead">Auditoriums, convention centres and banquet halls. See which are near you and free on your date.</p>
+ <form class="box" id="f" role="search">
+  <div class="top1"><button class="vb" type="button" id="near"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Near my location</span></button><span class="or">or</span><input id="q" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="Town or venue name" placeholder="Town or venue name"></div>
+  <div class="top2"><div><label for="d">Your date</label><input id="d" type="date"></div><div><label for="s">Session</label><select id="s"><option value="">Any session</option><option value="am">Morning</option><option value="pm">Evening</option><option value="full">Full day</option></select></div><div><label for="g">Guests</label><input id="g" type="number" min="0" max="100000" inputmode="numeric" placeholder="How many"></div><div><label for="r">Distance</label><select id="r"><option value="">Any distance</option><option value="5">Within 5 km</option><option value="10">Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option><option value="100">Within 100 km</option></select></div></div>
+  <p class="note" id="note" role="status" hidden></p>
+ </form>
+ <div class="bar"><h2 id="n" role="status">Loading venues…</h2><button class="lnk" type="button" id="busy" hidden></button><button class="lnk" type="button" id="clear" hidden>Clear search</button></div>
+ <div class="list" id="list"></div>
+ <p class="own">Do you run an auditorium or a hall? <a href="/contact.html">Add your venue</a></p>
+</main>
+<script>
+{const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let J=null,ME=null,SHOW=false;const Q=new URLSearchParams(location.search);
+ $('#q').value=Q.get('q')||'';$('#s').value=Q.get('s')||'';$('#g').value=Q.get('g')||'';$('#r').value=Q.get('r')||'';
+ try{const m=JSON.parse(sessionStorage.getItem('ii-near'));if(m&&isFinite(m[0])&&isFinite(m[1]))ME=m}catch(e){}
+ const fmt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+ /* straight-line distance; where the visitor is stays on their device */
+ const km=(a,b)=>{const R=Math.PI/180,x=Math.sin((b[0]-a[0])*R/2)**2+Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin((b[1]-a[1])*R/2)**2;return 12742*Math.asin(Math.min(1,Math.sqrt(x)))};
+ const kmT=n=>n<1?'Less than 1 km':n<10?`${n.toFixed(1)} km`:`${Math.round(n)} km`;
+ /* the two names many towns have */
+ const SAME=[['kozhikode','calicut'],['kochi','cochin','ernakulam'],['thiruvananthapuram','trivandrum'],['thrissur','trichur'],['kollam','quilon'],['alappuzha','alleppey'],['palakkad','palghat'],['kannur','cannanore'],['thalassery','tellicherry'],['vadakara','badagara'],['wayanad','wynad'],['bengaluru','bangalore'],['mangaluru','mangalore']];
+ const norm=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const hit=(v,q)=>{const hay=norm([v.name,v.city,v.address,v.type].join(' '));return norm(q).split(' ').every(w=>{const S=SAME.find(L=>w.length>3&&L.some(x=>x.startsWith(w)));return hay.includes(w)||(S&&S.some(x=>hay.includes(x)))})};
+ /* a venue on a day: the best its halls can offer for the session asked */
+ function on(v,d,s){let best=null;const T=v.taken.filter(x=>x[0]===d),ses={am:v.am,pm:v.pm,full:'Full day'};let n=0;
+  for(let h=0;h<v.halls;h++){const H=T.filter(x=>x[1]===h),st=k=>{const x=H.filter(y=>y[2]==='full'||y[2]===k);return x.some(y=>y[3]==='b')?0:x.length?1:2},a=st('am'),p=st('pm'),sc=s==='full'?Math.min(a,p):s?st(s):Math.max(a,p);if(sc===2)n++;
+   const w=sc*10+(a===2&&p===2?3:0);if(!best||w>best.w)best={w,sc,a,p}}
+  if(best.sc===2){const what=s?ses[s]:best.a===2&&best.p===2?'Full day':best.a===2?v.am:v.pm;return {k:2,t:`Free on ${fmt(d)} · ${what}${v.halls>1?` · ${n} hall${n>1?'s':''}`:''}`}}
+  return best.sc===1?{k:1,t:`On hold on ${fmt(d)}. Ask the venue.`}:{k:0,t:`Booked on ${fmt(d)}`}}
+ function draw(){if(!J)return;const q=$('#q').value.trim(),s=$('#s').value,g=+$('#g').value||0,r=+$('#r').value||0;let d=$('#d').value;if(d&&(d<J.today||d>J.last))d='';
+  let L=J.venues.map(v=>({v,km:ME&&v.geo?km(ME,v.geo):null,on:d?on(v,d,s):null}));
+  if(q)L=L.filter(x=>hit(x.v,q));if(g)L=L.filter(x=>!x.v.capacity||x.v.capacity>=g);if(r&&ME)L=L.filter(x=>x.km!=null&&x.km<=r);
+  const free=L.filter(x=>!x.on||x.on.k),off=L.filter(x=>x.on&&!x.on.k);
+  const by=(a,b)=>(b.on?b.on.k:0)-(a.on?a.on.k:0)||(a.km??1e9)-(b.km??1e9)||a.v.name.localeCompare(b.v.name);free.sort(by);off.sort(by);
+  const V=SHOW?[...free,...off]:free;$('#n').textContent=`${free.length} venue${free.length===1?'':'s'}${d?` for ${fmt(d)}`:''}${ME?', nearest first':''}`;
+  $('#busy').hidden=!off.length;$('#busy').textContent=SHOW?'Hide booked venues':`Show ${off.length} booked that day`;$('#clear').hidden=!(q||s||g||r||$('#d').value||ME);
+  $('#list').innerHTML=V.map(({v,km,on})=>`<a class="v${on&&!on.k?' off':''}" href="venue.html?v=${encodeURIComponent(v.id)}${d?`&d=${d}`:''}&from=list"><div class="pic"><span class="in" aria-hidden="true">${esc(v.name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>[...w][0]).join('').toUpperCase())}</span>${v.photo?`<img src="${esc(v.photo)}" alt="" loading="lazy" onerror="this.remove()">`:''}${km!=null?`<span class="km">${kmT(km)} away</span>`:''}</div><div class="bd"><h3>${esc(v.name)}</h3><p>${esc([v.type,v.city||v.address].filter(Boolean).join(' · '))}</p>
+   <div class="mt">${v.rating?`<span><span class="st" aria-hidden="true">★</span> ${v.rating[0].toFixed(1)} (${v.rating[1]} review${v.rating[1]>1?'s':''})</span>`:''}${v.capacity?`<span>Up to ${v.capacity.toLocaleString('en-IN')} guests</span>`:''}${v.halls>1?`<span>${v.halls} halls</span>`:''}</div>${on?`<div class="av ${on.k===2?'y':on.k?'h':'n'}">${esc(on.t)}</div>`:''}<div class="see">See profile and dates ›</div></div></a>`).join('');
+  if(!V.length)$('#list').innerHTML=`<div class="box empty" style="grid-column:1/-1;margin:0"><b>${J.venues.length?'No venue matches':'No venues here yet'}</b>${J.venues.length?(r&&ME?'Try a longer distance or another date.':'Try another town, date or number of guests.'):'New venues are being added. Please look again soon.'}</div>`;
+  const u=new URLSearchParams();for(const [k,x] of [['q',q],['d',d],['s',s],['g',g||''],['r',r||'']])if(x)u.set(k,x);history.replaceState(null,'',location.pathname+(u+''?'?'+u:''));
+  const B=$('#near');B.classList.toggle('on',!!ME);B.querySelector('span').textContent=ME?'Using your location':'Near my location';B.setAttribute('aria-pressed',!!ME)}
+ const note=(t,bad)=>{$('#note').hidden=!t;$('#note').textContent=t||'';$('#note').className='note'+(bad?' bad':'')};
+ function near(){if(!navigator.geolocation)return note('This browser cannot give your location. Type your town instead.',1);const B=$('#near');B.disabled=true;B.querySelector('span').textContent='Finding you…';
+  navigator.geolocation.getCurrentPosition(p=>{B.disabled=false;ME=[p.coords.latitude,p.coords.longitude];try{sessionStorage.setItem('ii-near',JSON.stringify(ME))}catch(e){}
+   const no=J?J.venues.filter(v=>!v.geo).length:0;note(`Distances are in a straight line; the road is longer. Your location stays on your device.${no?` ${no===1?'One venue has':no+' venues have'} not added a location, so ${no===1?'it comes':'they come'} last.`:''}`);draw()},
+   e=>{B.disabled=false;draw();note(e.code===1?'Location is switched off for this page. Allow it in your browser settings, or type your town.':'We could not find your location. Try again, or type your town.',1);$('#q').focus()},{timeout:12000,maximumAge:300000})}
+ $('#near').onclick=()=>{if(ME){ME=null;try{sessionStorage.removeItem('ii-near')}catch(e){}$('#r').value='';note('');draw()}else near()};
+ $('#r').onchange=()=>{if($('#r').value&&!ME)near();draw()};
+ let tm;['q','g'].forEach(i=>$('#'+i).oninput=()=>{clearTimeout(tm);tm=setTimeout(draw,180)});['d','s'].forEach(i=>$('#'+i).onchange=()=>{SHOW=false;draw()});
+ $('#f').onsubmit=e=>{e.preventDefault();document.activeElement.blur();draw()};$('#busy').onclick=()=>{SHOW=!SHOW;draw()};
+ $('#clear').onclick=()=>{['q','d','s','g','r'].forEach(i=>$('#'+i).value='');ME=null;SHOW=false;try{sessionStorage.removeItem('ii-near')}catch(e){}note('');draw()};
+ (async()=>{try{const r=await fetch('/api/stats?a=venues');if(!r.ok)throw 0;J=await r.json()}catch(e){$('#n').textContent='Could not load the venues';$('#list').innerHTML='<div class="box empty" style="grid-column:1/-1;margin:0"><b>Please try again</b>Check your connection.<br><br><button class="vb" type="button" onclick="location.reload()">Try again</button></div>';return}
+  $('#d').min=J.today;$('#d').max=J.last;const d=Q.get('d')||'';if(d>=J.today&&d<=J.last)$('#d').value=d;draw()})()}
+</script>
+</body>
+</html>
