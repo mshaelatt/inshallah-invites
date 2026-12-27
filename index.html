@@ -208,9 +208,14 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
 <script src="/theme.js"></script><link rel="stylesheet" href="/theme.css">
 <style>
 /* glass: frosted panes over the olive garden (assets/home-olive.webp, the owner's garden photo in olive, no couple). --gf = the frost */
-:root{--gf:blur(18px) saturate(125%);--pane:rgba(255,255,255,.1);--rim:rgba(255,255,255,.34);--frost:rgba(255,255,255,.66);--frim:rgba(255,255,255,.75)}
-html[data-theme=dark]{--pane:rgba(18,20,12,.36);--rim:rgba(255,255,255,.17);--frost:rgba(24,26,18,.62);--frim:rgba(255,255,255,.14)}
-html body header.hdr{background:var(--frost)!important;-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);border-bottom:1px solid var(--frim)!important}
+:root{--gf:blur(18px) saturate(125%);--pane:rgba(255,255,255,.1);--rim:rgba(255,255,255,.34);--frost:rgba(255,255,255,.66);--frim:rgba(255,255,255,.75);--fade:rgba(255,255,255,.84)}
+html[data-theme=dark]{--pane:rgba(18,20,12,.36);--rim:rgba(255,255,255,.17);--frost:rgba(24,26,18,.62);--frim:rgba(255,255,255,.14);--fade:rgba(20,21,15,.87)}
+/* the bar has no edge: its frost fades away into the page below it */
+html body header.hdr.hdr.hdr{background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0!important;box-shadow:none}
+header.hdr::before{content:"";position:absolute;z-index:-1;inset:0 0 -38px;pointer-events:none;background:linear-gradient(var(--fade) 40%,var(--frost));-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);-webkit-mask-image:linear-gradient(#000 52%,rgba(0,0,0,.55) 72%,transparent);mask-image:linear-gradient(#000 52%,rgba(0,0,0,.55) 72%,transparent)}
+/* over the olive garden the bar is olive glass with white words; further down it turns to the page's own frost */
+.hdr.olive{--fade:rgba(32,36,22,.7);--frost:rgba(32,36,22,.4)}html body .hdr.olive :is(.brand,.brand span,nav a){color:#fff!important}html body .hdr.olive nav a:hover{background:rgba(255,255,255,.15)}
+html body .hdr.hdr.olive :is(.theme-tg,.lang-tg){background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.38)!important;color:#fff!important;box-shadow:none!important}html body .hdr.olive .theme-tg svg{stroke:#fff}
 html body .plan{margin-top:-64px;padding-top:64px;background:#464b34 url(assets/home-olive.webp) 50% 40%/cover}
 html[data-theme=dark] body .plan,html[data-theme=dark] body .join{background-color:#2b2f20;background-image:linear-gradient(rgba(18,20,12,.58),rgba(18,20,12,.58)),url(assets/home-olive.webp);background-size:100% 100%,cover}
 html body .plan .ld,html body .plan .alt{color:#ecebdf}
@@ -235,13 +240,13 @@ html body .join{background:#464b34 url(assets/home-olive.webp) 50% 60%/cover;pad
 html body .join .in{padding:28px 30px;border-radius:24px;background:var(--pane);border:1px solid var(--rim);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 html body .join h2{color:#fff}html body .join p{color:#fff}html body .join a{background:#fff;color:#3b402b}
 @media(max-width:560px){html body .st{height:430px}html body .join .in{padding:22px 20px}}
-@media(prefers-reduced-transparency:reduce){:root,html[data-theme=dark]{--gf:none;--pane:#3d422c;--frost:var(--card);--frim:var(--line)}}
+@media(prefers-reduced-transparency:reduce){:root,html[data-theme=dark]{--gf:none;--pane:#3d422c;--frost:var(--card);--fade:var(--card);--frim:var(--line)}}
 </style>
 </head>
 <body>
 <div id="siteNotice" role="status" hidden style="background:#e2c27c;color:#1c120a;font:14px/1.45 'Courier New',monospace;text-align:center;padding:9px 16px"></div>
 <script>(function(){var n=String((window.SITE||{}).notice||"").trim(),e=document.getElementById("siteNotice");if(n&&e){e.textContent=n;e.hidden=false}})();</script>
-<header class="hdr"><a class="brand" href="/"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></a><nav aria-label="Main"><a href="venues.html">Venues</a><a href="#templates" data-kind="all">Save the Date and invitations</a><a href="#contact">Contact</a></nav></header>
+<header class="hdr olive"><a class="brand" href="/"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></a><nav aria-label="Main"><a href="venues.html">Venues</a><a href="#templates" data-kind="all">Save the Date and invitations</a><a href="#contact">Contact</a></nav></header>
 <section class="plan" aria-labelledby="hH"><div class="in">
  <div><h1 id="hH">Plan your whole wedding in one place</h1>
   <p class="ld">Find a hall that is free on your day, then invite everyone with a card they will keep.</p>
@@ -299,6 +304,8 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
  $('#cIg').href=igHref;$('#cIg').hidden=!ig;$('#cIgName').textContent=ig?'@'+ig:'';$('#fIg').href=igHref;$('#fIg').hidden=!ig;
  if(!wa&&!SITE.email&&!ig)$('#contact').hidden=true;}
 
+/* the top bar: olive glass while the garden is behind it */
+{const h=$('header.hdr'),p=$('.plan'),f=()=>h.classList.toggle('olive',p.getBoundingClientRect().bottom>h.offsetHeight*.7);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}
 /* the wedding list: ticks and the date stay on this device */
 {const K='ii-plan',box=$('#plan'),AR=document.documentElement.lang==='ar',N=box.querySelectorAll('input').length;let P={};try{P=JSON.parse(localStorage.getItem(K))||{}}catch(e){}if((P.done||{}).std){P.done.inv=1;delete P.done.std}
  const keep=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}},iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,T=iso(new Date()),d=$('#vd');d.min=T;
