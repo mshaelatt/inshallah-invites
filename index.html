@@ -57,15 +57,15 @@ html[lang=ar] .sheet .seal{right:auto;left:7%}html[lang=ar] body header.hdr .lan
 /* what is ready now, in the order a wedding needs it */
 .steps{max-width:1200px;margin:0 auto;padding:clamp(52px,6.5vw,96px) max(18px,2vw) clamp(30px,4vw,56px)}
 html body .steps>h2{font-weight:800!important;font-size:clamp(28px,3.4vw,44px);line-height:1.1;letter-spacing:-.03em!important;margin:0 0 28px;max-width:30ch;text-wrap:balance}
-.sg{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:26px}
-html body .st{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}.st .im{position:relative;height:300px;overflow:hidden;background:#d2cdc2}.st:nth-child(1) .im{border-radius:18px}.st:nth-child(2) .im{border-radius:150px 150px 18px 18px;background:#cfcabf}.st:nth-child(3) .im{border-radius:18px;background:#6d0f1b}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+html body .st{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}.st .im{position:relative;height:clamp(300px,33vw,420px);overflow:hidden;background:#d2cdc2}.st .im{border-radius:18px}.st:nth-child(2) .im{background:#6d0f1b}
 .st .im>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.st:nth-child(1) .im>img{object-position:50% 100%}
 html body .st h3{font-size:21px;margin:18px 0 6px;line-height:1.2}.st p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.5}.st b{margin-top:12px;color:var(--link);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .join{background:var(--accsoft);margin:10px 0 40px}.join .in{max-width:1200px;margin:0 auto;padding:34px max(18px,2vw);display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
 html body .join h2{font-size:clamp(21px,2.2vw,27px);margin:0;line-height:1.2}.join p{margin:7px 0 0;color:var(--muted);max-width:62ch;font-size:15.5px;line-height:1.5}
 html body .join a{flex:none;display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:10px;background:var(--acc);color:var(--on,#fff);font-weight:700;font-size:15px;text-decoration:none}
-@media(max-width:900px){.hdr nav{display:none}.plan .in{grid-template-columns:minmax(0,1fr)}.sg{grid-template-columns:1fr 1fr}.st:nth-child(1){grid-column:1/-1}}
-@media(max-width:560px){.vs{grid-template-columns:1fr;padding:15px}.sg{grid-template-columns:1fr}.st .im{height:240px}.st:nth-child(2) .im{height:300px}.sheet{padding:44px 32px 46px}.sheet .seal{width:78px;height:78px;top:-16px}.join a{width:100%;justify-content:center}}
+@media(max-width:900px){.hdr nav{display:none}.plan .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.vs{grid-template-columns:1fr;padding:15px}.sg{grid-template-columns:1fr}.st .im{height:250px}.sheet{padding:44px 32px 46px}.sheet .seal{width:78px;height:78px;top:-16px}.join a{width:100%;justify-content:center}}
 @media(max-width:380px){.hdr .brand span{font-size:14px}.sheet{padding-left:24px;padding-right:24px}}
 @media(prefers-reduced-motion:reduce){.sheet label span{transition:none}}
 /* templates */
@@ -210,19 +210,18 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
 <body>
 <div id="siteNotice" role="status" hidden style="background:#e2c27c;color:#1c120a;font:14px/1.45 'Courier New',monospace;text-align:center;padding:9px 16px"></div>
 <script>(function(){var n=String((window.SITE||{}).notice||"").trim(),e=document.getElementById("siteNotice");if(n&&e){e.textContent=n;e.hidden=false}})();</script>
-<header class="hdr"><a class="brand" href="/"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></a><nav aria-label="Main"><a href="venues.html">Venues</a><a href="#templates" data-kind="std">Save the Date</a><a href="#templates" data-kind="inv">Invitations</a><a href="#contact">Contact</a></nav></header>
+<header class="hdr"><a class="brand" href="/"><i class="mk" role="img" aria-label="إن شاء الله"></i><span data-site="brand">Inshallah Invites</span></a><nav aria-label="Main"><a href="venues.html">Venues</a><a href="#templates" data-kind="all">Save the Date and invitations</a><a href="#contact">Contact</a></nav></header>
 <section class="plan" aria-labelledby="hH"><div class="in">
  <div><h1 id="hH">Plan your whole wedding in one place</h1>
-  <p class="ld">Find a hall that is free on your day, then tell everyone with a Save the Date and an invitation they will keep.</p>
+  <p class="ld">Find a hall that is free on your day, then invite everyone with a card they will keep.</p>
   <form class="vs" action="venues.html" role="search" aria-label="Find your venue"><div><label for="vq">Town or venue name</label><input id="vq" name="q" type="text" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="Perinthalmanna"></div><div><label for="vd">Wedding date</label><input id="vd" name="d" type="date"></div><button>Find venues</button></form>
-  <p class="alt">Venue already booked? <a href="#templates" data-kind="std">Make your Save the Date</a></p></div>
- <div class="sheet"><i class="seal" aria-hidden="true"></i><h2 style="font-family:'Alex Brush',Amiri,cursive">Our wedding list</h2><p class="day" id="plDay">Tick things off as you go.</p><ul id="plan"><li><label><input type="checkbox" data-pl="venue"><span>Find your venue</span></label><a href="venues.html" aria-label="Search: Find your venue">Search</a></li><li><label><input type="checkbox" data-pl="std"><span>Save the Date card</span></label><a href="#templates" data-kind="std" aria-label="Make one: Save the Date card">Make one</a></li><li><label><input type="checkbox" data-pl="inv"><span>Wedding invitation</span></label><a href="#templates" data-kind="inv" aria-label="Make one: Wedding invitation">Make one</a></li><li><label><input type="checkbox" data-pl="photo"><span>Photographer</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="food"><span>Catering</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="decor"><span>Stage and decoration</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="mehndi"><span>Mehndi and makeup</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="dress"><span>Wedding clothes</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="car"><span>Cars and travel</span></label><i class="sn" style="font-style:normal">Coming soon</i></li></ul><p class="cnt" id="plCnt" role="status"></p></div>
+  <p class="alt">Venue already booked? <a href="#templates" data-kind="all">Make your invitation</a></p></div>
+ <div class="sheet"><i class="seal" aria-hidden="true"></i><h2 style="font-family:'Alex Brush',Amiri,cursive">Our wedding list</h2><p class="day" id="plDay">Tick things off as you go.</p><ul id="plan"><li><label><input type="checkbox" data-pl="venue"><span>Find your venue</span></label><a href="venues.html" aria-label="Search: Find your venue">Search</a></li><li><label><input type="checkbox" data-pl="inv"><span>Save the Date and invitation</span></label><a href="#templates" data-kind="all" aria-label="Make one: Save the Date and invitation">Make one</a></li><li><label><input type="checkbox" data-pl="photo"><span>Photographer</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="food"><span>Catering</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="decor"><span>Stage and decoration</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="mehndi"><span>Mehndi and makeup</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="dress"><span>Wedding clothes</span></label><i class="sn" style="font-style:normal">Coming soon</i></li><li><label><input type="checkbox" data-pl="car"><span>Cars and travel</span></label><i class="sn" style="font-style:normal">Coming soon</i></li></ul><p class="cnt" id="plCnt" role="status"></p></div>
 </div></section>
 <section class="steps" aria-labelledby="sH"><h2 id="sH">Start with the hall. Everything else follows the date.</h2>
  <div class="sg">
   <a class="st" href="venues.html"><div class="im"><img src="assets/home-venue.webp" alt="" loading="lazy"></div><h3>Find your venue</h3><p>Auditoriums and halls near you, with photos, reviews and the dates that are still free. Ask for a quote from the same page.</p><b>Find a venue</b></a>
-  <a class="st" href="#templates" data-kind="std"><div class="im"><img src="assets/std/std-botanical.webp" alt="" loading="lazy"></div><h3>Save the Date</h3><p>Once the hall is booked, send a moving card with your names, date and venue on WhatsApp.</p><b>Choose a card</b></a>
-  <a class="st" href="#templates" data-kind="inv"><div class="im"><img src="assets/tpl-ivory-arch.webp" alt="" loading="lazy"></div><h3>Wedding invitation</h3><p>An animated invitation with its own link, your song, the times and the way to the hall.</p><b>Choose an invitation</b></a>
+  <a class="st" href="#templates" data-kind="all"><div class="im"><img src="assets/tpl-ivory-arch.webp" alt="" loading="lazy"></div><h3>Save the Date and invitation</h3><p>Once the hall is booked, send a moving card on WhatsApp with your names, date, song and the way to the hall.</p><b>Choose a design</b></a>
  </div></section>
 
 <main class="tsec" id="templates">
@@ -270,7 +269,7 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
  if(!wa&&!SITE.email&&!ig)$('#contact').hidden=true;}
 
 /* the wedding list: ticks and the date stay on this device */
-{const K='ii-plan',box=$('#plan'),AR=document.documentElement.lang==='ar',N=box.querySelectorAll('input').length;let P={};try{P=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+{const K='ii-plan',box=$('#plan'),AR=document.documentElement.lang==='ar',N=box.querySelectorAll('input').length;let P={};try{P=JSON.parse(localStorage.getItem(K))||{}}catch(e){}if((P.done||{}).std){P.done.inv=1;delete P.done.std}
  const keep=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}},iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,T=iso(new Date()),d=$('#vd');d.min=T;
  const show=()=>{const n=box.querySelectorAll('input:checked').length;$('#plCnt').textContent=n?(AR?`تم ${n} من ${N}`:`${n} of ${N} done`):'';
   if(P.day&&P.day>=T){const g=Math.round((Date.parse(P.day)-Date.parse(T))/864e5),t=new Date(P.day+'T00:00:00Z').toLocaleDateString(AR?'ar-u-nu-latn-ca-gregory':'en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});$('#plDay').textContent=g?(AR?`${t}، بعد ${g} يومًا`:`${t}, ${g} day${g===1?'':'s'} to go`):(AR?`${t}، اليوم`:`${t}, today`)}else $('#plDay').textContent=AR?'ضع علامة على ما أنجزته.':'Tick things off as you go.'};
@@ -278,7 +277,7 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
  box.onchange=e=>{const k=e.target.dataset.pl;if(!k)return;P.done=P.done||{};if(e.target.checked)P.done[k]=1;else delete P.done[k];keep();show()};
  d.onchange=()=>{P.day=d.value&&d.value>=T?d.value:'';keep();show()};show();
  $('.vs').onsubmit=()=>{[...$('.vs').elements].forEach(x=>{if(x.name&&!x.value.trim()){x.disabled=true;setTimeout(()=>x.disabled=false,500)}})};
- /* Save the Date and Invitations open their own tab of the design wall */
+ /* the invitation links open the design wall */
  document.addEventListener('click',e=>{const a=e.target.closest('a[data-kind]');if(!a)return;const b=$(`#wtabs [data-k="${a.dataset.kind}"]`);if(b)b.click()});
  const wa=String(SITE.whatsapp||'').replace(/\D/g,'');if(wa)$('#jWa').href=`https://wa.me/${wa}?text=${encodeURIComponent('Assalamu alaikum! I would like to add my wedding business to Inshallah Invites. My work is: ')}`}
 
