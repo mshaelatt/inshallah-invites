@@ -47,7 +47,7 @@ FOOT = ('<nav class="foot" aria-label="More"><a href="/">Home</a><a href="/weddi
 COPY_JS = """<script>document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{const t=b.previousElementSibling.innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy wording',1600)}).catch(()=>{})})</script>"""
 
 
-def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg', extra_js=''):
+def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg?v=2', extra_js=''):
     url = f'{SITE}{path}'
     trail = [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (n, u) in enumerate(crumbs)]
     lds = ld + [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': trail}]
@@ -73,7 +73,7 @@ def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg', extra_j
 <script src="/theme.js"></script><link rel="stylesheet" href="/theme.css">
 </head>
 <body>
-<header class="hdr"><a class="home" href="/"><i class="mk" role="img" aria-label="Inshallah"></i>{BRAND}</a><nav><a href="/templates/">Templates</a><a href="/save-the-date/">Save the date</a><a href="/guides/">Wording guides</a><a href="/pricing.html">Pricing</a></nav></header>
+<header class="hdr"><a class="home" href="/"><i class="mk" role="img" aria-label="Inshallah"></i>{BRAND}</a><nav><a href="/venues.html">Venues</a><a href="/templates/">Templates</a><a href="/save-the-date/">Save the date</a><a href="/guides/">Wording guides</a><a href="/pricing.html">Pricing</a></nav></header>
 <main>
 <div class="crumb">{crumb_html}</div>
 {body}
@@ -87,100 +87,100 @@ def page(path, title, desc, body, ld, crumbs, image='/assets/share.jpg', extra_j
 """
 
 
-ORG = {'@context': 'https://schema.org', '@type': 'Organization', 'name': BRAND, 'url': SITE + '/', 'logo': SITE + '/assets/icon-180.png',
+ORG = {'@context': 'https://schema.org', '@type': 'Organization', 'name': BRAND, 'description': 'A wedding planner website: find a venue that is free on your date, then make your Save the Date card and wedding invitation.', 'url': SITE + '/', 'logo': SITE + '/assets/icon-180.png',
        'email': 'hello@inshallahinvites.com', 'sameAs': []}
 
 # ---------------------------------------------------------------- templates
 TEMPLATES = [
     dict(id='letter', name='The Letter', file='the-letter', price=199, engine='/i/', make='/letter.html', thumb='/assets/tpl-letter.webp',
-         title='The Letter · Animated Nikah Invitation with Envelope and Wax Seal',
-         desc='An animated Muslim wedding invitation that opens like a real letter: envelope, wax seal, cards with your names, calendar, clock and venue. Share it as a link on WhatsApp.',
+         title='The Letter · Animated Wedding Invitation with Envelope and Wax Seal',
+         desc='An animated wedding invitation that opens like a real letter: envelope, wax seal, cards with your names, calendar, clock and venue. Share it as a link on WhatsApp.',
          intro='A classic invitation that opens like a real letter. The envelope breaks its wax seal, the cards slide out one by one, and your names, date, time and venue appear in elegant calligraphy, ending with the words insha\'Allah.',
-         scenes=['The envelope arrives and the wax seal breaks', 'Bismillah and your invitation line', 'The groom\'s name and his parents', 'The bride\'s name and her parents', 'A calendar with your date marked', 'A clock with the start time', 'The venue, with a button for directions', 'A Quran verse or blessing, and a calligraphy ending'],
+         scenes=['The envelope arrives and the wax seal breaks', 'Your opening line and invitation line', 'The groom\'s name and his parents', 'The bride\'s name and her parents', 'A calendar with your date marked', 'A clock with the start time', 'The venue, with a button for directions', 'A verse or blessing, and a calligraphy ending'],
          change=['Card and envelope styles (Mughal, Moroccan, Art Deco, botanical, minimal and more)', 'Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your song, starting from the part you choose']),
     dict(id='typewriter', name='Typewriter', file='typewriter', price=199, engine='/t/', make='/typewriter.html', thumb='/assets/tpl-typewriter.webp',
-         title='Typewriter · Vintage Animated Wedding Invitation for Nikah and Walima',
-         desc='A vintage Muslim wedding invitation typed out letter by letter on aged paper, with a wall calendar, clock and framed venue.',
+         title='Typewriter · Vintage Animated Wedding Invitation with Your Own Wording',
+         desc='A vintage wedding invitation typed out letter by letter on aged paper, with a wall calendar, clock and framed venue.',
          intro='Your invitation is typed out letter by letter on aged paper, with the soft sound of the keys. A wall calendar, a clock and a framed venue card follow, ending in calligraphy.',
-         scenes=['Paper rolls into the typewriter', 'Bismillah and your invitation typed line by line', 'Both names with your parents\' names', 'A wall calendar with the day circled', 'A clock showing the start time', 'The venue in a frame, with directions', 'A calligraphy ending'],
+         scenes=['Paper rolls into the typewriter', 'Your opening line and invitation typed line by line', 'Both names with your parents\' names', 'A wall calendar with the day circled', 'A clock showing the start time', 'The venue in a frame, with directions', 'A calligraphy ending'],
          change=['Paper and desk styles', 'Fonts', 'Your own wording', 'Your song']),
     dict(id='boarding', name='Boarding Pass', file='boarding-pass', price=199, engine='/b/', make='/boarding.html', thumb='/assets/tpl-boarding.webp',
-         title='Boarding Pass · Travel-Themed Animated Muslim Wedding Invitation',
-         desc='A travel-themed Muslim wedding invitation: a glassy Bismillah, two boarding passes on marble, an airport departures board with your date and time, and Arabic cards.',
-         intro='For couples who love to travel. A soft, blurred opening with a glassy Bismillah gives way to two boarding passes on marble, one for each of you, then a split-flap departures board announcing your date, time and venue.',
-         scenes=['A blurred opening with the Bismillah', 'Your invitation line, word by word', 'The groom\'s boarding pass', 'The bride\'s boarding pass', 'A departures board with your date, time and venue', 'Arabic cards and a calligraphy ending'],
+         title='Boarding Pass · Travel-Themed Animated Wedding Invitation',
+         desc='A travel-themed wedding invitation: a soft, glassy opening, two boarding passes on marble, an airport departures board with your date and time, and Arabic cards.',
+         intro='For couples who love to travel. A soft, blurred opening with your invitation line gives way to two boarding passes on marble, one for each of you, then a split-flap departures board announcing your date, time and venue.',
+         scenes=['A blurred opening with your opening line', 'Your invitation line, word by word', 'The groom\'s boarding pass', 'The bride\'s boarding pass', 'A departures board with your date, time and venue', 'Arabic cards and a calligraphy ending'],
          change=['Pass colours', 'Lounge style', 'Arabic cards on or off', 'Your own wording and song']),
     dict(id='cafe', name='Café', file='cafe', price=199, engine='/k/', make='/cafe.html', thumb='/assets/tpl-cafe.webp',
-         title='Café · 3D Animated Nikah Invitation in a Coffee House',
-         desc='A real 3D coffee-house wedding invitation: Bismillah, your invitation on the coffee machine\'s display, your names on two cups, the date on a shelf calendar, a vintage clock and chalk boards.',
+         title='Café · 3D Animated Wedding Invitation in a Coffee House',
+         desc='A real 3D coffee-house wedding invitation: your invitation on the coffee machine\'s display, your names on two cups, the date on a shelf calendar, a vintage clock and chalk boards.',
          intro='A slow, cinematic walk through a warm 3D coffee house. The coffee machine\'s display types your invitation, two cups turn to show the groom\'s and the bride\'s names, and the calendar, clock and chalk boards tell your guests when and where.',
-         scenes=['A blurred opening with the Bismillah', 'Your invitation typed on the coffee machine\'s display', 'Two cups turning to show both names', 'The date on a vintage calendar on the bookshelf', 'A vintage clock sweeping from the start time to the end time', 'Chalk boards with the venue and all the details', 'A pull-out across the café and a Quran verse to close'],
+         scenes=['A blurred opening with your opening line', 'Your invitation typed on the coffee machine\'s display', 'Two cups turning to show both names', 'The date on a vintage calendar on the bookshelf', 'A vintage clock sweeping from the start time to the end time', 'Chalk boards with the venue and all the details', 'A pull-out across the café and a blessing to close'],
          change=['The name printed on the cup badge', 'Your invitation line on the machine\'s display', 'Your names, date, times and venue', 'Your song']),
     dict(id='garden', name='Swaying Garden', file='swaying-garden', price=199, engine='/g/', make='/garden.html', thumb='/assets/tpl-garden.webp',
-         title='Swaying Garden · Floral Animated Nikah Invitation',
-         desc='A soft, illustrated floral Muslim wedding invitation: flowers climb and sway round an arch while petals drift, with Bismillah, your names, date, time, venue and Quran 30:21.',
+         title='Swaying Garden · Floral Animated Wedding Invitation',
+         desc='A soft, illustrated floral wedding invitation: flowers climb and sway round an arch while petals drift, with your names, date, time, venue and a blessing.',
          intro='A gentle, hand-drawn garden. Flowers climb both sides of an arch and sway as petals drift down, while your invitation appears inside it one scene at a time.',
-         scenes=['Bismillah inside a floral arch', 'Your invitation line, word by word', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         scenes=['Your opening line inside a floral arch', 'Your invitation line, word by word', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='moonlit', name='Moonlit Clouds', file='moonlit-clouds', price=199, engine='/m/', make='/moonlit.html', thumb='/assets/tpl-moonlit.webp',
-         title='Moonlit Clouds · Dreamy Animated Muslim Wedding Invitation',
-         desc='A dreamy Muslim wedding invitation: soft clouds part to a crescent moon and a starry sky, with your invitation on a frosted-glass card.',
+         title='Moonlit Clouds · Dreamy Animated Wedding Invitation',
+         desc='A dreamy wedding invitation: soft clouds part to a crescent moon and a starry sky, with your invitation on a frosted-glass card.',
          intro='Soft clouds drift apart to show a crescent moon and twinkling stars. Your invitation appears on a frosted-glass card, scene by scene, ending in golden calligraphy.',
-         scenes=['Clouds part to the Bismillah', 'Your invitation line, word by word', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         scenes=['Clouds part to your opening line', 'Your invitation line, word by word', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='ivory', name='Embossed Ivory', file='embossed-ivory', price=199, engine='/v/', make='/ivory.html', thumb='/assets/tpl-ivory.webp',
-         title='Embossed Ivory · Elegant Gold-Foil Nikah Invitation',
-         desc='An elegant Muslim wedding invitation on ivory paper with a raised Islamic geometric pattern and gold-foil names that catch the light.',
-         intro='Ivory paper with a raised Islamic geometric pattern, and a slow light that sweeps across it. Your names, date and time are set in gold foil inside a fine double frame.',
-         scenes=['The Bismillah on raised ivory paper', 'Your invitation line, word by word', 'Both names in gold foil', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         title='Embossed Ivory · Elegant Gold-Foil Wedding Invitation',
+         desc='An elegant wedding invitation on ivory paper with a raised geometric pattern and gold-foil names that catch the light.',
+         intro='Ivory paper with a raised geometric pattern, and a slow light that sweeps across it. Your names, date and time are set in gold foil inside a fine double frame.',
+         scenes=['Your opening line on raised ivory paper', 'Your invitation line, word by word', 'Both names in gold foil', 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='minimal', name='Minimal Type', file='minimal-type', price=199, engine='/n/', make='/minimal.html', thumb='/assets/tpl-minimal.webp',
-         title='Minimal Type · Modern Animated Nikah Invitation',
-         desc='A clean, modern Muslim wedding invitation: each line slides in on a fine-lined card, from Bismillah to your names, date, time and venue.',
+         title='Minimal Type · Modern Animated Wedding Invitation',
+         desc='A clean, modern wedding invitation: each line slides in on a fine-lined card, from your opening line to your names, date, time and venue.',
          intro='Simple and elegant. A fine line draws a frame, then each line of your invitation slides in on its own, ending with the Inshallah calligraphy in deep green.',
-         scenes=['A fine line draws the frame, then the Bismillah', 'Your invitation line', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and an Inshallah ending'],
+         scenes=['A fine line draws the frame, then your opening line', 'Your invitation line', 'Both names with your parents\' names', 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and an Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='calligraphy', name="Calligrapher's Desk", file='calligraphers-desk', price=199, engine='/c/', make='/calligraphy.html', thumb='/assets/tpl-calligraphy.webp',
-         title="Calligrapher's Desk · Hand-Written Calligraphy Nikah Invitation",
-         desc='A luxury Muslim wedding invitation written line by line on burnished paper, resting on burgundy velvet, inside a gold manuscript frame.',
+         title="Calligrapher's Desk · Hand-Written Calligraphy Wedding Invitation",
+         desc='A luxury wedding invitation written line by line on burnished paper, resting on burgundy velvet, inside a gold manuscript frame.',
          intro='A quiet, hand-crafted feel. At a velvet-covered desk under a warm lamp, every line of your invitation is written onto burnished paper as if in ink, inside a gold manuscript frame.',
-         scenes=['A folded card opens to the Bismillah, written right to left', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         scenes=['A folded card opens to your opening line, written in like ink', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='jaali', name='Jaali Light', file='jaali-light', price=199, engine='/j/', make='/jaali.html', thumb='/assets/tpl-jaali.webp',
          title='Jaali Light · Mughal Marble Arch Wedding Invitation',
-         desc='A luxury Muslim wedding invitation on an ivory marble arch, with sunlight falling through a carved jaali screen and drifting slowly across it.',
+         desc='A luxury wedding invitation on an ivory marble arch, with sunlight falling through a carved jaali screen and drifting slowly across it.',
          intro='Inspired by Mughal marble screens. Sunlight falls through a carved jaali and its patterned light drifts across the wall and over an ivory arch that holds your invitation.',
-         scenes=['Carved marble doors open to the Bismillah in the arch', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         scenes=['Carved marble doors open to your opening line in the arch', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='jasmine', name='Night Jasmine', file='night-jasmine', price=199, engine='/r/', make='/jasmine.html', thumb='/assets/tpl-jasmine.webp',
-         title='Night Jasmine · Floral Night Sky Nikah Invitation',
-         desc='A luxury Muslim wedding invitation where strings of jasmine open one by one in a midnight sky, with fireflies and a frosted-glass card.',
+         title='Night Jasmine · Floral Night Sky Wedding Invitation',
+         desc='A luxury wedding invitation where strings of jasmine open one by one in a midnight sky, with fireflies and a frosted-glass card.',
          intro='A fragrant, moonless night. Strings of jasmine hang from above and open one by one as your invitation goes on, while fireflies drift past a frosted-glass card.',
-         scenes=['The Bismillah under strings of jasmine buds', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         scenes=['Your opening line under strings of jasmine buds', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='velvet', name='Velvet & Wax', file='velvet-and-wax', price=199, engine='/w/', make='/velvet.html', thumb='/assets/tpl-velvet.webp',
-         title='Velvet & Wax · Luxury Gold-Foil Nikah Invitation',
-         desc='A luxury Muslim wedding invitation: a bottle-green velvet folio, an oxblood wax seal with your initials and a cream card with gold-foil names.',
+         title='Velvet & Wax · Luxury Gold-Foil Wedding Invitation',
+         desc='A luxury wedding invitation: a bottle-green velvet folio, an oxblood wax seal with your initials and a cream card with gold-foil names.',
          intro='Like opening a couture box. A bottle-green velvet folio with gold stitching parts past an oxblood wax seal with your initials, revealing a cream card in gold foil.',
-         scenes=['The wax seal breaks and the velvet folio opens to the Bismillah', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         scenes=['The wax seal breaks and the velvet folio opens to your opening line', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='ebru', name='Ebru Marbling', file='ebru-marbling', price=199, engine='/e/', make='/ebru.html', thumb='/assets/tpl-ebru.webp',
          title='Ebru Marbling · Ottoman Marbled Paper Wedding Invitation',
-         desc='A luxury Muslim wedding invitation where drops of colour spread into rings on water and are combed into Ottoman ebru marbling around a cream card.',
+         desc='A luxury wedding invitation where drops of colour spread into rings on water and are combed into Ottoman ebru marbling around a cream card.',
          intro='The old Ottoman art of ebru, made as it plays. Drops of deep blue, coral, gold and teal spread into rings on water, then a comb draws them into marbling around your card.',
-         scenes=['Colour drops onto water as the card opens to the Bismillah', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         scenes=['Colour drops onto water as the card opens to your opening line', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='sheesh', name='Sheesh Mahal', file='sheesh-mahal', price=199, engine='/h/', make='/sheesh.html', thumb='/assets/tpl-sheesh.webp',
-         title='Sheesh Mahal · Mirror Palace Candlelit Nikah Invitation',
-         desc='A luxury Muslim wedding invitation in mirror-work sewn on plum velvet, lit by one candle, with your invitation on dark glass inside a silver arch.',
+         title='Sheesh Mahal · Mirror Palace Candlelit Wedding Invitation',
+         desc='A luxury wedding invitation in mirror-work sewn on plum velvet, lit by one candle, with your invitation on dark glass inside a silver arch.',
          intro='A palace of mirrors at night. One candle is lit and thousands of mirror pieces glint around your invitation, set on dark glass inside a silver arch.',
-         scenes=['Mirrored doors open as a candle is lit, then the Bismillah', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'Quran 30:21 and a golden Inshallah ending'],
+         scenes=['Mirrored doors open as a candle is lit, then your opening line', 'Your invitation line, word by word', "Both names with your parents' names", 'The date', 'The start and end time', 'The venue, with a button for directions', 'A blessing and a golden Inshallah ending'],
          change=['Fonts for the names and for the text', 'Your own invitation wording and closing words', 'Your names, date, times and venue', 'Your song']),
     dict(id='ivory-arch', name='Ivory Arch', file='ivory-arch', price=299, engine='/a/', make='/ivory-arch.html', thumb='/assets/tpl-ivory-arch.webp',
-         title='Ivory Arch · Premium 3D Velvet Curtain Nikah Invitation',
-         desc='A premium Muslim wedding invitation: a 3D red velvet curtain parts to the bride and groom under a blooming ivory arch, with rose petals, a calendar, countdown, venue and programme.',
+         title='Ivory Arch · Premium 3D Velvet Curtain Wedding Invitation',
+         desc='A premium wedding invitation: a 3D red velvet curtain parts to the bride and groom under a blooming ivory arch, with rose petals, a calendar, countdown, venue and programme.',
          intro='Our premium invitation is a full page for your day. A red velvet curtain moves under your guest\'s finger and parts to the bride and groom under an ivory arch, its flowers blooming as rose petals fall.',
-         scenes=['A 3D velvet curtain that ripples under the finger and opens with a swipe or a tap', 'The Bismillah and your names, written in', 'The bride and groom under the arch as its flowers bloom and red rose petals fall', 'Quran 30:21', 'Your story with both names and your parents\' names, on frosted glass', 'A desk calendar with your date ringed', 'A live countdown', 'The venue, with directions and Add to calendar', 'The programme of the day and a closing du\'a'],
+         scenes=['A 3D velvet curtain that ripples under the finger and opens with a swipe or a tap', 'Your opening line and your names, written in', 'The bride and groom under the arch as its flowers bloom and red rose petals fall', 'A verse or blessing of your choice', 'Your story with both names and your parents\' names, on frosted glass', 'A desk calendar with your date ringed', 'A live countdown', 'The venue, with directions and Add to calendar', 'The programme of the day and a closing blessing'],
          change=['Your own invitation wording, story and closing words', 'The programme of the day, one line each', 'Your names, date, times and venue', 'Your song']),
 ]
 
@@ -195,10 +195,10 @@ def _arch_looks():
             continue
         n = t['name']
         out.append(dict(id=t['id'], name=n, file=t['id'], price=299, engine='/a/#' + t['id'], make=f"/{t['id']}.html", thumb=f"/{t['thumb']}",
-            title=f'{n} · Premium Nikah Invitation with a Sheer Net Curtain',
-            desc=f'A premium Muslim wedding invitation in the {n} colours: {t["sub"][0].lower() + t["sub"][1:]}, then a calendar, countdown, venue and programme.',
+            title=f'{n} · Premium Wedding Invitation with a Sheer Net Curtain',
+            desc=f'A premium wedding invitation in the {n} colours: {t["sub"][0].lower() + t["sub"][1:]}, then a calendar, countdown, venue and programme.',
             intro=f'One of our premium invitations, a full page for your day. {t["sub"]}, as its flowers bloom and petals fall.',
-            scenes=['A sheer net curtain that slides open along its rail and is tied back', 'The Bismillah and your names, written in', 'The bride and groom under the flower arch as petals fall', 'Quran 30:21', "Your story with both names and your parents' names, on frosted glass", 'A desk calendar with your date ringed', 'A live countdown', 'The venue, with directions and Add to calendar', "The programme of the day and a closing du'a"],
+            scenes=['A sheer net curtain that slides open along its rail and is tied back', 'Your opening line and your names, written in', 'The bride and groom under the flower arch as petals fall', 'A verse or blessing of your choice', "Your story with both names and your parents' names, on frosted glass", 'A desk calendar with your date ringed', 'A live countdown', 'The venue, with directions and Add to calendar', "The programme of the day and a closing blessing"],
             change=['The bride and groom: 18 wedding styles to choose from', 'Your own invitation wording, story and closing words', 'The programme of the day, one line each', 'Your names, date, times and venue', 'Your song']))
     return out
 
@@ -213,11 +213,11 @@ def template_page(t):
         ('How long does it stay online?', 'Your link stays live for 30 days from the day you publish it. Ask us on WhatsApp if you need it longer.'),
         ('Can I add our song?', 'Yes. Upload any song and choose the moment it starts from, so the best part plays as the invitation opens.'),
         ('Can I see it before I pay?', f'Yes. Watch the full sample, then design yours and see every change in the live preview. You pay ₹{t["price"]} only when you are happy.'),
-        ('Is it suitable for Walima, Mehndi or Engagement?', 'Yes. Change the invitation wording and event name to suit a Nikah, Walima, Mehndi, Haldi, Engagement or reception.'),
+        ('Is it suitable for an engagement or reception?', 'Yes. Change the invitation wording and event name to suit a wedding, engagement, Mehndi, Haldi or reception.'),
     ]
     body = f"""<h1>{E(t['name'])}: animated wedding invitation</h1>
 <p class="lead">{E(t['intro'])}</p>
-<img class="hero" src="{t['thumb']}" alt="{E(t['name'])} animated Muslim wedding invitation preview" width="640" height="480">
+<img class="hero" src="{t['thumb']}" alt="{E(t['name'])} animated wedding invitation preview" width="640" height="480">
 <div class="cta"><a class="btn p" href="{t['make']}">Make yours · ₹{t['price']}</a><a class="btn l" href="{t['engine']}">Watch the sample</a></div>
 <h2>What your guests see</h2><ol>{''.join(f'<li>{E(s)}</li>' for s in t['scenes'])}</ol>
 <h2>What you can change</h2><ul>{''.join(f'<li>{E(s)}</li>' for s in t['change'])}<li>Names, parents\' names, date, start and end time, venue and map link</li></ul>
@@ -225,7 +225,7 @@ def template_page(t):
 <div class="cta"><a class="btn p" href="{t['make']}">Design my {E(t['name'])} invitation</a></div>
 <h2>Questions</h2>{''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in faq)}
 <h2>Other templates</h2><div class="grid">{others}</div>
-<p>Need help with the words? Read our <a href="/guides/nikah-invitation-wording.html">Nikah invitation wording</a> guide.</p>"""
+<p>Need help with the words? Read our <a href="/guides/">wording guides</a>.</p>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'Product', 'name': f'{t["name"]} animated wedding invitation', 'description': t['desc'],
                 'image': SITE + t['thumb'], 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital wedding invitation',
                 'offers': {'@type': 'Offer', 'price': str(t['price']), 'priceCurrency': 'INR', 'availability': 'https://schema.org/InStock', 'url': SITE + t['make']}},
@@ -235,16 +235,16 @@ def template_page(t):
 
 def templates_index():
     cards = ''.join(f'<a href="/templates/{t["file"]}.html"><img src="{t["thumb"]}" alt="{E(t["name"])} invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>{E(t["desc"])}</small></a>' for t in TEMPLATES)
-    body = f"""<h1>Animated Muslim wedding invitation templates</h1>
-<p class="lead">Fifteen animated invitations for your Nikah, Walima or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
+    body = f"""<h1>Animated wedding invitation templates</h1>
+<p class="lead">Fifteen animated invitations for your wedding, engagement or reception. Each one carries your names, your parents' names, the date, time and venue, your own wording and your song, and opens from a link you send on WhatsApp.</p>
 <div class="grid">{cards}</div>
 <h2>Which one should I choose?</h2>
 <ul><li><b>The Letter</b> for a classic, elegant invitation with an envelope and wax seal.</li><li><b>Typewriter</b> for a warm, vintage feel.</li><li><b>Boarding Pass</b> for couples who love to travel, or a destination wedding.</li><li><b>Café</b> for a modern, cinematic 3D invitation.</li><li><b>Swaying Garden</b> for soft, illustrated florals.</li><li><b>Moonlit Clouds</b> for a dreamy night sky.</li><li><b>Embossed Ivory</b> for classic ivory and gold.</li><li><b>Minimal Type</b> for clean, modern typography.</li><li><b>Calligrapher's Desk</b> for a hand-written, manuscript feel.</li><li><b>Jaali Light</b> for Mughal marble and soft sunlight.</li><li><b>Night Jasmine</b> for a fragrant, floral night.</li><li><b>Velvet &amp; Wax</b> for a couture box with gold foil and a wax seal.</li><li><b>Ebru Marbling</b> for colourful Ottoman marbling.</li><li><b>Sheesh Mahal</b> for a candlelit palace of mirrors.</li><li><b>Ivory Arch</b>, our premium design, for a 3D velvet curtain opening onto a blooming floral arch.</li></ul>
 <h2>Save the date cards</h2><p>Announcing the date first? See all <a href="/save-the-date/">{len(STD)} animated save the date cards</a>, from letterpress cotton and Carrara marble to watercolour florals, each at ₹199.</p>
 <p>Not sure what to write? Start with our <a href="/guides/">wording guides</a>.</p>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/templates/{t["file"]}.html', 'name': t['name']} for i, t in enumerate(TEMPLATES)]}]
-    return page('/templates/', 'Animated Muslim Wedding Invitation Templates · Nikah, Walima | Inshallah Invites',
-                'Fifteen animated Muslim wedding invitation templates, from The Letter and a 3D Café to Swaying Garden and Embossed Ivory. Your names, date, venue and song, shared as a link on WhatsApp.',
+    return page('/templates/', 'Animated Wedding Invitation Templates | Inshallah Invites',
+                'Fifteen animated wedding invitation templates, from The Letter and a 3D Café to Swaying Garden and Embossed Ivory. Your names, date, venue and song, shared as a link on WhatsApp.',
                 body, ld, [('Home', '/'), ('Templates', '/templates/')])
 
 
@@ -264,7 +264,7 @@ def load_std():
 
 STD = load_std()
 STD_GROUPS = [('floral', 'Floral and botanical save the dates'), ('luxury', 'Luxury gold foil, velvet and wax seal save the dates'),
-              ('heritage', 'Islamic, Mughal and heritage save the dates'), ('classic', 'Classic letterpress and ivory save the dates'),
+              ('heritage', 'Mughal and heritage save the dates'), ('classic', 'Classic letterpress and ivory save the dates'),
               ('modern', 'Modern and minimal save the dates')]
 
 
@@ -275,8 +275,8 @@ def std_card(t):
 
 STD_FAQ = [
     ('What is a digital save the date?', 'A save the date tells guests your wedding date early, so they keep the day free before the full invitation arrives. Ours is an animated card your guests open from a link on WhatsApp, with your names, date, venue and song.'),
-    ('When should we send the save the date?', 'Most couples send it three to six months before the Nikah, or eight to twelve months ahead for a destination wedding or if many guests travel from abroad.'),
-    ('What does each save the date card show?', 'Six cards in order: Bismillah, the bride and groom with their parents, the date marked on a calendar with the Hijri date, the time and venue, Arabic blessings with Quran 30:21, and closing words with your hosts. Then the Save the Date cover and the full suite.'),
+    ('When should we send the save the date?', 'Most couples send it three to six months before the wedding, or eight to twelve months ahead for a destination wedding or if many guests travel from abroad.'),
+    ('What does each save the date card show?', 'Six cards in order: your opening line, the bride and groom with their parents, the date marked on a calendar with the Hijri date, the time and venue, blessings, and closing words with your hosts. Then the Save the Date cover and the full suite.'),
     ('How much does a save the date cost?', 'Every save the date card is ₹199, and your link stays live for 30 days.'),
     ('Can we change the wording and add Arabic names?', 'Yes. Change every line, add your names in Arabic, a second time, a dress code, an RSVP note and the names of your hosts. The preview updates as you type.'),
 ]
@@ -289,8 +289,8 @@ def std_index():
         if items:
             groups += f'<h2 id="{tag}">{E(head)}</h2><div class="grid">{"".join(std_card(t) for t in items)}</div>'
     jump = ' · '.join(f'<a href="#{tag}">{E(head.split(" save")[0])}</a>' for tag, head in STD_GROUPS)
-    body = f"""<h1>Save the date cards for Muslim weddings</h1>
-<p class="lead">{len(STD)} animated digital save the date cards for your Nikah, Walima or reception. Each one is a suite of printed-looking cards on its own paper, with Bismillah, your names, the date marked on a calendar with the Hijri date, the time and venue, Arabic blessings and your closing words, shared as one link on WhatsApp. ₹199 each.</p>
+    body = f"""<h1>Save the date cards</h1>
+<p class="lead">{len(STD)} animated digital save the date cards for your wedding, engagement or reception. Each one is a suite of printed-looking cards on its own paper, with your names, the date marked on a calendar with the Hijri date, the time and venue, a blessing and your closing words, shared as one link on WhatsApp. ₹199 each.</p>
 <div class="cta"><a class="btn p" href="/{STD[0]['id']}.html">Make a save the date</a><a class="btn l" href="/guides/save-the-date-wording.html">Save the date wording</a></div>
 <p class="mean">Jump to: {jump}</p>
 {groups}
@@ -298,19 +298,19 @@ def std_index():
 <p>Ready for the full invitation too? See the <a href="/templates/">animated wedding invitation templates</a>.</p>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Save the date cards', 'itemListElement': [
         {'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/{t["id"]}.html', 'name': f'{t["name"]} save the date card'} for i, t in enumerate(STD)]},
-          {'@context': 'https://schema.org', '@type': 'Product', 'name': 'Animated digital save the date card', 'description': 'Animated save the date cards for Muslim weddings, shared as a link on WhatsApp.',
+          {'@context': 'https://schema.org', '@type': 'Product', 'name': 'Animated digital save the date card', 'description': 'Animated save the date cards, shared as a link on WhatsApp.',
            'image': SITE + '/' + STD[0]['thumb'], 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital save the date',
            'offers': {'@type': 'AggregateOffer', 'lowPrice': '199', 'highPrice': '199', 'priceCurrency': 'INR', 'offerCount': str(len(STD)), 'availability': 'https://schema.org/InStock'}},
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in STD_FAQ]}]
-    return page('/save-the-date/', f'Save the Date Cards · {len(STD)} Animated Digital Save the Dates for Muslim Weddings | {BRAND}',
-                f'{len(STD)} animated digital save the date cards for your Nikah or Walima: floral, gold foil, marble, Mughal and minimal designs with your names, date, Hijri date, venue and song. Share on WhatsApp.',
+    return page('/save-the-date/', f'Save the Date Cards · {len(STD)} Animated Digital Save the Dates | {BRAND}',
+                f'{len(STD)} animated digital save the date cards for your wedding: floral, gold foil, marble, Mughal and minimal designs with your names, date, Hijri date, venue and song. Share on WhatsApp.',
                 body, ld, [('Home', '/'), ('Save the date cards', '/save-the-date/')], image='/' + STD[0]['thumb'])
 
 
 HUB_FAQ = [
     ('What is an online wedding invitation?', 'An invitation your guests open from a link instead of a printed card or a video. It plays an animated invitation with your names, date, venue and song, and keeps the map and Add to calendar one tap away.'),
     ('How do we send it?', 'You get your own address, such as zayd-amira.inshallahinvites.com, to send on WhatsApp, email or Instagram. Guests need nothing installed.'),
-    ('Which events can it be used for?', 'Nikah, Walima, reception, engagement, Mehndi, Haldi and other wedding functions. Change the invitation line and event name to suit.'),
+    ('Which events can it be used for?', 'Weddings, receptions, engagements, Mehndi, Haldi and other wedding functions. Change the invitation line and event name to suit.'),
     ('How much does it cost?', 'Every design is ₹199: the save the date cards, the ten 2D invitations, The Letter, Typewriter, Boarding Pass and the 3D Café. Each link is live for 30 days.'),
     ('Can we see it before we pay?', 'Yes. Watch every sample, design yours with a live preview, and pay only when you are happy with it.'),
 ]
@@ -320,26 +320,25 @@ def hub():
     tcards = ''.join(f'<a href="/templates/{t["file"]}.html"><img src="{t["thumb"]}" alt="{E(t["name"])} animated wedding invitation" loading="lazy" width="640" height="480"><span>{E(t["name"])}</span><small>₹{t["price"]}</small></a>' for t in TEMPLATES)
     scards = ''.join(std_card(t) for t in STD[:12])
     body = f"""<h1>Online wedding invitations and e-invites</h1>
-<p class="lead">Animated digital wedding invitation cards for Muslim weddings: your Nikah, Walima or reception invitation with Bismillah, your names and your parents' names, the date, time and venue, a Quran verse and your song, sent as your own link on WhatsApp. Plus {len(STD)} save the date cards to announce the date first.</p>
+<p class="lead">Animated digital wedding invitation cards for your wedding, engagement or reception, with your names and your parents' names, the date, time and venue, a blessing and your song, sent as your own link on WhatsApp. Plus {len(STD)} save the date cards to announce the date first.</p>
 <div class="cta"><a class="btn p" href="/templates/">See the invitations</a><a class="btn l" href="/save-the-date/">See the save the dates</a></div>
 <h2>Animated wedding invitation templates</h2><div class="grid">{tcards}</div>
 <h2>Save the date cards</h2><p>Send these first, months before the wedding. Every design is ₹199.</p><div class="grid">{scards}</div>
 <p><a href="/save-the-date/">See all {len(STD)} save the date cards</a></p>
 <h2>Invitations for every function</h2>
-<ul><li><b>Nikah invitation</b>: Bismillah, the invitation line, both families and Quran 30:21. See <a href="/guides/nikah-invitation-wording.html">Nikah invitation wording</a>.</li>
-<li><b>Walima invitation</b>: the dinner after the Nikah, hosted by the groom's family. See <a href="/guides/walima-invitation-wording.html">Walima invitation wording</a>.</li>
+<ul><li><b>Wedding invitation</b>: your opening line, the invitation, both families and a blessing. See the <a href="/guides/">wording guides</a>.</li>
 <li><b>Save the date</b>: the date, the place and a short blessing. See <a href="/guides/save-the-date-wording.html">save the date wording</a>.</li>
 <li><b>Engagement, Mehndi, Haldi and reception</b>: change the event name and the invitation line in the designer.</li>
-<li><b>Other occasions</b>: Aqiqah, birthdays, housewarmings, school days, conferences and more. See <a href="/invitations/">all occasions</a>.</li></ul>
+<li><b>Other occasions</b>: birthdays, housewarmings, school days, conferences and more. See <a href="/invitations/">all occasions</a>.</li></ul>
 <h2>Why a link and not a video or PDF</h2><p>A link opens instantly, plays your song, looks sharp on every phone, and keeps directions and Add to calendar one tap away. Guests never fill their phone with a large file, and you can share it in every family group at once. See <a href="/guides/digital-wedding-invitation-whatsapp.html">how to send it on WhatsApp</a>.</p>
 <h2>How it works</h2><ol><li>Pick an invitation or save the date and add your details. The preview updates as you type.</li><li>Add your song and choose your address, for example <i>yournames.inshallahinvites.com</i>.</li><li>Pay and your invitation is live in about two minutes.</li></ol>
 <h2>Questions</h2>{''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in HUB_FAQ)}"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in HUB_FAQ]},
-          {'@context': 'https://schema.org', '@type': 'Product', 'name': 'Online wedding invitation', 'description': 'Animated digital wedding invitations and save the date cards for Muslim weddings, shared as a link.',
-           'image': SITE + '/assets/share.jpg', 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital wedding invitation',
+          {'@context': 'https://schema.org', '@type': 'Product', 'name': 'Online wedding invitation', 'description': 'Animated digital wedding invitations and save the date cards, shared as a link.',
+           'image': SITE + '/assets/share.jpg?v=2', 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital wedding invitation',
            'offers': {'@type': 'AggregateOffer', 'lowPrice': '199', 'highPrice': str(max(t['price'] for t in TEMPLATES)), 'priceCurrency': 'INR', 'offerCount': str(len(TEMPLATES) + len(STD)), 'availability': 'https://schema.org/InStock'}}]
-    return page('/wedding-invitations/', f'Online Wedding Invitations · Digital Wedding Invitation Cards & E-Invites for Nikah | {BRAND}',
-                f'Animated online wedding invitations and e-invite cards for Muslim weddings: Nikah, Walima and reception invitations and {len(STD)} save the date cards with your names, venue and song, shared on WhatsApp.',
+    return page('/wedding-invitations/', f'Online Wedding Invitations · Digital Wedding Invitation Cards & E-Invites | {BRAND}',
+                f'Animated online wedding invitations and e-invite cards: wedding, engagement and reception invitations and {len(STD)} save the date cards with your names, venue and song, shared on WhatsApp.',
                 body, ld, [('Home', '/'), ('Wedding invitations', '/wedding-invitations/')])
 
 
@@ -379,7 +378,7 @@ def occ_page(o):
                  + (f'<p class="ar" lang="ar" dir="rtl" style="font:700 22px/1.9 Amiri,serif;text-align:center">{E(v["dua"])}</p><p style="text-align:center"><i>&ldquo;{E(v["duaMeaning"])}&rdquo;</i></p>' if v.get('dua') else '')
                  + ('<p>The verse and du&rsquo;a are optional: switch them off in the Wording step if you prefer.</p>' if not o.get('versesOff') else '<p>The verse is off by default for this occasion. Switch it on in the Wording step if you would like it.</p>'))
     elif o['verse'] == 'marriage':
-        verse = '<h2>A verse on marriage</h2><p>Every design can carry Qur&rsquo;an 30:21 and the du&rsquo;a for the couple, <i>Barakallahu lakuma</i>, in Arabic with its meaning.</p>'
+        verse = '<h2>A blessing for the couple</h2><p>Every design can carry a verse or blessing for the couple, with its meaning. Choose one from the list, write your own, or switch it off.</p>'
     faq = [
         (f'How much is a {low} invitation?', f'₹{pr} for one invitation, live for 30 days, in any design. In the UAE and other countries you pay in your own currency.'),
         ('How do guests open it?', 'You get your own link, for example yourname.inshallahinvites.com. Send it on WhatsApp, by email or on Instagram. It opens in any phone browser, with directions and Add to calendar one tap away.'),
@@ -389,7 +388,7 @@ def occ_page(o):
     ]
     rel = ''.join(f'<li><a href="/invitations/{x["id"]}/">{E(x["name"])} invitations</a></li>' for x in OCCS if x['group'] == o['group'] and x['id'] != o['id'])
     body = f"""<h1>{E(n)} invitations</h1>
-<p class="lead">Animated online {E(low)} invitations: {E(tag_of(o) or low)}. Add {E(names)}, the date, time and venue{', a Qur&rsquo;an verse' if (v and not o.get('versesOff')) or o['verse'] == 'marriage' else ''} and your song, then share your own link on WhatsApp.</p>
+<p class="lead">Animated online {E(low)} invitations: {E(tag_of(o) or low)}. Add {E(names)}, the date, time and venue{', a verse' if (v and not o.get('versesOff')) or o['verse'] == 'marriage' else ''} and your song, then share your own link on WhatsApp.</p>
 <div class="cta"><a class="btn p" href="{make}">Make your {E(low)} invitation · ₹{pr}</a><a class="btn l" href="/?occ={o['id']}#templates">See every design</a></div>
 <h2>Wording to start from</h2><p>The designer fills these in for a {E(low)}. Change any line.</p>
 {wcard('Opening line', o['l1'])}{wcard('Invitation line', sample)}{wcard('Closing words', o['closing'])}
@@ -402,7 +401,7 @@ def occ_page(o):
 <h2>More {E(GROUP_NAME.get(o['group'], '').lower())}</h2><ul>{rel}</ul>
 <p><a href="/invitations/">All occasions</a></p>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'Product', 'name': f'{n} invitation', 'description': f'Animated online {low} invitation shared as a link.',
-                'image': SITE + '/assets/share.jpg', 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital invitation',
+                'image': SITE + '/assets/share.jpg?v=2', 'brand': {'@type': 'Brand', 'name': BRAND}, 'category': 'Digital invitation',
                 'offers': {'@type': 'Offer', 'price': str(pr), 'priceCurrency': 'INR', 'availability': 'https://schema.org/InStock', 'url': SITE + make}},
           {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]}]
     return page(url, f'{n} Invitation · Animated Online {n} Invitation Card | {BRAND}',
@@ -415,13 +414,13 @@ def occ_index():
         f'<a href="/invitations/{o["id"]}/"><span>{E(o["name"])}</span><small>{E(o.get("tagline", ""))} · ₹{occ_price(o)}</small></a>' for o in OCCS if o['group'] == g) + '</div>'
         for g, gn in OCC_GROUPS)
     body = f"""<h1>Animated invitations for every occasion</h1>
-<p class="lead">Weddings, Aqiqah, birthdays, housewarmings, school days, conferences and community events: {len(OCCS)} occasions, each with its own wording, name fields and verse, in the same animated designs. Share your own link on WhatsApp.</p>
+<p class="lead">Weddings, birthdays, housewarmings, school days, conferences and community events: {len(OCCS)} occasions, each with its own wording, name fields and verse, in the same animated designs. Share your own link on WhatsApp.</p>
 <div class="cta"><a class="btn p" href="/">Start designing</a></div>
 {secs}
 <h2>How it works</h2><ol><li>Choose the occasion and a design. The wording is filled in for you.</li><li>Add the names, the date, time and venue, and your song.</li><li>Choose your address and pay. Your invitation is live in about two minutes.</li></ol>"""
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': f'{SITE}/invitations/{o["id"]}/', 'name': f'{o["name"]} invitations'} for i, o in enumerate(OCCS)]}]
-    return page('/invitations/', f'Online Invitations for Every Occasion · Aqiqah, Birthday, Housewarming, Events | {BRAND}',
-                f'Animated online invitations for {len(OCCS)} occasions: Nikah, Aqiqah, birthday, housewarming, school events, conferences and more. Shared as a link on WhatsApp.',
+    return page('/invitations/', f'Online Invitations for Every Occasion · Birthday, Housewarming, Events | {BRAND}',
+                f'Animated online invitations for {len(OCCS)} occasions: weddings, birthdays, housewarming, school events, conferences and more. Shared as a link on WhatsApp.',
                 body, ld, [('Home', '/'), ('All occasions', '/invitations/')])
 
 
@@ -437,7 +436,7 @@ def cta(text='Put your wording into an animated invitation'):
 GUIDES = []
 
 GUIDES.append(dict(file='nikah-invitation-wording', name='Nikah invitation wording',
-  title='Nikah Invitation Wording: 12 Islamic Wedding Invitation Examples to Copy',
+  title='Nikah Invitation Wording: 12 Examples to Copy',
   desc='Nikah invitation wording you can copy: formal, simple, from the parents, from the couple, with a Quran verse, and short WhatsApp versions. Plus what to include and in which order.',
   body=lambda: f"""<h1>Nikah invitation wording: examples you can copy</h1>
 <p class="lead">The right words make an invitation feel personal and blessed. Below is the usual order of a Nikah invitation, then twelve ready-to-use wordings for every kind of family and occasion. Copy one, change the names, and you are done.</p>
@@ -600,9 +599,9 @@ DUAS = [
 
 GUIDES.append(dict(file='islamic-wedding-quotes-and-duas', name='Quran verses and du\'as for wedding invitations',
   title='Quran Verses and Duas for Wedding Invitations (Arabic, Transliteration, Meaning)',
-  desc='The most loved Quran verses and du\'as for Muslim wedding invitations, with the Arabic, transliteration and meaning, ready to copy into your Nikah or Walima card.',
+  desc='The most loved Quran verses and du\'as for wedding invitations, with the Arabic, transliteration and meaning, ready to copy into your Nikah or Walima card.',
   body=lambda: f"""<h1>Quran verses and du'as for wedding invitations</h1>
-<p class="lead">A verse or du'a gives an invitation its blessing. These are the ones Muslim families use most, each with the Arabic, a transliteration and its meaning in plain English.</p>
+<p class="lead">A verse or du'a gives an invitation its blessing. These are the ones families use most, each with the Arabic, a transliteration and its meaning in plain English.</p>
 {''.join(f'<div class="card"><div class="lbl">{E(r)}</div><div class="ar" lang="ar">{a}</div><p class="tr">{E(t)}</p><p class="mean">Meaning: {E(m)}</p></div>' for r, a, t, m in DUAS)}
 <h2>Bismillah</h2><div class="card"><div class="ar" lang="ar">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><p class="tr">Bismillahir Rahmanir Raheem</p><p class="mean">Meaning: In the name of Allah, the Most Gracious, the Most Merciful.</p></div>
 <h2>Where to put the verse</h2><ul><li><b>At the top</b>, just under the Bismillah, to set the tone.</li><li><b>At the end</b>, as a closing blessing after the venue.</li><li>Use one verse only: it reads with more weight than several.</li></ul>
@@ -612,7 +611,7 @@ GUIDES.append(dict(file='islamic-wedding-quotes-and-duas', name='Quran verses an
 
 GUIDES.append(dict(file='digital-wedding-invitation-whatsapp', name='Digital wedding invitations on WhatsApp',
   title='How to Send a Digital Wedding Invitation on WhatsApp (Nikah e-invite Guide)',
-  desc='How to make and send a digital Muslim wedding invitation on WhatsApp: when to send it, what message to write with the link, reminders, and etiquette for elders.',
+  desc='How to make and send a digital wedding invitation on WhatsApp: when to send it, what message to write with the link, reminders, and etiquette for elders.',
   body=lambda: f"""<h1>How to send a digital wedding invitation on WhatsApp</h1>
 <p class="lead">More and more families now send their Nikah and Walima invitations as a link: it reaches relatives abroad instantly, costs nothing to print, and guests always have the date, time and directions on their phone.</p>
 <h2>Step by step</h2>
@@ -632,11 +631,11 @@ GUIDES.append(dict(file='digital-wedding-invitation-whatsapp', name='Digital wed
 
 
 GUIDES.append(dict(file='save-the-date-wording', name='Save the date wording',
-  title='Save the Date Wording for Muslim Weddings: Examples for Nikah and Walima',
-  desc='Save the date wording examples for a Muslim wedding: Islamic, formal, short and WhatsApp messages for your Nikah or Walima, with Bismillah and du\'a lines you can copy.',
-  body=lambda: f"""<h1>Save the date wording for Muslim weddings</h1>
+  title='Save the Date Wording for Weddings: Examples for Nikah and Walima',
+  desc='Save the date wording examples for a wedding: formal, short and WhatsApp messages for your Nikah or Walima, with Bismillah and du\'a lines you can copy.',
+  body=lambda: f"""<h1>Save the date wording for weddings</h1>
 <p class="lead">A save the date only needs four things: your names, the date, the town and a promise that the invitation will follow. Here are examples to copy, from formal to short.</p>
-<h2>Islamic and formal</h2>
+<h2>Formal</h2>
 {wcard('With Bismillah', '''Bismillahir Rahmanir Raheem
 With the blessings of Allah and our families
 Zayd & Amira
@@ -674,16 +673,16 @@ Details to follow, Inshallah''')}
 def guide_page(g):
     ld = [ORG, {'@context': 'https://schema.org', '@type': 'Article', 'headline': g['title'], 'description': g['desc'], 'datePublished': '2026-11-29', 'dateModified': TODAY,
                 'author': {'@type': 'Organization', 'name': BRAND}, 'publisher': {'@type': 'Organization', 'name': BRAND, 'logo': {'@type': 'ImageObject', 'url': SITE + '/assets/icon-180.png'}},
-                'mainEntityOfPage': f'{SITE}/guides/{g["file"]}.html', 'image': SITE + '/assets/share.jpg'}]
+                'mainEntityOfPage': f'{SITE}/guides/{g["file"]}.html', 'image': SITE + '/assets/share.jpg?v=2'}]
     return page(f'/guides/{g["file"]}.html', g['title'], g['desc'], g['body'](), ld, [('Home', '/'), ('Guides', '/guides/'), (g['name'], f'/guides/{g["file"]}.html')], extra_js=COPY_JS)
 
 
 def guides_index():
     items = ''.join(f'<div class="card"><h3 style="margin-top:0"><a href="/guides/{g["file"]}.html">{E(g["name"])}</a></h3><p style="margin:0" class="mean">{E(g["desc"])}</p></div>' for g in GUIDES)
-    body = f"""<h1>Muslim wedding invitation guides</h1>
+    body = f"""<h1>Wedding invitation guides</h1>
 <p class="lead">What to write, which verses to use, and how to send your invitation, with examples you can copy.</p>{items}{cta('See the invitation templates')}"""
-    return page('/guides/', 'Muslim Wedding Invitation Wording Guides · Nikah, Walima, Duas | Inshallah Invites',
-                'Free guides for Muslim wedding invitations: Nikah and Walima invitation wording, Quran verses and du\'as, and how to send a digital invitation on WhatsApp.',
+    return page('/guides/', 'Wedding Invitation Wording Guides | Inshallah Invites',
+                'Free guides for wedding invitations: wording to copy, verses and blessings, and how to send a digital invitation on WhatsApp.',
                 body, [ORG], [('Home', '/'), ('Guides', '/guides/')])
 
 

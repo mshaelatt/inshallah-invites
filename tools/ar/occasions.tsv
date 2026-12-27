@@ -1,7 +1,7 @@
 # Arabic names, taglines and field labels of the occasions (occasions.js). English, a tab, Arabic. Run python3 tools/build-ar.py after changing.
 # Event names (labels) are not here: they are printed on the invitation, so they stay as the invitation's language gives them.
 Wedding	الزفاف
-Nikah, reception or the whole wedding day	النكاح أو الاستقبال أو يوم الزفاف كاملًا
+Ceremony, reception or the whole wedding day	المراسم أو الاستقبال أو يوم الزفاف كاملًا
 The couple	العروسان
 Groom’s full name	اسم العريس الكامل
 Short name	الاسم المختصر

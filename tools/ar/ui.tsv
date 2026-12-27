@@ -17,7 +17,7 @@ What will you	ما المناسبة التي
 invite them to	ستدعوهم إليها
 today?	اليوم؟
 Weddings	الأعراس
-Islamic milestones	مناسبات إسلامية
+Blessings & milestones	مناسبات مباركة
 Family & life	العائلة والحياة
 School & education	المدرسة والتعليم
 Business & tech	الأعمال والتقنية
@@ -26,7 +26,7 @@ All designs	كل التصاميم
 Animated invitations	دعوات متحركة
 Save the Date	احفظ الموعد
 Search templates	ابحث في القوالب
-@Search Nikah, floral, gold, Mughal…	ابحث: نكاح، زهور، ذهبي، مغولي…
+@Search floral, gold, velvet, Mughal…	ابحث: زهور، ذهبي، مخمل، مغولي…
 @Clear search	مسح البحث
 @Occasion	المناسبة
 @Kind of occasion	نوع المناسبة
@@ -279,7 +279,7 @@ Start from where it's playing	ابدأ من حيث يُشغَّل الآن
 Remove	إزالة
 When you order, send this same file to us on WhatsApp. We'll add it to your invitation, starting at the point you chose.	عند الطلب، أرسل الملف نفسه إلينا على واتساب، وسنضيفه إلى دعوتك بدءًا من النقطة التي اخترتها.
 Faith & wording	الدين والصياغة
-Keep the Islamic wording, choose another faith, or write your own. Every line stays yours to change.	أبقِ الصياغة الإسلامية، أو اختر دينًا آخر، أو اكتب كلماتك. كل سطر يبقى قابلًا للتعديل.
+Keep the ready wording, choose a faith, or write your own. Every line stays yours to change.	أبقِ الصياغة الجاهزة، أو اختر دينًا، أو اكتب كلماتك. كل سطر يبقى قابلًا للتعديل.
 Faith	الدين
 Islamic	إسلامي
 Christian	مسيحي
@@ -454,7 +454,9 @@ Your account cannot make pages just now.	لا يمكن لحسابك إنشاء �
 # ---- about.html
 About us	من نحن
 Last updated 27 November 2026	آخر تحديث: 27 نوفمبر 2026
-Inshallah Invites makes animated wedding invitations for Muslim weddings. You choose a template, add your names, date, venue and song, and get your own link to share with family and friends on WhatsApp or email.	تصنع Inshallah Invites دعوات زفاف متحركة للأعراس الإسلامية. تختار قالبًا، وتضيف أسماءكم والتاريخ والمكان والأغنية، وتحصل على رابطك الخاص لمشاركته مع العائلة والأصدقاء على واتساب أو بالبريد الإلكتروني.
+Last updated 27 December 2026	آخر تحديث: 27 ديسمبر 2026
+Inshallah Invites is a wedding planner website. Find an auditorium or hall that is free on your date, then make your Save the Date card and invitation and share them as your own link on WhatsApp or email.	Inshallah Invites موقع لتخطيط الزفاف. ابحثوا عن قاعة متاحة في يومكم، ثم صمّموا بطاقة احفظوا الموعد والدعوة وشاركوهما برابطكم الخاص على واتساب أو بالبريد الإلكتروني.
+Find a venue: auditoriums and halls near you, with photos, reviews and the dates that are still free.	البحث عن قاعة: قاعات قريبة منكم مع الصور والتقييمات والمواعيد المتاحة.
 What we offer	ما نقدّمه
 Animated invitation templates: The Letter, Typewriter, Boarding Pass, the 3D Café, Swaying Garden, Moonlit Clouds, Embossed Ivory and Minimal Type.	قوالب دعوات متحركة: الرسالة، والآلة الكاتبة، وبطاقة الصعود، والمقهى ثلاثي الأبعاد، والحديقة المتمايلة، وغيوم ضوء القمر، والعاج البارز، والخط البسيط.
 Your own address, such as	عنوانك الخاص، مثل
@@ -479,7 +481,7 @@ We usually reply within a few hours, between 9 AM and 9 PM IST, every day.	نر�
 
 # ---- pricing.html
 One invitation, any template, live at your own address for	دعوة واحدة، بأي قالب، متاحة على عنوانك الخاص لمدة
-days. The same price for weddings, family occasions, Islamic milestones, school and community events. Business and tech events (conferences, meetups, hackathons, workshops, launches, openings, award nights and expos) are	يومًا. السعر نفسه للأعراس والمناسبات العائلية والمناسبات الإسلامية وفعاليات المدارس والمجتمع. أما فعاليات الأعمال والتقنية (المؤتمرات واللقاءات والهاكاثونات وورش العمل وحفلات الإطلاق والافتتاح وليالي الجوائز والمعارض) فسعرها
+days. The same price for weddings, family occasions, blessings and milestones, school and community events. Business and tech events (conferences, meetups, hackathons, workshops, launches, openings, award nights and expos) are	يومًا. السعر نفسه للأعراس والمناسبات العائلية والمناسبات المباركة وفعاليات المدارس والمجتمع. أما فعاليات الأعمال والتقنية (المؤتمرات واللقاءات والهاكاثونات وورش العمل وحفلات الإطلاق والافتتاح وليالي الجوائز والمعارض) فسعرها
 What's included	ما يشمله السعر
 Any of our templates, with your colours, fonts and wording.	أي قالب من قوالبنا، بألوانك وخطوطك وصياغتك.
 Your names, date, time and venue with a map link.	أسماؤكم والتاريخ والوقت والمكان مع رابط الخريطة.
@@ -616,7 +618,7 @@ Name	الاسم
 Design your own card	صمّم بطاقتك بنفسك
 Or design your own card from scratch	أو صمّم بطاقتك بنفسك من البداية
 Premium	مميّز
-A 3D red velvet curtain you can touch and swipe open parts to the bride and groom under an ivory arch, as its flowers bloom and rose petals fall. Then a Quran verse, your story, a desk calendar, a countdown, the venue and the programme of the day.	ستارة مخملية حمراء ثلاثية الأبعاد تلمسها وتسحبها لتنفرج عن العروسين تحت قوس عاجي، بينما تتفتّح أزهاره وتتساقط بتلات الورد. ثم آية من القرآن، وقصتكما، وتقويم مكتبي، وعدّ تنازلي، والمكان، وبرنامج اليوم.
+A 3D red velvet curtain you can touch and swipe open parts to the bride and groom under an ivory arch, as its flowers bloom and rose petals fall. Then a blessing, your story, a desk calendar, a countdown, the venue and the programme of the day.	ستارة مخملية حمراء ثلاثية الأبعاد تلمسها وتسحبها لتنفرج عن العروسين تحت قوس عاجي، بينما تتفتّح أزهاره وتتساقط بتلات الورد. ثم دعاء مبارك، وقصتكما، وتقويم مكتبي، وعدّ تنازلي، والمكان، وبرنامج اليوم.
 A 3D velvet curtain that moves under your finger	ستارة مخملية ثلاثية الأبعاد تتحرّك تحت إصبعك
 Flowers bloom on the arch as red rose petals fall	أزهار تتفتّح على القوس وبتلات ورد حمراء تتساقط
 Desk calendar, live countdown and the venue with directions	تقويم مكتبي وعدّ تنازلي مباشر والمكان مع الاتجاهات
@@ -629,7 +631,7 @@ See the designs	شاهد التصاميم
 This code is for a Save the Date card. Please pick a Save the Date design.	هذا الرمز لبطاقة حفظ التاريخ. يرجى اختيار تصميم حفظ التاريخ.
 This code has already been used for a card.	استُخدم هذا الرمز لبطاقة من قبل.
 Choose the wedding clothes of the couple standing under the arch.	اختاروا ملابس الزفاف للعروسين الواقفين تحت القوس.
-Muslim wedding	زفاف إسلامي
+Hijab & kurta	حجاب وكورتا
 Lehenga	لهنغا
 Indian saree	ساري هندي
 South Indian	جنوب هندي

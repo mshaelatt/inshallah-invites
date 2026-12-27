@@ -27,7 +27,7 @@
 
   var G = [
     ['wedding', 'Weddings'],
-    ['islamic', 'Islamic milestones'],
+    ['islamic', 'Blessings & milestones'],
     ['family', 'Family & life'],
     ['school', 'School & education'],
     ['business', 'Business & tech'],
@@ -49,7 +49,7 @@
 
   var L = [
     /* weddings */
-    O('wedding', 'Wedding', 'wedding', 'two', { tagline: 'Nikah, reception or the whole wedding day', verse: 'marriage', bis: true, labels: ['Reception', 'Nikah', 'Walima', 'Wedding', 'Engagement'], p: COUPLE, p2: COUPLE2, d: CD, d2: CD2, l1: 'With the blessings of Almighty Allah', l2: 'We invite you to the wedding reception of', closing: 'Your presence honours us, and with you our joy is complete.' }),
+    O('wedding', 'Wedding', 'wedding', 'two', { tagline: 'Ceremony, reception or the whole wedding day', verse: 'marriage', bis: true, labels: ['Reception', 'Nikah', 'Walima', 'Wedding', 'Engagement'], p: COUPLE, p2: COUPLE2, d: CD, d2: CD2, l1: 'With the blessings of Almighty Allah', l2: 'We invite you to the wedding reception of', closing: 'Your presence honours us, and with you our joy is complete.' }),
     O('nikah', 'Nikah', 'wedding', 'two', { tagline: 'The marriage contract, with family and friends', verse: 'marriage', bis: true, labels: ['Nikah', 'Nikah & Reception'], p: COUPLE, p2: COUPLE2, d: CD, d2: CD2, l1: 'With the blessings of Almighty Allah', l2: 'We request the honour of your presence at the Nikah of', closing: 'Your presence and du’as will be our greatest blessing.' }),
     O('walima', 'Walima', 'wedding', 'two', { tagline: 'The wedding feast after the Nikah', verse: 'marriage', bis: true, labels: ['Walima', 'Reception'], p: COUPLE, p2: COUPLE2, d: CD, d2: CD2, l1: 'With the blessings of Almighty Allah', l2: 'We invite you to the Walima of', closing: 'Join us at the feast and bless the couple with your du’as.' }),
     O('engagement', 'Engagement', 'wedding', 'two', { tagline: 'Mangni, Nischayam or the ring ceremony', verse: 'marriage', bis: true, labels: ['Engagement', 'Nischayam', 'Mangni', 'Ring ceremony'], p: COUPLE, p2: COUPLE2, d: CD, d2: CD2, l1: 'With the blessings of Almighty Allah', l2: 'We invite you to the engagement of', closing: 'Be with us as two families come together.' }),

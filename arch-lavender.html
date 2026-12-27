@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Make your Lavender Mist Nikah invitation online · Inshallah Invites</title>
-<meta name="description" content="Design your own animated Lavender Mist Muslim wedding invitation: a sheer lavender net curtain slides open to a couple in charcoal and lilac under an arch of lilac hydrangeas. Add names, date, venue and song, then share your link on WhatsApp.">
+<title>Make your Lavender Mist wedding invitation online · Inshallah Invites</title>
+<meta name="description" content="Design your own animated Lavender Mist wedding invitation: a sheer lavender net curtain slides open to a couple in charcoal and lilac under an arch of lilac hydrangeas. Add names, date, venue and song, then share your link on WhatsApp.">
 <link rel="canonical" href="https://inshallahinvites.com/arch-lavender.html">
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#070605">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,7 +177,7 @@ main{max-width:1180px;margin:0 auto;padding:28px max(20px,4vw) 120px;display:gri
     <p class="muted" style="font-size:14px;margin-top:12px">When you order, send this same file to us on WhatsApp. We'll add it to your invitation, starting at the point you chose.</p>
    </div>
   </section>
-  <section class="panel" data-step="1" aria-labelledby="s7" id="faithP"><h2 id="s7">Faith &amp; wording<span class="opt">Optional</span></h2><p class="sub">Keep the Islamic wording, choose another faith, or write your own. Every line stays yours to change.</p>
+  <section class="panel" data-step="1" aria-labelledby="s7" id="faithP"><h2 id="s7">Faith &amp; wording<span class="opt">Optional</span></h2><p class="sub">Keep the ready wording, choose a faith, or write your own. Every line stays yours to change.</p>
    <div class="f"><label for="faith">Faith</label><select id="faith" data-w data-go="0"></select><p class="hint" id="faithNote"></p></div>
    <label class="check f"><input type="checkbox" id="bism" checked data-go="0"> <span id="bismLab">Bismillah at the top</span></label>
    <div id="topRow" hidden><div class="f"><label for="topTxt">Top line</label><input id="topTxt" data-w data-go="0" maxlength="80"></div><div class="f"><label for="topMean">Small line under it<span class="opt">Optional</span></label><input id="topMean" data-w data-go="0" maxlength="90"></div></div>
@@ -385,7 +385,7 @@ const post=m=>{try{frame.contentWindow.postMessage(m,(location.origin==='null'?'
   try{if(window.LOCK_TEMPLATE)history.replaceState(null,'',location.pathname.replace(/[^/]*$/,template+'.html')+location.search);else history.replaceState(null,'','#'+template)}catch(_){}
   showTemplate();save()});
  mark()})();
-(()=>{const box=$('#cpl'),inp=$('#iaCouple');if(!box||!inp)return;const L=[['classic','Classic'],['muslim','Muslim wedding'],['lehenga','Lehenga'],['saree','Indian saree'],['south-indian','South Indian'],['bengali','Bengali'],['pakistani','Pakistani'],['gulf','Arabic Gulf'],['chinese','Chinese'],['japanese','Japanese'],['korean','Korean'],['thai','Thai'],['african','African'],['persian','Persian'],['turkish','Turkish'],['greek','Greek'],['moroccan','Moroccan'],['royal','European royal']];
+(()=>{const box=$('#cpl'),inp=$('#iaCouple');if(!box||!inp)return;const L=[['classic','Classic'],['muslim','Hijab & kurta'],['lehenga','Lehenga'],['saree','Indian saree'],['south-indian','South Indian'],['bengali','Bengali'],['pakistani','Pakistani'],['gulf','Arabic Gulf'],['chinese','Chinese'],['japanese','Japanese'],['korean','Korean'],['thai','Thai'],['african','African'],['persian','Persian'],['turkish','Turkish'],['greek','Greek'],['moroccan','Moroccan'],['royal','European royal']];
  box.innerHTML=L.map(([id,n])=>`<button type="button" class="cplb" role="radio" data-c="${id}"><img src="a/assets/couples/t/${id}.webp" alt="" loading="lazy"><span>${n}</span></button>`).join('');
  const mark=()=>{const v=inp.value||'classic';box.querySelectorAll('.cplb').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===v?'true':'false'))};
  box.addEventListener('click',e=>{const b=e.target.closest('.cplb');if(!b)return;inp.value=b.dataset.c==='classic'?'':b.dataset.c;mark();inp.dispatchEvent(new Event('input'));post({type:'goto',i:1})});

@@ -86,7 +86,7 @@ const ANIM = new Set(['letter', 'typewriter', 'boarding', 'cafe']);
 const invKinds = to => waButtons(to, 'Two kinds of invitation:\n\n• *Animated*: The Letter, Typewriter, Boarding Pass and the 3D Café\n• *Simple*: ten 2D designs on velvet', [['g:anim', `Animated ${zp(to)}`], ['g:2d', `Simple 2D ${zp(to)}`]]);
 const stdMenu = to => waList(to, `Save the Date cards are ${zp(to)} each. Choose a style, or type the name of a design you saw on our website.`, 'Choose a style', [
   ['t:std-tidal', 'Tidal Mirror', 'Ten beach cards with your own photos'],
-  ['s:floral:0', 'Floral & botanical'], ['s:luxury:0', 'Luxury gold & velvet'], ['s:heritage:0', 'Islamic & heritage'],
+  ['s:floral:0', 'Floral & botanical'], ['s:luxury:0', 'Luxury gold & velvet'], ['s:heritage:0', 'Heritage'],
   ['s:classic:0', 'Classic letterpress'], ['s:modern:0', 'Modern & minimal']], 'Save the Date');
 function styleList(to, style, page) {
   const all = TPL.filter(t => isStd(t.id) && t.id !== 'std-tidal' && (t.tags || []).some(x => x === style || (style === 'modern' && x === 'minimal')));
