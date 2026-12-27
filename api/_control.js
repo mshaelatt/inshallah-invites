@@ -7,7 +7,7 @@ import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
-import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf, takeInbox, takeJoins, sureStore, SERVICES } from './_biz.js';
+import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf, takeInbox, takeJoins, SERVICES } from './_biz.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -207,7 +207,7 @@ export async function partnerControl(req, res, p) {
   const a = String((req.query || {}).a || (req.body || {}).a || 'me'), body = req.method === 'POST' ? (req.body || {}) : {}, perm = permsOf(p);
   const no = () => send(res, 403, { error: 'Your account does not have this option. Please contact us.' });
   try {
-    if (a === 'biz' || a.startsWith('biz.') || a.startsWith('sub.')) return bizControl(req, res, p, a, body);
+    if (a === 'biz' || a.startsWith('biz.') || a.startsWith('sub.')) return await bizControl(req, res, p, a, body);
     if (a === 'activity') { if (!perm.activity) return no(); return send(res, 200, { logins: (await loginsOf(p.id)).map(({ ua, ...x }) => x) }); }
     if (a === 'password') {
       if (!perm.password) return no();
@@ -267,10 +267,12 @@ export async function partnerControl(req, res, p) {
       money: perm.sales ? { commission: Math.round(commission), paidOut, due: Math.max(0, Math.round(commission - paidOut)), payouts: p.payouts || [] } : null,
       domain: ENV.domain,
     });
-  } catch (e) { console.error('partner me', String(e.message || e).slice(0, 300)); return send(res, 500, { error: 'Could not load your account just now.' }); }
+  } catch (e) { console.error('partner me', String(e.message || e).slice(0, 300)); return send(res, e.code === 503 ? 503 : 500, { error: e.code === 503 ? e.message : 'Could not load your account just now.' }); }
 }
 
 /* ---------- the dispatcher ---------- */
+/* partners.save and codes.save send the names the browser had loaded (had) */
+const RELOAD = 'Please reload this page first, then save again.';
 export async function control(req, res) {
   const q = req.query || {}, body = req.method === 'POST' ? (req.body || {}) : {}, a = String(body.a || q.a || '');
   const needGh = !a.startsWith('codes') && !a.startsWith('partner') && !a.startsWith('admin') && !a.startsWith('push') && a !== 'flags';
@@ -359,12 +361,19 @@ export async function control(req, res) {
         let env = {}; try { env = JSON.parse(process.env.DISCOUNT_CODES || '{}'); } catch {}
         return send(res, 200, { codes: await readStore('codes', {}), env: Object.keys(env).map(k => k.toUpperCase()) });
       }
-      case 'codes.save': { const c = cleanCodes(body.codes); await writeStore('codes', c); return send(res, 200, { ok: true, codes: c }); }
+      case 'codes.save': {
+        if (!Array.isArray(body.had)) return send(res, 409, { error: RELOAD });
+        const had = new Set(body.had.map(String)), now = await readStore('codes', {}), c = cleanCodes(body.codes);
+        for (const k in now) if (!had.has(k) && !c[k]) c[k] = now[k];
+        await writeStore('codes', c); return send(res, 200, { ok: true, codes: c }); }
       case 'partners': return send(res, 200, { partners: (await readStore('partners', [])).map(safePartner) });
       case 'partners.save': {
         /* the browser never sees password hashes: keep each collaborator's from the stored copy */
-        const old = Object.fromEntries((await readStore('partners', [])).map(p => [p.id, p]));
+        if (!Array.isArray(body.had)) return send(res, 409, { error: RELOAD });
+        const now = await readStore('partners', []), had = new Set(body.had.map(String)), old = Object.fromEntries(now.map(p => [p.id, p]));
         const p = cleanPartners((Array.isArray(body.partners) ? body.partners : []).map(x => ({ ...x, passHash: (old[x.id] || {}).passHash || '', sub: (old[x.id] || {}).sub })));
+        /* an account this browser never loaded is kept as it is: only what was on its list can be removed */
+        for (const x of now) if (!had.has(x.id) && !p.some(y => y.id === x.id)) p.push(x);
         await writeStore('partners', p);
         return send(res, 200, { ok: true, partners: p.map(safePartner) });
       }
@@ -409,7 +418,7 @@ export async function control(req, res) {
       case 'join.invite': {
         const joins = await takeJoins(), j = joins.find(x => x.id === body.id);
         if (!j || j.status === 'invited') return send(res, 404, { error: 'That form is not in the list any more.' });
-        const all = await sureStore('partners'), biz = body.kind === 'business', what = j.other || SERVICES[j.service];
+        const all = await readStore('partners', []), biz = body.kind === 'business', what = j.other || SERVICES[j.service];
         const base = j.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 34) || 'partner';
         let id = base; for (let n = 2; all.some(x => x.id === id); n++) id = `${base}-${n}`;
         const today = istDay(), pw = newPass();

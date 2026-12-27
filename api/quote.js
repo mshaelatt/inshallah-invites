@@ -7,7 +7,8 @@ export default async function handler(req, res) {
   if (req.method === 'GET') { const zone = zoneReq(req); return send(res, 200, { zone, ...ZONES[zone] }); }
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   const { code, template, ptok, occ } = req.body || {};
-  const partner = ptok ? await partnerFrom(ptok) : null;
+  let partner = null;
+  if (ptok) { try { partner = await partnerFrom(ptok); } catch (e) { return send(res, 503, { error: e.message }); } }
   if (ptok && !partner) return send(res, 401, { error: 'Please sign in to your collaborator account again.' });
   if (!partner && !String(code || '').trim()) return send(res, 400, { error: 'Please enter a code.' });
   try {

@@ -136,23 +136,57 @@ export const zoneOfCurrency = c => ({ INR: 'IN', AED: 'AE', USD: 'XX' })[String(
 export const priceFor = (t, zone = 'IN', occ = '') => PREMIUM.has(String(t)) ? (z => BIZ.has(String(occ)) ? Math.max(z.biz, z.premium) : z.premium)(ZONES[zone] || ZONES.IN) : BIZ.has(String(occ)) ? (ZONES[zone] || ZONES.IN).biz : zone === 'IN' || !ZONES[zone] ? inrFor(t) : ZONES[zone].price;
 export const money = (n, zone = 'IN') => (ZONES[zone] || ZONES.IN).sym + n;
 
-/* ---------- small owner stores in Blob (admin/<name>.json, the newest copy wins) ---------- */
-export async function readStore(name, def) {
+/* ---------- small owner stores in Blob (admin/<name>.json, the newest copy wins) ----------
+   list() and put() are counted by Vercel and the free plan stops the whole store when they run out, so where the newest copy is
+   is remembered in Redis (at:<prefix>) and list() is only used when that is missing. The mark is taken away before a save and set
+   again after it, so it never points at an older copy. A list that cannot be read is an error, never an empty list: saving an
+   empty list over the real one would lose it. */
+export const UNREAD = 'The saved data cannot be read just now. Nothing was changed. Please try again later.';
+export const unread = () => Object.assign(new Error(UNREAD), { code: 503 });
+const MARK = 86400;
+const red1 = async cmd => { if (!redisOn()) return null; try { return (await redis([cmd]))[0]; } catch (e) { console.error('redis', cmd[0], String(e.message || e).slice(0, 100)); return null; } };
+const newest = blobs => blobs.slice().sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+/* the newest JSON under a prefix: { data } or null when nothing was ever saved */
+export async function newestJson(prefix) {
+  const url = await red1(['GET', `at:${prefix}`]);
+  if (url === 'none') return null;                                  // looked a moment ago: nothing saved here yet
+  if (url) { try { const r = await fetch(url, { cache: 'no-store' }); if (r.ok) return { data: await r.json() }; } catch {} }
   try {
-    const { blobs } = await list({ prefix: `admin/${name}-` });
-    if (!blobs.length) return def;
-    blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-    const r = await fetch(blobs[0].url, { cache: 'no-store' });
-    return r.ok ? await r.json() : def;
-  } catch (e) { console.error('store read', name, String(e.message || e).slice(0, 200)); return def; }
+    const { blobs } = await list({ prefix });
+    if (!blobs.length) { await red1(['SET', `at:${prefix}`, 'none', 'EX', 900, 'NX']); return null; }
+    const b = newest(blobs)[0], r = await fetch(b.url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('status ' + r.status);
+    const data = await r.json();
+    await red1(url ? ['SET', `at:${prefix}`, b.url, 'EX', MARK] : ['SET', `at:${prefix}`, b.url, 'EX', MARK, 'NX']);
+    return { data };
+  } catch (e) { console.error('store read', prefix, String(e.message || e).slice(0, 200)); throw unread(); }
 }
-export async function writeStore(name, data) {
-  const old = (await list({ prefix: `admin/${name}-` })).blobs.map(b => b.url);
-  await put(`admin/${name}.json`, JSON.stringify(data), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
-  if (old.length) await del(old).catch(() => {});
+/* save a new copy under a prefix and keep the newest `keep` copies */
+export async function saveNewest(prefix, path, data, keep = 1, tidy = true) {
+  let was = '';
+  if (redisOn()) { try { was = (await redis([['GET', `at:${prefix}`], ['DEL', `at:${prefix}`]]))[0] || ''; } catch { throw unread(); } }
+  const up = await put(path, JSON.stringify(data), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
+  await red1(['SET', `at:${prefix}`, up.url, 'EX', MARK]);
+  if (keep === 1 && was.startsWith('http')) await del(was).catch(() => {});
+  else if (tidy) try {
+    const drop = newest((await list({ prefix })).blobs).filter(b => b.url !== up.url).slice(keep - 1).map(b => b.url);
+    if (drop.length) await del(drop);
+  } catch (e) { console.error('store tidy', prefix, String(e.message || e).slice(0, 200)); }
 }
+export async function readStore(name, def) { const x = await newestJson(`admin/${name}-`); return x ? x.data : def; }
+/* the same, for small settings the site can do without for a moment; never use it before a save */
+export const peekStore = (name, def) => readStore(name, def).catch(() => def);
+export const writeStore = (name, data) => saveNewest(`admin/${name}-`, `admin/${name}.json`, data);
+/* files that visitors leave to be read later (forms, reviews, questions). An empty box is remembered for 15 minutes. */
+export async function boxList(prefix) {
+  if (await red1(['GET', `empty:${prefix}`])) return [];
+  const { blobs } = await list({ prefix });
+  if (!blobs.length) await red1(['SET', `empty:${prefix}`, '1', 'EX', 900]);
+  return blobs;
+}
+export const boxFull = (...prefixes) => red1(['DEL', ...prefixes.map(p => `empty:${p}`)]);
 /* the "Take new orders" switch in the admin panel */
-export const ordersOpen = async () => (await readStore('flags', {})).ordersOpen !== false;
+export const ordersOpen = async () => (await peekStore('flags', {})).ordersOpen !== false;
 export const CLOSED = 'We are not taking new orders just now. Please message us on WhatsApp.';
 
 /* ---------- collaborator accounts ----------

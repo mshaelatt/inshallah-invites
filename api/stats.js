@@ -29,6 +29,13 @@ async function rzpAll(kind, from, to) {
 }
 
 export default async function handler(req, res) {
+  try { return await run(req, res); }
+  catch (e) {
+    console.error('stats', String(e.message || e).slice(0, 300));
+    return send(res, e.code === 503 ? 503 : 500, { error: e.code === 503 ? e.message : 'Something went wrong. Please try again.' });
+  }
+}
+async function run(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'GET or POST only' });
   /* a business's public availability calendar (venue.html): free and taken sessions only, no sign-in */
   if (req.method === 'GET' && req.query && req.query.a === 'avail') return publicAvail(req, res);

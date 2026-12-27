@@ -1,6 +1,6 @@
 // Owner sign-in helpers (files starting with _ are not endpoints).
 import crypto from 'node:crypto';
-import { readStore, writeStore } from './_lib.js';
+import { peekStore, writeStore } from './_lib.js';
 
 export const ADMIN_USER = (process.env.ADMIN_USER || 'inshallahadmin').trim().toLowerCase();
 const HASH = () => process.env.ADMIN_PASS_HASH || '';
@@ -11,7 +11,7 @@ const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(a, b);
    over ADMIN_PASS_HASH. Setting a new ADMIN_PASS_HASH in Vercel still works as a way back in: the stored one is
    used only while the Vercel value is the one it was saved alongside (envSeen). */
 const envSeen = () => crypto.createHash('sha256').update('env:' + HASH()).digest('hex').slice(0, 24);
-async function auth() { const a = await readStore('auth', {}); return a && a.hash && a.envSeen === envSeen() ? a : {}; }
+async function auth() { const a = await peekStore('auth', {}); return a && a.hash && a.envSeen === envSeen() ? a : {}; }
 export async function passOk(pass) {
   const [kind, salt, hex] = ((await auth()).hash || HASH()).split('$');
   if (kind !== 'scrypt' || !salt || !hex || typeof pass !== 'string') return false;

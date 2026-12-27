@@ -11,7 +11,7 @@
 // availability read (?a=avail) needs no sign-in.
 import crypto from 'node:crypto';
 import { list, put, del } from '@vercel/blob';
-import { ENV, send, rzp, readStore, writeStore, istDay, ledgerOf, redis, redisOn } from './_lib.js';
+import { ENV, send, rzp, readStore, writeStore, newestJson, saveNewest, boxList, boxFull, istDay, ledgerOf, redis, redisOn } from './_lib.js';
 
 export const BIZ_FEE = 1000;                       // rupees a month after the trial
 export const TRIAL_DAYS = 30;
@@ -199,33 +199,16 @@ const fromOldExpense = (x, set) => cleanTxn({ ...x, type: 'expense', status: 'pa
 
 const prefix = id => `bizdata/${String(id).replace(/[^a-z0-9-]/g, '')}/`;
 export async function bizRead(p) {
-  try {
-    const { blobs } = await list({ prefix: prefix(p.id) });
-    if (blobs.length) {
-      blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-      const r = await fetch(blobs[0].url, { cache: 'no-store' });
-      if (r.ok) {
-        const d = await r.json(), settings = cleanSettings(d.settings, p);
-        const txns = Array.isArray(d.txns) ? d.txns : [];
-        if (Array.isArray(d.expenses) && d.expenses.length) txns.push(...d.expenses.map(x => fromOldExpense(x, settings)));
-        return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], leads: Array.isArray(d.leads) ? d.leads : [], reviews: Array.isArray(d.reviews) ? d.reviews : [], v: +d.v || 0 };
-      }
-    }
-  } catch (e) { console.error('biz read', p.id, String(e.message || e).slice(0, 200)); throw new Error('Could not load your data just now. Please try again.'); }
-  return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], leads: [], reviews: [], v: 0 };
+  const got = await newestJson(prefix(p.id));
+  if (!got) return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], leads: [], reviews: [], v: 0 };
+  const d = got.data, settings = cleanSettings(d.settings, p), txns = Array.isArray(d.txns) ? d.txns : [];
+  if (Array.isArray(d.expenses) && d.expenses.length) txns.push(...d.expenses.map(x => fromOldExpense(x, settings)));
+  return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], leads: Array.isArray(d.leads) ? d.leads : [], reviews: Array.isArray(d.reviews) ? d.reviews : [], v: +d.v || 0 };
 }
 async function bizWrite(p, data) {
-  const old = (await list({ prefix: prefix(p.id) })).blobs.map(b => b.url);
   data.v = (+data.v || 0) + 1;
-  await put(`${prefix(p.id)}data.json`, JSON.stringify(data), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
-  /* keep the newest few copies as a safety net; older ones go */
-  const keep = 3;
-  if (old.length >= keep) {
-    const { blobs } = await list({ prefix: prefix(p.id) });
-    blobs.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-    const drop = blobs.slice(keep).map(b => b.url);
-    if (drop.length) await del(drop).catch(() => {});
-  }
+  /* the newest copies stay as a safety net; older ones go at every tenth save */
+  await saveNewest(prefix(p.id), `${prefix(p.id)}data.json`, data, 3, data.v % 10 === 0);
   return data;
 }
 
@@ -411,7 +394,7 @@ const takenOf = (d, today) => { const S = d.settings, last = istDay(Date.now() +
     .map(b => [b.date, S.spaces.indexOf(b.space), b.session, b.status === 'confirmed' || b.status === 'blocked' || !S.showHolds ? 'b' : 'h']); };
 export async function takeInbox(p) {
   let blobs = [];
-  try { blobs = (await list({ prefix: inbox(p.id) })).blobs; } catch (e) { console.error('inbox', p.id, String(e.message || e).slice(0, 200)); }
+  try { blobs = await boxList(inbox(p.id)); } catch (e) { console.error('inbox', p.id, String(e.message || e).slice(0, 200)); }
   const d = await bizRead(p);
   if (!blobs.length) return d;
   const done = [];
@@ -455,7 +438,7 @@ export async function publicForm(req, res) {
   const b = cleanBooking({ date, session: f.date ? f.session : raw.session, space: f.space || raw.space, status: 'enquiry', customer: c, event: raw.event, guests: raw.guests, notes: raw.notes }, S);
   b.via = 'form';
   if (d.bookings.some(x => holding(x, today) && clash(x, b))) return send(res, 409, { error: f.date ? 'This date has just been taken. Please ask the venue for another one.' : 'That session is already taken. Please choose another date or session.' });
-  try { await put(path, JSON.stringify({ key, booking: b }), { access: 'public', addRandomSuffix: false, contentType: 'application/json' }); }
+  try { await put(path, JSON.stringify({ key, booking: b }), { access: 'public', addRandomSuffix: false, contentType: 'application/json' }); await boxFull(inbox(id)); }
   catch (e) { console.error('form', id, String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send the form just now. Please try again.' }); }
   const { notifyPartner } = await import('./_push.js');
   await notifyPartner(id, { title: `${b.customer.name} filled in your booking form`, body: `${b.event || 'Booking'} · ${dayName(b.date)} · ${sesName(S, b.session)}`, url: '/business.html#bookings', tag: `form-${b.id}` }).catch(() => {});
@@ -490,7 +473,7 @@ export async function publicAsk(req, res) {
   const lead = { id: rid(), at: new Date().toISOString(), kind, name: s(r.name, 80), phone: s(r.phone, 20), email: s(r.email, 120), event: kind === 'quote' ? s(r.event, 40) : '',
     date, session: date && SESSIONS.includes(r.session) ? r.session : '', space: S.spaces.includes(r.space) ? r.space : '',
     guests: Math.max(0, Math.min(100000, Math.round(+r.guests || 0))), msg: sl(r.msg, 1000), status: 'new' };
-  try { await put(`${inbox(id)}ask-${lead.id}.json`, JSON.stringify({ lead }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }); }
+  try { await put(`${inbox(id)}ask-${lead.id}.json`, JSON.stringify({ lead }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }); await boxFull(inbox(id)); }
   catch (e) { console.error('ask', id, String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send just now. Please try again.' }); }
   const { notifyPartner } = await import('./_push.js');
   await notifyPartner(id, { title: kind === 'quote' ? `${lead.name} asks for a quote` : `${lead.name} has a question`, body: [lead.event, date && dayName(date), lead.msg].filter(Boolean).join(' · ').slice(0, 120), url: '/business.html#leads', tag: `ask-${lead.id}` }).catch(() => {});
@@ -518,21 +501,14 @@ export async function publicJoin(req, res) {
     insta: s(r.insta, 200).replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0].replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), website, about: sl(r.about, 600), status: 'new' };
   try {
     if ((await list({ prefix: 'joinbox/' })).blobs.length >= 300) return send(res, 429, { error: 'We have many forms to read just now. Please try again tomorrow.' });
-    await put(`joinbox/${join.id}.json`, JSON.stringify({ join }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
+    await put(`joinbox/${join.id}.json`, JSON.stringify({ join }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }); await boxFull('joinbox/');
   } catch (e) { console.error('join', String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send just now. Please try again.' }); }
   const { notifyAdmin } = await import('./_push.js');
   await notifyAdmin({ title: `${join.name} wants to join`, body: [join.other || SERVICES[service], join.city].join(' · '), url: '/control.html#partners', tag: `join-${join.id}` }).catch(() => {});
   return send(res, 200, { ok: true });
 }
-/* a list from the admin store; stops when a saved copy exists but cannot be read, so it is never replaced by an empty one */
-export async function sureStore(name) {
-  const x = await readStore(name, null);
-  if (x) return x;
-  if ((await list({ prefix: `admin/${name}-` })).blobs.length) throw new Error('Could not read the saved list just now. Please try again.');
-  return [];
-}
 export async function takeJoins() {
-  const all = await sureStore('joins'), { blobs } = await list({ prefix: 'joinbox/' });
+  const all = await readStore('joins', []), blobs = await boxList('joinbox/');
   if (!blobs.length) return all;
   const got = await Promise.all(blobs.map(b => fetch(b.url, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)));
   const read = blobs.filter((b, i) => got[i] && got[i].join);
@@ -552,7 +528,7 @@ export async function takeJoins() {
 async function reviewsOf(p, d) {
   const out = [...d.reviews];
   try {
-    const { blobs } = await list({ prefix: `${inbox(p.id)}rev-` });
+    const blobs = await boxList(`${inbox(p.id)}rev-`);
     for (const x of await Promise.all(blobs.slice(0, 100).map(b => fetch(b.url, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)))) if (x && x.review && !out.some(y => y.booking === x.review.booking)) out.push(x.review);
   } catch (e) { console.error('reviews', p.id, String(e.message || e).slice(0, 200)); }
   return out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -575,7 +551,7 @@ export async function publicReview(req, res) {
   if (stars < 1 || stars > 5) return send(res, 400, { error: 'Please choose the stars.' });
   if (!s(r.name, 60)) return send(res, 400, { error: 'Please add your name.' });
   const review = { id: rid(), booking: b.id, name: s(r.name, 60), event: b.event, date: b.date, stars, text: sl(r.text, 1000), at: new Date().toISOString(), reply: '', replyAt: '', hidden: false };
-  try { await put(path, JSON.stringify({ review }), { access: 'public', addRandomSuffix: false, contentType: 'application/json' }); }
+  try { await put(path, JSON.stringify({ review }), { access: 'public', addRandomSuffix: false, contentType: 'application/json' }); await boxFull(inbox(id), `${inbox(id)}rev-`); }
   catch (e) { console.error('review', id, String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send your review just now. Please try again.' }); }
   const { notifyPartner } = await import('./_push.js');
   await notifyPartner(id, { title: `${review.name} gave you ${stars} star${stars > 1 ? 's' : ''}`, body: review.text.slice(0, 120) || review.event || 'New review', url: '/business.html#page', tag: `rev-${review.id}` }).catch(() => {});
