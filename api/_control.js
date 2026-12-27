@@ -7,7 +7,7 @@ import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
-import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf, takeInbox, takeJoins, SERVICES } from './_biz.js';
+import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf, takeInbox, takeJoins, SERVICES, adminPlan } from './_biz.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -176,7 +176,8 @@ function cleanPartners(raw) {
     notes: s(p.notes, 1000),
     kind: p.kind === 'business' ? 'business' : 'creator', bizType: BIZ_TYPES[p.bizType] ? p.bizType : '',
     trialEnd: /^\d{4}-\d{2}-\d{2}$/.test(p.trialEnd || '') ? p.trialEnd : '', cardsPerMonth: Math.max(0, Math.min(1000, Math.round(+p.cardsPerMonth || 0))),
-    planOverride: p.planOverride === 'free' ? 'free' : '',
+    planOverride: ['free', 'pay'].includes(p.planOverride) ? p.planOverride : '',
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(p.paidUntil || '') ? { paidUntil: p.paidUntil } : {}), ...(Array.isArray(p.planPays) && p.planPays.length ? { planPays: p.planPays } : {}),
     ...(p.sub && typeof p.sub === 'object' && p.sub.id ? { sub: p.sub } : {}),
     payouts: (Array.isArray(p.payouts) ? p.payouts : []).slice(0, 300).map(x => ({ date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : istDay(), amount: Math.max(0, +x.amount || 0), note: s(x.note, 200) })),
   })).filter(p => p.name);
@@ -371,7 +372,9 @@ export async function control(req, res) {
         /* the browser never sees password hashes: keep each collaborator's from the stored copy */
         if (!Array.isArray(body.had)) return send(res, 409, { error: RELOAD });
         const now = await readStore('partners', []), had = new Set(body.had.map(String)), old = Object.fromEntries(now.map(p => [p.id, p]));
-        const p = cleanPartners((Array.isArray(body.partners) ? body.partners : []).map(x => ({ ...x, passHash: (old[x.id] || {}).passHash || '', sub: (old[x.id] || {}).sub })));
+        const p = cleanPartners((Array.isArray(body.partners) ? body.partners : []).map(x => ({ ...x, passHash: (old[x.id] || {}).passHash || '', sub: (old[x.id] || {}).sub,
+          /* payments and Payment needed are changed only by partner.plan */
+          paidUntil: (old[x.id] || {}).paidUntil, planPays: (old[x.id] || {}).planPays, planOverride: x.planOverride === 'free' ? 'free' : (old[x.id] || {}).planOverride === 'pay' ? 'pay' : '' })));
         /* an account this browser never loaded is kept as it is: only what was on its list can be removed */
         for (const x of now) if (!had.has(x.id) && !p.some(y => y.id === x.id)) p.push(x);
         await writeStore('partners', p);
@@ -385,6 +388,7 @@ export async function control(req, res) {
         await writeStore('partners', all);
         return send(res, 200, { ok: true, password: pw, partner: safePartner(p) });
       }
+      case 'partner.plan': { const p = await adminPlan(body.id, body); return send(res, 200, { ok: true, partner: safePartner(p), plan: planOf(p) }); }
       case 'partner.detail': {
         const p = (await readStore('partners', [])).find(x => x.id === (q.id || body.id));
         if (!p) return send(res, 404, { error: 'No such collaborator.' });
@@ -424,7 +428,7 @@ export async function control(req, res) {
         const today = istDay(), pw = newPass();
         const [p] = cleanPartners([{ id, name: j.name, handle: j.insta, platform: what, phone: j.phone, email: j.email, city: j.city, status: 'active', commType: 'pct', commValue: 10, since: today, loginOn: true,
           notes: [what, j.contact && `Contact: ${j.contact}`, j.website, j.about].filter(Boolean).join(' · '), kind: biz ? 'business' : 'creator', bizType: biz ? (j.service === 'hall' ? 'auditorium' : j.service === 'planner' ? 'events' : 'team') : '',
-          ...(biz ? { trialEnd: istDay(Date.now() + 30 * 864e5), cardsPerMonth: 10 } : {}) }]);
+          ...(biz ? { trialEnd: istDay(Date.now() + 30 * 864e5), cardsPerMonth: 10, planOverride: body.pay ? 'pay' : '' } : {}) }]);
         p.passHash = hashPass(pw); all.push(p); await writeStore('partners', all);
         j.status = 'invited'; j.pid = id; j.invitedAt = new Date().toISOString(); await writeStore('joins', joins);
         return send(res, 200, { ok: true, password: pw, partner: safePartner(p), contact: j.contact, joins });

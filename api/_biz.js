@@ -225,15 +225,17 @@ export function planOf(p) {
   const trialEnd = Date.parse(`${dOk(p.trialEnd) ? p.trialEnd : istDay(Date.parse((p.since || istDay()) + 'T00:00:00+05:30') + TRIAL_DAYS * DAY)}T23:59:59+05:30`);
   const paidTill = (+sub.currentEnd || 0) * 1000;
   const mandate = ['authenticated', 'active'].includes(sub.status);                 // card or UPI autopay is set up
-  const inTrial = now <= trialEnd;
+  const byHand = dOk(p.paidUntil) ? Date.parse(`${p.paidUntil}T23:59:59+05:30`) : 0;   // paid by UPI or cash, written down by the admin
+  const must = p.planOverride === 'pay';                                              // the admin asks for the payment first: no free days
+  const inTrial = !must && now <= trialEnd;
   let state;
   if (p.planOverride === 'free') state = 'free';                                      // the owner gives this account away
   else if (inTrial) state = 'trial';
-  else if (mandate || paidTill > now) state = 'active';
-  else if (sub.status === 'pending' || (paidTill && now < paidTill + GRACE)) state = 'due';
+  else if (mandate || paidTill > now || byHand > now) state = 'active';
+  else if (sub.status === 'pending' || (paidTill && now < paidTill + GRACE) || (byHand && now < byHand + GRACE)) state = 'due';
   else state = 'locked';
   return {
-    state, open: state !== 'locked', trialEnd: istDay(trialEnd), daysLeft: Math.max(0, Math.ceil((trialEnd - now) / DAY)),
+    state, open: state !== 'locked', must, paidUntil: byHand ? p.paidUntil : '', trialEnd: istDay(trialEnd), daysLeft: Math.max(0, Math.ceil((trialEnd - now) / DAY)),
     fee: BIZ_FEE, cardsPerMonth: Math.max(0, Math.round(+p.cardsPerMonth || 0)),
     sub: sub.id ? { status: sub.status || '', paidTill: paidTill ? istDay(paidTill) : '', nextCharge: sub.chargeAt ? istDay(sub.chargeAt * 1000) : '', cancelAtEnd: !!sub.cancelAtEnd } : null,
     canPay: !!(ENV.rzpId && ENV.rzpSecret),
@@ -324,6 +326,38 @@ export async function subscriptionEvent(ev) {
     await notifyPartner(me.id, { title: 'Your monthly payment did not go through', body: 'Please check your card or UPI autopay so your calendar stays open.', url: '/business.html#settings', tag: 'sub-due' }).catch(() => {});
   }
   return { ok: !!me };
+}
+
+/* ---------- the admin's payment choices for a business (control.html, Business plan card) ----------
+   mode: '' free first month, then pay; 'pay' payment needed now; 'free' never pays. A payment taken by UPI, cash or bank is
+   written down here (planPays, newest last) and moves paidUntil on by its months; only the newest one can be taken back. */
+const PAY_BY = ['UPI', 'Cash', 'Bank transfer', 'Card', 'Other'];
+const addMonths = (day, n) => {
+  const [y, m, d] = day.split('-').map(Number), last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
+};
+export async function adminPlan(id, body) {
+  const bad = m => Object.assign(new Error(m), { code: 400 }), today = istDay();
+  const me = await savePartner(id, p => {
+    if (p.kind !== 'business') throw bad('This is not a business account.');
+    if (body.do === 'mode') { if (!['', 'pay', 'free'].includes(body.mode)) throw bad('Choose how they pay.'); p.planOverride = body.mode; return; }
+    const L = p.planPays = Array.isArray(p.planPays) ? p.planPays : [];
+    if (body.do === 'paid') {
+      const amount = Math.round(+body.amount || 0), months = Math.round(+body.months || 0);
+      if (amount < 1 || amount > 1000000) throw bad('Please write the amount they paid.');
+      if (months < 1 || months > 24) throw bad('Choose 1 to 24 months.');
+      const date = dOk(body.date) && body.date <= today ? body.date : today, plan = planOf(p);
+      /* it starts after what is already free or paid, so they never lose days */
+      const from = [today, dOk(p.paidUntil) ? p.paidUntil : '', plan.state === 'trial' ? plan.trialEnd : ''].sort().pop();
+      const until = addMonths(from, months);
+      L.push({ date, amount, months, by: PAY_BY.includes(body.by) ? body.by : 'Other', until, was: p.paidUntil || '' });
+      p.paidUntil = until; return;
+    }
+    if (body.do === 'undo') { const x = L.pop(); if (!x) throw bad('There is no payment to take back.'); p.paidUntil = x.was || ''; return; }
+    throw bad('Unknown action.');
+  });
+  if (!me) throw Object.assign(new Error('No such business.'), { code: 404 });
+  return me;
 }
 
 /* ---------- made by themselves when a booking is confirmed ---------- */
@@ -687,7 +721,7 @@ export async function bizControl(req, res, p, a, body) {
   }
   if (a === 'sub.start' || a === 'sub.verify' || a === 'sub.cancel') return subAction(req, res, p, a, body);
   /* everything below changes data, which needs an open plan */
-  if (!planOf(p).open) return send(res, 402, { error: 'Your free trial has ended. Start your monthly plan to keep adding bookings. Your data is safe.' });
+  if (!planOf(p).open) return send(res, 402, { error: `${planOf(p).must ? 'Payment is needed to use your account.' : 'Your free trial has ended.'} Start your monthly plan to keep adding bookings. Your data is safe.` });
   const d = await bizRead(p), today = istDay();
   if (a === 'biz.code') {
     const b = d.bookings.find(x => x.id === String(body.id || ''));
@@ -864,19 +898,21 @@ async function subAction(req, res, p, a, body) {
     if (a === 'sub.start') {
       const plan = planOf(p);
       if (plan.state === 'free') return send(res, 400, { error: 'Your account is free, there is nothing to pay.' });
+      /* days that are free or already paid come first: autopay takes its first payment after them */
+      const from = plan.state === 'trial' ? plan.trialEnd : plan.state === 'active' && plan.paidUntil >= istDay() ? plan.paidUntil : '';
       let sub = p.sub || {};
       if (sub.id && ['active', 'authenticated'].includes(sub.status)) return send(res, 409, { error: 'Your monthly plan is already on.' });
       /* a subscription made earlier but never paid is reused */
       if (sub.id && sub.status === 'created') {
         const r = await rzp(`subscriptions/${encodeURIComponent(sub.id)}`), e = r.ok ? await r.json() : null;
-        if (e && e.status === 'created') return send(res, 200, { key: ENV.rzpId, subscription: e.id, name: p.name, email: p.email || '', phone: p.phone || '', fee: BIZ_FEE, startsOn: plan.state === 'trial' ? plan.trialEnd : '' });
+        if (e && e.status === 'created' && (from || !(+e.start_at > Date.now() / 1000 + 600))) return send(res, 200, { key: ENV.rzpId, subscription: e.id, name: p.name, email: p.email || '', phone: p.phone || '', fee: BIZ_FEE, startsOn: from });
       }
-      const start = plan.state === 'trial' ? Math.floor(Date.parse(plan.trialEnd + 'T23:59:59+05:30') / 1000) + 60 : 0;
+      const start = from ? Math.floor(Date.parse(from + 'T23:59:59+05:30') / 1000) + 60 : 0;
       const r = await rzp('subscriptions', { method: 'POST', body: JSON.stringify({ plan_id: await planId(), total_count: 120, quantity: 1, customer_notify: 1, ...(start > Date.now() / 1000 + 600 ? { start_at: start } : {}), notes: { pid: p.id, kind: 'business' } }) });
       const e = await r.json().catch(() => ({}));
       if (!r.ok || !e.id) { console.error('sub create', r.status, JSON.stringify(e).slice(0, 300)); return send(res, 502, { error: (e.error && e.error.description) || 'Could not start the monthly plan just now. Please try again.' }); }
       await savePartner(p.id, x => { x.sub = subFields(e); });
-      return send(res, 200, { key: ENV.rzpId, subscription: e.id, name: p.name, email: p.email || '', phone: p.phone || '', fee: BIZ_FEE, startsOn: start ? plan.trialEnd : '' });
+      return send(res, 200, { key: ENV.rzpId, subscription: e.id, name: p.name, email: p.email || '', phone: p.phone || '', fee: BIZ_FEE, startsOn: start ? from : '' });
     }
     if (a === 'sub.verify') {
       const sid = String(body.subscription || ''), pay = String(body.payment || ''), sig = String(body.signature || '');
