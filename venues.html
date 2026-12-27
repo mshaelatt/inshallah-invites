@@ -17,53 +17,88 @@
 [hidden]{display:none!important}
 :root{--freec:#1f7a45;--frees:#e3f3e8;--holds:#f8dc8c;--holdc:#5c3d00;--bk:#fbe4e1;--bkc:#a3231a;--star:#c98a1b;--head:Montserrat,"Helvetica Neue",Arial,sans-serif}
 html[data-theme=dark]{--freec:#7fd3a0;--frees:#16281d;--holds:#4a3a12;--holdc:#f3d58d;--bk:#38201c;--bkc:#ff9d94;--star:#e6b04e}
-html body header.hdr{position:static!important;display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;padding:14px 18px;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
-html body .vbrand{display:flex;align-items:center;gap:9px;font:700 14px var(--head);color:var(--ink);text-decoration:none;margin-right:auto}
-.vbrand .mk{width:20px;height:26px;background:linear-gradient(160deg,#8e6a2a,#d9b66a 40%,#a67c34 70%,#c9a24f);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
-main{max-width:1100px;margin:0 auto;padding:6px 18px 50px}
-h1{font:800 clamp(25px,4.2vw,38px)/1.12 var(--head);letter-spacing:-.02em;margin:12px 0 0;text-wrap:balance}.lead{color:var(--muted);margin:8px 0 0;font-size:16.5px;max-width:60ch}
+/* glass over the olive garden, as on the main page (index.html). --gf = the frost */
+:root{--gf:blur(18px) saturate(125%);--pane:rgba(255,255,255,.1);--rim:rgba(255,255,255,.34);--frost:rgba(255,255,255,.66);--frim:rgba(255,255,255,.75);--fade:rgba(255,255,255,.84)}
+html[data-theme=dark]{--pane:rgba(18,20,12,.36);--rim:rgba(255,255,255,.17);--frost:rgba(24,26,18,.62);--frim:rgba(255,255,255,.14);--fade:rgba(20,21,15,.87)}
+html body header.hdr{display:flex;align-items:center;gap:8px;padding:12px max(18px,calc(50vw - 600px))}
+html body header.hdr.hdr.hdr{background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0!important;box-shadow:none}
+header.hdr::before{content:"";position:absolute;z-index:-1;inset:0 0 -38px;pointer-events:none;background:linear-gradient(var(--fade) 40%,var(--frost));-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);-webkit-mask-image:linear-gradient(#000 52%,rgba(0,0,0,.55) 72%,transparent);mask-image:linear-gradient(#000 52%,rgba(0,0,0,.55) 72%,transparent)}
+.hdr .brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;white-space:nowrap}
+.hdr .mk{width:24px;height:31px;flex:none;background:linear-gradient(160deg,#8e6a2a,#e2c47c 35%,#a67c34 60%,#d9b66a);-webkit-mask:url(assets/inshaallah.svg) center/contain no-repeat;mask:url(assets/inshaallah.svg) center/contain no-repeat}
+.hdr nav{display:flex;gap:4px;margin-right:auto}html body .hdr nav a{color:var(--ink);text-decoration:none;font:600 14.5px Montserrat,'Helvetica Neue',Arial,sans-serif;padding:9px 13px;border-radius:9px}html body .hdr nav a:hover{background:var(--accsoft)}
+.hdr.olive{--fade:rgba(32,36,22,.7);--frost:rgba(32,36,22,.4)}html body .hdr.olive :is(.brand,.brand span,nav a){color:#fff!important}html body .hdr.olive nav a:hover{background:rgba(255,255,255,.15)}
+html body .hdr.hdr.olive .theme-tg{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.38)!important;color:#fff!important;box-shadow:none!important}html body .hdr.olive .theme-tg svg{stroke:#fff}
+.plan{margin-top:-64px;padding-top:64px;color:#fff;background:#464b34 url(assets/home-olive.webp) 50% 40%/cover}
+html[data-theme=dark] body .plan,html[data-theme=dark] body .join{background-color:#2b2f20;background-image:linear-gradient(rgba(18,20,12,.58),rgba(18,20,12,.58)),url(assets/home-olive.webp);background-size:100% 100%,cover}
+.plan .in{max-width:1200px;margin:0 auto;padding:clamp(34px,4.5vw,66px) max(18px,2vw) clamp(34px,4.5vw,60px)}
+.res{max-width:1200px;margin:0 auto;padding:6px max(18px,2vw) 50px}
+html body .plan h1{font-weight:800!important;font-size:clamp(34px,4.8vw,60px);line-height:1.05;letter-spacing:-.035em!important;margin:0;color:#fff;text-wrap:balance}
+html body .plan .ld{color:#ecebdf;margin:16px 0 0;font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:48ch}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(30,25,15,.05),0 10px 30px rgba(30,25,15,.07);padding:18px;margin-top:18px}
 .vb{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:0 18px;height:48px;font:600 15px var(--head);text-decoration:none;border:1px solid var(--acc);background:var(--acc);color:var(--on,#fff);cursor:pointer;white-space:nowrap}
 html body .vb.on{background:var(--accsoft);color:var(--acc2)}.vb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .top1{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center}.or{color:var(--soft);font-size:14px}
 .top2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}.top2>div{min-width:0}
-.box label{display:block;margin:0 0 5px}
-html body .box :is(input,select){width:100%;min-width:0;max-width:100%;height:48px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font:16px "Helvetica Neue",Helvetica,Arial,sans-serif;margin:0}
+#f label{display:block;margin:0 0 5px}
+html body #f :is(input,select){width:100%;min-width:0;max-width:100%;height:48px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font:16px "Helvetica Neue",Helvetica,Arial,sans-serif;margin:0}
 input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+/* the search on glass */
+html body #f{background:var(--pane);border:1px solid var(--rim);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px rgba(15,17,8,.28);border-radius:20px;margin-top:30px;padding:20px}
+html body #f label{color:#fff!important}#f .or{color:#ecebdf}
+html body #f :is(input,select):not([type=checkbox]):not([type=radio]):not([type=range]){background-color:rgba(20,23,12,.34)!important;border:1px solid rgba(255,255,255,.42)!important;color:#fff!important;color-scheme:dark}
+html[data-theme] body #f input::placeholder{color:#d9d8c8!important}
+html body #f :is(input,select):focus{border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.28)!important}
+html body #f .vb{background:#fff!important;border-color:#fff!important;color:#3b402b!important}html body #f .vb:hover{background:#eceadd!important}
+html body #f .vb.on{background:rgba(255,255,255,.16)!important;color:#fff!important;border-color:rgba(255,255,255,.6)!important}
+html body #f .note{color:#ecebdf}html body #f .note.bad{color:#ffd3cc!important}
 .note{margin:12px 0 0;font-size:14px;color:var(--muted)}.note.bad{color:var(--bkc)}
-.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:24px 0 12px}.bar h2{font:800 19px var(--head);margin:0;margin-right:auto}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:clamp(26px,3.4vw,44px) 0 18px}.bar h2{font:800 clamp(21px,2.2vw,28px) var(--head);margin:0;margin-right:auto}
 html body .lnk{border:0;background:none;padding:8px 0;color:var(--link);font:600 14px var(--head);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-html body .v{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(30,25,15,.05);transition:box-shadow .15s}
-html body .v:hover{box-shadow:0 10px 30px rgba(30,25,15,.16)}.v.off{opacity:.72}
-.pic{position:relative;aspect-ratio:16/10;background:linear-gradient(120deg,#53583e,#8d8a6c 55%,#c9b98f);display:grid;place-items:center;overflow:hidden}.pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic .in{font:800 44px var(--head);color:rgba(255,255,255,.9)}
-.km{position:absolute;left:12px;bottom:12px;background:rgba(20,20,14,.82);color:#fff;border-radius:999px;padding:5px 12px;font:700 13px var(--head)}
-.bd{padding:15px 17px 17px;display:flex;flex-direction:column;gap:5px;flex:1}.bd h3{font:700 18px/1.25 var(--head);margin:0;overflow-wrap:anywhere}.bd p{margin:0;color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px}
+html body .v{position:relative;display:flex;flex-direction:column;min-height:400px;padding-top:190px;border-radius:24px;overflow:hidden;isolation:isolate;color:var(--ink);text-decoration:none;content-visibility:auto;contain-intrinsic-size:auto 400px;transition:box-shadow .2s}
+html body .v:hover{box-shadow:0 16px 40px rgba(30,25,15,.24)}.v.off .pic{filter:grayscale(.75)}
+.pic{position:absolute;inset:0;z-index:-1;background:linear-gradient(150deg,#53583e,#8d8a6c 60%,#c9b98f)}.pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .in{position:absolute;inset:0 0 auto;height:215px;display:grid;place-items:center;font:800 52px var(--head);color:rgba(255,255,255,.9)}
+.km{position:absolute;left:14px;top:14px;background:rgba(20,20,14,.72);color:#fff;border-radius:999px;padding:6px 13px;font:700 13px var(--head)}
+.bd{margin:auto 12px 12px;padding:17px 19px 18px;display:flex;flex-direction:column;gap:5px;border-radius:18px;background:var(--vpane);border:1px solid var(--frim);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf)}
+:root{--vpane:rgba(255,255,255,.78)}html[data-theme=dark]{--vpane:rgba(24,26,18,.76)}
+.bd h3{font:700 19px/1.25 var(--head);margin:0;overflow-wrap:anywhere}html body .bd p{margin:0;color:var(--ink);font-size:14.5px;overflow-wrap:anywhere}
 .mt{display:flex;gap:5px 14px;flex-wrap:wrap;font-size:14.5px;color:var(--ink)}.mt .st{color:var(--star)}
 .av{align-self:flex-start;border-radius:8px;padding:6px 11px;font:700 13px/1.35 var(--head);margin-top:6px}.av.y{background:var(--frees);color:var(--freec)}.av.h{background:var(--holds);color:var(--holdc)}.av.n{background:var(--bk);color:var(--bkc)}
-html body .see{margin-top:auto;padding-top:10px;color:var(--link);font:700 14px var(--head)}
+html body .see{padding-top:9px;color:var(--link);font:700 14px var(--head);text-decoration:underline;text-underline-offset:4px}
 .empty{text-align:center;padding:46px 18px;color:var(--muted)}.empty b{display:block;font:800 20px var(--head);color:var(--ink);margin-bottom:6px}
-.own{text-align:center;color:var(--soft);font-size:14px;margin-top:34px}
+.join{background:#464b34 url(assets/home-olive.webp) 50% 60%/cover;padding:clamp(26px,4vw,54px) max(18px,2vw)}
+.join .in{max-width:1148px;margin:0 auto;padding:28px 30px;border-radius:24px;background:var(--pane);border:1px solid var(--rim);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+html body .join h2{font:700 clamp(21px,2.2vw,27px)/1.2 var(--head);margin:0;color:#fff}
+html body .join a{flex:none;display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:10px;background:#fff;color:#3b402b;font-weight:700;font-size:15px;text-decoration:none}
+@media(max-width:900px){.hdr nav{display:none}}
 @media(max-width:760px){.top2{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){main{padding:4px 12px 40px}.box{padding:15px}.top1{grid-template-columns:1fr}.or{display:none}.list{grid-template-columns:1fr}}
+@media(max-width:600px){.join .in{padding:22px 20px}.join a{width:100%;justify-content:center}.res{padding-bottom:40px}html body #f{padding:15px}.top1{grid-template-columns:1fr}.or{display:none}.list{grid-template-columns:1fr}}
+@media(prefers-reduced-transparency:reduce){:root,html[data-theme=dark]{--gf:none;--pane:#3d422c;--frost:var(--card);--vpane:var(--card);--fade:var(--card);--frim:var(--line)}}
 </style>
 </head>
 <body>
-<header class="hdr"><a class="vbrand" href="/"><i class="mk" aria-hidden="true"></i>Inshallah Invites</a></header>
+<header class="hdr olive"><a class="brand" href="/"><i class="mk" aria-hidden="true"></i><span>Inshallah Invites</span></a><nav aria-label="Main"><a href="venues.html" aria-current="page">Venues</a><a href="/#templates">Save the Date and invitations</a><a href="/#contact">Contact</a></nav></header>
 <main>
+<section class="plan"><div class="in">
  <h1>Find a venue for your event</h1>
- <p class="lead">Auditoriums, convention centres and banquet halls. See which are near you and free on your date.</p>
- <form class="box" id="f" role="search">
+ <p class="ld">Auditoriums, convention centres and banquet halls. See which are near you and free on your date.</p>
+ <form id="f" role="search">
   <div class="top1"><button class="vb" type="button" id="near"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Near my location</span></button><span class="or">or</span><input id="q" type="search" maxlength="60" autocomplete="off" enterkeyhint="search" aria-label="Town or venue name" placeholder="Town or venue name"></div>
   <div class="top2"><div><label for="d">Your date</label><input id="d" type="date"></div><div><label for="s">Session</label><select id="s"><option value="">Any session</option><option value="am">Morning</option><option value="pm">Evening</option><option value="full">Full day</option></select></div><div><label for="g">Guests</label><input id="g" type="number" min="0" max="100000" inputmode="numeric" placeholder="How many"></div><div><label for="r">Distance</label><select id="r"><option value="">Any distance</option><option value="5">Within 5 km</option><option value="10">Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option><option value="100">Within 100 km</option></select></div></div>
   <p class="note" id="note" role="status" hidden></p>
  </form>
+</div></section>
+<div class="res">
  <div class="bar"><h2 id="n" role="status">Loading venues…</h2><button class="lnk" type="button" id="busy" hidden></button><button class="lnk" type="button" id="clear" hidden>Clear search</button></div>
  <div class="list" id="list"></div>
- <p class="own">Do you run an auditorium or a hall? <a href="/contact.html">Add your venue</a></p>
+</div>
 </main>
+<section class="join"><div class="in"><h2>Do you run an auditorium or a hall?</h2><a href="/contact.html">Add your venue</a></div></section>
 <script>
 {const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ /* the top bar: olive glass while the garden is behind it */
+ {const h=$('header.hdr'),p=$('.plan'),f=()=>h.classList.toggle('olive',p.getBoundingClientRect().bottom>h.offsetHeight*.7);addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}
  let J=null,ME=null,SHOW=false;const Q=new URLSearchParams(location.search);
  $('#q').value=Q.get('q')||'';$('#s').value=Q.get('s')||'';$('#g').value=Q.get('g')||'';$('#r').value=Q.get('r')||'';
  try{const m=JSON.parse(sessionStorage.getItem('ii-near'));if(m&&isFinite(m[0])&&isFinite(m[1]))ME=m}catch(e){}
