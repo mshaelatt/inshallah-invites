@@ -7,7 +7,7 @@ import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
-import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf, takeInbox } from './_biz.js';
+import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf, takeInbox, takeJoins, sureStore, SERVICES } from './_biz.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -182,6 +182,13 @@ function cleanPartners(raw) {
   })).filter(p => p.name);
 }
 
+/* 8 random characters with a capital, a small letter and a number; no look-alikes (0/O, 1/l/I) */
+function newPass() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', a = 'abcdefghijkmnopqrstuvwxyz', n = '23456789', all8 = A + a + n, pick = s => s[crypto.randomInt(s.length)];
+  const ch = [pick(A), pick(a), pick(n), ...Array.from({ length: 5 }, () => pick(all8))];
+  for (let i = ch.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [ch[i], ch[j]] = [ch[j], ch[i]]; }
+  return ch.join('');
+}
 const safePartner = p => { const { passHash, ...rest } = p; return { ...rest, hasLogin: !!passHash }; };
 /* every recorded use of the collaborator's codes (codes/<CODE>/...), with the amount when it was recorded */
 async function codeUsesFor(id) {
@@ -364,11 +371,7 @@ export async function control(req, res) {
       case 'partner.password': {
         const all = await readStore('partners', []), p = all.find(x => x.id === body.id);
         if (!p) return send(res, 404, { error: 'No such collaborator.' });
-        /* 8 random characters with a capital, a small letter and a number; no look-alikes (0/O, 1/l/I) */
-        const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ', a = 'abcdefghijkmnopqrstuvwxyz', n = '23456789', all8 = A + a + n, pick = s => s[crypto.randomInt(s.length)];
-        const ch = [pick(A), pick(a), pick(n), ...Array.from({ length: 5 }, () => pick(all8))];
-        for (let i = ch.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [ch[i], ch[j]] = [ch[j], ch[i]]; }
-        const pw = ch.join('');
+        const pw = newPass();
         p.passHash = hashPass(pw); p.loginOn = true;
         await writeStore('partners', all);
         return send(res, 200, { ok: true, password: pw, partner: safePartner(p) });
@@ -392,6 +395,30 @@ export async function control(req, res) {
         const p = (await readStore('partners', [])).find(x => x.id === body.id);
         if (!p || p.kind !== 'business') return send(res, 404, { error: 'No such business.' });
         return send(res, 200, { ok: true, page: await adminPage(p, a, body) });
+      }
+      /* wedding services that filled in join.html */
+      case 'joins': return send(res, 200, { joins: await takeJoins(), services: SERVICES });
+      case 'join.set': {
+        const all = await takeJoins(), j = all.find(x => x.id === body.id);
+        if (!j || j.status === 'invited') return send(res, 404, { error: 'That form is not in the list any more.' });
+        if (body.status === 'deleted') all.splice(all.indexOf(j), 1); else j.status = body.status === 'declined' ? 'declined' : 'new';
+        await writeStore('joins', all);
+        return send(res, 200, { ok: true, joins: all });
+      }
+      /* their account, made from the form: a collaborator, or a business with the calendar and accounts */
+      case 'join.invite': {
+        const joins = await takeJoins(), j = joins.find(x => x.id === body.id);
+        if (!j || j.status === 'invited') return send(res, 404, { error: 'That form is not in the list any more.' });
+        const all = await sureStore('partners'), biz = body.kind === 'business', what = j.other || SERVICES[j.service];
+        const base = j.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 34) || 'partner';
+        let id = base; for (let n = 2; all.some(x => x.id === id); n++) id = `${base}-${n}`;
+        const today = istDay(), pw = newPass();
+        const [p] = cleanPartners([{ id, name: j.name, handle: j.insta, platform: what, phone: j.phone, email: j.email, city: j.city, status: 'active', commType: 'pct', commValue: 10, since: today, loginOn: true,
+          notes: [what, j.contact && `Contact: ${j.contact}`, j.website, j.about].filter(Boolean).join(' · '), kind: biz ? 'business' : 'creator', bizType: biz ? (j.service === 'hall' ? 'auditorium' : j.service === 'planner' ? 'events' : 'team') : '',
+          ...(biz ? { trialEnd: istDay(Date.now() + 30 * 864e5), cardsPerMonth: 10 } : {}) }]);
+        p.passHash = hashPass(pw); all.push(p); await writeStore('partners', all);
+        j.status = 'invited'; j.pid = id; j.invitedAt = new Date().toISOString(); await writeStore('joins', joins);
+        return send(res, 200, { ok: true, password: pw, partner: safePartner(p), contact: j.contact, joins });
       }
       case 'admin.password': {
         if (!(await passOk(String(body.current || '')))) { await new Promise(r => setTimeout(r, 900)); return send(res, 400, { error: 'Your current password is not right.' }); }

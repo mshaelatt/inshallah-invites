@@ -278,7 +278,7 @@ html body .join h2{color:#fff}html body .join p{color:#fff}html body .join a{bac
  <div class="tempty" id="tempty" hidden><b>No template matches</b>Try another word, clear the filters, or ask us for your own design.</div>
 </main>
 <dialog class="wprev" id="wprev" aria-label="Template preview"><div class="wpbox"><iframe id="wpframe" title="Template preview" allow="autoplay"></iframe></div><div class="wpbar"><b id="wpname"></b><span id="wpprice"></span><a class="btn primary" id="wpgo" href="#">Customize this design</a><button class="btn light" type="button" id="wpclose">Close</button></div></dialog>
-<section class="join" aria-labelledby="jH"><div class="in"><div><h2 id="jH">Do you run a hall or offer a wedding service?</h2><p>Halls can join now with their own page, calendar and enquiries. Photographers, caterers, decorators and others can tell us about their work and be among the first when we add them.</p></div><a id="jWa" href="contact.html" target="_blank" rel="noopener">Message us on WhatsApp</a></div></section>
+<section class="join" aria-labelledby="jH"><div class="in"><div><h2 id="jH">Do you run a hall or offer a wedding service?</h2><p>Halls can join now with their own page, calendar and enquiries. Photographers, caterers, decorators and others can tell us about their work and be among the first when we add them.</p></div><a href="join.html">Join with a short form</a></div></section>
 <section class="contact" id="contact" aria-labelledby="cH">
  <div><h2 id="cH">Questions? <i>Talk to us.</i></h2><p>About a venue, a design, your order or payment. Write to us and a real person will answer.</p></div>
  <div class="cbtns">
@@ -316,8 +316,7 @@ $('#yr').textContent=new Date().getFullYear();const em=$('[data-email]');em.href
  d.onchange=()=>{P.day=d.value&&d.value>=T?d.value:'';keep();show()};show();
  $('.vs').onsubmit=()=>{[...$('.vs').elements].forEach(x=>{if(x.name&&!x.value.trim()){x.disabled=true;setTimeout(()=>x.disabled=false,500)}})};
  /* the invitation links open the design wall */
- document.addEventListener('click',e=>{const a=e.target.closest('a[data-kind]');if(!a)return;const b=$(`#wtabs [data-k="${a.dataset.kind}"]`);if(b)b.click()});
- const wa=String(SITE.whatsapp||'').replace(/\D/g,'');if(wa)$('#jWa').href=`https://wa.me/${wa}?text=${encodeURIComponent('Assalamu alaikum! I would like to add my wedding business to Inshallah Invites. My work is: ')}`}
+ document.addEventListener('click',e=>{const a=e.target.closest('a[data-kind]');if(!a)return;const b=$(`#wtabs [data-k="${a.dataset.kind}"]`);if(b)b.click()});}
 
 /* templates */
 /* a template's colour styles (parent:'<id>') are not tiles of their own: they are chosen inside its designer; their names still find it */

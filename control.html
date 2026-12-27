@@ -215,6 +215,9 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
   <div id="pdetail" hidden></div>
   <div id="plist">
   <section class="card" id="reqBox" hidden style="margin-top:0;margin-bottom:16px;border-color:var(--acc)"><h2>Removal requests waiting<span class="sp muted small">Approving removes the page</span></h2><div id="reqList"></div></section>
+  <section class="card" id="joinBox" style="margin-top:0;margin-bottom:16px"><h2>Wedding services<span class="sp"><button class="btn l s" id="jCopy">Copy form link</button><a class="btn l s" id="jSend" target="_blank" rel="noopener" href="#">Send form on WhatsApp</a><a class="btn s" href="/join.html" target="_blank" rel="noopener">+ Add a service</a></span></h2>
+   <p class="muted small" style="margin:0 0 10px">Photographers, caterers, makeup artists and others fill in one short form. Review each request here. Approving makes their account, and you send them the invitation on WhatsApp.</p>
+   <div id="jList"></div><details id="jOld" hidden style="margin-top:12px"><summary class="small" style="cursor:pointer"></summary><div id="jOldL"></div></details></section>
   <div class="grid k" id="pk"></div>
   <section class="card">
    <h2>Collaborators and businesses<span class="sp"><button class="btn l s" id="addB">+ Add business</button><button class="btn s" id="addP">+ Add collaborator</button></span></h2>
@@ -354,6 +357,17 @@ html[data-theme=dark] .ins .p-failed{background:#2e1715;color:#ff9a8f}html[data-
  <div class="df"><button class="btn l" value="cancel">Cancel</button><button class="btn" id="gSave" value="default">Save page</button></div>
 </form></dialog>
 
+<!-- review a wedding service's request to join -->
+<dialog id="dJ"><form method="dialog" id="fJ">
+ <div class="dh"><h3 id="jN"></h3></div>
+ <div class="db"><table><tbody id="jInfo"></tbody></table>
+  <p style="margin:18px 0 2px"><b>If you approve, make this account:</b></p>
+  <label class="sw"><input type="radio" name="jk" value="creator"> <span><b>Collaborator</b><br><span class="muted small">Signs in to make invitations at their own price, with their own referral link. No monthly plan.</span></span></label>
+  <label class="sw"><input type="radio" name="jk" value="business"> <span><b>Business</b><br><span class="muted small">Gets the calendar, bookings, enquiries and accounts, with the usual free first month and then the monthly plan.</span></span></label>
+  <p id="jErr" role="alert" style="color:var(--bad,#b3261e);font-weight:600;margin:10px 0 0"></p></div>
+ <div class="df"><button class="btn l" value="cancel" formnovalidate>Close</button><button class="btn d" type="button" id="jNo">Reject</button><button class="btn" id="jGo" value="ok">Approve and invite</button></div>
+</form></dialog>
+
 <!-- collaborator password, shown once -->
 <dialog id="dPw"><form method="dialog">
  <div class="dh"><h3>Collaborator sign-in</h3></div>
@@ -415,7 +429,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
 
 /* ---- state ---- */
-const S={requests:[],invites:[],stats:null,partners:[],codes:{},envCodes:[],site:null,templates:[],commits:null,ifilt:'all',pfilt:'all',tfilt:'all',sel:new Set(),tsel:new Set()};
+const S={requests:[],joins:[],services:{},invites:[],stats:null,partners:[],codes:{},envCodes:[],site:null,templates:[],commits:null,ifilt:'all',pfilt:'all',tfilt:'all',sel:new Set(),tsel:new Set()};
 
 async function start(){
  if(!key()){signedOut();return}
@@ -426,7 +440,7 @@ async function start(){
  await Promise.allSettled(jobs);renderOverview()}
 
 async function loadInvites(){try{const j=await api('invites');S.invites=j.invites;renderInvites()}catch(e){$('#itab').innerHTML=`<p class="note">${esc(e.message)}</p>`}renderOverview()}
-async function loadPartnersCodes(){try{const[p,c,r]=await Promise.all([api('partners'),api('codes'),api('requests')]);S.partners=p.partners||[];S.codes=c.codes||{};S.envCodes=c.env||[];S.requests=r.requests||[]}catch(e){toast(e.message,true)}renderPartners();renderCodes();renderRequests();renderOverview()}
+async function loadPartnersCodes(){try{const[p,c,r]=await Promise.all([api('partners'),api('codes'),api('requests')]);S.partners=p.partners||[];S.codes=c.codes||{};S.envCodes=c.env||[];S.requests=r.requests||[]}catch(e){toast(e.message,true)}try{const j=await api('joins');S.joins=j.joins||[];S.services=j.services||{}}catch(e){toast(e.message,true)}renderPartners();renderCodes();renderRequests();renderOverview()}
 async function loadStats(){/* all orders since launch, for codes and collaborators; views for the last 30 days */
  try{const r=await fetch(`/api/stats?from=2026-11-01&to=${today()}&g=month`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok)S.stats=j;else if(r.status===401){signedOut(j.error);return}}catch(e){}
  try{const r=await fetch(`/api/stats?from=${addDays(today(),-29)}&to=${today()}&g=day`,{headers:{'x-admin-key':key()},cache:'no-store'});const j=await r.json();if(r.ok)S.recent=j}catch(e){}
@@ -441,7 +455,7 @@ function renderOverview(){
  const O=(S.recent&&S.recent.orders)||[],paid=O.filter(o=>o.status==='paid'),rev=paid.reduce((s,o)=>s+o.paid,0);
  const act=S.partners.filter(p=>p.status==='active').length;
  const tiles=[['Live subdomains',num(live.length),`${num(I.length)} in total`],['Ending in 7 days',num(soon.length),'renew or let them end'],['Paused',num(I.filter(i=>i.status==='paused').length),'hidden from guests'],['Ended',num(I.filter(i=>i.status==='expired').length),'can be removed'],
-  ['Requests waiting',num(S.requests.filter(r=>r.status==='pending').length),'from collaborators'],['Sales · 30 days',S.recent?rs(rev):'–',S.recent?`${num(paid.length)} paid · ${num(O.filter(o=>o.status==='free').length)} free`:'needs Razorpay'],['Collaborators',num(S.partners.length),`${num(act)} active`]];
+  ['Requests waiting',num(S.requests.filter(r=>r.status==='pending').length),'from collaborators'],['Services to review',num(S.joins.filter(j=>j.status==='new').length),'asked to join'],['Sales · 30 days',S.recent?rs(rev):'–',S.recent?`${num(paid.length)} paid · ${num(O.filter(o=>o.status==='free').length)} free`:'needs Razorpay'],['Collaborators',num(S.partners.length),`${num(act)} active`]];
  $('#kpis').innerHTML=tiles.map(([l,n,s])=>`<div class="card tile"><div class="l">${esc(l)}</div><div class="n">${n}</div><div class="s">${esc(s)}</div></div>`).join('');
  $('#soon').innerHTML=soon.length?`<table><tbody>${soon.slice(0,8).map(i=>`<tr><td><a href="https://${esc(i.slug)}.${DOM}" target="_blank" rel="noopener">${esc(i.slug)}</a><div class="dim small">${esc(i.couple)}</div></td><td>${fmtD(i.until)}</td><td class="r"><button class="btn l s" data-ext="${esc(i.slug)}">+30 days</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No live invitation ends this week.</p>';
  $('#ovAct').innerHTML=S.commits?S.commits.slice(0,6).map(actRow).join(''):'<li class="dim">Loading…</li>';
@@ -565,10 +579,28 @@ $('#addP').onclick=()=>editPartner(null);$('#addB').onclick=()=>editPartner(null
 /* ---- removal requests from collaborators ---- */
 function reqRows(list,withName){return `<table class="cards"><thead><tr><th>Asked</th>${withName?'<th>Collaborator</th>':''}<th>Page</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td data-l="Asked" class="small">${fmtD(String(r.at).slice(0,10))}</td>${withName?`<td data-l="Collaborator">${esc(r.name||r.pid)}</td>`:''}<td data-l="Page"><a class="link" href="https://${esc(r.slug)}.${DOM}" target="_blank" rel="noopener">${esc(r.slug)}</a></td><td data-l="Reason" class="small">${esc(r.reason||'–')}</td><td data-l="Status"><span class="pill p-${r.status==='pending'?'paused':r.status==='approved'?'on':'off'}">${esc(r.status)}</span>${r.answer?`<div class="dim small">${esc(r.answer)}</div>`:''}</td><td data-l="" class="ac"><div class="acts">${r.status==='pending'?`<button class="btn d s" data-rqa="${esc(r.rid)}">Approve &amp; remove</button><button class="btn l s" data-rqr="${esc(r.rid)}">Reject</button>`:''}</div></td></tr>`).join('')}</tbody></table>`}
 function renderRequests(){const P=S.requests.filter(r=>r.status==='pending');$('#reqBox').hidden=!P.length;$('#reqList').innerHTML=P.length?reqRows(P,true):'';
- const t=$('#tabs [data-t=partners]');let b=t.querySelector('.tbadge');if(P.length){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=P.length}else if(b)b.remove()}
+ renderJoins();const n=P.length+S.joins.filter(j=>j.status==='new').length,t=$('#tabs [data-t=partners]');let b=t.querySelector('.tbadge');if(n){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n}else if(b)b.remove()}
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-rqa]'),r=e.target.closest('[data-rqr]');if(!a&&!r)return;const rid=(a||r).dataset[a?'rqa':'rqr'],q=S.requests.find(x=>x.rid===rid);if(!q)return;
  let answer='';if(a){if(!confirm(`Remove ${q.slug}.${DOM} for ${q.name}? Guests will see "Invitation not found".`))return}else{answer=await ask('Reject this request','A short answer for '+(q.name||'the collaborator')+' (optional)','','They see this on their dashboard.');if(answer===null)return}
  await busy(a||r,async()=>{const j=await post('request.decide',{rid,approve:!!a,answer,media:!!a});const k=S.requests.findIndex(x=>x.rid===rid);S.requests[k]=j.request;if(j.removed){S.invites=S.invites.filter(i=>i.slug!==q.slug);renderInvites()}renderRequests();renderOverview();if(PD)openPartner(PD,true);toast(a?(j.removed?`Removed ${q.slug}.`:`Approved; ${q.slug} was already gone.`):'Request rejected.')})});
+
+/* ---- wedding services that filled in join.html ---- */
+const JURL=`https://${DOM}/join.html`,jWhat=j=>j.other||S.services[j.service]||j.service;
+$('#jCopy').dataset.copy=JURL;$('#jSend').href=`https://wa.me/?text=${encodeURIComponent(`Do you offer a wedding service? Join Inshallah Invites, the wedding planner. Tell us about your work in this short form and we will invite you:\n${JURL}`)}`;
+function joinRows(L){return `<table class="cards"><thead><tr><th>Business</th><th>Service</th><th>Town</th><th>About</th><th>Sent</th><th></th></tr></thead><tbody>${L.map(j=>{const wa=String(j.phone||'').replace(/\D/g,'');
+ return `<tr><td data-l=""><b>${esc(j.name)}</b>${j.contact?`<div class="dim small">${esc(j.contact)}</div>`:''}${j.status==='new'?'':`<div><span class="pill p-${j.status==='invited'?'on':'off'}">${j.status==='invited'?'approved':'rejected'}</span></div>`}</td><td data-l="Service">${esc(jWhat(j))}</td><td data-l="Town">${esc(j.city)}</td><td data-l="About" class="small">${esc(j.about||'')}${j.insta||j.website?`<div>${[j.insta&&`<a class="link" href="https://www.instagram.com/${esc(j.insta)}" target="_blank" rel="noopener noreferrer">@${esc(j.insta)}</a>`,j.website&&`<a class="link" href="${esc(j.website)}" target="_blank" rel="noopener noreferrer">Website</a>`].filter(Boolean).join(' · ')}</div>`:''}</td><td data-l="Sent" class="small">${fmtD(String(j.at).slice(0,10))}</td>
+ <td data-l="" class="ac"><div class="acts"><a class="btn l s" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>${j.status==='invited'?(S.partners.some(p=>p.id===j.pid)?`<button class="btn l s" data-jo="${esc(j.pid)}">Open account</button>`:'<span class="dim small">Account deleted</span>'):`<button class="btn${j.status==='declined'?' l':''} s" data-ji="${esc(j.id)}">Review</button>${j.status==='declined'?`<button class="btn d s" data-jx="${esc(j.id)}">Delete</button>`:''}`}</div></td></tr>`}).join('')}</tbody></table>`}
+function renderJoins(){const N=S.joins.filter(j=>j.status==='new'),I=S.joins.filter(j=>j.status!=='new');
+ $('#jList').innerHTML=N.length?joinRows(N):'<p class="empty">No requests waiting. Send the form link to photographers and other services you know.</p>';
+ $('#jOld').hidden=!I.length;$('#jOld summary').textContent=`Approved and rejected (${I.length})`;$('#jOldL').innerHTML=I.length?joinRows(I):''}
+let JI=null;
+$('#joinBox').addEventListener('click',async e=>{const g=k=>e.target.closest(`[data-${k}]`),i=g('ji'),x=g('jx'),o=g('jo');if(o)return openPartner(o.dataset.jo);
+ if(i){JI=S.joins.find(j=>j.id===i.dataset.ji);if(!JI)return;$('#jN').textContent=JI.name;$('#jErr').textContent='';$('#jNo').hidden=JI.status==='declined';const w=String(JI.phone||'').replace(/\D/g,''),lk=(u,t)=>`<a class="link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
+  $('#jInfo').innerHTML=[['Service',esc(jWhat(JI))],['Town',esc(JI.city)],['Name',esc(JI.contact)],['WhatsApp',lk('https://wa.me/'+w,JI.phone)],['Instagram',JI.insta&&lk('https://www.instagram.com/'+JI.insta,'@'+JI.insta)],['Website',JI.website&&lk(JI.website,JI.website)],['About',JI.about&&`<span style="white-space:pre-wrap">${esc(JI.about)}</span>`],['Sent',fmtD(String(JI.at).slice(0,10))]].filter(r=>r[1]).map(([l,h])=>`<tr><td class="muted" style="width:92px;vertical-align:top">${l}</td><td style="overflow-wrap:anywhere">${h}</td></tr>`).join('');$(`#dJ [value=${JI.service==='hall'?'business':'creator'}]`).checked=true;$('#dJ').showModal()}
+ if(x){const j=S.joins.find(k=>k.id===x.dataset.jx);if(!j||!confirm(`Delete the request of ${j.name}? This cannot be undone.`))return;await busy(x,async()=>{const r=await post('join.set',{id:j.id,status:'deleted'});S.joins=r.joins;renderRequests();renderOverview();toast(`Deleted the request of ${j.name}.`)})}});
+$('#jNo').onclick=e=>busy(e.target,async()=>{try{const r=await post('join.set',{id:JI.id,status:'declined'});S.joins=r.joins;$('#dJ').close();renderRequests();renderOverview();toast(`Rejected ${JI.name}. You can still approve them later.`)}catch(er){$('#jErr').textContent=er.message}});
+$('#fJ').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value==='cancel')return;e.preventDefault();$('#jErr').textContent='';
+ await busy($('#jGo'),async()=>{try{const r=await post('join.invite',{id:JI.id,kind:$('#dJ [name=jk]:checked').value});S.joins=r.joins;S.partners=[...S.partners.filter(p=>p.id!==r.partner.id),r.partner];$('#dJ').close();renderPartners();renderRequests();renderOverview();showPw(r.partner,r.password)}catch(er){$('#jErr').textContent=er.message}})});
 
 /* ---- one collaborator's full page ---- */
 let PD=null;
@@ -833,7 +865,7 @@ addEventListener('DOMContentLoaded',()=>{
   group:{partners:'more',codes:'more',site:'more',activity:'more'},badge:id=>id==='more'?reqs():0,
   tabs:[{id:'overview',label:'Home',icon:'home'},{id:'insights',label:'Insights',icon:'chart'},{id:'invites',label:'Pages',icon:'globe'},
    {id:'more',label:'More',icon:'more',sheet:{title:'More',items:()=>[
-    {label:'Collaborators',sub:reqs()?reqs()+(reqs()===1?' removal request':' removal requests')+' waiting':'Partners, payouts and requests',icon:'users',run:()=>tab('partners')},
+    {label:'Collaborators',sub:reqs()?reqs()+(reqs()===1?' request':' requests')+' waiting':'Partners, payouts and requests',icon:'users',run:()=>tab('partners')},
     {label:'Codes',sub:'Discount and redeem codes',icon:'tag',run:()=>tab('codes')},
     {label:'Site',sub:'Settings, templates and password',icon:'gear',run:()=>tab('site')},
     {label:'Activity',sub:'Recent changes',icon:'clock',run:()=>tab('activity')},

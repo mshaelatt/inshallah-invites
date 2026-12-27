@@ -497,6 +497,53 @@ export async function publicAsk(req, res) {
   return send(res, 200, { ok: true });
 }
 
+/* ---------- wedding services asking to join (join.html), no sign-in ----------
+   Each form is written on its own to joinbox/<id>-*.json; the admin panel's Collaborators tab reads them in (takeJoins) and keeps them
+   in the store `joins`: { id, at, service, other, name, contact, phone, email, city, insta, website, about, status: new|invited|declined, pid }. */
+export const SERVICES = { photo: 'Photographer', video: 'Videographer', food: 'Catering', makeup: 'Makeup artist', mehndi: 'Mehndi artist', decor: 'Stage and decoration', cars: 'Cars and travel', dress: 'Wedding clothes', planner: 'Event planner', sound: 'Sound and lights', hall: 'Hall or auditorium', other: 'Other' };
+export async function publicJoin(req, res) {
+  const r = (req.body || {}).join || {};
+  res.setHeader('Cache-Control', 'private, no-store');
+  if (r.web) return send(res, 200, { ok: true });                    // the hidden field only robots fill in
+  const service = Object.hasOwn(SERVICES, String(r.service)) ? String(r.service) : '';
+  if (!service) return send(res, 400, { error: 'Please choose your service.' });
+  if (service === 'other' && !s(r.other, 40)) return send(res, 400, { error: 'Please write what your service is.' });
+  if (!s(r.name, 80)) return send(res, 400, { error: 'Please add your business name.' });
+  if (s(r.phone, 20).replace(/\D/g, '').length < 7) return send(res, 400, { error: 'Please add your WhatsApp number.' });
+  if (!s(r.city, 60)) return send(res, 400, { error: 'Please add your town.' });
+  if (await askTooMany(String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'none')) return send(res, 429, { error: 'Several forms were sent from here already. Please try again in an hour.' });
+  let website = s(r.website, 200); if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
+  try { const u = new URL(website); website = /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : ''; } catch { website = ''; }
+  const join = { id: rid(), at: new Date().toISOString(), service, other: service === 'other' ? s(r.other, 40) : '', name: s(r.name, 80), contact: s(r.contact, 80), phone: /^[6-9]\d{9}$/.test(s(r.phone, 20).replace(/\D/g, '')) ? '+91 ' + s(r.phone, 20).replace(/\D/g, '') : s(r.phone, 20), email: s(r.email, 120), city: s(r.city, 60),
+    insta: s(r.insta, 200).replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0].replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), website, about: sl(r.about, 600), status: 'new' };
+  try {
+    if ((await list({ prefix: 'joinbox/' })).blobs.length >= 300) return send(res, 429, { error: 'We have many forms to read just now. Please try again tomorrow.' });
+    await put(`joinbox/${join.id}.json`, JSON.stringify({ join }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' });
+  } catch (e) { console.error('join', String(e.message || e).slice(0, 200)); return send(res, 500, { error: 'Could not send just now. Please try again.' }); }
+  const { notifyAdmin } = await import('./_push.js');
+  await notifyAdmin({ title: `${join.name} wants to join`, body: [join.other || SERVICES[service], join.city].join(' · '), url: '/control.html#partners', tag: `join-${join.id}` }).catch(() => {});
+  return send(res, 200, { ok: true });
+}
+/* a list from the admin store; stops when a saved copy exists but cannot be read, so it is never replaced by an empty one */
+export async function sureStore(name) {
+  const x = await readStore(name, null);
+  if (x) return x;
+  if ((await list({ prefix: `admin/${name}-` })).blobs.length) throw new Error('Could not read the saved list just now. Please try again.');
+  return [];
+}
+export async function takeJoins() {
+  const all = await sureStore('joins'), { blobs } = await list({ prefix: 'joinbox/' });
+  if (!blobs.length) return all;
+  const got = await Promise.all(blobs.map(b => fetch(b.url, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const read = blobs.filter((b, i) => got[i] && got[i].join);
+  for (const x of got) if (x && x.join && !all.some(y => y.id === x.join.id)) all.push(x.join);
+  all.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const kept = [...all.filter(x => x.status === 'new'), ...all.filter(x => x.status !== 'new').slice(0, 1000)];
+  await writeStore('joins', kept);
+  if (read.length) await del(read.map(b => b.url)).catch(() => {});
+  return kept;
+}
+
 /* ---------- reviews on the customer page ----------
    Only a customer with a confirmed booking can write one, once, from the day of the event, on the link the venue sends:
    venue.html?v=<business>&r=<the booking's key>. Kept as reviews: { id, booking, name, event, date, stars, text, at, reply, replyAt, hidden }.
