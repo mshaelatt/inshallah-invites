@@ -206,6 +206,37 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
 <link rel="stylesheet" href="film.css">
 <script src="/count.js" defer></script>
 <script src="/theme.js"></script><link rel="stylesheet" href="/theme.css">
+<style>
+/* glass: frosted panes over the olive garden (assets/home-olive.webp, the owner's garden photo in olive, no couple). --gf = the frost */
+:root{--gf:blur(18px) saturate(125%);--pane:rgba(255,255,255,.1);--rim:rgba(255,255,255,.34);--frost:rgba(255,255,255,.66);--frim:rgba(255,255,255,.75)}
+html[data-theme=dark]{--pane:rgba(18,20,12,.36);--rim:rgba(255,255,255,.17);--frost:rgba(24,26,18,.62);--frim:rgba(255,255,255,.14)}
+html body header.hdr{background:var(--frost)!important;-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);border-bottom:1px solid var(--frim)!important}
+html body .plan{margin-top:-64px;padding-top:64px;background:#464b34 url(assets/home-olive.webp) 50% 40%/cover}
+html[data-theme=dark] body .plan,html[data-theme=dark] body .join{background-color:#2b2f20;background-image:linear-gradient(rgba(18,20,12,.58),rgba(18,20,12,.58)),url(assets/home-olive.webp);background-size:100% 100%,cover}
+html body .plan .ld,html body .plan .alt{color:#ecebdf}
+html body .vs{background:var(--pane);border:1px solid var(--rim);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px rgba(15,17,8,.28);border-radius:20px}
+html body .vs label{color:#fff!important}
+html body .vs input:not([type=checkbox]):not([type=radio]):not([type=range]){background:rgba(20,23,12,.34)!important;border:1px solid rgba(255,255,255,.42)!important;color:#fff!important;color-scheme:dark}
+html[data-theme] body .vs input::placeholder{color:#d9d8c8!important}
+html body .vs input:focus{border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.28)!important}
+html body .vs button{background:#fff!important;color:#3b402b!important}html body .vs button:hover{background:#eceadd!important}
+/* each step is one picture with its words on a frosted pane */
+html body .st{position:relative;height:clamp(400px,38vw,500px);border-radius:24px;overflow:hidden}
+html body .st .im{position:absolute;inset:0;height:auto;border-radius:0}html body .st:nth-child(2) .im>img{object-position:50% 0;height:86%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}html body .st:nth-child(2) .im{background:#6b1019}
+.st .pn{position:absolute;left:14px;right:14px;bottom:14px;padding:18px 20px 19px;border-radius:18px;background:var(--frost);border:1px solid var(--frim);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:0 10px 30px rgba(20,22,10,.18)}
+html body .st h3{margin:0 0 5px}html body .st p{color:var(--ink)}.st b{display:inline-block;color:var(--ink)!important}
+/* the design gallery's controls */
+html body .whead{background:radial-gradient(38% 60% at 14% 18%,rgba(112,122,72,.42),transparent 70%),radial-gradient(36% 60% at 88% 12%,rgba(190,166,104,.36),transparent 70%),radial-gradient(46% 60% at 60% 96%,rgba(112,122,72,.24),transparent 72%)}
+html body .whead :is(.wtabs button,.wdd>button,.wown,.wog button[aria-selected=true]){background:var(--frost)!important;border:1px solid var(--frim)!important;box-shadow:0 4px 16px rgba(40,44,22,.09)!important}
+html body .whead :is(.wtabs button[aria-selected=true],.wdd>button.set){background:var(--acc)!important;color:var(--on)!important;border-color:var(--acc)!important}
+html body .whead .tsearch input:not([type=checkbox]):not([type=radio]):not([type=range]){background:var(--frost)!important;border:1px solid var(--frim)!important;box-shadow:0 10px 30px rgba(40,44,22,.12)!important}
+html body .whead .tsearch input::placeholder{color:var(--muted)!important}
+html body .join{background:#464b34 url(assets/home-olive.webp) 50% 60%/cover;padding:clamp(26px,4vw,54px) max(18px,2vw)}
+html body .join .in{padding:28px 30px;border-radius:24px;background:var(--pane);border:1px solid var(--rim);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html body .join h2{color:#fff}html body .join p{color:#fff}html body .join a{background:#fff;color:#3b402b}
+@media(max-width:560px){html body .st{height:430px}html body .join .in{padding:22px 20px}}
+@media(prefers-reduced-transparency:reduce){:root,html[data-theme=dark]{--gf:none;--pane:#3d422c;--frost:var(--card);--frim:var(--line)}}
+</style>
 </head>
 <body>
 <div id="siteNotice" role="status" hidden style="background:#e2c27c;color:#1c120a;font:14px/1.45 'Courier New',monospace;text-align:center;padding:9px 16px"></div>
@@ -220,8 +251,8 @@ html[data-theme=dark] .wt{box-shadow:0 0 0 1px rgba(255,255,255,.05)}
 </div></section>
 <section class="steps" aria-labelledby="sH"><h2 id="sH">Start with the hall. Everything else follows the date.</h2>
  <div class="sg">
-  <a class="st" href="venues.html"><div class="im"><img src="assets/home-venue.webp" alt="" loading="lazy"></div><h3>Find your venue</h3><p>Auditoriums and halls near you, with photos, reviews and the dates that are still free. Ask for a quote from the same page.</p><b>Find a venue</b></a>
-  <a class="st" href="#templates" data-kind="all"><div class="im"><img src="assets/tpl-ivory-arch.webp" alt="" loading="lazy"></div><h3>Save the Date and invitation</h3><p>Once the hall is booked, send a moving card on WhatsApp with your names, date, song and the way to the hall.</p><b>Choose a design</b></a>
+  <a class="st" href="venues.html"><div class="im"><img src="assets/home-venue.webp" alt="" loading="lazy"></div><div class="pn"><h3>Find your venue</h3><p>Auditoriums and halls near you, with photos, reviews and the dates that are still free. Ask for a quote from the same page.</p><b>Find a venue</b></div></a>
+  <a class="st" href="#templates" data-kind="all"><div class="im"><img src="assets/tpl-ivory-arch.webp" alt="" loading="lazy"></div><div class="pn"><h3>Save the Date and invitation</h3><p>Once the hall is booked, send a moving card on WhatsApp with your names, date, song and the way to the hall.</p><b>Choose a design</b></div></a>
  </div></section>
 
 <main class="tsec" id="templates">
