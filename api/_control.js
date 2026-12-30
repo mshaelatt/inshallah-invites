@@ -8,6 +8,7 @@ import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStor
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
 import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, adminBooks, pageOf, takeInbox, takeJoins, SERVICES, adminPlan } from './_biz.js';
+import { stayControl, staySummary } from './_stay.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -174,7 +175,7 @@ function cleanPartners(raw) {
     loginOn: !!p.loginOn, discountPct: Math.max(0, Math.min(100, Math.round(+p.discountPct || 0))), freePages: Math.max(0, Math.min(1000, Math.round(+p.freePages || 0))),
     passHash: typeof p.passHash === 'string' && p.passHash.startsWith('scrypt$') ? p.passHash : '',
     notes: s(p.notes, 1000),
-    kind: p.kind === 'business' ? 'business' : 'creator', bizType: BIZ_TYPES[p.bizType] ? p.bizType : '',
+    kind: ['business', 'stay'].includes(p.kind) ? p.kind : 'creator', bizType: BIZ_TYPES[p.bizType] ? p.bizType : '',
     trialEnd: /^\d{4}-\d{2}-\d{2}$/.test(p.trialEnd || '') ? p.trialEnd : '', cardsPerMonth: Math.max(0, Math.min(1000, Math.round(+p.cardsPerMonth || 0))),
     planOverride: ['free', 'pay'].includes(p.planOverride) ? p.planOverride : '',
     ...(/^\d{4}-\d{2}-\d{2}$/.test(p.paidUntil || '') ? { paidUntil: p.paidUntil } : {}), ...(Array.isArray(p.planPays) && p.planPays.length ? { planPays: p.planPays } : {}),
@@ -190,7 +191,7 @@ function newPass() {
   for (let i = ch.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [ch[i], ch[j]] = [ch[j], ch[i]]; }
   return ch.join('');
 }
-const safePartner = p => { const { passHash, ...rest } = p; return { ...rest, hasLogin: !!passHash, ...(p.kind === 'business' ? { plan: planOf(p) } : {}) }; };
+const safePartner = p => { const { passHash, ...rest } = p; return { ...rest, hasLogin: !!passHash, ...(['business', 'stay'].includes(p.kind) ? { plan: planOf(p) } : {}) }; };
 /* every recorded use of the collaborator's codes (codes/<CODE>/...), with the amount when it was recorded */
 async function codeUsesFor(id) {
   const codes = Object.entries(await readStore('codes', {})).filter(([, c]) => c.partner === id).map(([k]) => k);
@@ -208,6 +209,7 @@ export async function partnerControl(req, res, p) {
   const a = String((req.query || {}).a || (req.body || {}).a || 'me'), body = req.method === 'POST' ? (req.body || {}) : {}, perm = permsOf(p);
   const no = () => send(res, 403, { error: 'Your account does not have this option. Please contact us.' });
   try {
+    if (a === 'stay' || a.startsWith('stay.') || (p.kind === 'stay' && a.startsWith('sub.'))) return await stayControl(req, res, p, a, body);
     if (a === 'biz' || a.startsWith('biz.') || a.startsWith('sub.')) return await bizControl(req, res, p, a, body);
     if (a === 'activity') { if (!perm.activity) return no(); return send(res, 200, { logins: (await loginsOf(p.id)).map(({ ua, ...x }) => x) }); }
     if (a === 'password') {
@@ -257,7 +259,7 @@ export async function partnerControl(req, res, p) {
     const commission = uses.reduce((s, u) => s + (p.commType === 'flat' ? (u.free ? 0 : p.commValue) : u.amount * p.commValue / 100), 0);
     const paidOut = (p.payouts || []).reduce((s, x) => s + (+x.amount || 0), 0);
     return send(res, 200, {
-      me: { id: p.id, name: p.name, handle: p.handle, status: p.status, since: p.since, kind: p.kind === 'business' ? 'business' : 'creator' }, perms: perm, codeMaxPct: p.codeMaxPct || 10,
+      me: { id: p.id, name: p.name, handle: p.handle, status: p.status, since: p.since, kind: ['business', 'stay'].includes(p.kind) ? p.kind : 'creator' }, perms: perm, codeMaxPct: p.codeMaxPct || 10,
       requests: (await readStore('requests', [])).filter(r => r.pid === p.id).slice(0, 50),
       deal: { discountPct: p.discountPct || 0, freePages: p.freePages || 0, freeLeft: Math.max(0, (p.freePages || 0) - usedFree), commType: p.commType, commValue: p.commValue,
         sample: [['letter', 'The Letter'], ['garden', 'Swaying Garden'], ['std-cotton', 'Save the Date']].map(([t, n]) => { const b = priceFor(t); return { name: n, base: b, price: Math.max(0, b - Math.round(b * (p.discountPct || 0) / 100)) }; }) },
@@ -402,7 +404,7 @@ export async function control(req, res) {
             collectedMonth: B.reduce((s2, b) => s2 + (b.payments || []).filter(x => String(x.date).startsWith(month)).reduce((t, x) => t + (x.kind === 'refund' ? -x.amount : x.amount), 0), 0),
             publicUrl: `https://${ENV.domain}/venue.html?v=${p.id}`, page: d ? pageOf(p, d) : null, types: BIZ_TYPES };
         }
-        return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses, logins, requests: reqs.filter(r => r.pid === p.id), biz });
+        return send(res, 200, { partner: safePartner(p), ledger, pages: invites.filter(i => i.partner === p.id), uses, logins, requests: reqs.filter(r => r.pid === p.id), biz, stay: p.kind === 'stay' ? await staySummary(p).catch(() => ({ plan: planOf(p), props: null })) : null });
       }
       case 'partner.page': case 'partner.page.photo': case 'partner.page.photo.del': case 'partner.page.first': case 'partner.page.logo': case 'partner.page.review': {
         const p = (await readStore('partners', [])).find(x => x.id === body.id);
@@ -428,13 +430,13 @@ export async function control(req, res) {
       case 'join.invite': {
         const joins = await takeJoins(), j = joins.find(x => x.id === body.id);
         if (!j || j.status === 'invited') return send(res, 404, { error: 'That form is not in the list any more.' });
-        const all = await readStore('partners', []), biz = body.kind === 'business', what = j.other || SERVICES[j.service];
+        const all = await readStore('partners', []), biz = body.kind === 'business', stay = body.kind === 'stay', what = j.other || SERVICES[j.service];
         const base = j.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 34) || 'partner';
         let id = base; for (let n = 2; all.some(x => x.id === id); n++) id = `${base}-${n}`;
         const today = istDay(), pw = newPass();
         const [p] = cleanPartners([{ id, name: j.name, handle: j.insta, platform: what, phone: j.phone, email: j.email, city: j.city, status: 'active', commType: 'pct', commValue: 10, since: today, loginOn: true,
-          notes: [what, j.contact && `Contact: ${j.contact}`, j.website, j.about].filter(Boolean).join(' · '), kind: biz ? 'business' : 'creator', bizType: biz ? (j.service === 'hall' ? 'auditorium' : j.service === 'planner' ? 'events' : 'team') : '',
-          ...(biz ? { trialEnd: istDay(Date.now() + 30 * 864e5), cardsPerMonth: 10, planOverride: body.pay ? 'pay' : '' } : {}) }]);
+          notes: [what, j.contact && `Contact: ${j.contact}`, j.website, j.about].filter(Boolean).join(' · '), kind: biz ? 'business' : stay ? 'stay' : 'creator', bizType: biz ? (j.service === 'hall' ? 'auditorium' : j.service === 'planner' ? 'events' : 'team') : '',
+          ...(biz || stay ? { trialEnd: istDay(Date.now() + 30 * 864e5), cardsPerMonth: biz ? 10 : 0, planOverride: body.pay ? 'pay' : '' } : {}) }]);
         p.passHash = hashPass(pw); all.push(p); await writeStore('partners', all);
         j.status = 'invited'; j.pid = id; j.invitedAt = new Date().toISOString(); await writeStore('joins', joins);
         return send(res, 200, { ok: true, password: pw, partner: safePartner(p), contact: j.contact, joins });

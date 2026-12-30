@@ -1,0 +1,35 @@
+{
+  "name": "Inshallah Invites Lodge",
+  "short_name": "II Lodge",
+  "description": "Rooms, bookings, guests and payments for lodges, apartments and homestays.",
+  "id": "/lodge.html",
+  "start_url": "/lodge.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dddbd7",
+  "theme_color": "#dddbd7",
+  "lang": "en",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/assets/app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/app/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/app/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

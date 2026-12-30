@@ -5,6 +5,7 @@ import { ENV, send, rzp, priceFor, redisOn, redis, istDay, zoneOfCurrency } from
 import { tokenOk } from './_admin.js';
 import { control, partnerControl } from './_control.js';
 import { partnerFrom } from './_lib.js';
+import { publicRooms, publicRoomAsk, staffControl } from './_stay.js';
 import { publicAvail, publicVenues, publicInvoice, publicForm, publicAsk, publicReview, publicJoin } from './_biz.js';
 
 const IST = 19800000, DAY = 864e5;
@@ -49,11 +50,14 @@ async function run(req, res) {
   if (((req.method === 'GET' ? req.query : req.body) || {}).a === 'review') return publicReview(req, res);
   /* a quote or a question from a venue's customer page (venue.html) */
   if (req.method === 'POST' && (req.body || {}).a === 'ask') return publicAsk(req, res);
+  /* a lodge owner's guest page (rooms.html): what is free for the dates asked, and a request for a room */
+  if (req.method === 'GET' && req.query && req.query.a === 'rooms') return publicRooms(req, res);
+  if (req.method === 'POST' && (req.body || {}).a === 'roomask') return publicRoomAsk(req, res);
   /* a photographer, caterer or other wedding service asking to join (join.html) */
   if (req.method === 'POST' && (req.body || {}).a === 'join') return publicJoin(req, res);
   if (!process.env.ADMIN_PASS_HASH) return send(res, 503, { error: 'Sign-in is not set up yet.' });
   /* a collaborator's own dashboard (partner.html) */
-  if (req.headers['x-partner-key']) { const p = await partnerFrom(req.headers['x-partner-key']); return p ? partnerControl(req, res, p) : send(res, 401, { error: 'Please sign in again.' }); }
+  if (req.headers['x-partner-key']) { const p = await partnerFrom(req.headers['x-partner-key']); return p ? partnerControl(req, res, p) : staffControl(req, res); }
   if (!(await tokenOk(req.headers['x-admin-key']))) return send(res, 401, { error: 'Please sign in again.' });
   /* the admin panel (control.html): invitations, site settings, templates, codes, collaborators */
   if (req.method === 'POST' || (req.query && req.query.a)) return control(req, res);

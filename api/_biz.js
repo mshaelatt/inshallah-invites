@@ -327,7 +327,7 @@ export async function subscriptionEvent(ev) {
   });
   if (me && ['subscription.halted', 'subscription.pending'].includes(ev.event)) {
     const { notifyPartner } = await import('./_push.js');
-    await notifyPartner(me.id, { title: 'Your monthly payment did not go through', body: 'Please check your card or UPI autopay so your calendar stays open.', url: '/business.html#settings', tag: 'sub-due' }).catch(() => {});
+    await notifyPartner(me.id, { title: 'Your monthly payment did not go through', body: 'Please check your card or UPI autopay so your calendar stays open.', url: me.kind === 'stay' ? '/lodge.html#settings' : '/business.html#settings', tag: 'sub-due' }).catch(() => {});
   }
   return { ok: !!me };
 }
@@ -343,7 +343,7 @@ const addMonths = (day, n) => {
 export async function adminPlan(id, body) {
   const bad = m => Object.assign(new Error(m), { code: 400 }), today = istDay();
   const me = await savePartner(id, p => {
-    if (p.kind !== 'business') throw bad('This is not a business account.');
+    if (p.kind !== 'business' && p.kind !== 'stay') throw bad('This account has no monthly plan.');
     if (body.do === 'mode') { if (!['', 'pay', 'free'].includes(body.mode)) throw bad('Choose how they pay.'); p.planOverride = body.mode; return; }
     const L = p.planPays = Array.isArray(p.planPays) ? p.planPays : [];
     if (body.do === 'paid') {
@@ -487,7 +487,7 @@ export async function publicForm(req, res) {
    Written to the same inbox as the booking forms; it becomes a lead: { id, at, kind: quote|question, name, phone, email, event, date,
    session, space, guests, msg, status: new|quoted|done|booked, quote } when the dashboard loads. */
 const askSeen = new Map();
-async function askTooMany(ip) {
+export async function askTooMany(ip) {
   const hour = Math.floor(Date.now() / 3600e3), k = `ask:${crypto.createHash('sha256').update(ip).digest('hex').slice(0, 24)}:${hour}`;
   if (redisOn()) { try { const [n] = await redis([['INCR', k], ['EXPIRE', k, 3700]]); return +n > 8; } catch { /* count here instead */ } }
   if (askSeen.size > 5000) askSeen.clear();
@@ -521,7 +521,9 @@ export async function publicAsk(req, res) {
 /* ---------- wedding services asking to join (join.html), no sign-in ----------
    Each form is written on its own to joinbox/<id>-*.json; the admin panel's Collaborators tab reads them in (takeJoins) and keeps them
    in the store `joins`: { id, at, service, other, name, contact, phone, email, city, insta, website, about, status: new|invited|declined, pid }. */
-export const SERVICES = { photo: 'Photographer', video: 'Videographer', food: 'Catering', makeup: 'Makeup artist', mehndi: 'Mehndi artist', decor: 'Stage and decoration', cars: 'Cars and travel', dress: 'Wedding clothes', planner: 'Event planner', sound: 'Sound and lights', hall: 'Hall or auditorium', other: 'Other' };
+export const SERVICES = { photo: 'Photographer', video: 'Videographer', food: 'Catering', makeup: 'Makeup artist', mehndi: 'Mehndi artist', decor: 'Stage and decoration', cars: 'Cars and travel', dress: 'Wedding clothes', planner: 'Event planner', sound: 'Sound and lights', hall: 'Hall or auditorium', lodge: 'Lodge or rooms', other: 'Other' };
+/* a lodge owner's form (join-lodge.html) also says what they have: { kinds: [lodge, apartment...], props, units } */
+const LODGE_KINDS = ['lodge', 'hotel', 'apartment', 'homestay', 'villa', 'hostel', 'rental', 'other'];
 export async function publicJoin(req, res) {
   const r = (req.body || {}).join || {};
   res.setHeader('Cache-Control', 'private, no-store');
@@ -536,7 +538,8 @@ export async function publicJoin(req, res) {
   let website = s(r.website, 200); if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
   try { const u = new URL(website); website = /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : ''; } catch { website = ''; }
   const join = { id: rid(), at: new Date().toISOString(), service, other: service === 'other' ? s(r.other, 40) : '', name: s(r.name, 80), contact: s(r.contact, 80), phone: /^[6-9]\d{9}$/.test(s(r.phone, 20).replace(/\D/g, '')) ? '+91 ' + s(r.phone, 20).replace(/\D/g, '') : s(r.phone, 20), email: s(r.email, 120), city: s(r.city, 60),
-    insta: s(r.insta, 200).replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0].replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), website, about: sl(r.about, 600), status: 'new' };
+    insta: s(r.insta, 200).replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0].replace(/[^A-Za-z0-9._]/g, '').slice(0, 30), website, about: sl(r.about, 600), status: 'new',
+    ...(service === 'lodge' ? { kinds: LODGE_KINDS.filter(k => Array.isArray(r.kinds) && r.kinds.includes(k)), props: Math.max(1, Math.min(500, Math.round(+r.props || 1))), units: Math.max(0, Math.min(20000, Math.round(+r.units || 0))) } : {}) };
   try {
     if ((await list({ prefix: 'joinbox/' })).blobs.length >= 300) return send(res, 429, { error: 'We have many forms to read just now. Please try again tomorrow.' });
     await put(`joinbox/${join.id}.json`, JSON.stringify({ join }), { access: 'public', addRandomSuffix: true, contentType: 'application/json' }); await boxFull('joinbox/');
@@ -704,7 +707,7 @@ async function savePhoto(p, S, data, bad) {
   if (S.photos.length >= MAX_PHOTOS) bad(`There can be ${MAX_PHOTOS} pictures. Remove one first.`);
   return saveJpg(p, data, bad);
 }
-async function saveJpg(p, data, bad) {
+export async function saveJpg(p, data, bad) {
   const buf = Buffer.from(String(data || '').replace(/^data:image\/jpeg;base64,/, ''), 'base64');
   if (buf.length < 1000 || buf.length > 3 * 1024 * 1024 || buf[0] !== 0xff || buf[1] !== 0xd8) bad('That picture could not be read. Please try another one.');
   return (await put(`bizphotos/${p.id}/${rid()}.jpg`, buf, { access: 'public', addRandomSuffix: true, contentType: 'image/jpeg', cacheControlMaxAge: 31536000 })).url;
@@ -985,7 +988,7 @@ export async function bizControl(req, res, p, a, body) {
   return send(res, 400, { error: 'Unknown action.' });
 }
 
-async function subAction(req, res, p, a, body) {
+export async function subAction(req, res, p, a, body) {
   if (!ENV.rzpId || !ENV.rzpSecret) return send(res, 503, { error: 'Monthly payments are not set up yet. Please contact us.' });
   try {
     if (a === 'sub.start') {

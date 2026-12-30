@@ -51,6 +51,20 @@ export function partnerOf(token) {
   if (!same(got, crypto.createHmac('sha256', pkey()).update(body).digest())) return '';
   try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return d.exp > Date.now() && typeof d.p === 'string' ? d.p : ''; } catch { return ''; }
 }
+/* staff of a lodge account (lodge.html): { p: account, m: staff member, v: raised to end their old sign-ins }. Signed with its own
+   key, so it is never taken for the account's own sign-in. */
+const skey = () => crypto.createHash('sha256').update('stay-staff-session:' + HASH()).digest();
+export function makeStaffToken(p, m, v, days = 30) {
+  const body = Buffer.from(JSON.stringify({ p, m, v, exp: Date.now() + days * 864e5 })).toString('base64url');
+  return body + '.' + crypto.createHmac('sha256', skey()).update(body).digest('base64url');
+}
+export function staffOf(token) {
+  if (!HASH() || typeof token !== 'string' || !token.includes('.')) return null;
+  const [body, sig] = token.split('.');
+  let got; try { got = Buffer.from(sig, 'base64url'); } catch { return null; }
+  if (!same(got, crypto.createHmac('sha256', skey()).update(body).digest())) return null;
+  try { const d = JSON.parse(Buffer.from(body, 'base64url').toString()); return d.exp > Date.now() && typeof d.p === 'string' && typeof d.m === 'string' ? d : null; } catch { return null; }
+}
 export async function tokenOk(token) {
   if (!HASH() || typeof token !== 'string' || !token.includes('.')) return false;
   const [body, sig] = token.split('.');

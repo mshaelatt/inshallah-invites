@@ -132,12 +132,12 @@ let PUSH={refresh(){},off:async()=>{}};addEventListener('DOMContentLoaded',()=>{
 $('#out').onclick=async()=>{await PUSH.off().catch(()=>{});out()};
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({partner:$('#pid').value.trim().toLowerCase(),pass:$('#pw').value})}),j=await r.json();
-  if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(K,j.token);localStorage.setItem('partnerName',j.name||'');localStorage.setItem('partnerKind',j.kind||'')}catch(er){}$('#pw').value='';if(j.kind==='business'){location.href='/business.html';return}load()}
+  if(!r.ok)throw new Error(j.error||'Could not sign in.');try{localStorage.setItem(K,j.token);localStorage.setItem('partnerName',j.name||'');localStorage.setItem('partnerKind',j.kind||'')}catch(er){}$('#pw').value='';if(j.kind==='stay'){try{localStorage.setItem('staySession',j.token);[K,'partnerName','partnerKind'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.href='/lodge.html';return}if(j.kind==='business'){location.href='/business.html';return}load()}
  catch(er){$('#lerr').textContent=er.message}finally{$('#lbtn').disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy==='ref'?$('#ref').textContent:b.dataset.copy;try{await navigator.clipboard.writeText(t);toast('Copied: '+t)}catch(er){toast(t)}});
 async function load(){if(!tok())return out();
  let j;try{const r=await fetch('/api/stats?a=me',{headers:{'x-partner-key':tok()},cache:'no-store'});j=await r.json();if(r.status===401)return out(j.error);if(!r.ok)throw new Error(j.error)}catch(e){out(e.message||'Could not load your account.');return}
- if(j.me.kind==='business'){try{localStorage.setItem('partnerKind','business')}catch(e){}location.replace('/business.html');return}try{localStorage.setItem('partnerKind','creator')}catch(e){}
+ if(j.me.kind==='stay'){try{localStorage.setItem('staySession',localStorage.getItem(K));[K,'partnerName','partnerKind'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.replace('/lodge.html');return}if(j.me.kind==='business'){try{localStorage.setItem('partnerKind','business')}catch(e){}location.replace('/business.html');return}try{localStorage.setItem('partnerKind','creator')}catch(e){}
  $('#login').hidden=true;$('#app').hidden=false;$('#hdrR').hidden=false;$('#who').textContent=j.me.name;PUSH.refresh();try{localStorage.setItem('partnerName',j.me.name)}catch(e){}
  const D=j.deal,L=j.ledger||[],spent=L.reduce((s,x)=>s+(+x.amount||0),0);
  $('#hi').textContent=`Assalamu alaikum, ${j.me.name}`;
