@@ -7,7 +7,7 @@ import { list } from '@vercel/blob';
 import { ENV, send, slugOk, cleanConfig, blobUrlOk, readInvite, istDay, readStore, writeStore, ledgerOf, priceFor, PERMS, permsOf, loginsOf, mail, esc } from './_lib.js';
 import { hashPass, hashOk, passOk, setAdminPass, makeToken } from './_admin.js';
 import { publicKey, subscribe, notifyAdmin, notifyPartner } from './_push.js';
-import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, pageOf, takeInbox, takeJoins, SERVICES, adminPlan } from './_biz.js';
+import { bizControl, planOf, cardsUsed, BIZ_TYPES, adminPage, adminBooks, pageOf, takeInbox, takeJoins, SERVICES, adminPlan } from './_biz.js';
 
 /* ---------- GitHub ---------- */
 const ghApi = (path, init = {}) => fetch(`https://api.github.com/repos/${ENV.ghRepo}/${path}`, {
@@ -408,6 +408,12 @@ export async function control(req, res) {
         const p = (await readStore('partners', [])).find(x => x.id === body.id);
         if (!p || p.kind !== 'business') return send(res, 404, { error: 'No such business.' });
         return send(res, 200, { ok: true, page: await adminPage(p, a, body) });
+      }
+      case 'partner.books': case 'partner.books.txn': case 'partner.books.txn.del': case 'partner.books.accounts': case 'partner.books.import': case 'partner.books.undo': {
+        if (a !== 'partner.books' && req.method !== 'POST') return send(res, 405, { error: 'Unknown action.' });
+        const p = (await readStore('partners', [])).find(x => x.id === (body.id || q.id));
+        if (!p || p.kind !== 'business') return send(res, 404, { error: 'No such business.' });
+        return send(res, 200, { ok: true, books: await adminBooks(p, a, body) });
       }
       /* wedding services that filled in join.html */
       case 'joins': return send(res, 200, { joins: await takeJoins(), services: SERVICES });

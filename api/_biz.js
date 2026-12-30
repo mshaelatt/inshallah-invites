@@ -191,6 +191,8 @@ function cleanTxn(x, set) {
   };
   /* an expense or income that belongs to one booking (the Expenses box inside the booking) */
   if (type !== 'transfer' && x.booking) { const k = s(x.booking, 12).replace(/[^a-f0-9]/g, ''); if (k) o.booking = k; }
+  /* the import this entry came with (adminBooks), so a whole import can be taken back */
+  if (x.imp) { const k = s(x.imp, 16).replace(/[^a-f0-9]/g, ''); if (k) o.imp = k; }
   if (type === 'transfer') { o.toAcc = accIds.includes(x.toAcc) && x.toAcc !== o.acc ? x.toAcc : ''; }
   return o;
 }
@@ -200,10 +202,10 @@ const fromOldExpense = (x, set) => cleanTxn({ ...x, type: 'expense', status: 'pa
 const prefix = id => `bizdata/${String(id).replace(/[^a-z0-9-]/g, '')}/`;
 export async function bizRead(p) {
   const got = await newestJson(prefix(p.id));
-  if (!got) return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], leads: [], reviews: [], v: 0 };
+  if (!got) return { settings: cleanSettings({}, p), bookings: [], txns: [], seq: {}, forms: [], leads: [], reviews: [], imports: [], v: 0 };
   const d = got.data, settings = cleanSettings(d.settings, p), txns = Array.isArray(d.txns) ? d.txns : [];
   if (Array.isArray(d.expenses) && d.expenses.length) txns.push(...d.expenses.map(x => fromOldExpense(x, settings)));
-  return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], leads: Array.isArray(d.leads) ? d.leads : [], reviews: Array.isArray(d.reviews) ? d.reviews : [], v: +d.v || 0 };
+  return { settings, bookings: Array.isArray(d.bookings) ? d.bookings : [], txns, seq: d.seq && typeof d.seq === 'object' ? d.seq : {}, forms: Array.isArray(d.forms) ? d.forms : [], leads: Array.isArray(d.leads) ? d.leads : [], reviews: Array.isArray(d.reviews) ? d.reviews : [], imports: Array.isArray(d.imports) ? d.imports : [], v: +d.v || 0 };
 }
 async function bizWrite(p, data) {
   data.v = (+data.v || 0) + 1;
@@ -704,6 +706,92 @@ async function saveJpg(p, data, bad) {
   const buf = Buffer.from(String(data || '').replace(/^data:image\/jpeg;base64,/, ''), 'base64');
   if (buf.length < 1000 || buf.length > 3 * 1024 * 1024 || buf[0] !== 0xff || buf[1] !== 0xd8) bad('That picture could not be read. Please try another one.');
   return (await put(`bizphotos/${p.id}/${rid()}.jpg`, buf, { access: 'public', addRandomSuffix: true, contentType: 'image/jpeg', cacheControlMaxAge: 31536000 })).url;
+}
+
+/* ---------- a venue's accounts, kept by the admin (control.html, books.js) ----------
+   For bringing a new venue's past records in, and for adding entries on its behalf. The entries are ordinary
+   txns, so the venue sees and can change them in its own Accounts. */
+export const booksOf = d => ({
+  accounts: d.settings.accounts, openingDate: d.settings.openingDate, incomeCats: d.settings.incomeCats, expenseCats: d.settings.expenseCats,
+  txns: d.txns, imports: d.imports.map(x => ({ key: x.key, at: x.at, n: x.n, name: x.name, from: x.from, to: x.to })),
+  /* booking payments move money too: shown, but changed only in the booking */
+  payments: d.bookings.flatMap(b => (b.payments || []).map(x => ({ date: x.date, amount: x.kind === 'refund' ? -x.amount : x.amount, acc: x.acc || accFor(d.settings, x.method), who: (b.customer || {}).name || 'Booking', event: b.event || '', day: b.date }))),
+});
+const MAX_TXNS = 20000, MAX_IMPORT = 3000;
+export async function adminBooks(p, a, body) {
+  const bad = (error, code = 400) => { const e = new Error(error); e.code = code; throw e; };
+  const d = await bizRead(p), S = d.settings, isAcc = id => S.accounts.some(x => x.id === id);
+  if (a === 'partner.books') return booksOf(d);
+  if (a === 'partner.books.txn') {
+    const raw = body.txn && typeof body.txn === 'object' ? body.txn : {};
+    if (!dOk(raw.date)) bad('Choose the date.');
+    if (!isAcc(raw.acc)) bad('Choose the account.');
+    const x = cleanTxn(raw, S), was = d.txns.some(t => t.id === x.id);
+    if (!(x.amount > 0)) bad('Enter the amount.');
+    if (x.type === 'transfer' && !x.toAcc) bad('Choose the account the money went to.');
+    if (!was && d.txns.length >= MAX_TXNS) bad('These accounts are full. Please contact support.');
+    d.txns = was ? d.txns.map(t => t.id === x.id ? x : t) : [x, ...d.txns];
+  } else if (a === 'partner.books.txn.del') {
+    const n = d.txns.length; d.txns = d.txns.filter(t => t.id !== String(body.txnId || ''));
+    if (n === d.txns.length) bad('That entry is not there any more.', 404);
+  } else if (a === 'partner.books.accounts') {
+    const sent = Array.isArray(body.accounts) ? body.accounts : [];
+    if (sent.some(x => !s(x.name, 40))) bad('Every account needs a name.');
+    if (S.accounts.some(x => !sent.some(y => y.id === x.id))) bad('An account cannot be removed here. Reload and try again.', 409);
+    d.settings = cleanSettings({ ...S, accounts: sent, openingDate: body.openingDate }, p);
+  } else if (a === 'partner.books.import') {
+    const key = s(body.key, 16).replace(/[^a-f0-9]/g, ''), rows = Array.isArray(body.rows) ? body.rows : [];
+    if (key.length < 8) bad('Reload the page and try again.');
+    /* the same import sent twice (a slow line, a second tap) is saved once */
+    if (d.imports.some(x => x.key === key)) return booksOf(d);
+    if (!rows.length && !body.opening) bad('There is nothing to add.');
+    if (rows.length > MAX_IMPORT) bad(`Add at most ${MAX_IMPORT} entries at a time.`);
+    if (d.txns.length + rows.length > MAX_TXNS) bad('These entries do not fit in the accounts.');
+    const accounts = S.accounts.map(x => ({ ...x })), made = [];
+    const byName = v => {
+      const name = s(v, 40), low = name.toLowerCase();
+      if (!name) return '';
+      let x = accounts.find(y => y.id === v) || accounts.find(y => y.name.toLowerCase() === low);
+      if (!x) {
+        if (accounts.length >= 20) bad('There can be 20 accounts at most.');
+        x = { id: rid(), name, type: /bank/i.test(name) ? 'bank' : /upi|gpay|phonepe|paytm/i.test(name) ? 'upi' : 'other', opening: 0 }; accounts.push(x); made.push(x.id);
+      }
+      return x.id;
+    };
+    const set = { ...S, accounts }, out = rows.map((r, i) => {
+      const no = `Entry ${i + 1}`;
+      if (!r || !dOk(r.date)) bad(`${no}: the date is missing.`);
+      if (!(amt(r.amount) > 0)) bad(`${no}: the amount is missing.`);
+      if (!['income', 'expense', 'transfer'].includes(r.type)) bad(`${no}: choose income, expense or transfer.`);
+      const acc = byName(r.acc), toAcc = r.type === 'transfer' ? byName(r.toAcc) : '';
+      if (!acc) bad(`${no}: choose the account.`);
+      if (r.type === 'transfer' && (!toAcc || toAcc === acc)) bad(`${no}: choose the account the money went to.`);
+      return cleanTxn({ ...r, id: '', acc, toAcc, status: 'paid', paidOn: r.date, booking: '', imp: key }, set);
+    });
+    const days = out.map(x => x.date).sort(), log = { key, at: new Date().toISOString(), n: out.length, name: s(body.name, 80), from: days[0] || '', to: days[days.length - 1] || '', made };
+    if (body.opening) {
+      const o = body.opening, x = accounts.find(y => y.id === byName(o.acc));
+      if (!x || !dOk(o.date) || !isFinite(+o.amount)) bad('The opening balance needs an account, a date and an amount.');
+      log.opening = { acc: x.id, was: x.opening, set: Math.round(+o.amount * 100) / 100, dateWas: S.openingDate, dateSet: o.date };
+      x.opening = log.opening.set; set.openingDate = o.date;
+    }
+    d.settings = cleanSettings(set, p);
+    /* newest first, like entries added one by one */
+    d.txns = [...out.reverse(), ...d.txns];
+    d.imports = [log, ...d.imports].slice(0, 50);
+  } else if (a === 'partner.books.undo') {
+    const log = d.imports.find(x => x.key === String(body.key || ''));
+    if (!log) bad('That import is not there any more.', 404);
+    d.txns = d.txns.filter(t => t.imp !== log.key);
+    d.imports = d.imports.filter(x => x !== log);
+    const o = log.opening, x = o && S.accounts.find(y => y.id === o.acc);
+    /* the opening balance goes back only when nobody changed it since */
+    if (x && x.opening === o.set) { x.opening = o.was; if (S.openingDate === o.dateSet) S.openingDate = o.dateWas; }
+    const used = id => d.txns.some(t => t.acc === id || t.toAcc === id) || d.bookings.some(b => (b.payments || []).some(y => y.acc === id));
+    S.accounts = S.accounts.filter(y => !(log.made || []).includes(y.id) || used(y.id) || y.opening);
+  } else bad('Unknown action.');
+  await bizWrite(p, d);
+  return booksOf(d);
 }
 
 /* ---------- the business dashboard's actions ---------- */
