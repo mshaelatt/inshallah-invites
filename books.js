@@ -78,7 +78,7 @@ function money(x) {
   return /^\d*\.?\d+$|^\d+\.$/.test(t) ? r2(+t) * (neg ? -1 : 1) : NaN;
 }
 const COL = [['date', /^(txn |transaction |voucher |bill )?date$|^day$/], ['type', /^type$|^kind$/], ['toAcc', /^to( account)?$|^transfer(red)? to$/], ['acc', /^(from )?account$|^paid from$|^from$/], ['category', /^category$|^head$|^group$/],
-  ['func', /^functions?$|^events?$|^party( name)?$|^customer( name)?$|^name$|^vendor$|^person$/], ['method', /^method$|^mode( of payment)?$|^paid by$|^payment( mode| method)?$/], ['ref', /^ref(erence)?( no\.?)?$|^bill (no\.?|number)$|^voucher( no\.?)?$|^receipt( no\.?)?$/],
+  ['event', /^functions?( name)?$|^events?( name)?$/], ['party', /^party( name)?$|^customer( name)?$|^name$|^vendor$|^person$/], ['method', /^method$|^mode( of payment)?$|^paid by$|^payment( mode| method)?$/], ['ref', /^ref(erence)?( no\.?)?$|^bill (no\.?|number)$|^voucher( no\.?)?$|^receipt( no\.?)?$/],
   ['what', /^particul[ae]rs?$|^details?$|^description$|^narration$|^note?s?$|^remarks?$|^items?$/], ['in', /^incomes?$|^receipts?$|^received$|^credit(s)?$|^cr\.?$|^(cash |money )?in$|^deposits?$/], ['out', /^expen[cs]es?$|^expenditure$|^payments? out$|^paid$|^debits?$|^dr\.?$|^(cash |money )?out$|^withdrawals?$|^spent$/], ['amount', /^amount$|^amt$|^total amount$/]];
 function columns(rows) {
   for (let i = 0; i < Math.min(rows.length, 20); i++) {
@@ -87,23 +87,25 @@ function columns(rows) {
   }
   /* no headings: five columns are read as date, function, particulars, income, expense; four without the function */
   const w = Math.max(0, ...rows.filter(r => day(r[0])).map(r => r.length));
-  return w === 5 ? { at: { date: 0, func: 1, what: 2, in: 3, out: 4 }, from: 0 } : w === 4 ? { at: { date: 0, what: 1, in: 2, out: 3 }, from: 0 } : null;
+  return w === 5 ? { at: { date: 0, event: 1, what: 2, in: 3, out: 4 }, from: 0 } : w === 4 ? { at: { date: 0, what: 1, in: 2, out: 3 }, from: 0 } : null;
 }
 const GUESS = [['Cleaning', /clean|sweep/i], ['Travel', /\bt\.?a\b|travel|\bauto\b|\btaxi\b/i], ['Generator & fuel', /diesel|petrol|fuel|generator/i], ['Electricity', /electricity|kseb|current bill/i], ['Water', /\bwater\b/i], ['Staff wages', /wage|salary|kooli|coolie|labou?r/i],
   ['Decoration', /decorat|stage|flower/i], ['Catering', /cater|food/i], ['Bank charges', /bank charge/i], ['Tax', /\btax\b|\bgst\b/i], ['Rent', /\brent\b/i], ['Repairs', /repair|service|paint|plumb|electrician|hard ?ware|harrware|cable|bulb|tube|\bfan\b|block|drill|fitting/i], ['Marketing', /advert|\bboard\b|print/i]];
-/* rows of cells → entries to check: { ok, date, type, category, party, note, amount, acc, toAcc, method, ref, why } */
+/* rows of cells → entries to check: { ok, date, type, category, event (expenses only), party, note, amount, acc, toAcc, method, ref, why } */
 function rows(R, B) {
   const c = columns(R); if (!c) throw new Error('No date and amount columns were found. The first row should have headings such as Date, Particulars, Income, Expense.');
   const g = (r, k) => c.at[k] === undefined ? '' : String(r[c.at[k]] ?? '').trim(), cash = (B.accounts.find(a => a.type === 'cash' && !a.closed) || B.accounts[0] || {}).name || 'Cash', out = [], sums = [];
-  let opening = null, last = '', skipped = 0;
+  let opening = null, last = '', skipped = 0, fn = '';
   for (const r of R.slice(c.from)) {
     if (!r.some(x => String(x || '').trim())) continue;
-    const dt = g(r, 'date'), d = day(dt), what = g(r, 'what'), func = g(r, 'func');
+    const dt = g(r, 'date'), d = day(dt), what = g(r, 'what'), func = g(r, 'event');
+    /* a function named on one row covers the rows under it, until the next date or function */
+    if (d || func) fn = func || (d === last ? fn : '');
     let inn = money(g(r, 'in')), exp = money(g(r, 'out')); const one = money(g(r, 'amount')), tw = g(r, 'type').toLowerCase();
     const label = (what || func || (d ? '' : dt)).toLowerCase().replace(/[:.\s]+$/, '');
     if (/^(grand |sub ?|monthly )?tot[ae]l( \w+)?$|^((closing|net|cash) )?balance( c\/?[fd])?$|^closing$/.test(label)) { if (/tot[ae]l/.test(label) && (inn || exp)) sums.push([inn, exp]); skipped++; continue; }
     if (d) last = d;
-    const base = { ok: true, date: d || (dt ? '' : last), party: func.slice(0, 80), note: what.slice(0, 200), acc: g(r, 'acc') || cash, toAcc: g(r, 'toAcc'), ref: g(r, 'ref').slice(0, 40), method: 'cash', why: '' };
+    const base = { ok: true, date: d || (dt ? '' : last), party: g(r, 'party').slice(0, 80), event: '', note: what.slice(0, 200), acc: g(r, 'acc') || cash, toAcc: g(r, 'toAcc'), ref: g(r, 'ref').slice(0, 40), method: 'cash', why: '' };
     const m = g(r, 'method').toLowerCase(); if (m) base.method = /upi|gpay|google pay|phonepe|paytm/.test(m) ? 'upi' : /card/.test(m) ? 'card' : /cheque|check/.test(m) ? 'cheque' : /bank|neft|imps|rtgs|transfer/.test(m) ? 'bank' : /cash/.test(m) ? 'cash' : 'other';
     if (/^opening( balance)?( b\/?[fd])?$|^balance b\/?[fd]$|^b\/f$/.test(label)) { const v = inn || -exp || one || 0; if (!opening) { opening = { date: base.date, acc: base.acc, amount: v }; continue; } }
     let why = ''; if ([inn, exp, one].some(Number.isNaN)) { why = 'Amount not clear'; inn = inn || 0; exp = exp || 0; }
@@ -111,6 +113,7 @@ function rows(R, B) {
       if (type !== 'transfer' && a < 0) { type = type === 'income' ? 'expense' : 'income'; a = -a; }
       const cats = type === 'income' ? B.incomeCats : B.expenseCats, hit = type === 'expense' && GUESS.find(([, re]) => re.test(what || func));
       const x = { ...base, type, amount: Math.abs(a), category: type === 'transfer' ? '' : g(r, 'category') || (type === 'income' ? (/\badv(ance)?\b/i.test(what) ? 'Booking advance' : cats.includes('Other income') ? 'Other income' : 'Other') : hit ? hit[0] : 'Other') };
+      if (type === 'expense') x.event = fn.slice(0, 80);
       x.why = why; out.push(x);
     };
     if (/^(transfer|contra)/.test(tw)) add('transfer', one || exp || inn);
@@ -133,11 +136,12 @@ const esc = v => X.esc(v), rs = n => (n < 0 ? '−' : '') + '₹' + Math.abs(r2(
 const fmt = d => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '–';
 const mon = m => new Date(m + '-01T00:00:00Z').toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const nm = id => (B.accounts.find(a => a.id === id) || {}).name || '–', $ = s => H.querySelector(s);
+const evOf = t => { const b = t.booking && (B.events || []).find(x => x.id === t.booking); return b ? `${b.name}, ${fmt(b.date)}` : t.event || ''; };
 function moves() {
   const M = B.payments.map(x => ({ date: x.date, acc: x.acc, amt: x.amount, a: 'Booking payment', b: [x.who, x.event].filter(Boolean).join(' · ') }));
   for (const t of [...B.txns].reverse()) {   // kept newest first; the day book reads oldest first
     if (t.type === 'transfer') { M.push({ date: t.date, acc: t.acc, amt: -t.amount, a: 'To ' + nm(t.toAcc), b: t.note, t, tr: 1 }, { date: t.date, acc: t.toAcc, amt: t.amount, a: 'From ' + nm(t.acc), b: t.note, t, tr: 1, second: 1 }); continue; }
-    M.push({ date: t.status === 'unpaid' ? t.date : t.paidOn || t.date, acc: t.acc, amt: t.type === 'income' ? t.amount : -t.amount, a: [t.category, t.party].filter(Boolean).join(' · '), b: t.note, t, un: t.status === 'unpaid' });
+    M.push({ date: t.status === 'unpaid' ? t.date : t.paidOn || t.date, acc: t.acc, amt: t.type === 'income' ? t.amount : -t.amount, a: [t.category, t.party].filter(Boolean).join(' · '), b: [evOf(t) && 'Event: ' + evOf(t), t.note].filter(Boolean).join(' · '), t, un: t.status === 'unpaid' });
   }
   return M.sort((a, b) => a.date.localeCompare(b.date));
 }
@@ -180,9 +184,10 @@ function entry(t) {
     form(`<h2>${isNew ? 'New entry' : 'Edit entry'}</h2><div class="chips">${[['income', 'Income'], ['expense', 'Expense'], ['transfer', 'Transfer']].map(([k, l]) => `<button type="button" data-ty="${k}" class="${x.type === k ? 'on' : ''}">${l}</button>`).join('')}</div>
      <div class="g3"><div><label class="f" for="bkA">Amount (₹)</label><input id="bkA" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.amount)}"></div><div><label class="f" for="bkD">Date</label><input id="bkD" type="date" value="${esc(x.date)}"></div><div><label class="f" for="bkF">${tr ? 'From' : x.type === 'income' ? 'Into' : 'Paid from'}</label><select id="bkF">${opts(x.acc)}</select></div></div>
      ${tr ? `<label class="f" for="bkT">To</label><select id="bkT">${opts(x.toAcc, 'Choose…')}</select>` : `<div class="g3"><div><label class="f" for="bkC">${x.type === 'income' ? 'Kind of income' : 'For'}</label><input id="bkC" list="bkCs" maxlength="40" value="${esc(x.category)}"><datalist id="bkCs">${cats.map(c => `<option value="${esc(c)}">`).join('')}</datalist></div><div><label class="f" for="bkP">${x.type === 'income' ? 'From whom' : 'Vendor or person'}</label><input id="bkP" maxlength="80" value="${esc(x.party)}"></div><div><label class="f" for="bkH">How</label><select id="bkH">${Object.entries(METH).map(([k, l]) => `<option value="${k}" ${k === x.method ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>`}
+     ${x.type !== 'expense' ? '' : x.booking && evOf(x) ? `<p class="small muted" style="margin:12px 0 0">Event: <b>${esc(evOf(x))}</b></p>` : `<label class="f" for="bkE">Event (optional)</label><input id="bkE" list="bkEs" maxlength="80" value="${esc(x.event || '')}"><datalist id="bkEs">${[...new Set(B.txns.map(y => y.event).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist>`}
      <label class="f" for="bkN">Note</label><input id="bkN" maxlength="200" value="${esc(x.note)}">
      <div class="foot"><button class="btn" id="bkS">Save</button><button class="btn l" id="bkX">Cancel</button>${isNew ? '' : '<button class="btn d" id="bkDel">Delete</button>'}</div>`);
-    const pull = () => { const g = (k, id) => { const e = $('#' + id); if (e) x[k] = e.value; }; g('amount', 'bkA'); g('date', 'bkD'); g('acc', 'bkF'); g('toAcc', 'bkT'); g('category', 'bkC'); g('party', 'bkP'); g('method', 'bkH'); g('note', 'bkN'); };
+    const pull = () => { const g = (k, id) => { const e = $('#' + id); if (e) x[k] = e.value; }; g('amount', 'bkA'); g('date', 'bkD'); g('acc', 'bkF'); g('toAcc', 'bkT'); g('category', 'bkC'); g('party', 'bkP'); g('method', 'bkH'); g('note', 'bkN'); g('event', 'bkE'); };
     H.querySelectorAll('[data-ty]').forEach(b => b.onclick = () => { pull(); x.type = b.dataset.ty; if (x.type === 'transfer') x.status = 'paid'; show(); });
     $('#bkX').onclick = close;
     $('#bkS').onclick = e => { pull(); X.busy(e.target, async () => { const moved = !t || t.date !== x.date; MONTH = x.date.slice(0, 7); await save('partner.books.txn', { txn: { ...x, amount: +x.amount, paidOn: x.status === 'unpaid' ? '' : moved ? x.date : x.paidOn || x.date } }); X.toast('Saved.'); }); };
@@ -227,9 +232,9 @@ function importer() {
   $('#bkX').onclick = close; $('#bkPick').onclick = () => $('#bkFile').click(); $('#bkFile').onchange = e => { take(e.target.files[0]); e.target.value = ''; };
   const D = $('#bkDrop'); D.ondragover = e => { e.preventDefault(); D.classList.add('on'); }; D.ondragleave = () => D.classList.remove('on'); D.ondrop = e => { e.preventDefault(); D.classList.remove('on'); take(e.dataTransfer.files[0]); };
   $('#bkRead').onclick = () => { try { check(cells($('#bkTxt').value), ''); } catch (e) { X.toast(e.message, true); } };
-  $('#bkSample').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeffDate,Function,Particulars,Income,Expense,Type,Category,Account,To account\r\n01/12/2026,,Opening balance,5000,,,,Cash,\r\n02/12/2026,Zayd,Cleaning,,3400,,Cleaning,Cash,\r\n03/12/2026,,Shop rent,8000,,,Shop rent,Bank account,\r\n04/12/2026,,Cash put in bank,,2000,Transfer,,Cash,Bank account\r\n'], { type: 'text/csv' })); a.download = 'accounts-sample.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  $('#bkSample').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeffDate,Function,Name,Particulars,Income,Expense,Type,Category,Account,To account\r\n01/12/2026,,,Opening balance,5000,,,,Cash,\r\n02/12/2026,Zayd,,Cleaning,,3400,,Cleaning,Cash,\r\n03/12/2026,,,Shop rent,8000,,,Shop rent,Bank account,\r\n04/12/2026,,,Cash put in bank,,2000,Transfer,,Cash,Bank account\r\n'], { type: 'text/csv' })); a.download = 'accounts-sample.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 }
-const same = x => [x.date, x.type, r2(x.amount), String(x.party || '').toLowerCase(), String(x.note || '').toLowerCase()].join('|');
+const same = x => [x.date, x.type, r2(x.amount), String(x.note || '').toLowerCase()].join('|');
 function check(R, name) {
   const g = rows(R, B); if (!g.list.length && !g.opening) throw new Error('No entries were found in it.');
   /* rows already in the accounts start unticked; two equal rows are both kept unless both are there */
@@ -243,12 +248,12 @@ function review() {
   const I = IMP, names = () => [...new Set([...B.accounts.filter(a => !a.closed).map(a => a.name), ...I.list.flatMap(x => [x.acc, x.toAcc]), I.opening && I.opening.acc].filter(Boolean))];
   form(`<h2>Check before saving <span class="small muted">${esc(I.name || 'Pasted rows')}</span></h2>
    ${I.opening ? `<label class="sw"><input type="checkbox" id="bkOp" ${I.openingOk ? 'checked' : ''} ${I.opening.date ? '' : 'disabled'}><span class="small"><b>Opening balance ${rs(I.opening.amount)}</b> in ${esc(I.opening.acc)} on ${fmt(I.opening.date)}${B.accounts.some(a => a.opening) || B.txns.length ? '<br>These accounts already have entries or an opening balance. Tick this only if these records are the oldest ones: it replaces the opening balance.' : ''}</span></label>` : ''}
-   <div class="scroll"><table class="cards bk-t"><thead><tr><th><input type="checkbox" id="bkAll" aria-label="Tick all" checked></th><th>Date</th><th>Type</th><th>For</th><th>Name</th><th>Note</th><th>Amount</th><th>Account</th><th>To</th></tr></thead><tbody>${I.list.map((x, i) => `<tr data-r="${i}"><td data-l="Add"><input type="checkbox" data-k="ok" ${x.ok ? 'checked' : ''} aria-label="Add this entry"></td><td data-l="Date"><input type="date" data-k="date" value="${esc(x.date)}" aria-label="Date"></td><td data-l="Type"><select data-k="type" aria-label="Type">${[['income', 'Income'], ['expense', 'Expense'], ['transfer', 'Transfer']].map(([k, l]) => `<option value="${k}" ${k === x.type ? 'selected' : ''}>${l}</option>`).join('')}</select></td><td data-l="For"><input data-k="category" list="bkCats" maxlength="40" value="${esc(x.category)}" aria-label="For"></td><td data-l="Name"><input data-k="party" maxlength="80" value="${esc(x.party)}" aria-label="Name"></td><td data-l="Note"><input data-k="note" maxlength="200" value="${esc(x.note)}" aria-label="Note" style="min-width:170px"></td><td data-l="Amount"><input type="number" min="0" step="0.01" data-k="amount" value="${x.amount || ''}" aria-label="Amount"><div class="w"></div></td><td data-l="Account"><input data-k="acc" list="bkAccs" maxlength="40" value="${esc(x.acc)}" aria-label="Account"></td><td data-l="To"><input data-k="toAcc" list="bkAccs" maxlength="40" value="${esc(x.toAcc)}" aria-label="To account"></td></tr>`).join('')}</tbody></table></div>
+   <div class="scroll"><table class="cards bk-t"><thead><tr><th><input type="checkbox" id="bkAll" aria-label="Tick all" checked></th><th>Date</th><th>Type</th><th>For</th><th>Event</th><th>Vendor or person</th><th>Note</th><th>Amount</th><th>Account</th><th>To</th></tr></thead><tbody>${I.list.map((x, i) => `<tr data-r="${i}"><td data-l="Add"><input type="checkbox" data-k="ok" ${x.ok ? 'checked' : ''} aria-label="Add this entry"></td><td data-l="Date"><input type="date" data-k="date" value="${esc(x.date)}" aria-label="Date"></td><td data-l="Type"><select data-k="type" aria-label="Type">${[['income', 'Income'], ['expense', 'Expense'], ['transfer', 'Transfer']].map(([k, l]) => `<option value="${k}" ${k === x.type ? 'selected' : ''}>${l}</option>`).join('')}</select></td><td data-l="For"><input data-k="category" list="bkCats" maxlength="40" value="${esc(x.category)}" aria-label="For"></td><td data-l="Event"><input data-k="event" maxlength="80" value="${esc(x.event)}" aria-label="Event"></td><td data-l="Vendor or person"><input data-k="party" maxlength="80" value="${esc(x.party)}" aria-label="Vendor or person"></td><td data-l="Note"><input data-k="note" maxlength="200" value="${esc(x.note)}" aria-label="Note" style="min-width:170px"></td><td data-l="Amount"><input type="number" min="0" step="0.01" data-k="amount" value="${x.amount || ''}" aria-label="Amount"><div class="w"></div></td><td data-l="Account"><input data-k="acc" list="bkAccs" maxlength="40" value="${esc(x.acc)}" aria-label="Account"></td><td data-l="To"><input data-k="toAcc" list="bkAccs" maxlength="40" value="${esc(x.toAcc)}" aria-label="To account"></td></tr>`).join('')}</tbody></table></div>
    <datalist id="bkCats">${[...new Set([...B.expenseCats, ...B.incomeCats, 'Booking advance'])].map(c => `<option value="${esc(c)}">`).join('')}</datalist><datalist id="bkAccs"></datalist>
    <div id="bkSum" style="margin-top:12px"></div><div class="foot"><button class="btn" id="bkS"></button><button class="btn l" id="bkX">Cancel</button></div>`);
   const upd = () => {
     const L = I.list.filter(x => x.ok), bad = L.filter(x => problem(x, B)).length, sum = t => L.filter(x => x.type === t && !problem(x, B)).reduce((s, x) => s + x.amount, 0), op = I.opening && $('#bkOp').checked ? I.opening.amount : 0;
-    H.querySelectorAll('[data-r]').forEach(r => { const x = I.list[+r.dataset.r], p = problem(x, B); r.className = !x.ok ? 'skip' : p ? 'bad' : ''; r.querySelector('.w').textContent = x.dup && !x.ok ? 'Already in the accounts' : p || (x.ok && x.why) || ''; for (const [k, off] of [['toAcc', x.type !== 'transfer'], ['category', x.type === 'transfer']]) { const e = r.querySelector(`[data-k=${k}]`); e.disabled = off; e.parentNode.classList.toggle('no', off); } });
+    H.querySelectorAll('[data-r]').forEach(r => { const x = I.list[+r.dataset.r], p = problem(x, B); r.className = !x.ok ? 'skip' : p ? 'bad' : ''; r.querySelector('.w').textContent = x.dup && !x.ok ? 'Already in the accounts' : p || (x.ok && x.why) || ''; for (const [k, off] of [['toAcc', x.type !== 'transfer'], ['category', x.type === 'transfer'], ['event', x.type !== 'expense']]) { const e = r.querySelector(`[data-k=${k}]`); e.disabled = off; e.parentNode.classList.toggle('no', off); } });
     const fresh = names().filter(n => !B.accounts.some(a => a.name.toLowerCase() === n.toLowerCase() || a.id === n) && L.some(x => x.acc === n || (x.type === 'transfer' && x.toAcc === n)));
     $('#bkAccs').innerHTML = names().map(n => `<option value="${esc(n)}">`).join('');
     $('#bkSum').innerHTML = `<p style="margin:0"><b class="pos">${rs(sum('income'))}</b> income · <b class="neg">${rs(sum('expense'))}</b> expense · ${rs(sum('transfer'))} moved between accounts${op ? ` · ${rs(op)} opening` : ''}</p>${I.sums ? `<p class="muted small" style="margin:6px 0 0">The totals written in their sheet: ${rs(I.sums[0] || 0)} and ${rs(I.sums[1] || 0)}.</p>` : ''}${fresh.length ? `<p class="small" style="margin:6px 0 0">New account${fresh.length > 1 ? 's' : ''} to be added: <b>${fresh.map(esc).join(', ')}</b></p>` : ''}${bad ? `<p class="small neg" style="margin:6px 0 0">${bad} marked ${bad > 1 ? 'entries need' : 'entry needs'} a date or an amount. Fill them in, or untick them to leave them out.</p>` : ''}`;

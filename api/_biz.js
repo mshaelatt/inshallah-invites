@@ -191,6 +191,8 @@ function cleanTxn(x, set) {
   };
   /* an expense or income that belongs to one booking (the Expenses box inside the booking) */
   if (type !== 'transfer' && x.booking) { const k = s(x.booking, 12).replace(/[^a-f0-9]/g, ''); if (k) o.booking = k; }
+  /* an event that is not a booking here, by its name (past functions from a venue's old records) */
+  if (type === 'expense' && !o.booking && s(x.event, 80)) o.event = s(x.event, 80);
   /* the import this entry came with (adminBooks), so a whole import can be taken back */
   if (x.imp) { const k = s(x.imp, 16).replace(/[^a-f0-9]/g, ''); if (k) o.imp = k; }
   if (type === 'transfer') { o.toAcc = accIds.includes(x.toAcc) && x.toAcc !== o.acc ? x.toAcc : ''; }
@@ -714,6 +716,7 @@ async function saveJpg(p, data, bad) {
 export const booksOf = d => ({
   accounts: d.settings.accounts, openingDate: d.settings.openingDate, incomeCats: d.settings.incomeCats, expenseCats: d.settings.expenseCats,
   txns: d.txns, imports: d.imports.map(x => ({ key: x.key, at: x.at, n: x.n, name: x.name, from: x.from, to: x.to })),
+  events: d.bookings.filter(b => d.txns.some(t => t.booking === b.id)).map(b => ({ id: b.id, name: (b.customer || {}).name || 'Booking', date: b.date })),
   /* booking payments move money too: shown, but changed only in the booking */
   payments: d.bookings.flatMap(b => (b.payments || []).map(x => ({ date: x.date, amount: x.kind === 'refund' ? -x.amount : x.amount, acc: x.acc || accFor(d.settings, x.method), who: (b.customer || {}).name || 'Booking', event: b.event || '', day: b.date }))),
 });
@@ -766,7 +769,9 @@ export async function adminBooks(p, a, body) {
       const acc = byName(r.acc), toAcc = r.type === 'transfer' ? byName(r.toAcc) : '';
       if (!acc) bad(`${no}: choose the account.`);
       if (r.type === 'transfer' && (!toAcc || toAcc === acc)) bad(`${no}: choose the account the money went to.`);
-      return cleanTxn({ ...r, id: '', acc, toAcc, status: 'paid', paidOn: r.date, booking: '', imp: key }, set);
+      /* the event is a booking of that name on that day, when there is one; otherwise its name is kept */
+      const ev = s(r.event, 80).toLowerCase(), b = ev && d.bookings.find(y => y.date === r.date && y.status !== 'cancelled' && s((y.customer || {}).name, 80).toLowerCase() === ev);
+      return cleanTxn({ ...r, id: '', acc, toAcc, status: 'paid', paidOn: r.date, booking: b ? b.id : '', imp: key }, set);
     });
     const days = out.map(x => x.date).sort(), log = { key, at: new Date().toISOString(), n: out.length, name: s(body.name, 80), from: days[0] || '', to: days[days.length - 1] || '', made };
     if (body.opening) {
